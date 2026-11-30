@@ -9,8 +9,7 @@ import { applySchemaSteps, type StepDeps, type StepSummary } from './blueprint-s
 import { applyPresentationSteps, applySeedDocuments } from './blueprint-steps-presentation.js'
 import type { BlueprintRequest } from './blueprint.schema.js'
 import type { DomainStore } from '../domains/domain-store.js'
-import { generateVerificationToken } from '../domains/domain-service.js'
-import { normalizeHostname } from '../domains/domain.types.js'
+import { applyBlueprintDomains } from '../domains/blueprint-domains.js'
 
 export interface ApplierDeps extends StepDeps, ExportDeps {
   snapshots: SnapshotStore
@@ -65,15 +64,7 @@ export async function applyBlueprint(deps: ApplierDeps, req: BlueprintRequest, a
   }
   const site = existingSite ?? (await deps.sites.create(bp.site))
   siteId = site.id
-  if (deps.domains) {
-    for (const d of bp.site.domains ?? []) {
-      const hostname = normalizeHostname(d.hostname)
-      if (!(await deps.domains.findByHostname(hostname))) {
-        await deps.domains.create(site.id, { hostname, role: d.role, redirectToPrimary: d.redirectToPrimary, verificationToken: generateVerificationToken() })
-      }
-    }
-    await deps.tagCache?.invalidateTags(['domains', `site:${site.id}`])
-  }
+  await applyBlueprintDomains(deps, site.id, bp)
   const summary: StepSummary = { created: 0, updated: 0 }
   await applySchemaSteps(deps, bp, siteId, summary)
   await deps.registry.invalidate(siteId)

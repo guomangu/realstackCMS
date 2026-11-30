@@ -3,7 +3,7 @@ import { ApiError } from '../../lib/errors.js'
 import type { SiteStore } from '../admin/site-store.js'
 import type { TagCache } from '../cache/tag-cache.js'
 import type { DomainStore } from './domain-store.js'
-import { normalizeHostname, type DomainDef, type DomainInput } from './domain.types.js'
+import { normalizeHostname, type DomainDef, type DomainInput, type DomainRole } from './domain.types.js'
 import { verifyDomainOwnership, type DnsResolver, type VerifyOptions } from './domain-verifier.js'
 
 export interface DomainServiceDeps {

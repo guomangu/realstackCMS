@@ -26,7 +26,7 @@ import type { SnapshotStore } from './ai/snapshot-store.js'
 import { createDrizzleAuditStore } from './auth/audit-service.js'
 import type { AuditStore } from './auth/audit-service.js'
 import { createDrizzleMediaStore } from './media/media-repo.js'
-import { createDrizzleDomainStore } from './domains/domain-store.js'
+import { createDrizzleDomainStore } from './domains/domain-store.drizzle.js'
 import type { DomainStore } from './domains/domain-store.js'
 import type { MediaStore } from './media/media-repo.js'
 
