@@ -10,10 +10,21 @@ interface SitePageState {
   reload: () => void;
 }
 
-/** R\u00e9sout une page publique /s/[siteSlug]/... avec ETag (304) + caches 2/3. */
+/** Payload SSR inject\u00e9 par le backend dans <script id="__rs-data"> (hydratation sans attente r\u00e9seau). */
+function readSsrPayload(siteSlug: string, path: string): RenderedPage | null {
+  if (typeof window === 'undefined') return null;
+  const payload = (window as unknown as { __RS_DATA__?: { site?: string; path?: string } }).__RS_DATA__;
+  if (!payload || payload.site !== siteSlug) return null;
+  const norm = (value: string) => (value || '/').replace(/\/+$/, '') || '/';
+  if (norm(payload.path ?? '/') !== norm(path)) return null;
+  return payload as unknown as RenderedPage;
+}
+
+/** R\u00e9sout une page publique /s/[siteSlug]/... avec ETag (304) + caches 2/3 (+ payload SSR). */
 export function useSitePage(siteSlug: string, path: string, locale = 'fr'): SitePageState {
-  const [data, setData] = useState<RenderedPage | RenderRedirect | null>(null);
-  const [loading, setLoading] = useState(true);
+  const ssrData = readSsrPayload(siteSlug, path);
+  const [data, setData] = useState<RenderedPage | RenderRedirect | null>(ssrData);
+  const [loading, setLoading] = useState(!ssrData);
   const [error, setError] = useState<string | null>(null);
   const [tick, setTick] = useState(0);
   const etagRef = useRef<string | null>(null);

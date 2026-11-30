@@ -11,6 +11,7 @@ import { createAdminSchemaRouter, type AdminSchemaDeps } from './routes/cms-admi
 import { createCmsDocumentsRouter, type CmsDocumentsDeps } from './routes/cms-documents.js'
 import { createAdminPresentationRouter, type PresentationDeps } from './routes/cms-admin-presentation.js'
 import { createRenderRouter, type RenderRouterDeps } from './routes/cms-render.js'
+import { createSsrRouter, type SsrRouterDeps } from './routes/cms-ssr.js'
 import { createCmsAiRouter, type CmsAiDeps } from './routes/cms-ai.js'
 import { createAdminTokensRouter, type AdminTokensDeps } from './routes/cms-admin-tokens.js'
 import { createCmsMediaRouter, type CmsMediaDeps } from './routes/cms-media.js'
@@ -50,6 +51,7 @@ export interface AppDeps {
   documents?: CmsDocumentsDeps
   presentation?: PresentationDeps
   render?: RenderRouterDeps
+  ssr?: SsrRouterDeps
   ai?: CmsAiDeps
   tokens?: AdminTokensDeps
   media?: CmsMediaDeps
@@ -79,7 +81,7 @@ export function createApp(deps: AppDeps = {}): Hono {
   if (deps.adminSchema) app.route('/', createAdminSchemaRouter({ authorizer, ...deps.adminSchema }))
   if (deps.documents) app.route('/', createCmsDocumentsRouter({ authorizer, ...deps.documents }))
   if (deps.presentation) app.route('/', createAdminPresentationRouter({ authorizer, ...deps.presentation }))
-  if (deps.render) app.route('/', createRenderRouter({ authorizer, ...deps.render }))
+  if (deps.render) app.route('/', createRenderRouter({ authorizer, ...deps.render })); if (deps.ssr) app.route('/', createSsrRouter(deps.ssr))
   if (deps.ai) app.route('/', createCmsAiRouter({ authorizer, ...deps.ai }))
   if (deps.tokens) app.route('/', createAdminTokensRouter({ authorizer, ...deps.tokens }))
   if (deps.media) app.route('/', createCmsMediaRouter({ authorizer, ...deps.media }))

@@ -28,5 +28,8 @@
 	encode zstd gzip
 	@api path /api/* /internal/* /health /health/* /metrics
 	reverse_proxy @api backend:{$API_PORT:3000}
+	# Sites publics SSR/ISR : HTML complet servi par le backend (hydratation via __RS_DATA__)
+	@ssr path /s/*
+	reverse_proxy @ssr backend:{$API_PORT:3000}
 	reverse_proxy frontend:80
 }

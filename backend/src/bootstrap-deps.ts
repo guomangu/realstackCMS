@@ -40,6 +40,10 @@ export async function buildAppDeps(cms: CmsContext): Promise<{ appDeps: AppDeps;
     : null
   const userAuth = createUserAuthorizer({ users: cms.users, sites: cms.sites })
   const authorizer = createCompositeAuthorizer([...(tokenAuth ? [tokenAuth] : []), userAuth])
+  const renderBase = {
+    sites: cms.sites, pages: cms.pages, aliases: cms.aliases, redirects, views: cms.views, cards: cms.cards, registry: cms.registry,
+    documents: (siteId: string, entityUid: string) => cms.documents.documents(siteId, entityUid), service: cms.documents,
+  }
   const appDeps: AppDeps = {
     cms: cmsFull,
     plugins,
@@ -65,17 +69,8 @@ export async function buildAppDeps(cms: CmsContext): Promise<{ appDeps: AppDeps;
     realtime: { sites: cms.sites, events: cms.events, previewToken: process.env.CMS_PREVIEW_TOKEN || undefined },
     expo: { sites: cms.sites, expo: cms.expo, domains: cms.domains, events: cms.events, audit: cms.audit, baseUrl: process.env.API_BASE_URL || undefined, previewSecret: process.env.CMS_PREVIEW_TOKEN || undefined },
     presentation: { sites: cms.sites, cards: cms.cards, views: cms.views, pages: cms.pages, registry: cms.registry },
-    render: {
-      sites: cms.sites,
-      pages: cms.pages,
-      aliases: cms.aliases,
-      redirects,
-      views: cms.views,
-      cards: cms.cards,
-      registry: cms.registry,
-      documents: (siteId, entityUid) => cms.documents.documents(siteId, entityUid),
-      service: cms.documents,
-    },
+    render: renderBase,
+    ssr: { ...renderBase, tagCache: cms.tagCache, cacheTtlSec: Number(process.env.SSR_CACHE_TTL_SEC || 300), appScripts: (process.env.SSR_APP_SCRIPTS ?? '').split(',').map((s) => s.trim()).filter(Boolean) },
     ai: {
       sites: cms.sites,
       registry: cms.registry,
