@@ -32,6 +32,8 @@ HARVESTER_PORT=3001
 HARVESTER_DB_POOL=5
 HARVESTER_ENABLE_EXAMPLE=0
 HARVESTER_EXAMPLE_URL=
+CMS_MEDIA_DIR=/app/data/media
+CMS_BOOTSTRAP_ADMIN_TOKEN=rsk_ai_$(generate_secret | tr -d '=' | tr '+/' '-_' | head -c 43)
 AUTH_SECRET=${secret}
 EXPO_PUBLIC_API_URL=http://localhost:3000
 EOF
@@ -69,7 +71,20 @@ load_env() {
   if [ -z "${AUTH_SECRET:-}" ] || [ "${AUTH_SECRET}" = "super_secret_changeme_for_production" ]; then
     persist_auth_secret
   fi
-  mkdir -p "$PROJECT_DIR/data/postgres" "$PROJECT_DIR/data/redis"
+  # Token admin CMS d'amorçage (backend uniquement, jamais frontend/.env).
+  if [ -z "${CMS_BOOTSTRAP_ADMIN_TOKEN:-}" ]; then
+    local bootstrap
+    bootstrap="rsk_ai_$(generate_secret | tr -d '=' | tr '+/' '-_' | head -c 43)"
+    local env_path="$PROJECT_DIR/.env"
+    if grep -q '^CMS_BOOTSTRAP_ADMIN_TOKEN=' "$env_path"; then
+      sed -i "s|^CMS_BOOTSTRAP_ADMIN_TOKEN=.*|CMS_BOOTSTRAP_ADMIN_TOKEN=${bootstrap}|" "$env_path"
+    else
+      printf '\nCMS_BOOTSTRAP_ADMIN_TOKEN=%s\n' "$bootstrap" >> "$env_path"
+    fi
+    export CMS_BOOTSTRAP_ADMIN_TOKEN="$bootstrap"
+    log "🔑 CMS_BOOTSTRAP_ADMIN_TOKEN aléatoire généré et enregistré dans .env."
+  fi
+  mkdir -p "$PROJECT_DIR/data/postgres" "$PROJECT_DIR/data/redis" "$PROJECT_DIR/data/media"
 }
 
 prepare_frontend() {

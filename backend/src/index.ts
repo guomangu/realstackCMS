@@ -1,5 +1,7 @@
 import { serve } from '@hono/node-server'
 import { createApp } from './app.js'
+import { createCmsContext } from './cms/cms-context.js'
+import { createTokenAuthorizer } from './cms/auth/rbac-middleware.js'
 import { closeDb } from './db/client.js'
 import { runMigrations } from './db/migrate.js'
 import { parsePort } from './lib/env.js'
@@ -12,7 +14,42 @@ if (applied.length > 0) {
   console.log(`🗄️  Migrations appliquées : ${applied.join(', ')}`)
 }
 
-const app = createApp()
+const cms = createCmsContext()
+const authorizer = process.env.CMS_BOOTSTRAP_ADMIN_TOKEN
+  ? createTokenAuthorizer({ tokens: cms.tokens, bootstrapToken: process.env.CMS_BOOTSTRAP_ADMIN_TOKEN })
+  : cms.authorizer
+const app = createApp({
+  cms,
+  authorizer,
+  tokens: { tokens: cms.tokens },
+  adminSites: { sites: cms.sites },
+  adminSchema: { sites: cms.sites, service: cms.schemaService },
+  documents: { sites: cms.sites, service: cms.documents },
+  presentation: { sites: cms.sites, cards: cms.cards, views: cms.views, pages: cms.pages, registry: cms.registry },
+  render: {
+    sites: cms.sites,
+    pages: cms.pages,
+    aliases: cms.aliases,
+    views: cms.views,
+    cards: cms.cards,
+    registry: cms.registry,
+    documents: (siteId, entityUid) => cms.documents.documents(siteId, entityUid),
+    service: cms.documents,
+  },
+  ai: {
+    sites: cms.sites,
+    registry: cms.registry,
+    cards: cms.cards,
+    views: cms.views,
+    pages: cms.pages,
+    docStore: cms.docStore,
+    entities: cms.entities,
+    fields: cms.fields,
+    snapshots: cms.snapshots,
+    audit: cms.audit,
+    tagCache: cms.tagCache,
+  },
+})
 const server = serve({ fetch: app.fetch, port }, (info) => {
   console.log(`🚀 API Hono prête sur http://localhost:${info.port}`)
 })

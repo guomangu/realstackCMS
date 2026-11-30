@@ -1,0 +1,59 @@
+import type { SiteStore } from '../cms/admin/site-store.js'
+import type { SchemaRegistry } from '../cms/registry/schema-registry.js'
+import type { CardStore } from '../cms/cards/card-repo.js'
+import type { ViewStore } from '../cms/views/view-repo.js'
+import type { PageStore } from '../cms/pages/page-repo.js'
+import type { DocumentStore } from '../cms/documents/document-store.types.js'
+import type { SnapshotStore } from '../cms/ai/snapshot-store.js'
+import type { AuditStore } from '../cms/auth/audit-service.js'
+import type { TagCache } from '../cms/cache/tag-cache.js'
+import type { EntityStore, FieldStore } from '../cms/admin/entity-store.types.js'
+import { MCP_TOOL_NAMES, callMcpTool } from './cms-mcp-tools.js'
+
+export interface McpDeps {
+  sites: SiteStore
+  registry: SchemaRegistry
+  cards: CardStore
+  views: ViewStore
+  pages: PageStore
+  docStore: DocumentStore
+  entities: EntityStore
+  fields: FieldStore
+  snapshots: SnapshotStore
+  audit: AuditStore
+  tagCache?: TagCache
+}
+
+interface JsonRpcRequest {
+  jsonrpc: '2.0'
+  id: string | number | null
+  method: string
+  params?: Record<string, unknown>
+}
+
+/** Dispatcher JSON-RPC 2.0 MCP (tools/list + tools/call), batch support\u00e9. */
+export async function handleMcpRequest(deps: McpDeps, body: Record<string, unknown> | Record<string, unknown>[]) {
+  const requests = Array.isArray(body) ? body : [body]
+  const responses = []
+  for (const raw of requests) {
+    const req = raw as unknown as JsonRpcRequest
+    try {
+      if (req.method === 'tools/list') {
+        responses.push({
+          jsonrpc: '2.0',
+          id: req.id ?? null,
+          result: { tools: MCP_TOOL_NAMES.map((name) => ({ name, description: name, inputSchema: { type: 'object', properties: {} } })) },
+        })
+      } else if (req.method === 'tools/call') {
+        const result = await callMcpTool(deps, String(req.params?.name), (req.params?.arguments ?? {}) as Record<string, unknown>)
+        responses.push({ jsonrpc: '2.0', id: req.id ?? null, result: { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] } })
+      } else {
+        responses.push({ jsonrpc: '2.0', id: req.id ?? null, error: { code: -32601, message: `M\u00e9thode inconnue: ${req.method}` } })
+      }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error)
+      responses.push({ jsonrpc: '2.0', id: req.id ?? null, error: { code: -32000, message } })
+    }
+  }
+  return Array.isArray(body) ? responses : responses[0]
+}
