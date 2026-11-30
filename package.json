@@ -17,7 +17,8 @@
     "test:integration": "npm --workspace backend run test:integration",
     "test:e2e": "playwright test --config e2e/playwright.config.ts",
     "e2e:setup": "playwright install chromium --with-deps",
-    "test:cli": "node --test packages/cli/tests/*.test.mjs"
+    "test:cli": "node --test packages/cli/tests/*.test.mjs",
+    "test:sdui": "node backend/node_modules/tsx/dist/cli.mjs --test packages/expo-sdui/tests/*.test.ts"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1"

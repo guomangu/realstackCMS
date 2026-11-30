@@ -1,6 +1,7 @@
 import { Hono } from 'hono'
 import { z } from 'zod'
 import { allowAllAuthorizer, type Authorizer } from '../cms/auth/authorizer.js'
+import { assertPreviewAllowed } from '../cms/render/preview-gate.js'
 import type { SiteStore } from '../cms/admin/site-store.js'
 import type { SchemaRegistry } from '../cms/registry/schema-registry.js'
 import type { CardStore } from '../cms/cards/card-repo.js'
@@ -29,16 +30,13 @@ const ExecuteBodySchema = z.object({
   limit: z.number().int().min(1).max(100_000).optional(),
   offset: z.number().int().min(0).optional(),
   cursor: z.string().max(200).optional(),
-  near: z
-    .object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180), radiusKm: z.number().min(0.1).max(500) })
-    .optional(),
+  near: z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180), radiusKm: z.number().min(0.1).max(500) }).optional(),
 })
 
 /** API de rendu public : resolve, ex\u00e9cution de vues, sitemap (ETag/304). */
 export function createRenderRouter(deps: RenderRouterDeps): Hono {
   const router = new Hono()
   const auth = deps.authorizer ?? allowAllAuthorizer
-  void auth
 
   router.get('/api/v1/render/:siteSlug/resolve', async (c) => {
     const site = await deps.sites.findBySlug(c.req.param('siteSlug'))
@@ -47,12 +45,10 @@ export function createRenderRouter(deps: RenderRouterDeps): Hono {
     const { locale: prefixLocale, restPath } = splitLocalePrefix(site, rawPath)
     const locale = resolveRequestLocale(site, c.req.query('locale') ?? prefixLocale)
     const effectivePath = prefixLocale ? restPath : rawPath
-    if (deps.redirects) {
-      const resolved = await resolveChain(deps.redirects, site.id, effectivePath)
-      if (resolved) {
-        if (resolved.statusCode === 410) return c.body('Gone', 410)
-        return c.json({ redirect: { targetPath: resolved.target, httpCode: resolved.statusCode }, etag: '' }, resolved.statusCode as never, { Location: resolved.target })
-      }
+    const redirect = deps.redirects ? await resolveChain(deps.redirects, site.id, effectivePath) : null
+    if (redirect) {
+      if (redirect.statusCode === 410) return c.body('Gone', 410)
+      return c.json({ redirect: { targetPath: redirect.target, httpCode: redirect.statusCode }, etag: '' }, redirect.statusCode as never, { Location: redirect.target })
     }
     const releaseId = c.req.query('releaseId')
     if (releaseId && deps.previewToken && c.req.header('x-preview-token') !== deps.previewToken) {
@@ -62,7 +58,13 @@ export function createRenderRouter(deps: RenderRouterDeps): Hono {
     if (c.req.query('target') === 'expo') {
       if ('redirect' in result) return c.json(result, result.redirect.httpCode as never, { Location: result.redirect.targetPath })
       const platforms = (c.req.query('platforms') ?? 'ios,android').split(',').map((p) => p.trim()).filter(Boolean)
-      return c.json(toSdui(result, platforms), 200, { ETag: result.etag })
+      // Visual editing (D10) : sourceMap exige un token de preview OU une session/bearer content:read valide.
+      let sourceMap = false
+      if (c.req.query('sourceMap') === '1') {
+        await assertPreviewAllowed(c, auth, deps.previewToken)
+        sourceMap = true
+      }
+      return c.json(toSdui(result, platforms, { sourceMap }), 200, { ETag: result.etag })
     }
     if ('redirect' in result) {
       return c.json(result, result.redirect.httpCode as never, { Location: result.redirect.targetPath })

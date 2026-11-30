@@ -1,10 +1,12 @@
 import { isRichtextDoc, type RichtextDoc, type RichtextNode } from '../richtext/richtext.types.js'
 import type { SduiNode } from './sdui-serializer.js'
+import { rsSourceOf, type SduiSourceContext } from './sdui-blocks.js'
 
 /** Convertit un AST Rich-Text en nœud SDUI RichTextBlock (rendu natif, sans WebView). */
-export function richtextToSdui(field: string, value: unknown): SduiNode | null {
+export function richtextToSdui(field: string, value: unknown, ctx?: SduiSourceContext): SduiNode | null {
   if (!isRichtextDoc(value)) return null
-  return { type: 'RichTextBlock', props: { field, ast: value as RichtextDoc } }
+  const source = ctx ? rsSourceOf(ctx, field) : undefined
+  return { type: 'RichTextBlock', props: { field, ast: value as RichtextDoc, ...(source ? { 'data-rs-source': source } : {}) } }
 }
 
 /** Nœuds SDUI pour tous les champs richtext d'un document. */

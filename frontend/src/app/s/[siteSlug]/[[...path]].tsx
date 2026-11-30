@@ -6,6 +6,7 @@ import { GlassSurface } from '@/components/glass-surface';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useSitePage } from '@/cms/hooks/use-site-page';
+import { useVisualEditing } from '@/hooks/use-visual-editing';
 import { PageRenderer } from '@/cms/renderer/page-renderer';
 import type { RenderRedirect } from '@/cms/types';
 
@@ -17,6 +18,7 @@ export default function SitePageScreen() {
   const siteSlug = String(params.siteSlug);
   const path = '/' + (Array.isArray(params.path) ? params.path.join('/') : (params.path ?? ''));
   const { data, loading, error, reload } = useSitePage(siteSlug, path || '/');
+  useVisualEditing();
 
   useEffect(() => {
     if (data && 'redirect' in data) {

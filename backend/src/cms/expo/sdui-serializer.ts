@@ -1,5 +1,5 @@
 import type { RenderedPage } from '../pages/page-renderer.js'
-import { dataComponentNodes } from './sdui-blocks.js'
+import { dataComponentNodes, rsSourceOf, type SduiSourceContext } from './sdui-blocks.js'
 import { richtextToSdui } from './sdui-richtext.js'
 import type { PageBlock } from '../pages/page-repo.js'
 
@@ -28,7 +28,7 @@ function visibleFor(platforms: string[] | undefined, target: string[]): boolean 
   return !platforms || platforms.length === 0 || platforms.some((p) => target.includes(p))
 }
 
-function blockToNode(block: PageBlock, rendered: RenderedPage, target: string[]): SduiNode | null {
+function blockToNode(block: PageBlock, rendered: RenderedPage, target: string[], sourceCtx?: SduiSourceContext): SduiNode | null {
   const platforms = platformsOf(block)
   if (!visibleFor(platforms, target)) return null
   if (block.type === 'view' && block.viewUid) {
@@ -43,19 +43,27 @@ function blockToNode(block: PageBlock, rendered: RenderedPage, target: string[])
     return { type: 'HeroCard', props: { title: block.title ?? '', text: block.text ?? '' }, ...(platforms ? { platforms } : {}) }
   }
   if (block.type === 'entity_detail') {
-    return { type: 'DetailBlock', props: { entity: rendered.entity ?? null, entityUid: block.entityUid ?? null }, ...(platforms ? { platforms } : {}) }
+    const source = sourceCtx ? rsSourceOf(sourceCtx, '') : undefined
+    return { type: 'DetailBlock', props: { entity: rendered.entity ?? null, entityUid: block.entityUid ?? null, ...(source ? { 'data-rs-source': source } : {}) }, ...(platforms ? { platforms } : {}) }
   }
   return { type: 'RichText', props: { text: block.text ?? '' }, ...(platforms ? { platforms } : {}) }
 }
 
+export interface SduiOptions {
+  /** Mode preview authentifié (D10) : ajoute `data-rs-source` sur les nœuds éditables. */
+  sourceMap?: boolean
+}
+
 /** Sérialise une page rendue en arbre déclaratif strict (SDUI) pour une cible Expo. */
-export function toSdui(rendered: RenderedPage, targetPlatforms: string[] = ['ios', 'android']): SduiNode {
+export function toSdui(rendered: RenderedPage, targetPlatforms: string[] = ['ios', 'android'], opts: SduiOptions = {}): SduiNode {
+  const sourceCtx: SduiSourceContext | undefined =
+    opts.sourceMap && rendered.entity ? { entityUid: rendered.entity.entityUid, docId: rendered.entity.id, locale: rendered.entity.locale } : undefined
   const children = [
     ...(rendered.page?.blocks ?? [])
-      .map((block) => blockToNode(block, rendered, targetPlatforms))
+      .map((block) => blockToNode(block, rendered, targetPlatforms, sourceCtx))
       .filter((node): node is SduiNode => node !== null),
-    ...(rendered.entity ? dataComponentNodes(rendered.entity.data) : []),
-    ...(rendered.entity ? Object.entries(rendered.entity.data ?? {}).map(([f, v]) => richtextToSdui(f, v)).filter((n): n is SduiNode => !!n) : []),
+    ...(rendered.entity ? dataComponentNodes(rendered.entity.data, sourceCtx) : []),
+    ...(rendered.entity ? Object.entries(rendered.entity.data ?? {}).map(([f, v]) => richtextToSdui(f, v, sourceCtx)).filter((n): n is SduiNode => !!n) : []),
   ]
   return {
     type: 'Screen',

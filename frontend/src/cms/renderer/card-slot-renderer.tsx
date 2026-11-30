@@ -6,6 +6,7 @@ import { useTheme } from '@/hooks/use-theme';
 import type { CardSlotBinding, CmsDocument, FieldSlotBinding } from '../types';
 import { FieldWidget, formatValue } from './field-widget';
 import { MediaGeoWidget } from './media-geo-widget';
+import { formatRsSource } from './visual-edit';
 
 const SYSTEM_VALUES: Record<string, (doc: CmsDocument) => unknown> = {
   id: (d) => d.id,
@@ -43,7 +44,8 @@ export function CardSlotRenderer({ slot, bindings, doc }: { slot: string; bindin
         if (binding.widget === 'mini_map' || binding.widget === 'tag_location') {
           return <MediaGeoWidget key={binding.id} value={value} widget={binding.widget} />;
         }
-        return <FieldWidget key={binding.id} binding={binding} value={value} />;
+        const rsSource = formatRsSource({ entityUid: doc.entityUid, docId: doc.id, field: binding.path, locale: doc.locale });
+        return <FieldWidget key={binding.id} binding={binding} value={value} rsSource={rsSource} />;
       })}
     </View>
   );
