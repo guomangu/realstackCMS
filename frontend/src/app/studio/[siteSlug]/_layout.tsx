@@ -16,6 +16,12 @@ export default function StudioSiteLayout() {
       <Tabs.Screen name="cards" options={{ title: 'Cartes' }} />
       <Tabs.Screen name="content/[entityUid]" options={{ title: 'Contenus', href: null }} />
       <Tabs.Screen name="pages" options={{ title: 'Pages' }} />
+      <Tabs.Screen name="views" options={{ title: 'Vues' }} />
+      <Tabs.Screen name="media" options={{ title: 'Médias' }} />
+      <Tabs.Screen name="team" options={{ title: 'Équipe' }} />
+      <Tabs.Screen name="domains" options={{ title: 'Domaines' }} />
+      <Tabs.Screen name="webhooks" options={{ title: 'Webhooks' }} />
+      <Tabs.Screen name="mobile" options={{ title: 'Mobile' }} />
       <Tabs.Screen name="ai" options={{ title: 'IA' }} />
     </Tabs>
   );

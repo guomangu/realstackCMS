@@ -33,6 +33,12 @@ export const cmsAdmin = {
   listViews(siteSlug: string, signal?: AbortSignal): Promise<{ items: unknown[] }> {
     return cmsGet(`/api/v1/admin/sites/${siteSlug}/views`, signal);
   },
+  createView(siteSlug: string, body: Record<string, unknown>, signal?: AbortSignal): Promise<unknown> {
+    return cmsSend('POST', `/api/v1/admin/sites/${siteSlug}/views`, body, signal);
+  },
+  deleteView(siteSlug: string, viewUid: string, signal?: AbortSignal): Promise<unknown> {
+    return cmsSend('DELETE', `/api/v1/admin/sites/${siteSlug}/views/${viewUid}`, undefined, signal);
+  },
   listPages(siteSlug: string, signal?: AbortSignal): Promise<{ items: unknown[] }> {
     return cmsGet(`/api/v1/admin/sites/${siteSlug}/pages`, signal);
   },

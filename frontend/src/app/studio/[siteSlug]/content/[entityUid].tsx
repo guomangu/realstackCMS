@@ -1,21 +1,22 @@
 import { useCallback, useState } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, ScrollView, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AsyncSection } from '@/components/async-section';
 import { GlassSurface } from '@/components/glass-surface';
 import { ThemedText } from '@/components/themed-text';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { BottomTabInset, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useCmsQuery } from '@/cms/hooks/use-cms-query';
 import { cmsAdmin } from '@/cms/api/cms-admin-client';
 import { cmsContent } from '@/cms/api/cms-content-client';
 import { RecursiveCard } from '@/cms/renderer/recursive-card';
 import { DisplayModePicker, type StudioDisplayMode } from '@/cms/studio/display-mode-picker';
-import { InlineDocBubble } from '@/cms/studio/inline-doc-bubble';
+import { DocEditorOverlay } from '@/cms/studio/doc-editor-overlay';
 import type { CmsCardTemplate, CmsDocument } from '@/cms/types';
+import { styles } from './[entityUid]-styles';
 
-/** Atelier 3 — Contenus listés dans leurs cartes + édition inline (1 champ par bulle). */
+/** Atelier Contenus : cartes + édition inline + surcouches collaboration (verrou, workflow, révisions, i18n). */
 export default function ContentScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
@@ -30,8 +31,10 @@ export default function ContentScreen() {
     (signal: AbortSignal) => cmsContent.list(slug, entityUid, { status: 'all', limit: 50, populate: ['*'] }, signal),
     [slug, entityUid]
   );
+  const fetchSite = useCallback((signal: AbortSignal) => cmsAdmin.getSite(slug, signal), [slug]);
   const cards = useCmsQuery(fetchCards, `admin:${slug}:cards`);
   const docs = useCmsQuery(fetchDocs, `cms:${slug}:${entityUid}:${mode}`);
+  const site = useCmsQuery(fetchSite, `admin:${slug}:site`);
   const template = ((cards.data?.items ?? []) as CmsCardTemplate[]).find((c) => c.entityUid === entityUid);
   const templatesByUid = new Map(((cards.data?.items ?? []) as CmsCardTemplate[]).map((c) => [c.uid, c]));
 
@@ -71,10 +74,11 @@ export default function ContentScreen() {
           </View>
         </AsyncSection>
         {editing ? (
-          <InlineDocBubble
+          <DocEditorOverlay
             siteSlug={slug}
             entityUid={entityUid}
             doc={editing.doc}
+            site={site.data ?? null}
             onSaved={docs.reload}
             onClose={() => setEditing(null)}
           />
@@ -83,12 +87,3 @@ export default function ContentScreen() {
     </ScrollView>
   );
 }
-
-const styles = StyleSheet.create({
-  screen: { flex: 1 },
-  container: { alignItems: 'center', paddingHorizontal: Spacing.three },
-  inner: { width: '100%', maxWidth: MaxContentWidth, gap: Spacing.three },
-  heading: { fontSize: 24, lineHeight: 32 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.three },
-  list: { gap: Spacing.three },
-});
