@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { createApp } from '../src/app.js'
-import { legacyHarvesterPlugin } from '../src/plugins/legacy-harvester/index.js'
-import type { LocationsFilter } from '../src/plugins/legacy-harvester/locations-repo.js'
+import { createApp } from '../../../../backend/src/app.js'
+import { legacyHarvesterPlugin } from '../../../../backend/src/plugins/legacy-harvester/index.js'
+import type { LocationsFilter } from '../../../../backend/src/plugins/legacy-harvester/locations-repo.js'
 
 /** App cœur + plugin legacy monté avec des dépendances factices (pas de DB/Redis). */
 function appWithLegacyPlugin() {

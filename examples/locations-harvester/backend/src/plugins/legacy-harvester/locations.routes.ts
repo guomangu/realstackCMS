@@ -1,7 +1,7 @@
 import { Hono } from 'hono'
 import { z } from 'zod'
 import { findLocationWithFreshness, queryLocations, type LocationsFilter } from './locations-repo.js'
-import { ApiError } from '../../lib/errors.js'
+import { ApiError } from '../../../../../../backend/src/lib/errors.js'
 
 const QuerySchema = z
   .object({

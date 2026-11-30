@@ -11,18 +11,14 @@ export function parseEnabledPlugins(raw: string | undefined): string[] {
 }
 
 /**
- * Charge les plugins activés via import dynamique :
- * aucun module legacy n'est chargé tant que ENABLED_PLUGINS ne le demande pas.
+ * Charge les plugins activés via ENABLED_PLUGINS.
+ * Le plugin historique `legacy-harvester` vit désormais dans `examples/locations-harvester/` :
+ * il n'est plus embarqué dans le noyau (voir exemples pour le remonter en option).
  */
-export async function loadEnabledPlugins(raw: string | undefined, ctx: PluginContext): Promise<CmsPlugin[]> {
+export async function loadEnabledPlugins(raw: string | undefined, _ctx: PluginContext): Promise<CmsPlugin[]> {
   const plugins: CmsPlugin[] = []
   for (const name of parseEnabledPlugins(raw)) {
-    if (name === 'legacy-harvester') {
-      const mod = await import('../../plugins/legacy-harvester/index.js')
-      plugins.push(mod.legacyHarvesterPlugin(ctx))
-    } else {
-      throw new Error(`Plugin inconnu dans ENABLED_PLUGINS : "${name}"`)
-    }
+    throw new Error(`Plugin inconnu dans ENABLED_PLUGINS : "${name}" (exemple déplacé : examples/locations-harvester/)`)
   }
   return plugins
 }

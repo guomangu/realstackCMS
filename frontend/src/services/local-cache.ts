@@ -1,3 +1,5 @@
+import { Platform } from 'react-native';
+
 import { storageGet, storageRemove, storageSet } from './storage-adapter';
 
 /** Couche 2 : cache local persistant (cl\u00e9s cms:cache:*, jamais de secrets). */
@@ -31,6 +33,13 @@ export async function cacheSet<T>(key: string, value: T, ttlSec = 300): Promise<
 export async function cacheInvalidate(match: string): Promise<void> {
   for (const key of [...memoryLayer.keys()]) {
     if (key.includes(match)) memoryLayer.delete(key);
+  }
+  if (Platform.OS === 'web' && typeof localStorage !== 'undefined') {
+    for (const storageKey of Object.keys(localStorage)) {
+      if (storageKey.startsWith(PREFIX) && storageKey.slice(PREFIX.length).includes(match)) {
+        localStorage.removeItem(storageKey)
+      }
+    }
   }
 }
 

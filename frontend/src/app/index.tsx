@@ -1,18 +1,28 @@
+import { Link } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AsyncSection } from '@/components/async-section';
 import { GlassSurface } from '@/components/glass-surface';
-import { LocationCard } from '@/components/location-card';
 import { ThemedText } from '@/components/themed-text';
 import { BottomTabInset, MaxContentWidth, Radius, Spacing } from '@/constants/theme';
-import { useStackOverview } from '@/hooks/use-locations';
 import { useTheme } from '@/hooks/use-theme';
+import { fetchHealth, type HealthResponse } from '@/lib/api';
 
 export default function HomeScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const { health, items, loading, error, reload } = useStackOverview(20);
+  const [health, setHealth] = useState<HealthResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchHealth(controller.signal)
+      .then(setHealth)
+      .catch(() => setHealth(null))
+      .finally(() => setLoading(false));
+    return () => controller.abort();
+  }, []);
 
   return (
     <ScrollView
@@ -26,13 +36,7 @@ export default function HomeScreen() {
       ]}>
       <View style={styles.inner}>
         <View style={styles.headerRow}>
-          <ThemedText type="subtitle" style={styles.heading}>The Universal Stack</ThemedText>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => reload()}
-            style={({ pressed }) => [styles.tagButton, { backgroundColor: theme.accent }, pressed && styles.pressed]}>
-            <ThemedText style={styles.tagText}>Actualiser</ThemedText>
-          </Pressable>
+          <ThemedText type="subtitle" style={styles.heading}>RealStackCMS</ThemedText>
         </View>
         <GlassSurface>
           <ThemedText type="smallBold" style={styles.cardTitle}>État du système</ThemedText>
@@ -42,16 +46,17 @@ export default function HomeScreen() {
               : loading ? 'Vérification des services…' : 'Statut indisponible'}
           </ThemedText>
         </GlassSurface>
-        <AsyncSection
-          loading={loading}
-          error={error}
-          isEmpty={items.length === 0}
-          loadingLabel="Chargement des données locales…"
-          emptyTitle="Aucune entité synchronisée"
-          emptyDescription="La base PostgreSQL/PostGIS est prête. Déclenchez une collecte dans Explorer."
-          onRetry={() => reload()}>
-          {items.map((item) => <LocationCard key={item.id} item={item} />)}
-        </AsyncSection>
+        <GlassSurface>
+          <ThemedText type="smallBold" style={styles.cardTitle}>Studio</ThemedText>
+          <ThemedText style={styles.bodyText}>
+            Gérez sites multi-domaines, contenus, médias, équipe et IA depuis le Studio.
+          </ThemedText>
+          <Link href="/studio" asChild>
+            <Pressable accessibilityRole="button" style={[styles.tagButton, { backgroundColor: theme.accent }]}>
+              <ThemedText style={styles.tagText}>Ouvrir le Studio</ThemedText>
+            </Pressable>
+          </Link>
+        </GlassSurface>
       </View>
     </ScrollView>
   );
@@ -64,8 +69,7 @@ const styles = StyleSheet.create({
   headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: Spacing.two },
   heading: { fontSize: 26, lineHeight: 34, flexShrink: 1 },
   cardTitle: { fontSize: 18, lineHeight: 24 },
-  bodyText: { fontSize: 17, lineHeight: 25 },
-  tagButton: { minHeight: 48, paddingHorizontal: Spacing.three, borderRadius: Radius.pill, justifyContent: 'center', alignItems: 'center' },
+  bodyText: { fontSize: 17, lineHeight: 25, marginBottom: Spacing.two },
+  tagButton: { minHeight: 48, paddingHorizontal: Spacing.three, borderRadius: Radius.pill, justifyContent: 'center', alignItems: 'center', alignSelf: 'flex-start' },
   tagText: { color: '#f3f9ff', fontSize: 16, fontWeight: '600' },
-  pressed: { opacity: 0.78 },
 });

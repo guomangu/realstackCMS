@@ -1,7 +1,7 @@
 import { Hono } from 'hono'
 import { z } from 'zod'
-import { ApiError } from '../../lib/errors.js'
-import { enqueueHarvestJob } from '../../lib/queue.js'
+import { ApiError } from '../../../../../../backend/src/lib/errors.js'
+import { enqueueHarvestJob } from '../../../../../../backend/src/lib/queue.js'
 
 const AdapterParamSchema = z
   .string()

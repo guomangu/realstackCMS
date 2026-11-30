@@ -1,6 +1,6 @@
 import type { Hono } from 'hono'
-import type { CmsPlugin, PluginContext } from '../../cms/plugins/plugin.types.js'
-import { enqueueHarvestJob } from '../../lib/queue.js'
+import type { CmsPlugin, PluginContext } from '../../../../../../backend/src/cms/plugins/plugin.types.js'
+import { enqueueHarvestJob } from '../../../../../../backend/src/lib/queue.js'
 import { createHarvestRouter, type HarvestDeps } from './harvest.routes.js'
 import { createLocationsRouter, type LocationsDeps } from './locations.routes.js'
 import { findLocationWithFreshness, queryLocations } from './locations-repo.js'

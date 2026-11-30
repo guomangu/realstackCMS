@@ -1,6 +1,6 @@
 import { and, desc, eq, ilike, or, sql, type SQL } from 'drizzle-orm'
-import { getDb } from '../../db/client.js'
-import { externalApiCache, locations } from '../../db/schema.js'
+import { getDb } from '../../../../../../backend/src/db/client.js'
+import { externalApiCache, locations } from '../../../../../../backend/src/db/schema.js'
 
 export interface LocationsFilter {
   q?: string

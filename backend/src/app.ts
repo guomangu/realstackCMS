@@ -71,7 +71,7 @@ export function createApp(deps: AppDeps = {}): Hono {
     })
   )
   app.get('/', (c) =>
-    c.json({ name: 'universal-stack-api', status: 'running', health: '/health', ...(deps.plugins?.some((p) => p.name === 'legacy-harvester') ? { locations: '/api/locations' } : {}) })
+    c.json({ name: 'universal-stack-api', status: 'running', health: '/health', studio: '/studio', ...(deps.plugins && deps.plugins.length > 0 ? { plugins: deps.plugins.map((p) => p.name) } : {}) })
   )
   app.route('/', createHealthRouter(deps.health ?? { checkDb: checkDatabaseHealth, checkRedis: checkRedisHealth }))
   const authorizer = deps.authorizer ?? deps.cms?.authorizer
