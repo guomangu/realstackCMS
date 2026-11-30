@@ -12,7 +12,7 @@ describe('blocks-model (D08)', () => {
     const next = addBlock(base, 'hero', { titre: '' });
     expect(next).toHaveLength(4);
     expect(next[3]).toEqual({ _type: 'hero', titre: '' });
-    expect(base).toHaveLength(3, 'immuable');
+    expect(base).toHaveLength(3);
   });
 
   it('moveBlock réordonne (haut/bas bornés)', () => {

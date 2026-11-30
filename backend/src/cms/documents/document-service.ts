@@ -37,14 +37,12 @@ export interface DocumentServiceApi extends DocumentMutations {
   findOne: (idOrSlug: string, opts?: Pick<DocumentQuery, 'fields' | 'populate' | 'locale' | 'status'>) => Promise<DocumentEnvelope | null>
 }
 
-/** Fa\u00e7ade Strapi-like : `cms.documents(siteId, uid).findMany({...})`. */
-export function createDocumentService(deps: DocumentServiceDeps) {
+/** Fa\u00e7ade Strapi-like : `cms.documents(siteId, uid).findMany({...})`. */ export function createDocumentService(deps: DocumentServiceDeps) {
   const tagCache = deps.tagCache
 
   async function common(siteId: string, entityUid: string) {
     const entity = await deps.registry.entity(siteId, entityUid)
-    const schema = await deps.registry.getSchema(siteId)
-    const byUid = new Map(schema.entityTypes.map((e) => [e.uid, e]))
+    const byUid = new Map((await deps.registry.getSchema(siteId)).entityTypes.map((e) => [e.uid, e]))
     return { entity, byUid }
   }
 
