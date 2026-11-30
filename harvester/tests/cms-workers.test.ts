@@ -4,7 +4,7 @@ import { imageSize } from '../src/core/image-size.js'
 import { linkChildren, upsertDocument, type CmsSinkStore } from '../src/core/cms-sink.js'
 import { processMediaJob, type MediaProcessorDeps } from '../src/workers/media-processor.worker.js'
 import { runScheduledPublish, type ScheduledPublishDeps } from '../src/workers/scheduled-publish.worker.js'
-import { runWebhookDelivery, retryDelayMs, type WebhookDeliverDeps, type WebhookDeliverPayload } from '../src/workers/webhook-deliver.worker.js'
+import { runWebhookDelivery, retryDelayMs, type WebhookDeliverDeps, type WebhookDeliverPayload } from '../src/core/webhook-delivery.js'
 
 function pngBuffer(width: number, height: number): Buffer {
   const buf = Buffer.alloc(33)
