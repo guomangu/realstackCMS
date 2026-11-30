@@ -1,6 +1,6 @@
 # 11 — AI Control Plane : RBAC, Blueprints, Snapshots & MCP
 
-> **Chapitre 11** | **Statut :** `[IMPL]` | **Maj :** 2026-11-30
+> **Chapitre 11** | **Statut :** `[IMPL]` | **Maj :** 2026-12-01
 > **Voir aussi :** [09_cms_modele_api.md](./09_cms_modele_api.md) (API) · [10_cms_cartes_studio.md](./10_cms_cartes_studio.md) (atelier IA) · [02_regles_ia_pieges.md](./02_regles_ia_pieges.md) (sécurité)
 
 ## 1. Authentification & RBAC `[IMPL]`

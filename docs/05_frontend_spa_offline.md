@@ -1,6 +1,6 @@
 # 05 — Frontend Universel (Expo Router), SPA, Offline & SEO
 
-> **Chapitre 5** | **Statut :** Socle `[IMPL]` + SPA/Offline/SEO `[SPEC]` | **Maj :** 2026-11-30
+> **Chapitre 5** | **Statut :** Socle `[IMPL]` + SPA/Offline/SEO `[SPEC]` | **Maj :** 2026-12-01
 > **Voir aussi :** [06_charte_ux_ui.md](./06_charte_ux_ui.md) (tokens, verre empilé, cartes ≤ 3 niveaux) · [03_backend_db_modele.md](./03_backend_db_modele.md) (API)
 
 ## 1. Compatibilité universelle & Configuration API `[IMPL]`

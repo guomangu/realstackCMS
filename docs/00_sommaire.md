@@ -1,6 +1,6 @@
 # 00 — Sommaire & Routage IA (The Universal Stack / `realstack`)
 
-> **Chapitre 0** | **Point d'entrée unique** | **Maj :** 2026-11-30
+> **Chapitre 0** | **Point d'entrée unique** | **Maj :** 2026-12-01
 > **Thèse :** Plateforme full-TypeScript, AI-Native, file-based, spatiale par défaut (Web SPA + Android + iOS). Assemble/normalise des données externes sans jamais inventer de donnée centrale.
 
 ## 1. Routage de lecture (charger UNIQUEMENT les chapitres utiles)
@@ -20,6 +20,7 @@
 | 10 | [10_cms_cartes_studio.md](./10_cms_cartes_studio.md) | Cartes récursives L1–L3 → RelationChip, vues, pages, Studio 5 ateliers | Cartes/vues/pages, routes `/s/:site` et `/studio` |
 | 11 | [11_cms_ai_control_plane.md](./11_cms_ai_control_plane.md) | Tokens `rsk_ai_*`, RBAC, blueprints idempotents, snapshots/rollback, MCP | IA, sécurité API admin, MCP |
 | 12 | [12_plateforme_avancee.md](./12_plateforme_avancee.md) | Chantiers 2–9 : domaines/TLS, webhooks signés, SDK+SSE preview, Expo, auth users/RBAC fin, DAM, i18n, collaboration, CI intégration PG | Production, multi-domaines, équipes, mobile, i18n |
+| 13 | [13_plan_audit_phases.md](./13_plan_audit_phases.md) | Plan directeur d’audit : matrice S=(I×A)/E, phases 0–4, jalons, pyramide de tests | Gouvernance, priorisation, avancement |
 
 **Veille externe (non-vérité) :** [`stack-tech-docs/`](./stack-tech-docs/README.md) (`drizzle`, `expo`, `hono`, `podman`, `react-native`). ⚠️ `stack-tech-docs/harvester-docs/` concerne SUSE Harvester HCI, **pas** notre worker `harvester/`.
 

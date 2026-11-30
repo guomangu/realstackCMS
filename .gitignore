@@ -8,6 +8,8 @@ data/
 *.dump
 
 # Dépendances et artefacts de build
+# Lockfile racine non commité (déviation doc 07 : lockfiles par package)
+/package-lock.json
 node_modules/
 .expo/
 dist/

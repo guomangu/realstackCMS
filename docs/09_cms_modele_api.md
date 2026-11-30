@@ -1,6 +1,6 @@
 # 09 — CMS Multi-Sites : Modèle de Données & API
 
-> **Chapitre 9** | **Statut :** `[IMPL]` | **Maj :** 2026-11-30
+> **Chapitre 9** | **Statut :** `[IMPL]` | **Maj :** 2026-12-01
 > **Voir aussi :** [03_backend_db_modele.md](./03_backend_db_modele.md) (socle) · [10_cms_cartes_studio.md](./10_cms_cartes_studio.md) (cartes/studio) · [11_cms_ai_control_plane.md](./11_cms_ai_control_plane.md) (IA) · [02_regles_ia_pieges.md](./02_regles_ia_pieges.md)
 
 ## 1. Schéma Drizzle modulaire (source unique)

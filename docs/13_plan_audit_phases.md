@@ -1,0 +1,39 @@
+# 13 — Plan Directeur d'Audit & Phases de Développement
+
+> **Chapitre 13** | **Statut :** Plan directeur vivant (audit interne + protocole « Copier et Faire Mieux ») | **Maj :** 2026-12-01
+> **Voir aussi :** [00_sommaire.md](./00_sommaire.md) (routage) · [07_avancement_tests.md](./07_avancement_tests.md) (état & tests) · [12_plateforme_avancee.md](./12_plateforme_avancee.md) (chantiers 2–9 livrés)
+
+## 1. Méthode
+
+Audit complet du dépôt (18 défauts `D01`–`D18`, 7 domaines), score de priorité `S = (I × A) / E` (rejet si alignement ADN `A < 5`), garde-fous *No Bloat* (pas de GraphQL, pas de WYSIWYG libre, pas de multi-SGBD). Chaque lot = une branche + une PR atomique (code + migration + tests + docs).
+
+## 2. Matrice & avancement
+
+| Rang | Défauts | Phase / lots | Score | Statut |
+| :---: | :--- | :--- | :---: | :--- |
+| 1 | D01–D03 | **Phase 0** — monorepo racine, purge legacy → `examples/`, LICENSE/CONTRIBUTING/SECURITY, tests frontend Vitest + CI | 26.7 | ✅ livrée |
+| 2 | D04, D05 | **Phase 1** — parité Studio : 7 clients API typés + auth/SSE + 6 ateliers (team, médias, vues, domaines, webhooks, mobile) + surcouches collaboration/i18n | 16.7 | ✅ livrée |
+| 3 | D06, D07 | **Phase 2** — SSR/ISR multi-site, métadonnées SEO, moteur de redirections 301/302/307/410 | 15.0 | 🚧 D07 ✅ livré, D06 SSR/ISR ⏳ |
+| 7 | D16–D18 | **Phase 2 (durcissement)** — rate-limit Redis, observabilité `/health/live|ready` + `/metrics` + DLQ, `compose.prod.yaml`, E2E Playwright | 12.0 | 🚧 rate-limit/metrics/health + compose.prod ✅, DLQ + E2E ⏳ |
+| 6 | D08, D09 | **Phase 3** — blocs polymorphes `blocks`/`component`, Rich-Text AST JSON multi-plateforme | 13.5 | ⏳ |
+| 8 | D11 | **Phase 3** — Content Releases atomiques multi-documents + preview de perspective | 12.0 | ⏳ |
+| 4 | D14, D03 | **Phase 4** — RAG natif `pgvector` + recherche hybride MCP, CLI `realstack` | 15.0 | ⏳ |
+| 5 | D10, D13 | **Phase 4** — Visual Editing (click-to-edit) + console Expo OTA avancée | 14.3 | ⏳ |
+| 9 | D15, D12 | **Phase 4** — plugins full-stack (slots Studio + MCP + workers) & plugin Formulaires officiel | 10.3 | ⏳ |
+
+## 3. Jalons de validation par phase
+
+- **Phase 0 :** monorepo propre, 0 résidu legacy dans le noyau, tests backend + harvester + frontend verts en CI.
+- **Phase 1 :** 100 % des routes admin pilotables depuis le Studio sans outil externe.
+- **Phase 2 :** `curl` sur une page publique renvoie un HTML complet (title, meta, OG, JSON-LD) ; changement de slug → `301` immédiat + sitemap invalidé ; rate-limit cohérent sur 2 instances ; CI E2E bloquante.
+- **Phase 3 :** landing modulaire (blocs + rich-text + médias) publiée atomiquement avec 3 articles dans une Release, prévisualisable, sur Web + Mobile.
+- **Phase 4 :** démo en 5 min — SSR Web + Expo SDUI/OTA + Visual Editing + AI Control Plane (blueprints, MCP, RAG).
+
+## 4. Pyramide de tests cible
+
+| Couche | Outil | CI |
+| :--- | :--- | :--- |
+| `backend/` | node:test (mémoire) + intégration PostgreSQL (`compose.test.yaml`, job `backend-integration`) | chaque PR |
+| `harvester/` | node:test | chaque PR |
+| `frontend/` | Vitest + Testing Library (jsdom, `react-native` → `react-native-web`) | chaque PR (`frontend-test`) |
+| E2E | Playwright (5 parcours critiques) sur `compose.test.yaml` | chaque PR / main |

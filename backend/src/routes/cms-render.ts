@@ -12,10 +12,13 @@ import { buildSitemap } from '../cms/pages/sitemap-builder.js'
 import type { createDocumentService } from '../cms/documents/document-service.js'
 import { ApiError } from '../lib/errors.js'
 import { toSdui } from '../cms/expo/sdui-serializer.js'
-import { resolveRequestLocale, splitLocalePrefix } from '../cms/i18n/locale-service.js'
+import { localePrefixPath, resolveRequestLocale, splitLocalePrefix } from '../cms/i18n/locale-service.js'
+import { resolveChain } from '../cms/seo/redirect-service.js'
+import type { RedirectStore } from '../cms/seo/redirect-store.js'
 
 export interface RenderRouterDeps extends RenderDeps {
   service: ReturnType<typeof createDocumentService>
+  redirects?: RedirectStore
   authorizer?: Authorizer
 }
 
@@ -42,7 +45,15 @@ export function createRenderRouter(deps: RenderRouterDeps): Hono {
     const rawPath = c.req.query('path') ?? '/'
     const { locale: prefixLocale, restPath } = splitLocalePrefix(site, rawPath)
     const locale = resolveRequestLocale(site, c.req.query('locale') ?? prefixLocale)
-    const result = await resolvePath(deps, c.req.param('siteSlug'), prefixLocale ? restPath : rawPath, locale)
+    const effectivePath = prefixLocale ? restPath : rawPath
+    if (deps.redirects) {
+      const resolved = await resolveChain(deps.redirects, site.id, effectivePath)
+      if (resolved) {
+        if (resolved.statusCode === 410) return c.body('Gone', 410)
+        return c.json({ redirect: { targetPath: resolved.target, httpCode: resolved.statusCode }, etag: '' }, resolved.statusCode as never, { Location: resolved.target })
+      }
+    }
+    const result = await resolvePath(deps, c.req.param('siteSlug'), effectivePath, locale)
     if (c.req.query('target') === 'expo') {
       if ('redirect' in result) return c.json(result, result.redirect.httpCode as never, { Location: result.redirect.targetPath })
       const platforms = (c.req.query('platforms') ?? 'ios,android').split(',').map((p) => p.trim()).filter(Boolean)
@@ -71,7 +82,9 @@ export function createRenderRouter(deps: RenderRouterDeps): Hono {
     const site = await deps.sites.findBySlug(c.req.param('siteSlug'))
     if (!site) throw new ApiError(404, 'SITE_NOT_FOUND', 'Site introuvable.')
     const pages = await deps.pages.listBySite(site.id)
-    const xml = buildSitemap(site, pages)
+    const base = site.domain ? `https://${site.domain}` : ''
+    const locales = site.locales.length > 0 ? site.locales : [site.defaultLocale]
+    const xml = buildSitemap(site, pages, [], (path) => locales.map((l) => ({ locale: l, href: `${base}${localePrefixPath(l, path)}` })))
     return c.body(xml, 200, { 'content-type': 'application/xml; charset=utf-8' })
   })
 

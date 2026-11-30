@@ -1,6 +1,6 @@
 # 08 — Protocoles d'Ingénierie & Modèles Documentaires
 
-> **Chapitre 8** | **Statut :** Référence & Modèles | **Maj :** 2026-11-27
+> **Chapitre 8** | **Statut :** Référence & Modèles | **Maj :** 2026-12-01
 
 ## 1. Protocole Stratégique « Copier et Faire Mieux »
 

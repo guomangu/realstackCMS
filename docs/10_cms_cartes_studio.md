@@ -1,6 +1,6 @@
 # 10 — Cartes Récursives, Vues, Pages & Studio Visuel
 
-> **Chapitre 10** | **Statut :** `[IMPL]` | **Maj :** 2026-11-30
+> **Chapitre 10** | **Statut :** `[IMPL]` | **Maj :** 2026-12-01
 > **Voir aussi :** [09_cms_modele_api.md](./09_cms_modele_api.md) (API) · [06_charte_ux_ui.md](./06_charte_ux_ui.md) (verre empilé ≤ 3 niveaux) · [11_cms_ai_control_plane.md](./11_cms_ai_control_plane.md) (blueprints de présentation)
 
 ## 1. Contrat d'une CardTemplate `[IMPL]`

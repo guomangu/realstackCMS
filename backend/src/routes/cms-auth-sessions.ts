@@ -15,7 +15,7 @@ const RegisterSchema = z.object({
 const LoginSchema = z.object({ email: z.string().trim().email().max(255), password: z.string().min(1).max(256) })
 
 export interface SessionsHelpers {
-  limited: (c: { req: { header: (n: string) => string | undefined } }) => void
+  limited: (c: { req: { header: (n: string) => string | undefined } }) => Promise<void>
   setSessionCookies: (c: { header: (name: string, value: string, opts?: { append?: boolean }) => void }, tokens: IssuedSession, secure: boolean) => void
   secure: boolean
   userAuth: ReturnType<typeof createUserAuthorizer>
@@ -26,7 +26,7 @@ export function createAuthSessionsRouter(deps: AuthDeps, h: SessionsHelpers): Ho
   const router = new Hono()
 
   router.post('/api/v1/auth/register', async (c) => {
-    h.limited(c)
+    await h.limited(c)
     const input = RegisterSchema.parse(await c.req.json().catch(() => ({})))
     const count = await deps.users.countUsers()
     let roleSlug = 'viewer'
@@ -55,7 +55,7 @@ export function createAuthSessionsRouter(deps: AuthDeps, h: SessionsHelpers): Ho
   })
 
   router.post('/api/v1/auth/login', async (c) => {
-    h.limited(c)
+    await h.limited(c)
     const input = LoginSchema.parse(await c.req.json().catch(() => ({})))
     const record = await deps.users.findUserByEmail(input.email)
     const dummyHash = await deps.hasher.hash('dummy-password-for-timing')

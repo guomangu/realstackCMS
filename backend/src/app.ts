@@ -22,6 +22,7 @@ import { createExpoRouter, type ExpoDeps } from './routes/cms-expo.js'
 import { createAuthRouter, type AuthDeps } from './routes/cms-auth.js'
 import { createCollaborationRouter, type CollaborationDeps } from './routes/cms-collaboration.js'
 import { createI18nRouter, type I18nDeps } from './routes/cms-i18n.js'
+import { createSeoRouter, type SeoDeps } from './routes/cms-seo.js'
 import type { CmsContext } from './cms/cms-context.js'
 import type { Authorizer } from './cms/auth/authorizer.js'
 import { registerPluginRoutes } from './cms/plugins/plugin-registry.js'
@@ -43,6 +44,7 @@ export interface AppDeps {
   auth?: AuthDeps
   collaboration?: CollaborationDeps
   i18n?: I18nDeps
+  seo?: SeoDeps
   adminSites?: AdminSitesDeps
   adminSchema?: AdminSchemaDeps
   documents?: CmsDocumentsDeps
@@ -64,17 +66,13 @@ export function createApp(deps: AppDeps = {}): Hono {
     cors({
       origin: (origin, c) => {
         if (!origin) return null
-        if (allowedOrigins.includes('*') || allowedOrigins.includes(origin)) return origin
-        const siteOrigin = siteOriginOf(c)
-        return siteOrigin && origin === siteOrigin ? origin : null
+        return allowedOrigins.includes('*') || allowedOrigins.includes(origin) || origin === siteOriginOf(c) ? origin : null
       },
       allowMethods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
       allowHeaders: ['Content-Type', 'Authorization', 'X-Site-Slug', 'Idempotency-Key'],
     })
   )
-  app.get('/', (c) =>
-    c.json({ name: 'universal-stack-api', status: 'running', health: '/health', studio: '/studio', ...(deps.plugins && deps.plugins.length > 0 ? { plugins: deps.plugins.map((p) => p.name) } : {}) })
-  )
+  app.get('/', (c) => c.json({ name: 'universal-stack-api', status: 'running', health: '/health', studio: '/studio', ...(deps.plugins?.length ? { plugins: deps.plugins.map((p) => p.name) } : {}) }))
   app.route('/', createHealthRouter(deps.health ?? { checkDb: checkDatabaseHealth, checkRedis: checkRedisHealth }))
   const authorizer = deps.authorizer ?? deps.cms?.authorizer
   if (deps.adminSites) app.route('/', createAdminSitesRouter({ authorizer, ...deps.adminSites }))
@@ -92,6 +90,7 @@ export function createApp(deps: AppDeps = {}): Hono {
   if (deps.auth) app.route('/', createAuthRouter(deps.auth))
   if (deps.collaboration) app.route('/', createCollaborationRouter({ authorizer, ...deps.collaboration }))
   if (deps.i18n) app.route('/', createI18nRouter({ authorizer, ...deps.i18n }))
+  if (deps.seo) app.route('/', createSeoRouter({ authorizer, ...deps.seo }))
   if (deps.internalTls) app.route('/', createInternalTlsRouter(deps.internalTls))
   if (deps.plugins && deps.plugins.length > 0) registerPluginRoutes(app, deps.plugins, { cms: deps.cms })
   registerErrorHandlers(app)

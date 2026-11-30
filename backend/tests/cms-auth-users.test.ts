@@ -185,14 +185,15 @@ describe('OIDC (state signé + URL d\u2019autorisation)', () => {
 })
 
 describe('rate limiter auth', () => {
-  it('bloque au-delà du max sur la fenêtre', () => {
+  it('bloque au-delà du max sur la fenêtre', async () => {
     const rl = createMemoryRateLimiter({ windowMs: 1000, max: 2 })
-    assert.equal(rl.check('ip').allowed, true)
-    assert.equal(rl.check('ip').allowed, true)
-    const third = rl.check('ip')
+    assert.equal((await rl.check('ip')).allowed, true)
+    assert.equal((await rl.check('ip')).allowed, true)
+    const third = await rl.check('ip')
     assert.equal(third.allowed, false)
     assert.equal(third.remaining, 0)
-    assert.equal(rl.check('autre').allowed, true)
+    assert.equal(third.retryAfterSec >= 1, true)
+    assert.equal((await rl.check('autre')).allowed, true)
   })
 })
 

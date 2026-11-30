@@ -9,7 +9,9 @@ import { dispatchEvent } from './cms/webhooks/webhook-service.js'
 import { enqueueCmsJob } from './lib/queue.js'
 import { createStorageDriver } from './cms/media/storage-driver.js'
 import { createDrizzleLockStore } from './cms/collaboration/lock-store.drizzle.js'
+import { createDrizzleRedirectStore } from './cms/seo/redirect-store.drizzle.js'
 export const SCHEDULED_QUEUE = 'cms-scheduled-publish'
+const redirects = createDrizzleRedirectStore()
 
 /**
  * Construit les AppDeps complets depuis le contexte CMS :
@@ -18,23 +20,18 @@ export const SCHEDULED_QUEUE = 'cms-scheduled-publish'
 export async function buildAppDeps(cms: CmsContext): Promise<{ appDeps: AppDeps; cmsFull: CmsContext }> {
   const plugins = await loadEnabledPlugins(process.env.ENABLED_PLUGINS, { cms })
   subscribePluginEvents(cms.events, plugins)
-  cms.events.on('*', (event) => {
-    void dispatchEvent({ webhooks: cms.webhooks, enqueue: enqueueCmsJob }, event).catch((error) =>
-      console.error('[webhooks] dispatch:', error)
-    )
-  })
+  cms.events.on('*', (event) =>
+    void dispatchEvent({ webhooks: cms.webhooks, enqueue: enqueueCmsJob }, event).catch((error) => console.error('[webhooks] dispatch:', error))
+  )
   const documents = createDocumentService({
     store: cms.docStore,
     registry: cms.registry,
     tagCache: cms.tagCache,
     aliases: cms.aliases,
+    redirects,
     events: cms.events,
-    enqueueScheduledPublish: async (docId, at) => {
-      await enqueueCmsJob(SCHEDULED_QUEUE, 'publish', { docId, action: 'publish' }, { jobId: `sched-${docId}-publish`, delay: Math.max(at.getTime() - Date.now(), 0) })
-    },
-    enqueueScheduledTransition: async (docId, at, action) => {
-      await enqueueCmsJob(SCHEDULED_QUEUE, action, { docId, action }, { jobId: `sched-${docId}-${action}`, delay: Math.max(at.getTime() - Date.now(), 0) })
-    },
+    enqueueScheduledPublish: async (docId, at) => void enqueueCmsJob(SCHEDULED_QUEUE, 'publish', { docId, action: 'publish' }, { jobId: `sched-${docId}-publish`, delay: Math.max(at.getTime() - Date.now(), 0) }),
+    enqueueScheduledTransition: async (docId, at, action) => void enqueueCmsJob(SCHEDULED_QUEUE, action, { docId, action }, { jobId: `sched-${docId}-${action}`, delay: Math.max(at.getTime() - Date.now(), 0) }),
     siteResolver: (siteId) => cms.sites.findById(siteId),
   })
   const cmsFull: CmsContext = { ...cms, documents }
@@ -52,9 +49,7 @@ export async function buildAppDeps(cms: CmsContext): Promise<{ appDeps: AppDeps;
       sites: cms.sites,
       media: cms.media,
       storage: createStorageDriver(),
-      enqueueProcess: async (mediaId) => {
-        await enqueueCmsJob('cms-media-process', 'process', { mediaId }, { jobId: `media-${mediaId}` })
-      },
+      enqueueProcess: async (mediaId) => void enqueueCmsJob('cms-media-process', 'process', { mediaId }, { jobId: `media-${mediaId}` }),
     },
     domainResolver: { domains: cms.domains },
     internalTls: { domains: cms.domains, secret: process.env.CMS_INTERNAL_SECRET || undefined },
@@ -66,6 +61,7 @@ export async function buildAppDeps(cms: CmsContext): Promise<{ appDeps: AppDeps;
     auth: buildAuthDeps(cms),
     collaboration: { sites: cms.sites, service: documents, docStore: cms.docStore, locks: createDrizzleLockStore(), events: cms.events, audit: cms.audit },
     i18n: { sites: cms.sites, service: documents, docStore: cms.docStore, registry: cms.registry, events: cms.events },
+    seo: { sites: cms.sites, redirects },
     realtime: { sites: cms.sites, events: cms.events, previewToken: process.env.CMS_PREVIEW_TOKEN || undefined },
     expo: { sites: cms.sites, expo: cms.expo, domains: cms.domains, events: cms.events, audit: cms.audit, baseUrl: process.env.API_BASE_URL || undefined, previewSecret: process.env.CMS_PREVIEW_TOKEN || undefined },
     presentation: { sites: cms.sites, cards: cms.cards, views: cms.views, pages: cms.pages, registry: cms.registry },
@@ -73,6 +69,7 @@ export async function buildAppDeps(cms: CmsContext): Promise<{ appDeps: AppDeps;
       sites: cms.sites,
       pages: cms.pages,
       aliases: cms.aliases,
+      redirects,
       views: cms.views,
       cards: cms.cards,
       registry: cms.registry,

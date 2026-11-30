@@ -22,8 +22,17 @@ export async function updateDocument(
     throw new ApiError(400, 'VALIDATION_ERROR', 'Donn\u00e9es invalides.', { errors: validation.errors })
   }
   const slug = input.slug !== undefined ? input.slug : row.slug ?? autoSlug(entity, data)
-  if (row.status === 'published' && slug && row.slug && slug !== row.slug && aliases) {
-    await aliases.create({ siteId, sourcePath: `/${entityUid}/${row.slug}`, targetPath: `/${entityUid}/${slug}`, httpCode: 301, entityDocId: row.id })
+  if (row.status === 'published' && slug && row.slug && slug !== row.slug) {
+    if (aliases) {
+      await aliases.create({ siteId, sourcePath: `/${entityUid}/${row.slug}`, targetPath: `/${entityUid}/${slug}`, httpCode: 301, entityDocId: row.id })
+    }
+    const redirects = deps.redirects
+    if (redirects) {
+      const source = `/${entityUid}/${row.slug}`
+      if (!(await redirects.findBySource(siteId, source))) {
+        await redirects.create(siteId, { sourcePath: source, targetPath: `/${entityUid}/${slug}`, statusCode: 301 })
+      }
+    }
   }
   const geo = extractGeo(entity, data)
   const updated = await store.updateDocument(row.id, {

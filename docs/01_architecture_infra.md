@@ -1,6 +1,6 @@
 # 01 — Architecture, Stack Technique & Infrastructure
 
-> **Chapitre 1** | **Statut :** `[IMPL]` Référence | **Maj :** 2026-11-27
+> **Chapitre 1** | **Statut :** `[IMPL]` Référence | **Maj :** 2026-12-01
 > **Dépend de :** [00_sommaire.md](./00_sommaire.md)
 
 ## 1. Stack technologique réelle (versions `package.json` / `compose.yaml`)

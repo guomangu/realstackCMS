@@ -102,12 +102,13 @@ podman-compose down    # ou : docker compose down
 ## **🚀 Plateforme CMS Avancée**
 
 Au-delà du moteur CMS (chapitres 09–11), la plateforme embarque en production : **multi-domaines avec TLS automatique** (Caddy on-demand), **webhooks signés HMAC** + publication programmée, **SDK TypeScript + Live Preview SSE**, **hub Expo** (SDUI, feature flags, mises à jour OTA auto-hébergées avec rollback 1 clic), **authentification utilisateurs** (Argon2id, sessions rotatives, invitations, OIDC) avec **RBAC row-level/field-level**, **DAM médias** (stockage local ou S3/R2/MinIO signé SigV4, transformations d'images à la volée par presets avec point focal et cache immutable), **i18n natif** (fallback de locales, préfixes `/fr/...`, traduction par agent IA via MCP) et **collaboration éditoriale** (verrous souples TTL 30 s avec présence SSE, diff/restauration de révisions, workflow `draft → in_review → approved → published → archived`). CI GitHub Actions avec tests d'intégration sur vrai PostgreSQL (`compose.test.yaml`). Détails : [**`docs/12_plateforme_avancee.md`**](./docs/12_plateforme_avancee.md).
+| 13 | [`docs/13_plan_audit_phases.md`](./docs/13_plan_audit_phases.md) | Plan directeur d’audit : 18 défauts, score S=(I×A)/E, phases 0–4, jalons, pyramide de tests | Gouvernance & avancement |
 
 ## **🧩 Dépôt & Gouvernance**
 
 Projet open-source sous licence **MIT** ([`LICENSE`](./LICENSE)) avec [`CONTRIBUTING.md`](./CONTRIBUTING.md) (règles de code, flux PR, commandes de test) et [`SECURITY.md`](./SECURITY.md) (signalement privé des vulnérabilités). Le noyau CMS reste 100 % agnostique du domaine métier : la démo historique « locations » vit dans [`examples/locations-harvester/`](./examples/locations-harvester/). Scripts unifiés à la racine du monorepo : `npm run typecheck`, `npm test`, `npm run build`.
 
-## **📚 Documentation (Chapitres 00 → 12)**
+## **📚 Documentation (Chapitres 00 → 13)**
 
 Documentation structurée par chapitres, économe en tokens et optimisée pour les agents IA — point d'entrée : [**`docs/00_sommaire.md`**](./docs/00_sommaire.md).
 

@@ -1,6 +1,6 @@
 # 04 — Ingestion Asynchrone, Cache API & Conteneur Harvester
 
-> **Chapitre 4** | **Statut :** Socle Harvester `[IMPL]` + Optimisations avancées `[SPEC]` | **Maj :** 2026-11-27
+> **Chapitre 4** | **Statut :** Socle Harvester `[IMPL]` + Optimisations avancées `[SPEC]` | **Maj :** 2026-12-01
 > **Voir aussi :** [03_backend_db_modele.md](./03_backend_db_modele.md) (tables & `POST /api/harvest/:adapter`)
 
 ## 1. Cycle d'appel API (Local-First & Souveraineté)

@@ -1,6 +1,6 @@
 # 02 — Règles IA Obligatoires & Registre des Pièges
 
-> **Chapitre 2** | **Statut :** Obligatoire | **Maj :** 2026-11-30
+> **Chapitre 2** | **Statut :** Obligatoire | **Maj :** 2026-12-01
 > **Usage :** Consulter avant toute création, modification ou refactoring.
 
 ## 1. Règles d'ingénierie obligatoires

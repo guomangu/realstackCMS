@@ -1,6 +1,6 @@
 # 03 — Backend Hono, Drizzle/PostGIS & Modèle de Données
 
-> **Chapitre 3** | **Statut :** Socle + CMS `[IMPL]` + Auth frictionless `[SPEC]` | **Maj :** 2026-11-30
+> **Chapitre 3** | **Statut :** Socle + CMS `[IMPL]` + Auth frictionless `[SPEC]` | **Maj :** 2026-12-01
 > **Voir aussi :** [04_api_cache_harvester.md](./04_api_cache_harvester.md) (ingestion) · [02_regles_ia_pieges.md](./02_regles_ia_pieges.md) (pièges #2–#7)
 
 ## 1. Architecture Backend Hono `[IMPL]`

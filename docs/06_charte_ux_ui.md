@@ -1,6 +1,6 @@
 # 06 — Charte UX/UI, Glassmorphisme Empilé & Accessibilité
 
-> **Chapitre 6** | **Statut :** Obligatoire (synchro `frontend/src/constants/theme.ts` + Livre Blanc UX) | **Maj :** 2026-11-29
+> **Chapitre 6** | **Statut :** Obligatoire (synchro `frontend/src/constants/theme.ts` + Livre Blanc UX) | **Maj :** 2026-12-01
 > **Usage :** Appliquer à tout écran ou composant React Native / Web. Navigation ancrée & CLS : [05_frontend_spa_offline.md](./05_frontend_spa_offline.md).
 
 ## 1. Principes Ergonomiques & « Normalité » Visuelle
