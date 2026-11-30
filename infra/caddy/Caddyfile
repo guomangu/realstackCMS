@@ -1,0 +1,18 @@
+{
+	email {$ACME_EMAIL:admin@example.com}
+	on_demand_tls {
+		# Caddy demande au backend si le domaine est vérifié en base (dns_status = 'verified')
+		ask http://backend:{$API_PORT:3000}/internal/tls-ask
+	}
+}
+
+:80 {
+	redir https://{host}{uri} 308
+}
+
+:443 {
+	tls {
+		on_demand
+	}
+	reverse_proxy backend:{$API_PORT:3000}
+}

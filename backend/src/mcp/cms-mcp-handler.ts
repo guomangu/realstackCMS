@@ -7,6 +7,7 @@ import type { DocumentStore } from '../cms/documents/document-store.types.js'
 import type { SnapshotStore } from '../cms/ai/snapshot-store.js'
 import type { AuditStore } from '../cms/auth/audit-service.js'
 import type { TagCache } from '../cms/cache/tag-cache.js'
+import type { DomainStore } from '../cms/domains/domain-store.js'
 import type { EntityStore, FieldStore } from '../cms/admin/entity-store.types.js'
 import { MCP_TOOL_NAMES, callMcpTool } from './cms-mcp-tools.js'
 
@@ -22,6 +23,7 @@ export interface McpDeps {
   snapshots: SnapshotStore
   audit: AuditStore
   tagCache?: TagCache
+  domains?: DomainStore
 }
 
 interface JsonRpcRequest {

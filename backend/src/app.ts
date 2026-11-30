@@ -14,16 +14,23 @@ import { createRenderRouter, type RenderRouterDeps } from './routes/cms-render.j
 import { createCmsAiRouter, type CmsAiDeps } from './routes/cms-ai.js'
 import { createAdminTokensRouter, type AdminTokensDeps } from './routes/cms-admin-tokens.js'
 import { createCmsMediaRouter, type CmsMediaDeps } from './routes/cms-media.js'
+import { createAdminDomainsRouter, type AdminDomainsDeps } from './routes/cms-admin-domains.js'
+import { createInternalTlsRouter, type InternalTlsDeps } from './routes/internal-tls.js'
 import type { CmsContext } from './cms/cms-context.js'
 import type { Authorizer } from './cms/auth/authorizer.js'
 import { registerPluginRoutes } from './cms/plugins/plugin-registry.js'
 import type { CmsPlugin } from './cms/plugins/plugin.types.js'
+import { createDomainResolverMiddleware, siteOriginOf } from './cms/domains/domain-resolver.js'
+import type { DomainStore } from './cms/domains/domain-store.js'
 
 export interface AppDeps {
   health?: HealthDeps
   corsOrigins?: string[]
   cms?: CmsContext
   plugins?: CmsPlugin[]
+  domainResolver?: { domains: DomainStore }
+  internalTls?: InternalTlsDeps
+  adminDomains?: AdminDomainsDeps
   adminSites?: AdminSitesDeps
   adminSchema?: AdminSchemaDeps
   documents?: CmsDocumentsDeps
@@ -35,16 +42,22 @@ export interface AppDeps {
   authorizer?: Authorizer
 }
 
-/** Construit l'application Hono : sécurité, CORS, routes cœur CMS, puis plugins (ENABLED_PLUGINS). */
+/** App Hono : sécurité, résolution de domaine (Host), CORS dynamique, routes cœur CMS, plugins. */
 export function createApp(deps: AppDeps = {}): Hono {
   const app = new Hono()
   const allowedOrigins = deps.corsOrigins ?? parseCorsOrigins(process.env.CORS_ORIGINS)
 
   app.use('*', secureHeaders())
+  if (deps.domainResolver) app.use('*', createDomainResolverMiddleware(deps.domainResolver))
   app.use(
     '*',
     cors({
-      origin: (origin) => (allowedOrigins.includes('*') || allowedOrigins.includes(origin) ? origin : null),
+      origin: (origin, c) => {
+        if (!origin) return null
+        if (allowedOrigins.includes('*') || allowedOrigins.includes(origin)) return origin
+        const siteOrigin = siteOriginOf(c)
+        return siteOrigin && origin === siteOrigin ? origin : null
+      },
       allowMethods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
       allowHeaders: ['Content-Type', 'Authorization', 'X-Site-Slug', 'Idempotency-Key'],
     })
@@ -69,6 +82,8 @@ export function createApp(deps: AppDeps = {}): Hono {
   if (deps.ai) app.route('/', createCmsAiRouter({ authorizer, ...deps.ai }))
   if (deps.tokens) app.route('/', createAdminTokensRouter({ authorizer, ...deps.tokens }))
   if (deps.media) app.route('/', createCmsMediaRouter({ authorizer, ...deps.media }))
+  if (deps.adminDomains) app.route('/', createAdminDomainsRouter({ authorizer, ...deps.adminDomains }))
+  if (deps.internalTls) app.route('/', createInternalTlsRouter(deps.internalTls))
   if (deps.plugins && deps.plugins.length > 0) registerPluginRoutes(app, deps.plugins, { cms: deps.cms })
 
   registerErrorHandlers(app)

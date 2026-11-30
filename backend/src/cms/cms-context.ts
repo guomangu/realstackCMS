@@ -26,6 +26,8 @@ import type { SnapshotStore } from './ai/snapshot-store.js'
 import { createDrizzleAuditStore } from './auth/audit-service.js'
 import type { AuditStore } from './auth/audit-service.js'
 import { createDrizzleMediaStore } from './media/media-repo.js'
+import { createDrizzleDomainStore } from './domains/domain-store.js'
+import type { DomainStore } from './domains/domain-store.js'
 import type { MediaStore } from './media/media-repo.js'
 
 /** Contexte CMS complet, avec injections possibles pour les tests. */
@@ -47,6 +49,7 @@ export interface CmsContext {
   snapshots: SnapshotStore
   audit: AuditStore
   media: MediaStore
+  domains: DomainStore
 }
 
 /** Construit le contexte CMS par d\u00e9faut (Drizzle/Postgres) avec surcharges de test possibles. */
@@ -66,6 +69,7 @@ export function createCmsContext(overrides: Partial<CmsContext> = {}): CmsContex
   const snapshots = overrides.snapshots ?? createDrizzleSnapshotStore()
   const audit = overrides.audit ?? createDrizzleAuditStore()
   const media = overrides.media ?? createDrizzleMediaStore()
+  const domains = overrides.domains ?? createDrizzleDomainStore()
   const documentDeps: DocumentServiceDeps = { store: docStore, registry, tagCache, aliases }
   return {
     sites,
@@ -85,5 +89,6 @@ export function createCmsContext(overrides: Partial<CmsContext> = {}): CmsContex
     snapshots,
     audit,
     media,
+    domains,
   }
 }

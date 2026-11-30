@@ -7,6 +7,8 @@ import { buildCapabilities } from '../cms/ai/capabilities-service.js'
 import { applyBlueprint, type ApplierDeps } from '../cms/ai/blueprint-applier.js'
 import { rollbackSnapshot, type SnapshotServiceDeps } from '../cms/ai/snapshot-service.js'
 import { BlueprintRequestSchema } from '../cms/ai/blueprint.schema.js'
+import { createDomain, setPrimaryDomain, verifyDomainNow } from '../cms/domains/domain-service.js'
+import { DomainInputSchema } from '../cms/domains/domain.types.js'
 import type { McpDeps } from './cms-mcp-handler.js'
 
 export const MCP_TOOL_NAMES = [
@@ -16,6 +18,7 @@ export const MCP_TOOL_NAMES = [
   'cms_mutate_document',
   'cms_upsert_card_template',
   'cms_rollback_snapshot',
+  'cms_manage_domains',
 ] as const
 
 const aiActor: ActorContext = { type: 'ai', id: 'mcp', scopes: ['*'] }
@@ -52,6 +55,19 @@ export async function callMcpTool(deps: McpDeps, name: string, args: Record<stri
     }
     case 'cms_rollback_snapshot':
       return rollbackSnapshot(deps as SnapshotServiceDeps, String(args.snapshotId), aiActor)
+    case 'cms_manage_domains': {
+      const site = await deps.sites.findBySlug(String(args.siteSlug))
+      if (!site) throw new ApiError(404, 'SITE_NOT_FOUND', 'Site introuvable.')
+      const domains = deps.domains
+      if (!domains) throw new ApiError(501, 'DOMAINS_DISABLED', 'Store de domaines non branché.')
+      const svc = { sites: deps.sites, domains }
+      const action = String(args.action ?? 'list')
+      if (action === 'list') return { items: await domains.listBySite(site.id) }
+      if (action === 'create') return createDomain(svc, site.slug, DomainInputSchema.parse(args.input ?? args))
+      if (action === 'verify') return verifyDomainNow(svc, String(args.domainId))
+      if (action === 'setPrimary') return setPrimaryDomain(svc, site.id, String(args.domainId))
+      throw new ApiError(400, 'BAD_ACTION', `action inconnue: ${action}`)
+    }
     default:
       throw new ApiError(400, 'UNKNOWN_TOOL', `Outil MCP inconnu : ${name}`)
   }

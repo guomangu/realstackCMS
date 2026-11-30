@@ -33,6 +33,9 @@ const app = createApp({
       await enqueueCmsJob('cms-media-process', 'process', { mediaId }, { jobId: `media-${mediaId}` })
     },
   },
+  domainResolver: { domains: cms.domains },
+  internalTls: { domains: cms.domains, secret: process.env.CMS_INTERNAL_SECRET || undefined },
+  adminDomains: { sites: cms.sites, domains: cms.domains, tagCache: cms.tagCache, cnameTarget: process.env.CMS_PUBLIC_CNAME_TARGET || undefined },
   adminSites: { sites: cms.sites },
   adminSchema: { sites: cms.sites, service: cms.schemaService },
   documents: { sites: cms.sites, service: cms.documents },
@@ -59,6 +62,7 @@ const app = createApp({
     snapshots: cms.snapshots,
     audit: cms.audit,
     tagCache: cms.tagCache,
+    domains: cms.domains,
   },
 })
 const server = serve({ fetch: app.fetch, port }, (info) => {

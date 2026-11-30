@@ -56,6 +56,7 @@ export const BlueprintSchema = z.object({
     navigation: z.array(z.unknown()).default([]),
     seoDefaults: z.record(z.string(), z.unknown()).default({}),
     status: z.enum(['draft', 'published', 'archived']).default('published'),
+    domains: z.array(z.object({ hostname: z.string().trim().min(3).max(255), role: z.enum(['primary', 'alias', 'preview', 'api']).default('alias'), redirectToPrimary: z.boolean().default(false) })).max(20).default([]),
   }),
   entityTypes: z.array(BlueprintEntitySchema).max(50).default([]),
   cardTemplates: z.array(BlueprintCardSchema).max(100).default([]),
