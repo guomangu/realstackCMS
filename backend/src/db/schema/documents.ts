@@ -40,6 +40,7 @@ export const cmsDocuments = pgTable(
     authorId: uuid('author_id'),
     publishedAt: timestamp('published_at', { withTimezone: true }),
     scheduledAt: timestamp('scheduled_at', { withTimezone: true }),
+    scheduledUnpublishAt: timestamp('scheduled_unpublish_at', { withTimezone: true }),
     version: integer('version').notNull().default(1),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),

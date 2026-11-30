@@ -9,6 +9,7 @@ import { applySchemaSteps, type StepDeps, type StepSummary } from './blueprint-s
 import { applyPresentationSteps, applySeedDocuments } from './blueprint-steps-presentation.js'
 import type { BlueprintRequest } from './blueprint.schema.js'
 import type { DomainStore } from '../domains/domain-store.js'
+import type { EventBus } from '../events/event-bus.js'
 import { applyBlueprintDomains } from '../domains/blueprint-domains.js'
 
 export interface ApplierDeps extends StepDeps, ExportDeps {
@@ -16,6 +17,7 @@ export interface ApplierDeps extends StepDeps, ExportDeps {
   audit: AuditStore
   tagCache?: TagCache
   domains?: DomainStore
+  events?: EventBus
 }
 
 export interface BlueprintResult {
@@ -79,6 +81,7 @@ export async function applyBlueprint(deps: ApplierDeps, req: BlueprintRequest, a
     resourceId: siteId,
     diffSummary: { ...plan.counts, warnings: plan.warnings },
   })
+  await deps.events?.emit({ type: 'blueprint.applied', siteId, payload: { summary, warnings: plan.warnings } })
   await deps.tagCache?.invalidateTags([`site:${siteId}`])
   const result: BlueprintResult = {
     applied: true,

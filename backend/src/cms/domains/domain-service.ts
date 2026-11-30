@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto'
 import { ApiError } from '../../lib/errors.js'
 import type { SiteStore } from '../admin/site-store.js'
 import type { TagCache } from '../cache/tag-cache.js'
+import type { EventBus } from '../events/event-bus.js'
 import type { DomainStore } from './domain-store.js'
 import { normalizeHostname, type DomainDef, type DomainInput, type DomainRole } from './domain.types.js'
 import { verifyDomainOwnership, type DnsResolver, type VerifyOptions } from './domain-verifier.js'
@@ -12,6 +13,7 @@ export interface DomainServiceDeps {
   tagCache?: TagCache
   resolver?: DnsResolver
   cnameTarget?: string
+  events?: EventBus
 }
 
 export interface DnsInstructions {
@@ -61,6 +63,7 @@ export async function verifyDomainNow(
   if (!domain) throw new ApiError(404, 'DOMAIN_NOT_FOUND', 'Domaine introuvable.')
   const result = await verifyDomainOwnership(domain, { resolver: opts.resolver ?? deps.resolver, cnameTarget: opts.cnameTarget ?? deps.cnameTarget })
   const updated = await deps.domains.setDnsStatus(domain.id, result.ok ? 'verified' : 'failed', result.ok ? new Date() : null)
+  if (result.ok) await deps.events?.emit({ type: 'domain.verified', siteId: domain.siteId, payload: { hostname: domain.hostname } })
   await deps.tagCache?.invalidateTags(['domains', `site:${domain.siteId}`])
   return updated
 }

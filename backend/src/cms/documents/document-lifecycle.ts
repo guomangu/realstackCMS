@@ -8,7 +8,7 @@ import type { ActorContext, DocumentEnvelope, DocumentRevision } from './documen
 export async function publishDocument(
   ctx: MutationCtx,
   id: string,
-  opts: { scheduledAt?: string },
+  opts: { scheduledAt?: string; scheduledUnpublishAt?: string },
   actor: ActorContext
 ): Promise<DocumentEnvelope> {
   const { deps, invalidate, mustRow, writeRevision, envelopeFor } = ctx
@@ -16,15 +16,21 @@ export async function publishDocument(
   const scheduledAt = opts.scheduledAt ? new Date(opts.scheduledAt) : null
   const now = new Date()
   const isScheduled = scheduledAt !== null && scheduledAt > now
+  const unpublishAt = opts.scheduledUnpublishAt ? new Date(opts.scheduledUnpublishAt) : null
+  const willUnpublishLater = unpublishAt !== null && unpublishAt > now
   const patch = isScheduled
-    ? { status: 'scheduled', scheduledAt }
-    : { status: 'published', publishedAt: now, scheduledAt: null, version: row.version + 1 }
+    ? { status: 'scheduled', scheduledAt, version: row.version, ...(willUnpublishLater ? { scheduledUnpublishAt: unpublishAt } : {}) }
+    : { status: 'published', publishedAt: now, scheduledAt: null, ...(willUnpublishLater ? { scheduledUnpublishAt: unpublishAt } : { scheduledUnpublishAt: null }), version: row.version + 1 }
   const updated = (await deps.store.updateDocument(row.id, patch)) ?? row
   if (isScheduled && scheduledAt && deps.enqueueScheduledPublish) {
     await deps.enqueueScheduledPublish(row.id, scheduledAt)
   }
+  if (willUnpublishLater && unpublishAt && deps.enqueueScheduledTransition) {
+    await deps.enqueueScheduledTransition(row.id, unpublishAt, 'unpublish')
+  }
   await writeRevision({ ...updated, version: patch.version ?? updated.version }, 'publish', actor)
   await invalidate()
+  await deps.events?.emit({ type: patch.status === 'published' ? 'document.published' : 'document.updated', siteId: ctx.siteId, documentId: row.id, entityUid: ctx.entityUid, payload: { status: patch.status ?? row.status } })
   return envelopeFor(updated)
 }
 

@@ -1,5 +1,6 @@
 import type { Hono } from 'hono'
 import type { CmsPlugin, PluginContext } from './plugin.types.js'
+import type { EventBus } from '../events/event-bus.js'
 
 /** Parse `ENABLED_PLUGINS` ("legacy-harvester,autre") en noms propres. */
 export function parseEnabledPlugins(raw: string | undefined): string[] {
@@ -29,4 +30,16 @@ export async function loadEnabledPlugins(raw: string | undefined, ctx: PluginCon
 /** Monte les routes de chaque plugin sur l'application Hono. */
 export function registerPluginRoutes(app: Hono, plugins: CmsPlugin[], ctx: PluginContext): void {
   for (const plugin of plugins) plugin.registerRoutes(app, ctx)
+}
+
+/** Abonne chaque plugin au bus d'événements (hook onDocumentEvent, wildcard). */
+export function subscribePluginEvents(bus: EventBus, plugins: CmsPlugin[]): void {
+  for (const plugin of plugins) {
+    if (plugin.onDocumentEvent) {
+      const handler = plugin.onDocumentEvent.bind(plugin)
+      bus.on('*', (event) => {
+        Promise.resolve(handler(event)).catch((error) => console.error(`[plugin ${plugin.name}] onDocumentEvent :`, error))
+      })
+    }
+  }
 }

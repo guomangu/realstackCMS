@@ -42,6 +42,10 @@ export async function updateDocument(
   }
   await writeRevision(finalRow, 'update', actor)
   await invalidate()
+  await deps.events?.emit({ type: 'document.updated', siteId, documentId: finalRow.id, entityUid, payload: { status: finalRow.status } })
+  if (finalRow.status === 'draft') {
+    await deps.events?.emit({ type: 'preview.updated', siteId, documentId: finalRow.id, entityUid })
+  }
   return envelopeFor(finalRow)
 }
 
@@ -73,5 +77,6 @@ export async function deleteDocument(
   const deleted = await store.softDeleteDocument(row.id)
   await writeRevision(deleted ?? row, 'delete', actor)
   await invalidate()
+  await deps.events?.emit({ type: 'document.deleted', siteId, documentId: row.id, entityUid })
   return { id: row.id, deletedAt: new Date((deleted ?? row).deletedAt ?? new Date()).toISOString() }
 }

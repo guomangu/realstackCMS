@@ -31,7 +31,7 @@ export const WriteBodySchema = z.object({
   status: z.enum(['draft', 'review', 'scheduled', 'published', 'archived']).optional(),
 })
 
-export const PublishBodySchema = z.object({ scheduledAt: z.string().datetime().optional() })
+export const PublishBodySchema = z.object({ scheduledAt: z.string().datetime().optional(), scheduledUnpublishAt: z.string().datetime().optional() })
 
 /** Parse un param\u00e8tre de query JSON (400 si invalide). */
 export function parseJsonParam<T>(raw: string | undefined, name: string): T | undefined {

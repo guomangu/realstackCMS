@@ -9,21 +9,31 @@ export const SCHEDULED_PUBLISH_QUEUE = 'cms-scheduled-publish'
 export interface ScheduledPublishPayload {
   docId: string
   siteId: string
+  action?: 'publish' | 'unpublish'
 }
 
 export interface ScheduledPublishDeps {
   findDoc: (docId: string) => Promise<{ id: string; status: string; deletedAt: Date | null; version: number; data: Record<string, unknown> } | null>
   publish: (docId: string) => Promise<void>
+  unpublish: (docId: string) => Promise<void>
   addRevision: (rev: { docRowId: string; version: number; status: string; data: Record<string, unknown> }) => Promise<void>
   onPublished?: (siteId: string) => Promise<void>
 }
 
 /** Publie un document programm\u00e9 (passe en published + r\u00e9vision syst\u00e8me + invalidation). */
 export async function runScheduledPublish(deps: ScheduledPublishDeps, payload: ScheduledPublishPayload): Promise<void> {
+  const action = payload.action ?? 'publish'
   const doc = await deps.findDoc(payload.docId)
-  if (!doc || doc.deletedAt || doc.status !== 'scheduled') return
-  await deps.publish(doc.id)
-  await deps.addRevision({ docRowId: doc.id, version: doc.version + 1, status: 'published', data: doc.data })
+  if (!doc || doc.deletedAt) return
+  if (action === 'publish') {
+    if (doc.status !== 'scheduled') return
+    await deps.publish(doc.id)
+    await deps.addRevision({ docRowId: doc.id, version: doc.version + 1, status: 'published', data: doc.data })
+  } else {
+    if (doc.status === 'draft' || doc.status === 'archived') return
+    await deps.unpublish(doc.id)
+    await deps.addRevision({ docRowId: doc.id, version: doc.version + 1, status: 'draft', data: doc.data })
+  }
   await deps.onPublished?.(payload.siteId)
 }
 
@@ -44,7 +54,13 @@ export function createRealScheduledPublishDeps(): ScheduledPublishDeps {
     publish: async (docId) => {
       await getDb()
         .update(cmsDocuments)
-        .set({ status: 'published', publishedAt: new Date(), updatedAt: new Date(), version: sql`${cmsDocuments.version} + 1` })
+        .set({ status: 'published', publishedAt: new Date(), scheduledAt: null, updatedAt: new Date(), version: sql`${cmsDocuments.version} + 1` })
+        .where(and(eq(cmsDocuments.id, docId), isNull(cmsDocuments.deletedAt)))
+    },
+    unpublish: async (docId) => {
+      await getDb()
+        .update(cmsDocuments)
+        .set({ status: 'draft', publishedAt: null, scheduledUnpublishAt: null, updatedAt: new Date(), version: sql`${cmsDocuments.version} + 1` })
         .where(and(eq(cmsDocuments.id, docId), isNull(cmsDocuments.deletedAt)))
     },
     addRevision: async (rev) => {

@@ -79,6 +79,7 @@ export async function applySeedDocuments(deps: StepDeps, bp: Blueprint, siteId: 
       authorId: null,
       publishedAt: seed.status === 'published' ? new Date() : null,
       scheduledAt: null,
+        scheduledUnpublishAt: null,
       version: 1,
       deletedAt: null,
     })

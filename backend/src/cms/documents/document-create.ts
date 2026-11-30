@@ -39,11 +39,13 @@ export async function createDocument(
     authorId: actor.id,
     publishedAt: null,
     scheduledAt: null,
+    scheduledUnpublishAt: null,
     version: 1,
     deletedAt: null,
   })
   await syncRelations(store, siteId, row, resolved)
   await writeRevision(row, 'create', actor)
   await invalidate()
+  await deps.events?.emit({ type: 'document.created', siteId, documentId: row.id, entityUid, payload: { status: row.status, slug: row.slug } })
   return envelopeFor(row)
 }

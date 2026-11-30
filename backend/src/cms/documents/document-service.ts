@@ -1,4 +1,5 @@
 import { hashKey, type TagCache } from '../cache/tag-cache.js'
+import type { EventBus } from '../events/event-bus.js'
 import type { SchemaRegistry } from '../registry/schema-registry.js'
 import { compileFilter } from './filter-compiler.js'
 import { populateDocuments } from './populate-engine.js'
@@ -21,6 +22,8 @@ export interface DocumentServiceDeps {
   tagCache?: TagCache
   aliases?: AliasSink
   enqueueScheduledPublish?: (docId: string, scheduledAt: Date) => Promise<void>
+  enqueueScheduledTransition?: (docId: string, at: Date, action: 'publish' | 'unpublish') => Promise<void>
+  events?: EventBus
 }
 
 export interface DocumentServiceApi extends DocumentMutations {

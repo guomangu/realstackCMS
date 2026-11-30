@@ -7,6 +7,7 @@ import { checkDatabaseHealth, closeDb } from './db/client.js'
 import { redisLabel } from './config/redis.js'
 import { startMediaProcessorWorker } from './workers/media-processor.worker.js'
 import { startScheduledPublishWorker } from './workers/scheduled-publish.worker.js'
+import { startWebhookDeliverWorker } from './workers/webhook-deliver.worker.js'
 
 function parsePort(raw: string | undefined, fallback: number): number {
   const trimmed = raw?.trim()
@@ -23,7 +24,7 @@ if (process.env.HARVESTER_ENABLE_EXAMPLE === '1') {
   adapters.push(exampleAdapter, examplePhotoAdapter)
 }
 
-const workers = [...adapters.map((adapter) => startWorker(adapter)), startMediaProcessorWorker(), startScheduledPublishWorker()]
+const workers = [...adapters.map((adapter) => startWorker(adapter)), startMediaProcessorWorker(), startScheduledPublishWorker(), startWebhookDeliverWorker()]
 const port = parsePort(process.env.HARVESTER_PORT, 3001)
 
 const server = createServer(async (request, response) => {

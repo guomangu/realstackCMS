@@ -4,6 +4,7 @@ import { imageSize } from '../src/core/image-size.js'
 import { linkChildren, upsertDocument, type CmsSinkStore } from '../src/core/cms-sink.js'
 import { processMediaJob, type MediaProcessorDeps } from '../src/workers/media-processor.worker.js'
 import { runScheduledPublish, type ScheduledPublishDeps } from '../src/workers/scheduled-publish.worker.js'
+import { runWebhookDelivery, retryDelayMs, type WebhookDeliverDeps, type WebhookDeliverPayload } from '../src/workers/webhook-deliver.worker.js'
 
 function pngBuffer(width: number, height: number): Buffer {
   const buf = Buffer.alloc(33)
@@ -75,6 +76,69 @@ describe('scheduled-publish worker (logique pure)', () => {
     await runScheduledPublish(makeDeps('published'), { docId: 'd1', siteId: 's1' })
     await runScheduledPublish(makeDeps('scheduled', true), { docId: 'd1', siteId: 's1' })
     assert.deepEqual(events, [], 'aucun effet si d\u00e9j\u00e0 publi\u00e9 ou supprim\u00e9')
+  })
+
+  it('unpublish programm\u00e9 repasse en draft avec r\u00e9vision, et ne touche pas un brouillon', async () => {
+    const events: string[] = []
+    const makeDeps = (status: string): ScheduledPublishDeps => ({
+      findDoc: async () => ({ id: 'd1', status, deletedAt: null, version: 4, data: {} }),
+      publish: async () => events.push('publish'),
+      unpublish: async () => events.push('unpublish'),
+      addRevision: async (rev) => events.push(`rev:${rev.status}`),
+    })
+    await runScheduledPublish(makeDeps('published'), { docId: 'd1', siteId: 's1', action: 'unpublish' })
+    assert.deepEqual(events, ['unpublish', 'rev:draft'])
+    events.length = 0
+    await runScheduledPublish(makeDeps('draft'), { docId: 'd1', siteId: 's1', action: 'unpublish' })
+    assert.deepEqual(events, [])
+  })
+})
+
+describe('webhook-deliver worker (logique pure)', () => {
+  const makePayload = (attempt: number): WebhookDeliverPayload => ({
+    webhookId: 'wh1',
+    event: { type: 'document.published', siteId: 's1', documentId: 'd1', occurredAt: new Date().toISOString() },
+    attempt,
+  })
+
+  it('livre sign\u00e9 (HMAC v\u00e9rifiable) et journalise, retry si HTTP 500 et attempt < 5', async () => {
+    const deliveries: { statusCode: number | null; delivered: boolean; attempt: number }[] = []
+    const retries: number[] = []
+    let captured: { sig: string; body: string } | null = null
+    const deps: WebhookDeliverDeps = {
+      findWebhook: async () => ({ id: 'wh1', url: 'https://hooks.example.com/h', secret: 'whsec_x', enabled: true, headersJson: {} }),
+      recordDelivery: async (d) => { deliveries.push({ statusCode: d.statusCode, delivered: d.delivered, attempt: d.attempt }) },
+      fetchImpl: (async (_url: unknown, init?: RequestInit) => {
+        captured = { sig: (init?.headers as Record<string, string>)['x-realstack-signature'], body: String(init?.body) }
+        return new Response('err', { status: 500 })
+      }) as typeof fetch,
+      enqueueRetry: async (_p, next) => { retries.push(next) },
+    }
+    await runWebhookDelivery(deps, makePayload(2))
+    assert.equal(deliveries.length, 1)
+    assert.deepEqual(deliveries[0], { statusCode: 500, delivered: false, attempt: 2 })
+    assert.deepEqual(retries, [3])
+    assert.ok(captured)
+    const { createHmac, timingSafeEqual } = await import('node:crypto')
+    const t = Number(captured!.sig.split(',')[0].slice(2))
+    const expected = createHmac('sha256', 'whsec_x').update(`${t}.${captured!.body}`).digest('hex')
+    assert.ok(timingSafeEqual(Buffer.from(captured!.sig.split('=')[2]), Buffer.from(expected)))
+  })
+
+  it('ne retry pas au-del\u00e0 de 5 tentatives et ignore un webhook d\u00e9sactiv\u00e9', async () => {
+    const retries: number[] = []
+    const deps = (enabled: boolean): WebhookDeliverDeps => ({
+      findWebhook: async () => ({ id: 'wh1', url: 'https://x.example', secret: 's', enabled, headersJson: {} }),
+      recordDelivery: async () => {},
+      fetchImpl: (async () => new Response('err', { status: 500 })) as typeof fetch,
+      enqueueRetry: async (_p, next) => { retries.push(next) },
+    })
+    await runWebhookDelivery(deps(true), makePayload(6))
+    await runWebhookDelivery(deps(false), makePayload(1))
+    assert.deepEqual(retries, [])
+    assert.equal(retryDelayMs(1), 30_000)
+    assert.equal(retryDelayMs(5), 480_000)
+    assert.equal(retryDelayMs(9), 15 * 60_000)
   })
 })
 

@@ -1,7 +1,9 @@
 import { serve } from '@hono/node-server'
 import { createApp } from './app.js'
 import { createCmsContext } from './cms/cms-context.js'
-import { loadEnabledPlugins } from './cms/plugins/plugin-registry.js'
+import { loadEnabledPlugins, subscribePluginEvents } from './cms/plugins/plugin-registry.js'
+import { dispatchEvent } from './cms/webhooks/webhook-service.js'
+import { createDocumentService } from './cms/documents/document-service.js'
 import { createTokenAuthorizer } from './cms/auth/rbac-middleware.js'
 import { enqueueCmsJob } from './lib/queue.js'
 import { closeDb } from './db/client.js'
@@ -18,11 +20,32 @@ if (applied.length > 0) {
 
 const cms = createCmsContext()
 const plugins = await loadEnabledPlugins(process.env.ENABLED_PLUGINS, { cms })
+subscribePluginEvents(cms.events, plugins)
+cms.events.on('*', (event) => {
+  void dispatchEvent({ webhooks: cms.webhooks, enqueue: enqueueCmsJob }, event).catch((error) =>
+    console.error('[webhooks] dispatch:', error)
+  )
+})
+const SCHEDULED_QUEUE = 'cms-scheduled-publish'
+const documents = createDocumentService({
+  store: cms.docStore,
+  registry: cms.registry,
+  tagCache: cms.tagCache,
+  aliases: cms.aliases,
+  events: cms.events,
+  enqueueScheduledPublish: async (docId, at) => {
+    await enqueueCmsJob(SCHEDULED_QUEUE, 'publish', { docId, action: 'publish' }, { jobId: `sched-${docId}-publish`, delay: Math.max(at.getTime() - Date.now(), 0) })
+  },
+  enqueueScheduledTransition: async (docId, at, action) => {
+    await enqueueCmsJob(SCHEDULED_QUEUE, action, { docId, action }, { jobId: `sched-${docId}-${action}`, delay: Math.max(at.getTime() - Date.now(), 0) })
+  },
+})
+const cmsFull = { ...cms, documents }
 const authorizer = process.env.CMS_BOOTSTRAP_ADMIN_TOKEN
   ? createTokenAuthorizer({ tokens: cms.tokens, bootstrapToken: process.env.CMS_BOOTSTRAP_ADMIN_TOKEN })
   : cms.authorizer
 const app = createApp({
-  cms,
+  cms: cmsFull,
   plugins,
   authorizer,
   tokens: { tokens: cms.tokens },
@@ -37,8 +60,9 @@ const app = createApp({
   internalTls: { domains: cms.domains, secret: process.env.CMS_INTERNAL_SECRET || undefined },
   adminDomains: { sites: cms.sites, domains: cms.domains, tagCache: cms.tagCache, cnameTarget: process.env.CMS_PUBLIC_CNAME_TARGET || undefined },
   adminSites: { sites: cms.sites },
-  adminSchema: { sites: cms.sites, service: cms.schemaService },
-  documents: { sites: cms.sites, service: cms.documents },
+  adminSchema: { sites: cms.sites, service: cms.schemaService, events: cms.events },
+  documents: { sites: cms.sites, service: documents },
+  adminWebhooks: { sites: cms.sites, webhooks: cms.webhooks, enqueue: enqueueCmsJob },
   presentation: { sites: cms.sites, cards: cms.cards, views: cms.views, pages: cms.pages, registry: cms.registry },
   render: {
     sites: cms.sites,

@@ -22,6 +22,7 @@ export interface DocumentRow {
   authorId: string | null
   publishedAt: Date | string | null
   scheduledAt: Date | string | null
+  scheduledUnpublishAt: Date | string | null
   version: number
   createdAt: Date | string
   updatedAt: Date | string
@@ -58,6 +59,7 @@ export interface QueryParams {
   siteId: string
   entityUid: string
   status?: string
+  scheduledUnpublishAt?: Date | string | null
   locale?: string
   ast?: FilterAst
   q?: string

@@ -16,6 +16,8 @@ import { createAdminTokensRouter, type AdminTokensDeps } from './routes/cms-admi
 import { createCmsMediaRouter, type CmsMediaDeps } from './routes/cms-media.js'
 import { createAdminDomainsRouter, type AdminDomainsDeps } from './routes/cms-admin-domains.js'
 import { createInternalTlsRouter, type InternalTlsDeps } from './routes/internal-tls.js'
+import { createAdminWebhooksRouter, type AdminWebhooksDeps } from './routes/cms-admin-webhooks.js'
+import type { EventBus } from './cms/events/event-bus.js'
 import type { CmsContext } from './cms/cms-context.js'
 import type { Authorizer } from './cms/auth/authorizer.js'
 import { registerPluginRoutes } from './cms/plugins/plugin-registry.js'
@@ -31,6 +33,8 @@ export interface AppDeps {
   domainResolver?: { domains: DomainStore }
   internalTls?: InternalTlsDeps
   adminDomains?: AdminDomainsDeps
+  adminWebhooks?: AdminWebhooksDeps
+  events?: EventBus
   adminSites?: AdminSitesDeps
   adminSchema?: AdminSchemaDeps
   documents?: CmsDocumentsDeps
@@ -83,6 +87,7 @@ export function createApp(deps: AppDeps = {}): Hono {
   if (deps.tokens) app.route('/', createAdminTokensRouter({ authorizer, ...deps.tokens }))
   if (deps.media) app.route('/', createCmsMediaRouter({ authorizer, ...deps.media }))
   if (deps.adminDomains) app.route('/', createAdminDomainsRouter({ authorizer, ...deps.adminDomains }))
+  if (deps.adminWebhooks) app.route('/', createAdminWebhooksRouter({ authorizer, ...deps.adminWebhooks }))
   if (deps.internalTls) app.route('/', createInternalTlsRouter(deps.internalTls))
   if (deps.plugins && deps.plugins.length > 0) registerPluginRoutes(app, deps.plugins, { cms: deps.cms })
 
