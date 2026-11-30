@@ -1,4 +1,5 @@
 import { createHmac, randomUUID } from 'node:crypto'
+import { recordFinalDlq } from './webhook-dlq.js'
 
 export const WEBHOOK_DELIVER_QUEUE = 'cms-webhook-deliver'
 export const MAX_WEBHOOK_ATTEMPTS = 5
@@ -23,6 +24,14 @@ export interface WebhookDeliverDeps {
   }) => Promise<void>
   fetchImpl: typeof fetch
   enqueueRetry?: (payload: WebhookDeliverPayload, nextAttempt: number) => Promise<void>
+  recordDlq?: (input: {
+    siteId: string | null
+    refId: string
+    eventType: string
+    payload: Record<string, unknown>
+    attempts: number
+    lastError: string | null
+  }) => Promise<void>
 }
 
 function sign(secret: string, body: string, ts: number): string {
@@ -67,7 +76,10 @@ export async function runWebhookDelivery(deps: WebhookDeliverDeps, payload: Webh
       delivered: res.ok,
       error: res.ok ? null : `HTTP ${res.status}`,
     })
-    if (!res.ok && payload.attempt < MAX_WEBHOOK_ATTEMPTS) await deps.enqueueRetry?.(payload, payload.attempt + 1)
+    if (!res.ok) {
+      if (payload.attempt < MAX_WEBHOOK_ATTEMPTS) await deps.enqueueRetry?.(payload, payload.attempt + 1)
+      else await recordFinalDlq(deps, hook, payload, `HTTP ${res.status}`)
+    }
   } catch (error) {
     await deps.recordDelivery({
       webhookId: hook.id,
@@ -80,6 +92,7 @@ export async function runWebhookDelivery(deps: WebhookDeliverDeps, payload: Webh
       error: error instanceof Error ? error.message : String(error),
     })
     if (payload.attempt < MAX_WEBHOOK_ATTEMPTS) await deps.enqueueRetry?.(payload, payload.attempt + 1)
+    else await recordFinalDlq(deps, hook, payload, error instanceof Error ? error.message : String(error))
   }
 }
 

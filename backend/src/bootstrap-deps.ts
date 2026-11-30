@@ -10,6 +10,7 @@ import { enqueueCmsJob } from './lib/queue.js'
 import { createStorageDriver } from './cms/media/storage-driver.js'
 import { createDrizzleLockStore } from './cms/collaboration/lock-store.drizzle.js'
 import { createDrizzleRedirectStore } from './cms/seo/redirect-store.drizzle.js'
+import { createDrizzleDlqStore } from './cms/webhooks/dlq-store.drizzle.js'
 export const SCHEDULED_QUEUE = 'cms-scheduled-publish'
 const redirects = createDrizzleRedirectStore()
 
@@ -61,7 +62,7 @@ export async function buildAppDeps(cms: CmsContext): Promise<{ appDeps: AppDeps;
     adminSites: { sites: cms.sites },
     adminSchema: { sites: cms.sites, service: cms.schemaService, events: cms.events },
     documents: { sites: cms.sites, service: documents },
-    adminWebhooks: { sites: cms.sites, webhooks: cms.webhooks, enqueue: enqueueCmsJob },
+    adminWebhooks: { sites: cms.sites, webhooks: cms.webhooks, enqueue: enqueueCmsJob, dlq: createDrizzleDlqStore() },
     auth: buildAuthDeps(cms),
     collaboration: { sites: cms.sites, service: documents, docStore: cms.docStore, locks: createDrizzleLockStore(), events: cms.events, audit: cms.audit },
     i18n: { sites: cms.sites, service: documents, docStore: cms.docStore, registry: cms.registry, events: cms.events },

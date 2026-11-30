@@ -2,7 +2,7 @@ import { Worker, type Job } from 'bullmq'
 import { eq } from 'drizzle-orm'
 import { redisConnection } from '../config/redis.js'
 import { getDb } from '../db/client.js'
-import { cmsWebhookDeliveries, cmsWebhooks } from '../db/schema.js'
+import { cmsDlq, cmsWebhookDeliveries, cmsWebhooks } from '../db/schema.js'
 import { runWebhookDelivery, WEBHOOK_DELIVER_QUEUE, type WebhookDeliverDeps, type WebhookDeliverPayload } from '../core/webhook-delivery.js'
 
 /** Deps réels Drizzle + BullMQ. */
@@ -16,6 +16,9 @@ export function createRealWebhookDeliverDeps(): WebhookDeliverDeps {
       await getDb().insert(cmsWebhookDeliveries).values(input)
     },
     fetchImpl: fetch,
+    recordDlq: async (input) => {
+      await getDb().insert(cmsDlq).values({ siteId: input.siteId, kind: 'webhook', refId: input.refId, eventType: input.eventType, payload: input.payload, attempts: input.attempts, lastError: input.lastError })
+    },
   }
 }
 

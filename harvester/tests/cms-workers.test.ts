@@ -125,6 +125,36 @@ describe('webhook-deliver worker (logique pure)', () => {
     assert.ok(timingSafeEqual(Buffer.from(captured!.sig.split('=')[2]), Buffer.from(expected)))
   })
 
+  it('\u00e9chec d\u00e9finitif (attempt = 5, HTTP 500) \u2192 entr\u00e9e DLQ, aucun retry', async () => {
+    const dlq: { refId: string; attempts: number; lastError: string | null }[] = []
+    const retries: number[] = []
+    const deps: WebhookDeliverDeps = {
+      findWebhook: async () => ({ id: 'wh1', url: 'https://x.example', secret: 's', enabled: true, headersJson: {} }),
+      recordDelivery: async () => {},
+      fetchImpl: (async () => new Response('err', { status: 500 })) as typeof fetch,
+      enqueueRetry: async (_p, next) => { retries.push(next) },
+      recordDlq: async (input) => { dlq.push({ refId: input.refId, attempts: input.attempts, lastError: input.lastError }) },
+    }
+    await runWebhookDelivery(deps, makePayload(5))
+    assert.deepEqual(retries, [])
+    assert.equal(dlq.length, 1)
+    assert.equal(dlq[0].refId, 'wh1')
+    assert.equal(dlq[0].attempts, 5)
+    assert.equal(dlq[0].lastError, 'HTTP 500')
+  })
+
+  it('\u00e9chec r\u00e9seau d\u00e9finitif (exception) \u2192 entr\u00e9e DLQ avec message', async () => {
+    const dlq: string[] = []
+    const deps: WebhookDeliverDeps = {
+      findWebhook: async () => ({ id: 'wh2', url: 'https://x.example', secret: 's', enabled: true, headersJson: {} }),
+      recordDelivery: async () => {},
+      fetchImpl: (async () => { throw new Error('ECONNREFUSED') }) as typeof fetch,
+      recordDlq: async (input) => { dlq.push(input.lastError ?? '') },
+    }
+    await runWebhookDelivery(deps, makePayload(5))
+    assert.deepEqual(dlq, ['ECONNREFUSED'])
+  })
+
   it('ne retry pas au-del\u00e0 de 5 tentatives et ignore un webhook d\u00e9sactiv\u00e9', async () => {
     const retries: number[] = []
     const deps = (enabled: boolean): WebhookDeliverDeps => ({

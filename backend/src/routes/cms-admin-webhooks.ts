@@ -7,6 +7,8 @@ import { WebhookInputSchema, WebhookPatchSchema } from '../cms/webhooks/webhook.
 import { assertPublicHttpUrl, type IpResolver } from '../cms/webhooks/ssrf-guard.js'
 import type { WebhookStore } from '../cms/webhooks/webhook-store.js'
 import { dispatchEvent } from '../cms/webhooks/webhook-service.js'
+import { createDlqRouter, type DlqDeps } from './cms-admin-dlq.js'
+import type { DlqStore } from '../cms/webhooks/dlq-store.js'
 import { ApiError } from '../lib/errors.js'
 
 export interface AdminWebhooksDeps {
@@ -17,6 +19,7 @@ export interface AdminWebhooksDeps {
   fetchImpl?: typeof fetch
   enqueue?: (queue: string, name: string, payload: unknown, opts?: { jobId?: string; delay?: number }) => Promise<unknown>
   authorizer?: Authorizer
+  dlq?: DlqStore
 }
 
 /** Routes admin des webhooks : /api/v1/admin/sites/:siteSlug/webhooks* (garde SSRF sur l'URL). */
@@ -74,6 +77,8 @@ export function createAdminWebhooksRouter(deps: AdminWebhooksDeps): Hono {
     )
     return c.json(result)
   })
+
+  if (deps.dlq) router.route('/', createDlqRouter({ sites: deps.sites, dlq: deps.dlq, enqueue: deps.enqueue, authorizer: auth } as DlqDeps))
 
   return router
 }

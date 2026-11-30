@@ -4,6 +4,7 @@ import { secureHeaders } from 'hono/secure-headers'
 import { checkDatabaseHealth } from './db/client.js'
 import { parseCorsOrigins } from './lib/env.js'
 import { registerErrorHandlers } from './lib/errors.js'
+import { requestIdMiddleware } from './lib/request-id.js'
 import { checkRedisHealth } from './lib/queue.js'
 import { createHealthRouter, type HealthDeps } from './routes/health.js'
 import { createAdminSitesRouter, type AdminSitesDeps } from './routes/cms-admin-sites.js'
@@ -61,15 +62,12 @@ export interface AppDeps {
 export function createApp(deps: AppDeps = {}): Hono {
   const app = new Hono()
   const allowedOrigins = deps.corsOrigins ?? parseCorsOrigins(process.env.CORS_ORIGINS)
-  app.use('*', secureHeaders())
+  app.use('*', secureHeaders(), requestIdMiddleware())
   if (deps.domainResolver) app.use('*', createDomainResolverMiddleware(deps.domainResolver))
   app.use(
     '*',
     cors({
-      origin: (origin, c) => {
-        if (!origin) return null
-        return allowedOrigins.includes('*') || allowedOrigins.includes(origin) || origin === siteOriginOf(c) ? origin : null
-      },
+      origin: (origin, c) => (!origin ? null : allowedOrigins.includes('*') || allowedOrigins.includes(origin) || origin === siteOriginOf(c) ? origin : null),
       allowMethods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
       allowHeaders: ['Content-Type', 'Authorization', 'X-Site-Slug', 'Idempotency-Key'],
     })

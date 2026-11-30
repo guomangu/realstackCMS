@@ -14,7 +14,7 @@ COPY harvester/tsconfig.json ./
 COPY harvester/src ./src
 COPY harvester/docker-entrypoint.sh ./docker-entrypoint.sh
 RUN chmod +x ./docker-entrypoint.sh
-COPY backend/src/db/schema.ts ./shared-db/schema.ts
+COPY backend/src/db ./shared-db
 
 # Sonde de supervision du worker.
 EXPOSE 3001
