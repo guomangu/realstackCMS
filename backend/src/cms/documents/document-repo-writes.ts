@@ -4,6 +4,10 @@ import { cmsDocuments } from '../../db/schema.js'
 import { docRow } from './document-mappers.js'
 import type { DocumentStore, NewDocumentRow } from './document-store.types.js'
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+/** author_id est un uuid en base : un id d'acteur non-uuid (ex. 'integration') devient null. */
+const asUuidOrNull = (value: string | null | undefined): string | null => (value && UUID_RE.test(value) ? value : null)
+
 /** Impl\u00e9mentation Drizzle des \u00e9critures : documents, relations, r\u00e9visions. */
 export function createDrizzleDocumentWrites(): Pick<DocumentStore, 'insertDocument' | 'updateDocument' | 'softDeleteDocument'> {
   const db = () => getDb()
@@ -31,7 +35,7 @@ export function createDrizzleDocumentWrites(): Pick<DocumentStore, 'insertDocume
               : null,
           externalSource: row.externalSource,
           externalId: row.externalId,
-          authorId: row.authorId,
+          authorId: asUuidOrNull(row.authorId),
           publishedAt: row.publishedAt as Date | null,
           scheduledAt: row.scheduledAt as Date | null,
           scheduledUnpublishAt: row.scheduledUnpublishAt as Date | null,

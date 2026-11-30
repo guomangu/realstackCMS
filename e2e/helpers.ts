@@ -2,11 +2,20 @@
 export const API = process.env.E2E_API_URL ?? 'http://127.0.0.1:3000'
 export const TOKEN = process.env.E2E_BOOTSTRAP_TOKEN ?? 'e2e-token'
 
-export async function apiFetch(path: string, init: RequestInit = {}): Promise<Response> {
-  return fetch(`${API}${path}`, {
+/** Réponse fetch enveloppée façon Playwright (`status()` méthode, pas propriété). */
+export interface ApiResult {
+  status: () => number
+  ok: boolean
+  json: () => Promise<unknown>
+  text: () => Promise<string>
+}
+
+export async function apiFetch(path: string, init: RequestInit = {}): Promise<ApiResult> {
+  const res = await fetch(`${API}${path}`, {
     ...init,
     headers: { authorization: `Bearer ${TOKEN}`, 'content-type': 'application/json', ...(init.headers as Record<string, string> ?? {}) },
   })
+  return { status: () => res.status, ok: res.ok, json: () => res.json(), text: () => res.text() }
 }
 
 /** Seed idempotent : site demo (fr/en), entité article, pages /hello (fr+en) + /article/:slug, doc publié. */
@@ -23,6 +32,10 @@ export async function seedDemo(): Promise<void> {
     body: JSON.stringify({ slug: 'article', path: '/article/:slug', title: 'Article', pageKind: 'entity_detail', boundEntityUid: 'article', status: 'published', locale: 'fr' }),
   })
   await apiFetch('/api/v1/cms/demo/article', { method: 'POST', body: JSON.stringify({ data: { titre: 'Bonjour le monde' }, status: 'published', slug: 'bonjour', locale: 'fr' }) })
+  // idempotent : garantit le statut published même si la création a été devancée (409 slug)
+  const doc = await apiFetch('/api/v1/cms/demo/article/bonjour?status=all')
+  const docJson = (await doc.json()) as { id?: string }
+  if (docJson.id) await apiFetch(`/api/v1/cms/demo/article/${docJson.id}/publish`, { method: 'POST', body: JSON.stringify({}) })
 }
 
 export async function registerFirstUser(email = 'e2e@realstack.test', password = 'E2e-Secret-123'): Promise<void> {
