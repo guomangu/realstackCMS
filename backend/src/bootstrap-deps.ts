@@ -57,6 +57,7 @@ export async function buildAppDeps(cms: CmsContext): Promise<{ appDeps: AppDeps;
     documents: { sites: cms.sites, service: documents },
     adminWebhooks: { sites: cms.sites, webhooks: cms.webhooks, enqueue: enqueueCmsJob },
     realtime: { sites: cms.sites, events: cms.events, previewToken: process.env.CMS_PREVIEW_TOKEN || undefined },
+    expo: { sites: cms.sites, expo: cms.expo, domains: cms.domains, events: cms.events, audit: cms.audit, baseUrl: process.env.API_BASE_URL || undefined, previewSecret: process.env.CMS_PREVIEW_TOKEN || undefined },
     presentation: { sites: cms.sites, cards: cms.cards, views: cms.views, pages: cms.pages, registry: cms.registry },
     render: {
       sites: cms.sites,
@@ -81,6 +82,7 @@ export async function buildAppDeps(cms: CmsContext): Promise<{ appDeps: AppDeps;
       audit: cms.audit,
       tagCache: cms.tagCache,
       domains: cms.domains,
+      expo: cms.expo,
     },
   }
   return { appDeps, cmsFull }

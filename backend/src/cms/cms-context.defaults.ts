@@ -12,6 +12,7 @@ import { createDrizzleAuditStore } from './auth/audit-service.js'
 import { createDrizzleMediaStore } from './media/media-repo.js'
 import { createDrizzleDomainStore } from './domains/domain-store.drizzle.js'
 import { createDrizzleWebhookStore } from './webhooks/webhook-store.drizzle.js'
+import { createDrizzleExpoStore } from './expo/expo-store.drizzle.js'
 
 /** Stores Drizzle/Postgres par défaut du contexte CMS (une seule source de vérité). */
 export function createDefaultStores() {
@@ -30,5 +31,6 @@ export function createDefaultStores() {
     media: createDrizzleMediaStore(),
     domains: createDrizzleDomainStore(),
     webhooks: createDrizzleWebhookStore(),
+    expo: createDrizzleExpoStore(),
   }
 }

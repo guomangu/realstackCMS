@@ -11,6 +11,7 @@ import { resolvePath, type RenderDeps } from '../cms/pages/page-renderer.js'
 import { buildSitemap } from '../cms/pages/sitemap-builder.js'
 import type { createDocumentService } from '../cms/documents/document-service.js'
 import { ApiError } from '../lib/errors.js'
+import { toSdui } from '../cms/expo/sdui-serializer.js'
 
 export interface RenderRouterDeps extends RenderDeps {
   service: ReturnType<typeof createDocumentService>
@@ -38,6 +39,11 @@ export function createRenderRouter(deps: RenderRouterDeps): Hono {
     const path = c.req.query('path') ?? '/'
     const locale = c.req.query('locale') ?? 'fr'
     const result = await resolvePath(deps, c.req.param('siteSlug'), path, locale)
+    if (c.req.query('target') === 'expo') {
+      if ('redirect' in result) return c.json(result, result.redirect.httpCode as never, { Location: result.redirect.targetPath })
+      const platforms = (c.req.query('platforms') ?? 'ios,android').split(',').map((p) => p.trim()).filter(Boolean)
+      return c.json(toSdui(result, platforms), 200, { ETag: result.etag })
+    }
     if ('redirect' in result) {
       return c.json(result, result.redirect.httpCode as never, { Location: result.redirect.targetPath })
     }

@@ -18,6 +18,7 @@ import type { AuditStore } from './auth/audit-service.js'
 import type { DomainStore } from './domains/domain-store.js'
 import { createEventBus, type EventBus } from './events/event-bus.js'
 import type { WebhookStore } from './webhooks/webhook-store.js'
+import type { ExpoStore } from './expo/expo-store.js'
 import type { MediaStore } from './media/media-repo.js'
 
 /** Contexte CMS complet, avec injections possibles pour les tests. */
@@ -42,6 +43,7 @@ export interface CmsContext {
   domains: DomainStore
   events: EventBus
   webhooks: WebhookStore
+  expo: ExpoStore
 }
 
 /** Construit le contexte CMS par d\u00e9faut (Drizzle/Postgres) avec surcharges de test possibles. */
@@ -77,5 +79,6 @@ export function createCmsContext(overrides: Partial<CmsContext> = {}): CmsContex
     domains: overrides.domains ?? d.domains,
     events,
     webhooks: overrides.webhooks ?? d.webhooks,
+    expo: overrides.expo ?? d.expo,
   }
 }

@@ -19,6 +19,7 @@ export const MCP_TOOL_NAMES = [
   'cms_upsert_card_template',
   'cms_rollback_snapshot',
   'cms_manage_domains',
+  'cms_expo_rollback_release',
 ] as const
 
 const aiActor: ActorContext = { type: 'ai', id: 'mcp', scopes: ['*'] }
@@ -55,6 +56,16 @@ export async function callMcpTool(deps: McpDeps, name: string, args: Record<stri
     }
     case 'cms_rollback_snapshot':
       return rollbackSnapshot(deps as SnapshotServiceDeps, String(args.snapshotId), aiActor)
+    case 'cms_expo_rollback_release': {
+      const expo = deps.expo
+      if (!expo) throw new ApiError(501, 'EXPO_DISABLED', 'Store Expo non branché.')
+      const releaseId = String(args.releaseId)
+      const release = await expo.findReleaseById(releaseId)
+      if (!release) throw new ApiError(404, 'EXPO_RELEASE_NOT_FOUND', 'Release introuvable.')
+      const active = await expo.setActiveRelease(release.appId, releaseId)
+      await deps.audit?.log({ siteId: null, actorType: 'ai', actorId: aiActor.id, action: 'expo.release.rollback', resourceType: 'expo_release', resourceId: active.id, diffSummary: { rolledBackTo: active.id } })
+      return active
+    }
     case 'cms_manage_domains': {
       const site = await deps.sites.findBySlug(String(args.siteSlug))
       if (!site) throw new ApiError(404, 'SITE_NOT_FOUND', 'Site introuvable.')
