@@ -15,6 +15,7 @@ import { createAdminPresentationRouter, type PresentationDeps } from './routes/c
 import { createRenderRouter, type RenderRouterDeps } from './routes/cms-render.js'
 import { createCmsAiRouter, type CmsAiDeps } from './routes/cms-ai.js'
 import { createAdminTokensRouter, type AdminTokensDeps } from './routes/cms-admin-tokens.js'
+import { createCmsMediaRouter, type CmsMediaDeps } from './routes/cms-media.js'
 import type { CmsContext } from './cms/cms-context.js'
 import type { Authorizer } from './cms/auth/authorizer.js'
 
@@ -31,6 +32,7 @@ export interface AppDeps {
   render?: RenderRouterDeps
   ai?: CmsAiDeps
   tokens?: AdminTokensDeps
+  media?: CmsMediaDeps
   authorizer?: Authorizer
 }
 
@@ -63,6 +65,7 @@ export function createApp(deps: AppDeps = {}): Hono {
   if (deps.render) app.route('/', createRenderRouter({ authorizer, ...deps.render }))
   if (deps.ai) app.route('/', createCmsAiRouter({ authorizer, ...deps.ai }))
   if (deps.tokens) app.route('/', createAdminTokensRouter({ authorizer, ...deps.tokens }))
+  if (deps.media) app.route('/', createCmsMediaRouter({ authorizer, ...deps.media }))
 
   registerErrorHandlers(app)
   return app

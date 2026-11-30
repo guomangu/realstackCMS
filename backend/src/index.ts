@@ -2,6 +2,7 @@ import { serve } from '@hono/node-server'
 import { createApp } from './app.js'
 import { createCmsContext } from './cms/cms-context.js'
 import { createTokenAuthorizer } from './cms/auth/rbac-middleware.js'
+import { enqueueCmsJob } from './lib/queue.js'
 import { closeDb } from './db/client.js'
 import { runMigrations } from './db/migrate.js'
 import { parsePort } from './lib/env.js'
@@ -22,6 +23,13 @@ const app = createApp({
   cms,
   authorizer,
   tokens: { tokens: cms.tokens },
+  media: {
+    sites: cms.sites,
+    media: cms.media,
+    enqueueProcess: async (mediaId) => {
+      await enqueueCmsJob('cms-media-process', 'process', { mediaId }, { jobId: `media-${mediaId}` })
+    },
+  },
   adminSites: { sites: cms.sites },
   adminSchema: { sites: cms.sites, service: cms.schemaService },
   documents: { sites: cms.sites, service: cms.documents },

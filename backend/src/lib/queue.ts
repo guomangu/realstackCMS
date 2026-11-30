@@ -52,6 +52,20 @@ export async function enqueueHarvestJob(
 }
 
 /** Vérifie la joignabilité de Redis via un appel INFO borné dans le temps. */
+/** Pousse un job CMS interne (ex. cms-media-process), jobId d\u00e9dupliqu\u00e9 si fourni. */
+export async function enqueueCmsJob<T>(
+  queue: string,
+  name: string,
+  payload: T,
+  opts: { jobId?: string; delay?: number } = {}
+): Promise<{ queue: string; jobId: string }> {
+  const q = getQueue(queue) as unknown as Queue<T>
+  const id = opts.jobId ?? createHash('sha1').update(JSON.stringify([queue, name, payload])).digest('hex')
+  const add = q.add.bind(q) as (n: string, p: T, o: { jobId: string; delay?: number }) => Promise<unknown>
+  await add(name, payload, { jobId: id, ...(opts.delay ? { delay: opts.delay } : {}) })
+  return { queue, jobId: id }
+}
+
 export async function checkRedisHealth(timeoutMs = 1_500): Promise<boolean> {
   try {
     const queue = getQueue('healthcheck')
