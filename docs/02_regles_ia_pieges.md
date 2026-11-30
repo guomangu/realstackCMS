@@ -28,6 +28,14 @@
 - **Sobriété :** pagination + index adaptés serveur ; listes virtualisées (>50 items), memoization, max 2 couches de flou client.
 - **Fin de session :** synchroniser les chapitres impactés + [07_avancement_tests.md](./07_avancement_tests.md) ; inscrire tout nouveau piège majeur dans le tableau ci-dessous.
 
+### Plateforme avancée (ajouts 2026-12-01)
+- **Pas de FK `ON DELETE CASCADE`** sur les tables métier importantes : nettoyage applicatif explicite (ex. `LockStore.releaseForDoc`).
+- **Webhooks : valider l'URL (SSRF, plages privées bloquées)** et signer HMAC avec fenêtre anti-rejeu (5 min).
+- **Rate limiting** sur auth (`/api/v1/auth/*`), vérification DNS et transformations d'images.
+- **Stockage média abstrait (`StorageDriver`)** : local par défaut, S3 SigV4 si `CMS_STORAGE_DRIVER=s3` ; jamais de chemin disque exposé, clés uuid uniquement.
+- **Variantes d'images par presets nommés** (pas de génération infinie) + cache disque + `Cache-Control: immutable`.
+- **Fallback de locales avec garde-fou de cycle** ; préfixe `/fr/...` uniquement si la locale est activée sur le site.
+
 ## 2. Registre des 24 Pièges & Anti-Patterns (à ne jamais reproduire)
 
 | # | Anti-pattern / Symptôme | Règle / Remédiation obligatoire |

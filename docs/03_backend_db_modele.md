@@ -53,16 +53,18 @@ Toute entité externe exposée à l'UI suit cette enveloppe :
 3. **Machine à états (Audit Trail) :** historique immuable des statuts (`DRAFT`, `PUBLISHED`, `ARCHIVED`, …) ; modifications de devis/paniers via `basket_changes` nécessitant accord bilatéral (piège #7).
 4. **Structures récursives :** taxonomies/catégories via `parent_id` + requêtes SQL `WITH RECURSIVE`.
 
-## 4. Authentification Frictionless & Sécurité `[SPEC]`
+## 4. Authentification Utilisateurs & Sécurité `[IMPL]` (détails : [12_plateforme_avancee.md](./12_plateforme_avancee.md))
 
 - **Connexion sans mot de passe :** codes PIN sécurisés ou Magic Links.
 - **Hachage serveur :** Argon2 ou Bcrypt (comparaison timing-safe).
 - **Sessions :** jeton signé (`AUTH_SECRET`) en cookie `HttpOnly` couplé à l'empreinte IP.
 - **Résilience :** rate-limiting strict par IP (blocage après $N$ échecs) + index composites sur tables polymorphiques.
+- **`[IMPL]` comptes Studio :** `cms_users` (hash Argon2id), `cms_sessions` avec rotation du refresh token + révocation, invitations à usage unique, OIDC (discovery + state HMAC) ; cookies `rsk_acc_`/`rsk_ref_` HttpOnly + Bearer ; rate limiting mémoire sur `/api/v1/auth/*`.
+- **`[IMPL]` RBAC fin :** rôles scopés par site + `row_rules` (ownOnly/allowedStatuses) et `field_rules` (allow/deny) appliqués en lecture (`applyActorRules`) et en écriture (`assertFieldsWritable`).
 
 
 ## 5. CMS multi-sites `[IMPL]` (détail : [09_cms_modele_api.md](./09_cms_modele_api.md))
 
-- **Schéma modulaire :** `backend/src/db/schema.ts` ré-exporte `schema/{legacy,sites,entities,documents,revisions-media,presentation,auth-ai}.ts` ; migrations `0002`–`0004` idempotentes (verrou consultatif `748_291_01`), soft-delete, jamais de `ON DELETE CASCADE` sur les tables importantes.
+- **Schéma modulaire :** `backend/src/db/schema.ts` ré-exporte `schema/{legacy,sites,entities,documents,revisions-media,presentation,auth-ai}.ts` ; migrations `0002`–`0010` idempotentes (verrou consultatif `748_291_01`) : `0005` domaines, `0006` webhooks/événements, `0007` Expo, `0008` utilisateurs/sessions, `0009` i18n (`locale_fallback`), `0010` verrous de collaboration, soft-delete, jamais de `ON DELETE CASCADE` sur les tables importantes.
 - **Stores DI :** interfaces (`SiteStore`, `DocumentStore`, …) + implémentations Drizzle + mémoire (`backend/tests/helpers/*`) — tests sans DB/Redis ; services dans `cms/{admin,documents,cards,views,pages,media,auth,ai}/`.
 - **Routes :** `/api/v1/admin/*` (sites, entity-types, fields, card-templates, views, pages, presentation, tokens), `/api/v1/cms/:site/:entity*` + `/query` (Strapi-like : filtres AST, populate BFS anti-N+1/anti-cycle, cache par tags Redis, PostGIS `$near`), `/api/v1/render/:siteSlug/resolve` + `sitemap.xml` (ETag/`304`, alias `301`), `/api/v1/ai/*` + `/api/v1/mcp` (voir [11](./11_cms_ai_control_plane.md)), médias `POST /api/v1/admin/sites/:slug/media` (MIME whitelist, 10 Mo max, stockage `uuid` anti path-traversal).

@@ -1,6 +1,6 @@
 # Documentation — The Universal Stack (`realstack`)
 
-> **Point d'entrée unique :** lire [**`00_sommaire.md`**](./00_sommaire.md) pour le routage IA par chapitre (00 → 11), la carte du repo et la matrice `[IMPL]`/`[SPEC]`.
+> **Point d'entrée unique :** lire [**`00_sommaire.md`**](./00_sommaire.md) pour le routage IA par chapitre (00 → 12), la carte du repo et la matrice `[IMPL]`/`[SPEC]`.
 
 | Ch. | Document | Sujet |
 | :-: | :--- | :--- |
@@ -16,3 +16,4 @@
 | 09 | [09_cms_modele_api.md](./09_cms_modele_api.md) | CMS : schéma modulaire, Document Engine, API REST, workers médias |
 | 10 | [10_cms_cartes_studio.md](./10_cms_cartes_studio.md) | Cartes récursives L1–L3 → RelationChip, vues, pages, Studio 5 ateliers |
 | 11 | [11_cms_ai_control_plane.md](./11_cms_ai_control_plane.md) | Tokens `rsk_ai_*` RBAC, blueprints idempotents, snapshots/rollback, MCP |
+| 12 | [12_plateforme_avancee.md](./12_plateforme_avancee.md) | Chantiers 2–9 : domaines/TLS, webhooks signés, SDK+SSE, Expo, auth/RBAC fin, DAM, i18n, collaboration, CI intégration PG |

@@ -99,7 +99,11 @@ podman-compose down    # ou : docker compose down
 - étiquetage SELinux `:z`, volumes nommés pour `node_modules`, attente active de `/health`, arrêt propre sur `Ctrl-C` ;
 - génération d'un `frontend/.env` public uniquement (les secrets serveur restent côté backend).
 
-## **📚 Documentation (Chapitres 00 → 11)**
+## **🚀 Plateforme CMS Avancée**
+
+Au-delà du moteur CMS (chapitres 09–11), la plateforme embarque en production : **multi-domaines avec TLS automatique** (Caddy on-demand), **webhooks signés HMAC** + publication programmée, **SDK TypeScript + Live Preview SSE**, **hub Expo** (SDUI, feature flags, mises à jour OTA auto-hébergées avec rollback 1 clic), **authentification utilisateurs** (Argon2id, sessions rotatives, invitations, OIDC) avec **RBAC row-level/field-level**, **DAM médias** (stockage local ou S3/R2/MinIO signé SigV4, transformations d'images à la volée par presets avec point focal et cache immutable), **i18n natif** (fallback de locales, préfixes `/fr/...`, traduction par agent IA via MCP) et **collaboration éditoriale** (verrous souples TTL 30 s avec présence SSE, diff/restauration de révisions, workflow `draft → in_review → approved → published → archived`). CI GitHub Actions avec tests d'intégration sur vrai PostgreSQL (`compose.test.yaml`). Détails : [**`docs/12_plateforme_avancee.md`**](./docs/12_plateforme_avancee.md).
+
+## **📚 Documentation (Chapitres 00 → 12)**
 
 Documentation structurée par chapitres, économe en tokens et optimisée pour les agents IA — point d'entrée : [**`docs/00_sommaire.md`**](./docs/00_sommaire.md).
 
@@ -117,5 +121,6 @@ Documentation structurée par chapitres, économe en tokens et optimisée pour l
 | 09 | [`docs/09_cms_modele_api.md`](./docs/09_cms_modele_api.md) | CMS : schéma modulaire, Document Engine, API REST, workers médias |
 | 10 | [`docs/10_cms_cartes_studio.md`](./docs/10_cms_cartes_studio.md) | Cartes récursives L1–L3 → RelationChip, vues, pages, Studio 5 ateliers |
 | 11 | [`docs/11_cms_ai_control_plane.md`](./docs/11_cms_ai_control_plane.md) | Tokens `rsk_ai_*` RBAC, blueprints idempotents, snapshots/rollback, MCP |
+| 12 | [`docs/12_plateforme_avancee.md`](./docs/12_plateforme_avancee.md) | Chantiers 2–9 : domaines/TLS auto, webhooks signés, SDK + Live Preview SSE, hub Expo (SDUI/OTA), auth utilisateurs + RBAC row/field, DAM (S3 SigV4 + sharp + point focal), i18n (fallback + MCP translate), collaboration (locks/présence, diff révisions, workflow), CI avec tests PG réels |
 
 *Conçu pour l'échelle. Bâti pour la vitesse.*

@@ -56,3 +56,9 @@
 | **Déduplication en vol** | `Map<RequestHash, Promise<Response>>` côté serveur pour mutualiser les requêtes simultanées identiques. |
 | **Merge non destructif** | `COALESCE(new.field, old.field)` sur champs externes ; **jamais** écraser les enrichissements locaux (tags, notes) ; garder `payload` JSONB brut pour re-normalisation ultérieure. |
 | **Tables futures & Complétude** | Ajouter `entity_relations(parent_type, parent_id, child_type, child_id, relation)`, `provider_sync_state(source, last_sync_at, cursor, error)` et `hash_signature` ; exposer `completeness: 'complete' \| 'partial' \| 'stale'`. |
+
+## 5. Événements, webhooks signés & publication programmée `[IMPL]` (détails : [12_plateforme_avancee.md](./12_plateforme_avancee.md))
+
+- Bus d'événements interne (`cms/events/event-bus.ts`, wildcard `*`) + persistance `cms_events` (migration `0006`).
+- Webhooks admin avec **validation SSRF** (plages privées `127.0.0.0/8`, `169.254.0.0/16`, `10/8`, etc. bloquées) et signature `X-RealStack-Signature: t=<ts>,v1=<hmac>` avec fenêtre anti-rejeu 5 min ; retries BullMQ.
+- Publication programmée : `scheduledAt`/`scheduledUnpublishAt` sur les documents, file `cms-scheduled-publish` (jobId `sched-<docId>-<action>`).

@@ -71,3 +71,8 @@ app/
 - **Renderer :** `cms/renderer/*` — `RecursiveCard` L1–L3 (verre empilé `GlassSurface depth`, ≤ 2 blurs), repli `RelationChip` au-delà, anti-cycle `_circularRef` ; `ViewRenderer` (grid/list/map/kanban/table/carousel) ; `BreadcrumbScrollSpy` (`scroll-margin-top: 84px`).
 - **Data :** `cms/api/*` (clients typés), `cms/hooks/use-cms-query.ts` (cache SWR mémoire + persistant, `AbortController`, zero CLS), `use-offline-queue.ts` (mutations idempotentes `Idempotency-Key` + backoff), `services/local-cache.ts` (localStorage web / mémoire natif, sans secret).
 - **Studio :** bulles progressives 1–2 champs (`cms/studio/*`), zéro formulaire monolithique, actions destructives derrière confirmation explicite.
+## 7. Pilotage mobile Expo : SDUI, config runtime & OTA `[IMPL]` (détails : [12_plateforme_avancee.md](./12_plateforme_avancee.md))
+
+- Le rendu serveur peut cibler Expo : `GET /api/v1/render/:site/resolve?target=expo&platforms=ios,android` sérialise la page en blocs SDUI (`sdui-serializer.ts`) consommés par l'app mobile.
+- Hub Expo (`cms/expo/`, migration `0007`) : apps, releases par canal, config runtime (branding, feature flags), bundles JS/assets hébergés par le DAM, **rollback 1 clic** (`cms_expo_rollback_release`, aussi en MCP), audit + événements.
+- Live Preview SSE : `GET /api/v1/realtime/preview?siteSlug=...&token=$CMS_PREVIEW_TOKEN`, heartbeat 25 s, reconnexion native.

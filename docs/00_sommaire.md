@@ -19,6 +19,7 @@
 | 9 | [09_cms_modele_api.md](./09_cms_modele_api.md) | CMS multi-sites : schéma modulaire, Document Service Engine, API REST, workers | Backend CMS, schémas vivants, documents |
 | 10 | [10_cms_cartes_studio.md](./10_cms_cartes_studio.md) | Cartes récursives L1–L3 → RelationChip, vues, pages, Studio 5 ateliers | Cartes/vues/pages, routes `/s/:site` et `/studio` |
 | 11 | [11_cms_ai_control_plane.md](./11_cms_ai_control_plane.md) | Tokens `rsk_ai_*`, RBAC, blueprints idempotents, snapshots/rollback, MCP | IA, sécurité API admin, MCP |
+| 12 | [12_plateforme_avancee.md](./12_plateforme_avancee.md) | Chantiers 2–9 : domaines/TLS, webhooks signés, SDK+SSE preview, Expo, auth users/RBAC fin, DAM, i18n, collaboration, CI intégration PG | Production, multi-domaines, équipes, mobile, i18n |
 
 **Veille externe (non-vérité) :** [`stack-tech-docs/`](./stack-tech-docs/README.md) (`drizzle`, `expo`, `hono`, `podman`, `react-native`). ⚠️ `stack-tech-docs/harvester-docs/` concerne SUSE Harvester HCI, **pas** notre worker `harvester/`.
 
