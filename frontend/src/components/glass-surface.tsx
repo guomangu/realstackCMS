@@ -46,6 +46,6 @@ const styles = StyleSheet.create({
     gap: Spacing.two,
     boxShadow: '0px 10px 28px rgba(74, 159, 232, 0.12)',
   },
-  blur20: { backdropFilter: 'blur(20px)' },
-  blur12: { backdropFilter: 'blur(12px)' },
+  blur20: { backdropFilter: 'blur(20px)' } as ViewStyle,
+  blur12: { backdropFilter: 'blur(12px)' } as ViewStyle,
 });
