@@ -35,6 +35,7 @@ export async function buildAppDeps(cms: CmsContext): Promise<{ appDeps: AppDeps;
     enqueueScheduledTransition: async (docId, at, action) => {
       await enqueueCmsJob(SCHEDULED_QUEUE, action, { docId, action }, { jobId: `sched-${docId}-${action}`, delay: Math.max(at.getTime() - Date.now(), 0) })
     },
+    siteResolver: (siteId) => cms.sites.findById(siteId),
   })
   const cmsFull: CmsContext = { ...cms, documents }
   const tokenAuth = process.env.CMS_BOOTSTRAP_ADMIN_TOKEN
@@ -90,6 +91,7 @@ export async function buildAppDeps(cms: CmsContext): Promise<{ appDeps: AppDeps;
       tagCache: cms.tagCache,
       domains: cms.domains,
       expo: cms.expo,
+      events: cms.events,
     },
   }
   return { appDeps, cmsFull }

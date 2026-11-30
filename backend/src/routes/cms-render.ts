@@ -12,6 +12,7 @@ import { buildSitemap } from '../cms/pages/sitemap-builder.js'
 import type { createDocumentService } from '../cms/documents/document-service.js'
 import { ApiError } from '../lib/errors.js'
 import { toSdui } from '../cms/expo/sdui-serializer.js'
+import { resolveRequestLocale, splitLocalePrefix } from '../cms/i18n/locale-service.js'
 
 export interface RenderRouterDeps extends RenderDeps {
   service: ReturnType<typeof createDocumentService>
@@ -36,9 +37,12 @@ export function createRenderRouter(deps: RenderRouterDeps): Hono {
   void auth
 
   router.get('/api/v1/render/:siteSlug/resolve', async (c) => {
-    const path = c.req.query('path') ?? '/'
-    const locale = c.req.query('locale') ?? 'fr'
-    const result = await resolvePath(deps, c.req.param('siteSlug'), path, locale)
+    const site = await deps.sites.findBySlug(c.req.param('siteSlug'))
+    if (!site) throw new ApiError(404, 'SITE_NOT_FOUND', 'Site introuvable.')
+    const rawPath = c.req.query('path') ?? '/'
+    const { locale: prefixLocale, restPath } = splitLocalePrefix(site, rawPath)
+    const locale = resolveRequestLocale(site, c.req.query('locale') ?? prefixLocale)
+    const result = await resolvePath(deps, c.req.param('siteSlug'), prefixLocale ? restPath : rawPath, locale)
     if (c.req.query('target') === 'expo') {
       if ('redirect' in result) return c.json(result, result.redirect.httpCode as never, { Location: result.redirect.targetPath })
       const platforms = (c.req.query('platforms') ?? 'ios,android').split(',').map((p) => p.trim()).filter(Boolean)

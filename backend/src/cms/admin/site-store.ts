@@ -5,6 +5,7 @@ export interface SiteInput {
   domain?: string | null
   defaultLocale?: string
   locales?: string[]
+  localeFallback?: Record<string, string>
   themeTokens?: Record<string, unknown>
   navigation?: unknown[]
   seoDefaults?: Record<string, unknown>

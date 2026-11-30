@@ -5,7 +5,8 @@ import { compileFilter } from './filter-compiler.js'
 import { populateDocuments } from './populate-engine.js'
 import { clampLimit, clampOffset, decodeCursor, parseSort, validateSort } from './sort-pagination.js'
 import { filterCtx, popCtx, toEnvelope } from './document-context.js'
-import { SYSTEM_FIELDS } from '../registry/registry.types.js'
+import { SYSTEM_FIELDS, type SiteDef } from '../registry/registry.types.js'
+import { findByIdOrSlugWithFallback } from '../i18n/document-locale-fallback.js'
 import type { DocumentStore } from './document-store.types.js'
 import { createDocumentMutations, type DocumentMutations } from './document-mutations.js'
 import type { DocumentEnvelope, DocumentPage, DocumentQuery } from './document.types.js'
@@ -24,6 +25,7 @@ export interface DocumentServiceDeps {
   enqueueScheduledPublish?: (docId: string, scheduledAt: Date) => Promise<void>
   enqueueScheduledTransition?: (docId: string, at: Date, action: 'publish' | 'unpublish') => Promise<void>
   events?: EventBus
+  siteResolver?: (siteId: string) => Promise<SiteDef | null>
 }
 
 export interface DocumentServiceApi extends DocumentMutations {
@@ -81,7 +83,7 @@ export function createDocumentService(deps: DocumentServiceDeps) {
       },
       findOne: async (idOrSlug, opts = {}) => {
         const { entity, byUid } = await common(siteId, entityUid)
-        const row = await deps.store.findByIdOrSlug(siteId, entityUid, idOrSlug, opts.locale)
+        const row = await findByIdOrSlugWithFallback(deps.store, deps.siteResolver, siteId, entityUid, idOrSlug, opts.locale)
         if (!row) return null
         const wanted = opts.status ?? 'published'
         if (wanted !== 'all' && row.status !== wanted) return null

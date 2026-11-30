@@ -11,6 +11,7 @@ export function siteRowToDef(row: Row): SiteDef {
     domain: row.domain == null ? null : String(row.domain),
     defaultLocale: String(row.defaultLocale ?? 'fr'),
     locales: Array.isArray(row.locales) ? (row.locales as string[]) : ['fr'],
+    localeFallback: (row.localeFallback ?? {}) as Record<string, string>,
     themeTokens: (row.themeTokens ?? {}) as Record<string, unknown>,
     navigation: Array.isArray(row.navigation) ? row.navigation : [],
     seoDefaults: (row.seoDefaults ?? {}) as Record<string, unknown>,

@@ -9,6 +9,7 @@ import { rollbackSnapshot, type SnapshotServiceDeps } from '../cms/ai/snapshot-s
 import { BlueprintRequestSchema } from '../cms/ai/blueprint.schema.js'
 import { createDomain, setPrimaryDomain, verifyDomainNow } from '../cms/domains/domain-service.js'
 import { DomainInputSchema } from '../cms/domains/domain.types.js'
+import { translateDocumentDraft } from '../cms/i18n/translate-service.js'
 import type { McpDeps } from './cms-mcp-handler.js'
 
 export const MCP_TOOL_NAMES = [
@@ -20,6 +21,7 @@ export const MCP_TOOL_NAMES = [
   'cms_rollback_snapshot',
   'cms_manage_domains',
   'cms_expo_rollback_release',
+  'cms_translate_document_blueprint',
 ] as const
 
 const aiActor: ActorContext = { type: 'ai', id: 'mcp', scopes: ['*'] }
@@ -78,6 +80,21 @@ export async function callMcpTool(deps: McpDeps, name: string, args: Record<stri
       if (action === 'verify') return verifyDomainNow(svc, String(args.domainId))
       if (action === 'setPrimary') return setPrimaryDomain(svc, site.id, String(args.domainId))
       throw new ApiError(400, 'BAD_ACTION', `action inconnue: ${action}`)
+    }
+    case 'cms_translate_document_blueprint': {
+      const site = await deps.sites.findBySlug(String(args.siteSlug))
+      if (!site) throw new ApiError(404, 'SITE_NOT_FOUND', 'Site introuvable.')
+      return translateDocumentDraft(
+        { sites: deps.sites, docStore: deps.docStore, registry: deps.registry, tagCache: deps.tagCache, events: deps.events },
+        site,
+        {
+          entityUid: String(args.entityUid),
+          documentId: String(args.documentId),
+          targetLocale: String(args.targetLocale),
+          translations: (args.translations ?? {}) as Record<string, unknown>,
+        },
+        aiActor
+      )
     }
     default:
       throw new ApiError(400, 'UNKNOWN_TOOL', `Outil MCP inconnu : ${name}`)
