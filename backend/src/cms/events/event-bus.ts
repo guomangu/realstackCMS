@@ -7,6 +7,7 @@ export const CMS_EVENT_TYPES = [
   'document.unpublished',
   'document.deleted',
   'document.translated',
+  'document.transitioned',
   'schema.updated',
   'blueprint.applied',
   'domain.verified',

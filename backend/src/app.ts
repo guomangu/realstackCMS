@@ -20,6 +20,7 @@ import { createAdminWebhooksRouter, type AdminWebhooksDeps } from './routes/cms-
 import { createRealtimeRouter, type RealtimeDeps } from './routes/cms-realtime.js'
 import { createExpoRouter, type ExpoDeps } from './routes/cms-expo.js'
 import { createAuthRouter, type AuthDeps } from './routes/cms-auth.js'
+import { createCollaborationRouter, type CollaborationDeps } from './routes/cms-collaboration.js'
 import type { CmsContext } from './cms/cms-context.js'
 import type { Authorizer } from './cms/auth/authorizer.js'
 import { registerPluginRoutes } from './cms/plugins/plugin-registry.js'
@@ -39,6 +40,7 @@ export interface AppDeps {
   realtime?: RealtimeDeps
   expo?: ExpoDeps
   auth?: AuthDeps
+  collaboration?: CollaborationDeps
   adminSites?: AdminSitesDeps
   adminSchema?: AdminSchemaDeps
   documents?: CmsDocumentsDeps
@@ -68,14 +70,8 @@ export function createApp(deps: AppDeps = {}): Hono {
       allowHeaders: ['Content-Type', 'Authorization', 'X-Site-Slug', 'Idempotency-Key'],
     })
   )
-
   app.get('/', (c) =>
-    c.json({
-      name: 'universal-stack-api',
-      status: 'running',
-      health: '/health',
-      ...(deps.plugins?.some((plugin) => plugin.name === 'legacy-harvester') ? { locations: '/api/locations' } : {}),
-    })
+    c.json({ name: 'universal-stack-api', status: 'running', health: '/health', ...(deps.plugins?.some((p) => p.name === 'legacy-harvester') ? { locations: '/api/locations' } : {}) })
   )
   app.route('/', createHealthRouter(deps.health ?? { checkDb: checkDatabaseHealth, checkRedis: checkRedisHealth }))
   const authorizer = deps.authorizer ?? deps.cms?.authorizer
@@ -92,9 +88,9 @@ export function createApp(deps: AppDeps = {}): Hono {
   if (deps.realtime) app.route('/', createRealtimeRouter(deps.realtime))
   if (deps.expo) app.route('/', createExpoRouter({ authorizer, ...deps.expo }))
   if (deps.auth) app.route('/', createAuthRouter(deps.auth))
+  if (deps.collaboration) app.route('/', createCollaborationRouter({ authorizer, ...deps.collaboration }))
   if (deps.internalTls) app.route('/', createInternalTlsRouter(deps.internalTls))
   if (deps.plugins && deps.plugins.length > 0) registerPluginRoutes(app, deps.plugins, { cms: deps.cms })
-
   registerErrorHandlers(app)
   return app
 }

@@ -23,7 +23,7 @@ export interface PopulateSpec {
 
 export type PopulateInput = string[] | Record<string, true | PopulateSpec>
 
-export type DocumentStatus = 'draft' | 'review' | 'scheduled' | 'published' | 'archived'
+export type DocumentStatus = 'draft' | 'review' | 'in_review' | 'approved' | 'scheduled' | 'published' | 'archived'
 
 export interface NearFilter {
   lat: number

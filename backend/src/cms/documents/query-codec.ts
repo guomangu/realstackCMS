@@ -17,7 +17,7 @@ export const QueryBodySchema = z.object({
   cursor: z.string().max(200).optional(),
   fields: z.array(z.string().max(64)).optional(),
   populate: z.union([z.array(z.string().max(64)), z.record(z.string(), z.unknown())]).optional(),
-  status: z.enum(['draft', 'review', 'scheduled', 'published', 'archived', 'all']).optional(),
+  status: z.enum(['draft', 'review', 'in_review', 'approved', 'scheduled', 'published', 'archived', 'all']).optional(),
   locale: z.string().max(10).optional(),
   q: z.string().max(200).optional(),
   near: NearSchema.optional(),
@@ -28,7 +28,7 @@ export const WriteBodySchema = z.object({
   relations: z.record(z.string(), z.union([z.string(), z.array(z.string()), z.null()])).optional(),
   slug: z.string().max(160).nullable().optional(),
   locale: z.string().max(10).optional(),
-  status: z.enum(['draft', 'review', 'scheduled', 'published', 'archived']).optional(),
+  status: z.enum(['draft', 'review', 'in_review', 'approved', 'scheduled', 'published', 'archived']).optional(),
 })
 
 export const PublishBodySchema = z.object({ scheduledAt: z.string().datetime().optional(), scheduledUnpublishAt: z.string().datetime().optional() })
