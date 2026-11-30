@@ -17,7 +17,7 @@ Audit complet du dépôt (18 défauts `D01`–`D18`, 7 domaines), score de prior
 | 7 | D16–D18 | **Phase 2 (durcissement)** — rate-limit Redis, observabilité `/health/live|ready` + `/metrics` + DLQ, `compose.prod.yaml`, E2E Playwright | 12.0 | ✅ livré (rate-limit Redis, health/metrics, DLQ+rejeu, compose.prod, E2E Playwright CI) |
 | 6 | D08, D09 | **Phase 3** — blocs polymorphes `blocks`/`component`, Rich-Text AST JSON multi-plateforme | 13.5 | ✅ livré (D08 blocs + D09 richtext AST) — **Phase 3 terminée** |
 | 8 | D11 | **Phase 3** — Content Releases atomiques multi-documents + preview de perspective | 12.0 | ✅ livré |
-| 4 | D14, D03 | **Phase 4** — RAG natif `pgvector` + recherche hybride MCP, CLI `realstack` | 15.0 | ⏳ |
+| 4 | D14, D03 | **Phase 4** — RAG natif `pgvector` + recherche hybride MCP, CLI `realstack` | 15.0 | ✅ livrée lot 4.2 (RAG pgvector + hybride RRF + MCP sémantique/diff + CLI `realstack`) |
 | 5 | D10, D13 | **Phase 4** — Visual Editing (click-to-edit) + console Expo OTA avancée | 14.3 | ⏳ |
 | 9 | D15, D12 | **Phase 4** — plugins full-stack (slots Studio + MCP + workers) & plugin Formulaires officiel | 10.3 | ⏳ |
 

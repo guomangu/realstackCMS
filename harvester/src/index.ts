@@ -5,6 +5,7 @@ import type { BaseAdapter } from './core/base-adapter.js'
 import { checkRedisHealth, closeQueues, startWorker } from './core/queue-manager.js'
 import { checkDatabaseHealth, closeDb } from './db/client.js'
 import { redisLabel } from './config/redis.js'
+import { startEmbeddingIndexerWorker } from './workers/embedding-indexer.worker.js'
 import { startMediaProcessorWorker } from './workers/media-processor.worker.js'
 import { startScheduledPublishWorker } from './workers/scheduled-publish.worker.js'
 import { startWebhookDeliverWorker } from './workers/webhook-deliver.worker.js'
@@ -24,7 +25,7 @@ if (process.env.HARVESTER_ENABLE_EXAMPLE === '1') {
   adapters.push(exampleAdapter, examplePhotoAdapter)
 }
 
-const workers = [...adapters.map((adapter) => startWorker(adapter)), startMediaProcessorWorker(), startScheduledPublishWorker(), startWebhookDeliverWorker()]
+const workers = [...adapters.map((adapter) => startWorker(adapter)), startMediaProcessorWorker(), startScheduledPublishWorker(), startWebhookDeliverWorker(), startEmbeddingIndexerWorker()]
 const port = parsePort(process.env.HARVESTER_PORT, 3001)
 
 const server = createServer(async (request, response) => {

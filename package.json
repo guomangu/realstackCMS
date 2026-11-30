@@ -16,7 +16,8 @@
     "lint": "npm run lint --workspaces --if-present",
     "test:integration": "npm --workspace backend run test:integration",
     "test:e2e": "playwright test --config e2e/playwright.config.ts",
-    "e2e:setup": "playwright install chromium --with-deps"
+    "e2e:setup": "playwright install chromium --with-deps",
+    "test:cli": "node --test packages/cli/tests/*.test.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1"

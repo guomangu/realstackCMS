@@ -10,6 +10,7 @@ import { BlueprintRequestSchema } from '../cms/ai/blueprint.schema.js'
 import { createDomain, setPrimaryDomain, verifyDomainNow } from '../cms/domains/domain-service.js'
 import { DomainInputSchema } from '../cms/domains/domain.types.js'
 import { handleTranslateTool } from './cms-mcp-translate.js'
+import { handleBlueprintDiffTool, handleSemanticSearchTool } from './cms-mcp-semantic.js'
 import type { McpDeps } from './cms-mcp-handler.js'
 
 export const MCP_TOOL_NAMES = [
@@ -22,6 +23,8 @@ export const MCP_TOOL_NAMES = [
   'cms_manage_domains',
   'cms_expo_rollback_release',
   'cms_translate_document_blueprint',
+  'cms_semantic_search',
+  'cms_blueprint_diff',
 ] as const
 
 const aiActor: ActorContext = { type: 'ai', id: 'mcp', scopes: ['*'] }
@@ -83,6 +86,10 @@ export async function callMcpTool(deps: McpDeps, name: string, args: Record<stri
     }
     case 'cms_translate_document_blueprint':
       return handleTranslateTool(deps, args, aiActor)
+    case 'cms_semantic_search':
+      return handleSemanticSearchTool(deps, args, aiActor)
+    case 'cms_blueprint_diff':
+      return handleBlueprintDiffTool(deps, args)
     default:
       throw new ApiError(400, 'UNKNOWN_TOOL', `Outil MCP inconnu : ${name}`)
   }

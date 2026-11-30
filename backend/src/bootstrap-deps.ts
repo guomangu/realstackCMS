@@ -13,14 +13,15 @@ import { createDrizzleRedirectStore } from './cms/seo/redirect-store.drizzle.js'
 import { createDrizzleDlqStore } from './cms/webhooks/dlq-store.drizzle.js'
 import { createDrizzleReleaseStore } from './cms/releases/release-store.drizzle.js'
 import { getDb } from './db/client.js'
+import { createEmbedder } from './cms/ai/embeddings.js'
+import { wireEmbeddingIndexer } from './bootstrap-events.js'
+import { createDrizzleEmbeddingStore } from './cms/ai/embedding-store.drizzle.js'
 export const SCHEDULED_QUEUE = 'cms-scheduled-publish'
 const redirects = createDrizzleRedirectStore()
 
-/**
- * Construit les AppDeps complets depuis le contexte CMS :
- * plugins (ENABLED_PLUGINS), bus -> webhooks, service documents câblé (events + transitions différées).
- */
+/** Construit les AppDeps complets depuis le contexte CMS (plugins, bus→webhooks, services câblés). */
 export async function buildAppDeps(cms: CmsContext): Promise<{ appDeps: AppDeps; cmsFull: CmsContext }> {
+  wireEmbeddingIndexer(cms)
   const plugins = await loadEnabledPlugins(process.env.ENABLED_PLUGINS, { cms })
   subscribePluginEvents(cms.events, plugins)
   cms.events.on('*', (event) =>
@@ -39,9 +40,7 @@ export async function buildAppDeps(cms: CmsContext): Promise<{ appDeps: AppDeps;
     siteResolver: (siteId) => cms.sites.findById(siteId),
   })
   const cmsFull: CmsContext = { ...cms, documents }
-  const tokenAuth = process.env.CMS_BOOTSTRAP_ADMIN_TOKEN
-    ? createTokenAuthorizer({ tokens: cms.tokens, bootstrapToken: process.env.CMS_BOOTSTRAP_ADMIN_TOKEN })
-    : null
+  const tokenAuth = process.env.CMS_BOOTSTRAP_ADMIN_TOKEN ? createTokenAuthorizer({ tokens: cms.tokens, bootstrapToken: process.env.CMS_BOOTSTRAP_ADMIN_TOKEN }) : null
   const userAuth = createUserAuthorizer({ users: cms.users, sites: cms.sites })
   const authorizer = createCompositeAuthorizer([...(tokenAuth ? [tokenAuth] : []), userAuth])
   const renderBase = {
@@ -66,6 +65,7 @@ export async function buildAppDeps(cms: CmsContext): Promise<{ appDeps: AppDeps;
     adminSchema: { sites: cms.sites, service: cms.schemaService, events: cms.events },
     adminComponents: { sites: cms.sites, components: cms.components },
     releases: { sites: cms.sites, releases: createDrizzleReleaseStore(), docStore: cms.docStore, tagCache: cms.tagCache, events: cms.events, enqueue: enqueueCmsJob, tx: (fn) => getDb().transaction(fn) },
+    search: (process.env.EMBEDDING_PROVIDER ?? 'mock') !== 'off' ? { sites: cms.sites, service: documents, embeddings: createDrizzleEmbeddingStore(), embedder: createEmbedder() } : undefined,
     documents: { sites: cms.sites, service: documents },
     adminWebhooks: { sites: cms.sites, webhooks: cms.webhooks, enqueue: enqueueCmsJob, dlq: createDrizzleDlqStore() },
     auth: buildAuthDeps(cms),
@@ -92,6 +92,8 @@ export async function buildAppDeps(cms: CmsContext): Promise<{ appDeps: AppDeps;
       domains: cms.domains,
       expo: cms.expo,
       events: cms.events,
+      embeddings: createDrizzleEmbeddingStore(),
+      embedder: createEmbedder(),
     },
   }
   return { appDeps, cmsFull }

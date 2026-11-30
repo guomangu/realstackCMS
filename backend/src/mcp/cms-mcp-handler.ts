@@ -12,6 +12,8 @@ import type { ExpoStore } from '../cms/expo/expo-store.js'
 import type { EventBus } from '../cms/events/event-bus.js'
 import type { EntityStore, FieldStore } from '../cms/admin/entity-store.types.js'
 import { MCP_TOOL_NAMES, callMcpTool } from './cms-mcp-tools.js'
+import type { EmbeddingStore } from '../cms/ai/embedding-store.js'
+import type { Embedder } from '../cms/ai/embeddings.js'
 
 export interface McpDeps {
   sites: SiteStore
@@ -28,6 +30,8 @@ export interface McpDeps {
   domains?: DomainStore
   expo?: ExpoStore
   events?: EventBus
+  embeddings?: EmbeddingStore
+  embedder?: Embedder
 }
 
 interface JsonRpcRequest {
