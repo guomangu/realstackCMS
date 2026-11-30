@@ -19,6 +19,7 @@ import { createInternalTlsRouter, type InternalTlsDeps } from './routes/internal
 import { createAdminWebhooksRouter, type AdminWebhooksDeps } from './routes/cms-admin-webhooks.js'
 import { createRealtimeRouter, type RealtimeDeps } from './routes/cms-realtime.js'
 import { createExpoRouter, type ExpoDeps } from './routes/cms-expo.js'
+import { createAuthRouter, type AuthDeps } from './routes/cms-auth.js'
 import type { CmsContext } from './cms/cms-context.js'
 import type { Authorizer } from './cms/auth/authorizer.js'
 import { registerPluginRoutes } from './cms/plugins/plugin-registry.js'
@@ -37,6 +38,7 @@ export interface AppDeps {
   adminWebhooks?: AdminWebhooksDeps
   realtime?: RealtimeDeps
   expo?: ExpoDeps
+  auth?: AuthDeps
   adminSites?: AdminSitesDeps
   adminSchema?: AdminSchemaDeps
   documents?: CmsDocumentsDeps
@@ -47,12 +49,10 @@ export interface AppDeps {
   media?: CmsMediaDeps
   authorizer?: Authorizer
 }
-
 /** App Hono : sécurité, résolution de domaine (Host), CORS dynamique, routes cœur CMS, plugins. */
 export function createApp(deps: AppDeps = {}): Hono {
   const app = new Hono()
   const allowedOrigins = deps.corsOrigins ?? parseCorsOrigins(process.env.CORS_ORIGINS)
-
   app.use('*', secureHeaders())
   if (deps.domainResolver) app.use('*', createDomainResolverMiddleware(deps.domainResolver))
   app.use(
@@ -69,13 +69,12 @@ export function createApp(deps: AppDeps = {}): Hono {
     })
   )
 
-  const hasLegacy = deps.plugins?.some((plugin) => plugin.name === 'legacy-harvester') ?? false
   app.get('/', (c) =>
     c.json({
       name: 'universal-stack-api',
       status: 'running',
       health: '/health',
-      ...(hasLegacy ? { locations: '/api/locations' } : {}),
+      ...(deps.plugins?.some((plugin) => plugin.name === 'legacy-harvester') ? { locations: '/api/locations' } : {}),
     })
   )
   app.route('/', createHealthRouter(deps.health ?? { checkDb: checkDatabaseHealth, checkRedis: checkRedisHealth }))
@@ -92,6 +91,7 @@ export function createApp(deps: AppDeps = {}): Hono {
   if (deps.adminWebhooks) app.route('/', createAdminWebhooksRouter({ authorizer, ...deps.adminWebhooks }))
   if (deps.realtime) app.route('/', createRealtimeRouter(deps.realtime))
   if (deps.expo) app.route('/', createExpoRouter({ authorizer, ...deps.expo }))
+  if (deps.auth) app.route('/', createAuthRouter(deps.auth))
   if (deps.internalTls) app.route('/', createInternalTlsRouter(deps.internalTls))
   if (deps.plugins && deps.plugins.length > 0) registerPluginRoutes(app, deps.plugins, { cms: deps.cms })
 

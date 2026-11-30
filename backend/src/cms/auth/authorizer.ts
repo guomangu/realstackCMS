@@ -1,10 +1,14 @@
 import type { Context } from 'hono'
 
+import type { FieldRules, RowRules } from './field-row-rules.js'
+
 /** Acteur authentifi\u00e9 (utilisateur, IA, harvester ou syst\u00e8me interne). */
 export interface ActorContext {
   type: 'user' | 'ai' | 'harvester' | 'system'
   id: string
   scopes: string[]
+  rowRules?: RowRules
+  fieldRules?: FieldRules
 }
 
 /** Port d'autorisation : r\u00e9sout l'acteur et v\u00e9rifie le scope requis. */
@@ -22,4 +26,13 @@ export function hasScope(actor: ActorContext, scope: string): boolean {
   return actor.scopes.some(
     (s) => s === '*' || s === scope || (s.endsWith(':*') && scope.startsWith(s.slice(0, -1)))
   )
+}
+
+/** Essaie d'autoriser sans lever : retourne null si non authentifié (lecture publique). */
+export async function tryAuthorize(auth: Authorizer, c: Context, scope: string): Promise<ActorContext | null> {
+  try {
+    return await auth.authorize(c, scope)
+  } catch {
+    return null
+  }
 }

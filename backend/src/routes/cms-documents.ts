@@ -1,5 +1,7 @@
 import { Hono } from 'hono'
-import { allowAllAuthorizer, type Authorizer } from '../cms/auth/authorizer.js'
+import { allowAllAuthorizer, tryAuthorize, type Authorizer } from '../cms/auth/authorizer.js'
+import { assertFieldsWritable } from '../cms/auth/field-row-rules.js'
+import { applyActorRules } from './cms-documents-rules.js'
 import type { createDocumentService } from '../cms/documents/document-service.js'
 import type { SiteStore } from '../cms/admin/site-store.js'
 import { ApiError } from '../lib/errors.js'
@@ -27,8 +29,9 @@ export function createCmsDocumentsRouter(deps: CmsDocumentsDeps): Hono {
   router.get(base, async (c) => {
     const sid = await siteId(c)
     const query = queryFromSearch(c)
-    if (query.status === 'all') await auth.authorize(c, 'content:read')
-    return c.json(await deps.service.documents(sid, c.req.param('entityUid')).findMany(query))
+    const actor = query.status === 'all' ? await auth.authorize(c, 'content:read') : await tryAuthorize(auth, c, 'content:read')
+    const page = await deps.service.documents(sid, c.req.param('entityUid')).findMany(query)
+    return c.json(applyActorRules(page, actor))
   })
 
   router.post(`${base}/query`, async (c) => {
@@ -51,6 +54,7 @@ export function createCmsDocumentsRouter(deps: CmsDocumentsDeps): Hono {
     const actor = await auth.authorize(c, 'content:write')
     const sid = await siteId(c)
     const body = WriteBodySchema.parse(await c.req.json().catch(() => ({})))
+    assertFieldsWritable(Object.keys((body as { data?: Record<string, unknown> }).data ?? {}), actor.fieldRules)
     return c.json(await deps.service.documents(sid, c.req.param('entityUid')).create(body, actor), 201)
   })
 
@@ -58,6 +62,7 @@ export function createCmsDocumentsRouter(deps: CmsDocumentsDeps): Hono {
     const actor = await auth.authorize(c, 'content:write')
     const sid = await siteId(c)
     const body = WriteBodySchema.parse(await c.req.json().catch(() => ({})))
+    assertFieldsWritable(Object.keys((body as { data?: Record<string, unknown> }).data ?? {}), actor.fieldRules)
     return c.json(await deps.service.documents(sid, c.req.param('entityUid')).update(c.req.param('id'), body, actor))
   })
 

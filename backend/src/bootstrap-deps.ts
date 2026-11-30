@@ -2,6 +2,8 @@ import type { AppDeps } from './app.js'
 import type { CmsContext } from './cms/cms-context.js'
 import { createDocumentService } from './cms/documents/document-service.js'
 import { createTokenAuthorizer } from './cms/auth/rbac-middleware.js'
+import { createUserAuthorizer, createCompositeAuthorizer } from './cms/auth/user-authorizer.js'
+import { buildAuthDeps } from './bootstrap-auth.js'
 import { loadEnabledPlugins, subscribePluginEvents } from './cms/plugins/plugin-registry.js'
 import { dispatchEvent } from './cms/webhooks/webhook-service.js'
 import { enqueueCmsJob } from './lib/queue.js'
@@ -34,9 +36,11 @@ export async function buildAppDeps(cms: CmsContext): Promise<{ appDeps: AppDeps;
     },
   })
   const cmsFull: CmsContext = { ...cms, documents }
-  const authorizer = process.env.CMS_BOOTSTRAP_ADMIN_TOKEN
+  const tokenAuth = process.env.CMS_BOOTSTRAP_ADMIN_TOKEN
     ? createTokenAuthorizer({ tokens: cms.tokens, bootstrapToken: process.env.CMS_BOOTSTRAP_ADMIN_TOKEN })
-    : cms.authorizer
+    : null
+  const userAuth = createUserAuthorizer({ users: cms.users, sites: cms.sites })
+  const authorizer = createCompositeAuthorizer([...(tokenAuth ? [tokenAuth] : []), userAuth])
   const appDeps: AppDeps = {
     cms: cmsFull,
     plugins,
@@ -56,6 +60,7 @@ export async function buildAppDeps(cms: CmsContext): Promise<{ appDeps: AppDeps;
     adminSchema: { sites: cms.sites, service: cms.schemaService, events: cms.events },
     documents: { sites: cms.sites, service: documents },
     adminWebhooks: { sites: cms.sites, webhooks: cms.webhooks, enqueue: enqueueCmsJob },
+    auth: buildAuthDeps(cms),
     realtime: { sites: cms.sites, events: cms.events, previewToken: process.env.CMS_PREVIEW_TOKEN || undefined },
     expo: { sites: cms.sites, expo: cms.expo, domains: cms.domains, events: cms.events, audit: cms.audit, baseUrl: process.env.API_BASE_URL || undefined, previewSecret: process.env.CMS_PREVIEW_TOKEN || undefined },
     presentation: { sites: cms.sites, cards: cms.cards, views: cms.views, pages: cms.pages, registry: cms.registry },

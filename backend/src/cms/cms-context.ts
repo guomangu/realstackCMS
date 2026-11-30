@@ -19,6 +19,7 @@ import type { DomainStore } from './domains/domain-store.js'
 import { createEventBus, type EventBus } from './events/event-bus.js'
 import type { WebhookStore } from './webhooks/webhook-store.js'
 import type { ExpoStore } from './expo/expo-store.js'
+import type { AuthStore } from './auth/member-store.js'
 import type { MediaStore } from './media/media-repo.js'
 
 /** Contexte CMS complet, avec injections possibles pour les tests. */
@@ -44,6 +45,7 @@ export interface CmsContext {
   events: EventBus
   webhooks: WebhookStore
   expo: ExpoStore
+  users: AuthStore
 }
 
 /** Construit le contexte CMS par d\u00e9faut (Drizzle/Postgres) avec surcharges de test possibles. */
@@ -80,5 +82,6 @@ export function createCmsContext(overrides: Partial<CmsContext> = {}): CmsContex
     events,
     webhooks: overrides.webhooks ?? d.webhooks,
     expo: overrides.expo ?? d.expo,
+    users: overrides.users ?? d.users,
   }
 }

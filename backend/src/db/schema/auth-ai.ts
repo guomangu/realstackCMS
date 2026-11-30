@@ -17,6 +17,7 @@ export const cmsUsers = pgTable('cms_users', {
   email: text('email').notNull().unique(),
   displayName: text('display_name').notNull(),
   pinHash: text('pin_hash'),
+  passwordHash: text('password_hash'),
   magicTokenHash: text('magic_token_hash'),
   magicExpiresAt: timestamp('magic_expires_at', { withTimezone: true }),
   roleSlug: text('role_slug').notNull().default('viewer').references(() => cmsRoles.slug),
