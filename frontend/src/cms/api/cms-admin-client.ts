@@ -1,4 +1,4 @@
-import type { CmsComponent, CmsEntityType, CmsSite } from '../types';
+import type { CmsComponent, CmsEntityType, CmsRelease, CmsReleaseItem, CmsSite } from '../types';
 import { cmsGet, cmsSend } from './client-base';
 
 /** Client d'administration : /api/v1/admin/sites* (schemas, pr\u00e9sentation, tokens). */
@@ -59,5 +59,29 @@ export const cmsAdmin = {
   },
   deleteComponent(siteSlug: string, uid: string, signal?: AbortSignal): Promise<unknown> {
     return cmsSend('DELETE', `/api/v1/admin/sites/${siteSlug}/components/${uid}`, undefined, signal);
+  },
+  listReleases(siteSlug: string, signal?: AbortSignal): Promise<{ items: CmsRelease[] }> {
+    return cmsGet(`/api/v1/admin/sites/${siteSlug}/releases`, signal);
+  },
+  createRelease(siteSlug: string, body: Record<string, unknown>, signal?: AbortSignal): Promise<CmsRelease> {
+    return cmsSend('POST', `/api/v1/admin/sites/${siteSlug}/releases`, body, signal);
+  },
+  getRelease(siteSlug: string, id: string, signal?: AbortSignal): Promise<{ release: CmsRelease; items: CmsReleaseItem[] }> {
+    return cmsGet(`/api/v1/admin/sites/${siteSlug}/releases/${id}`, signal);
+  },
+  addReleaseItem(siteSlug: string, id: string, body: Record<string, unknown>, signal?: AbortSignal): Promise<CmsReleaseItem> {
+    return cmsSend('POST', `/api/v1/admin/sites/${siteSlug}/releases/${id}/items`, body, signal);
+  },
+  publishRelease(siteSlug: string, id: string, signal?: AbortSignal): Promise<unknown> {
+    return cmsSend('POST', `/api/v1/admin/sites/${siteSlug}/releases/${id}/publish`, {}, signal);
+  },
+  rollbackRelease(siteSlug: string, id: string, signal?: AbortSignal): Promise<unknown> {
+    return cmsSend('POST', `/api/v1/admin/sites/${siteSlug}/releases/${id}/rollback`, {}, signal);
+  },
+  scheduleRelease(siteSlug: string, id: string, scheduledAt: string, signal?: AbortSignal): Promise<unknown> {
+    return cmsSend('POST', `/api/v1/admin/sites/${siteSlug}/releases/${id}/schedule`, { scheduledAt }, signal);
+  },
+  deleteRelease(siteSlug: string, id: string, signal?: AbortSignal): Promise<unknown> {
+    return cmsSend('DELETE', `/api/v1/admin/sites/${siteSlug}/releases/${id}`, undefined, signal);
   },
 };

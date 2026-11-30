@@ -14,6 +14,7 @@ export default function StudioSiteLayout() {
       }}>
       <Tabs.Screen name="entities" options={{ title: 'Entités' }} />
       <Tabs.Screen name="components" options={{ title: 'Composants' }} />
+      <Tabs.Screen name="releases" options={{ title: 'Releases' }} />
       <Tabs.Screen name="cards" options={{ title: 'Cartes' }} />
       <Tabs.Screen name="content/[entityUid]" options={{ title: 'Contenus', href: null }} />
       <Tabs.Screen name="pages" options={{ title: 'Pages' }} />

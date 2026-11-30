@@ -43,6 +43,27 @@ export interface CmsComponent {
   updatedAt: string;
 }
 
+export interface CmsRelease {
+  id: string;
+  siteId: string;
+  name: string;
+  description: string | null;
+  status: 'draft' | 'scheduled' | 'published' | 'rolled_back';
+  scheduledAt: string | null;
+  publishedAt: string | null;
+  rolledBackAt: string | null;
+  createdAt: string;
+}
+
+export interface CmsReleaseItem {
+  id: string;
+  releaseId: string;
+  docRowId: string;
+  entityUid: string;
+  snapshot: Record<string, unknown>;
+  previousSnapshot: Record<string, unknown> | null;
+}
+
 export interface CmsEntityType {
   uid: string;
   displayName: string;

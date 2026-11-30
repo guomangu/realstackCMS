@@ -9,6 +9,8 @@ import { SYSTEM_FIELDS, type SiteDef } from '../registry/registry.types.js'
 import { findByIdOrSlugWithFallback } from '../i18n/document-locale-fallback.js'
 import type { RedirectStore } from '../seo/redirect-store.js'
 import type { ComponentStore } from '../registry/component-store.js'
+import type { ReleaseStore } from '../releases/release-store.js'
+import { makeFindOne } from './document-find.js'
 import type { DocumentStore } from './document-store.types.js'
 import { createDocumentMutations, type DocumentMutations } from './document-mutations.js'
 import type { DocumentEnvelope, DocumentPage, DocumentQuery } from './document.types.js'
@@ -30,11 +32,12 @@ export interface DocumentServiceDeps {
   siteResolver?: (siteId: string) => Promise<SiteDef | null>
   redirects?: RedirectStore
   components?: ComponentStore
+  releases?: ReleaseStore
 }
 
 export interface DocumentServiceApi extends DocumentMutations {
   findMany: (query?: DocumentQuery) => Promise<DocumentPage>
-  findOne: (idOrSlug: string, opts?: Pick<DocumentQuery, 'fields' | 'populate' | 'locale' | 'status'>) => Promise<DocumentEnvelope | null>
+  findOne: (idOrSlug: string, opts?: Pick<DocumentQuery, 'fields' | 'populate' | 'locale' | 'status' | 'releaseId'>) => Promise<DocumentEnvelope | null>
 }
 
 /** Fa\u00e7ade Strapi-like : `cms.documents(siteId, uid).findMany({...})`. */ export function createDocumentService(deps: DocumentServiceDeps) {
@@ -83,15 +86,7 @@ export interface DocumentServiceApi extends DocumentMutations {
         }
         return page
       },
-      findOne: async (idOrSlug, opts = {}) => {
-        const { entity, byUid } = await common(siteId, entityUid)
-        const row = await findByIdOrSlugWithFallback(deps.store, deps.siteResolver, siteId, entityUid, idOrSlug, opts.locale)
-        if (!row) return null
-        const wanted = opts.status ?? 'published'
-        if (wanted !== 'all' && row.status !== wanted) return null
-        const populated = await populateDocuments([row], opts.populate, popCtx(entity, byUid, deps.store))
-        return toEnvelope(row, populated.get(row.id) ?? {})
-      },
+      findOne: makeFindOne(deps, common, siteId, entityUid),
     }
   }
 

@@ -26,6 +26,8 @@ import { createCollaborationRouter, type CollaborationDeps } from './routes/cms-
 import { createI18nRouter, type I18nDeps } from './routes/cms-i18n.js'
 import { createSeoRouter, type SeoDeps } from './routes/cms-seo.js'
 import { createAdminComponentsRouter, type AdminComponentsDeps } from './routes/cms-admin-components.js'
+import { createReleasesRouter } from './routes/cms-releases.js'
+import type { ReleasesDeps } from './routes/cms-releases-helpers.js'
 import type { CmsContext } from './cms/cms-context.js'
 import type { Authorizer } from './cms/auth/authorizer.js'
 import { registerPluginRoutes } from './cms/plugins/plugin-registry.js'
@@ -40,24 +42,20 @@ export interface AppDeps {
   plugins?: CmsPlugin[]
   domainResolver?: { domains: DomainStore }
   internalTls?: InternalTlsDeps
-  adminDomains?: AdminDomainsDeps
-  adminWebhooks?: AdminWebhooksDeps
-  realtime?: RealtimeDeps
-  expo?: ExpoDeps
+  adminDomains?: AdminDomainsDeps; adminWebhooks?: AdminWebhooksDeps
+  realtime?: RealtimeDeps; expo?: ExpoDeps
   auth?: AuthDeps
   collaboration?: CollaborationDeps
   i18n?: I18nDeps
   seo?: SeoDeps
   adminComponents?: AdminComponentsDeps
-  adminSites?: AdminSitesDeps
-  adminSchema?: AdminSchemaDeps
+  releases?: ReleasesDeps
+  adminSites?: AdminSitesDeps; adminSchema?: AdminSchemaDeps
   documents?: CmsDocumentsDeps
   presentation?: PresentationDeps
-  render?: RenderRouterDeps
-  ssr?: SsrRouterDeps
+  render?: RenderRouterDeps; ssr?: SsrRouterDeps
   ai?: CmsAiDeps
-  tokens?: AdminTokensDeps
-  media?: CmsMediaDeps
+  tokens?: AdminTokensDeps; media?: CmsMediaDeps
   authorizer?: Authorizer
 }
 /** App Hono : sécurité, résolution de domaine (Host), CORS dynamique, routes cœur CMS, plugins. */
@@ -93,6 +91,7 @@ export function createApp(deps: AppDeps = {}): Hono {
   if (deps.i18n) app.route('/', createI18nRouter({ authorizer, ...deps.i18n }))
   if (deps.seo) app.route('/', createSeoRouter({ authorizer, ...deps.seo }))
   if (deps.adminComponents) app.route('/', createAdminComponentsRouter({ authorizer, ...deps.adminComponents }))
+  if (deps.releases) app.route('/', createReleasesRouter({ authorizer, ...deps.releases }))
   if (deps.internalTls) app.route('/', createInternalTlsRouter(deps.internalTls))
   if (deps.plugins && deps.plugins.length > 0) registerPluginRoutes(app, deps.plugins, { cms: deps.cms })
   registerErrorHandlers(app)

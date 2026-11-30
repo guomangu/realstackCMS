@@ -44,6 +44,7 @@ export interface DocumentQuery {
   locale?: string
   q?: string
   near?: NearFilter
+  releaseId?: string // preview de release (D11)
 }
 
 export interface DocumentEnvelope {

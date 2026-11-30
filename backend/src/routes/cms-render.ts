@@ -19,6 +19,7 @@ import type { RedirectStore } from '../cms/seo/redirect-store.js'
 export interface RenderRouterDeps extends RenderDeps {
   service: ReturnType<typeof createDocumentService>
   redirects?: RedirectStore
+  previewToken?: string
   authorizer?: Authorizer
 }
 
@@ -53,7 +54,11 @@ export function createRenderRouter(deps: RenderRouterDeps): Hono {
         return c.json({ redirect: { targetPath: resolved.target, httpCode: resolved.statusCode }, etag: '' }, resolved.statusCode as never, { Location: resolved.target })
       }
     }
-    const result = await resolvePath(deps, c.req.param('siteSlug'), effectivePath, locale)
+    const releaseId = c.req.query('releaseId')
+    if (releaseId && deps.previewToken && c.req.header('x-preview-token') !== deps.previewToken) {
+      throw new ApiError(401, 'PREVIEW_TOKEN_REQUIRED', 'Token de preview requis pour releaseId.')
+    }
+    const result = await resolvePath(deps, c.req.param('siteSlug'), effectivePath, locale, releaseId ?? undefined)
     if (c.req.query('target') === 'expo') {
       if ('redirect' in result) return c.json(result, result.redirect.httpCode as never, { Location: result.redirect.targetPath })
       const platforms = (c.req.query('platforms') ?? 'ios,android').split(',').map((p) => p.trim()).filter(Boolean)

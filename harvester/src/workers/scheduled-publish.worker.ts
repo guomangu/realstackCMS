@@ -3,6 +3,7 @@ import { and, eq, isNull, sql } from 'drizzle-orm'
 import { redisConnection } from '../config/redis.js'
 import { getDb } from '../db/client.js'
 import { cmsDocumentRevisions, cmsDocuments } from '../db/schema.js'
+import { createRealReleasePublishDeps, runReleasePublish } from '../core/release-publish.js'
 
 export const SCHEDULED_PUBLISH_QUEUE = 'cms-scheduled-publish'
 
@@ -85,6 +86,10 @@ export function startScheduledPublishWorker(): Worker<ScheduledPublishPayload> {
   const worker = new Worker<ScheduledPublishPayload>(
     SCHEDULED_PUBLISH_QUEUE,
     async (job: Job<ScheduledPublishPayload>) => {
+      const data = job.data as unknown as { action?: string; releaseId?: string; siteId: string }; if (data.action === 'release.publish' && data.releaseId) {
+        await runReleasePublish(createRealReleasePublishDeps(), { releaseId: data.releaseId, siteId: data.siteId })
+        return
+      }
       await runScheduledPublish(deps, job.data)
     },
     { connection: redisConnection(), concurrency: 2 }

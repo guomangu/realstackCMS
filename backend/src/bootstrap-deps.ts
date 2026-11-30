@@ -11,6 +11,8 @@ import { createStorageDriver } from './cms/media/storage-driver.js'
 import { createDrizzleLockStore } from './cms/collaboration/lock-store.drizzle.js'
 import { createDrizzleRedirectStore } from './cms/seo/redirect-store.drizzle.js'
 import { createDrizzleDlqStore } from './cms/webhooks/dlq-store.drizzle.js'
+import { createDrizzleReleaseStore } from './cms/releases/release-store.drizzle.js'
+import { getDb } from './db/client.js'
 export const SCHEDULED_QUEUE = 'cms-scheduled-publish'
 const redirects = createDrizzleRedirectStore()
 
@@ -30,6 +32,7 @@ export async function buildAppDeps(cms: CmsContext): Promise<{ appDeps: AppDeps;
     tagCache: cms.tagCache,
     aliases: cms.aliases,
     redirects,
+    releases: createDrizzleReleaseStore(),
     events: cms.events,
     enqueueScheduledPublish: async (docId, at) => void enqueueCmsJob(SCHEDULED_QUEUE, 'publish', { docId, action: 'publish' }, { jobId: `sched-${docId}-publish`, delay: Math.max(at.getTime() - Date.now(), 0) }),
     enqueueScheduledTransition: async (docId, at, action) => void enqueueCmsJob(SCHEDULED_QUEUE, action, { docId, action }, { jobId: `sched-${docId}-${action}`, delay: Math.max(at.getTime() - Date.now(), 0) }),
@@ -62,6 +65,7 @@ export async function buildAppDeps(cms: CmsContext): Promise<{ appDeps: AppDeps;
     adminSites: { sites: cms.sites },
     adminSchema: { sites: cms.sites, service: cms.schemaService, events: cms.events },
     adminComponents: { sites: cms.sites, components: cms.components },
+    releases: { sites: cms.sites, releases: createDrizzleReleaseStore(), docStore: cms.docStore, tagCache: cms.tagCache, events: cms.events, enqueue: enqueueCmsJob, tx: (fn) => getDb().transaction(fn) },
     documents: { sites: cms.sites, service: documents },
     adminWebhooks: { sites: cms.sites, webhooks: cms.webhooks, enqueue: enqueueCmsJob, dlq: createDrizzleDlqStore() },
     auth: buildAuthDeps(cms),
@@ -71,8 +75,8 @@ export async function buildAppDeps(cms: CmsContext): Promise<{ appDeps: AppDeps;
     realtime: { sites: cms.sites, events: cms.events, previewToken: process.env.CMS_PREVIEW_TOKEN || undefined },
     expo: { sites: cms.sites, expo: cms.expo, domains: cms.domains, events: cms.events, audit: cms.audit, baseUrl: process.env.API_BASE_URL || undefined, previewSecret: process.env.CMS_PREVIEW_TOKEN || undefined },
     presentation: { sites: cms.sites, cards: cms.cards, views: cms.views, pages: cms.pages, registry: cms.registry },
-    render: renderBase,
-    ssr: { ...renderBase, tagCache: cms.tagCache, cacheTtlSec: Number(process.env.SSR_CACHE_TTL_SEC || 300), appScripts: (process.env.SSR_APP_SCRIPTS ?? '').split(',').map((s) => s.trim()).filter(Boolean) },
+    render: { ...renderBase, previewToken: process.env.CMS_PREVIEW_TOKEN || undefined },
+    ssr: { ...renderBase, previewToken: process.env.CMS_PREVIEW_TOKEN || undefined, tagCache: cms.tagCache, cacheTtlSec: Number(process.env.SSR_CACHE_TTL_SEC || 300), appScripts: (process.env.SSR_APP_SCRIPTS ?? '').split(',').map((s) => s.trim()).filter(Boolean) },
     ai: {
       sites: cms.sites,
       registry: cms.registry,

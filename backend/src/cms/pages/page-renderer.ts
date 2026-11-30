@@ -42,7 +42,7 @@ export interface RenderRedirect {
 }
 
 /** R\u00e9sout un chemin public : alias 301, page (statique/param\u00e9tr\u00e9e), entity_detail, vues hydrat\u00e9es. */
-export async function resolvePath(deps: RenderDeps, siteSlug: string, rawPath: string, locale = 'fr'): Promise<RenderedPage | RenderRedirect> {
+export async function resolvePath(deps: RenderDeps, siteSlug: string, rawPath: string, locale = 'fr', releaseId?: string): Promise<RenderedPage | RenderRedirect> {
   const site = await deps.sites.findBySlug(siteSlug)
   if (!site) throw new ApiError(404, 'SITE_NOT_FOUND', `Site "${siteSlug}" introuvable.`)
   const path = normalizePath(rawPath)
@@ -57,7 +57,7 @@ export async function resolvePath(deps: RenderDeps, siteSlug: string, rawPath: s
   let entity: DocumentEnvelope | null = null
   if (page?.pageKind === 'entity_detail' && page.boundEntityUid) {
     const slug = routeParams.slug ?? routeParams.id ?? page.slug
-    entity = await deps.documents(site.id, page.boundEntityUid).findOne(slug, { status: 'published' })
+    entity = await deps.documents(site.id, page.boundEntityUid).findOne(slug, { status: 'published', releaseId })
   }
   const viewsData: Record<string, DocumentPage> = {}
   const allViews = await deps.views.listBySite(site.id)
