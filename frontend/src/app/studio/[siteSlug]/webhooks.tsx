@@ -11,7 +11,7 @@ import { cmsWebhooks, type Webhook } from '@/cms/api/cms-webhooks-client';
 import { ScreenShell } from '@/cms/studio/screen-shell';
 import { styles } from './webhooks-styles';
 
-const ALL_EVENTS = ['document.*', 'schema.updated', 'domain.verified', 'expo.release.published', 'presence.changed'];
+const ALL_EVENTS = ['document.*', 'schema.updated', 'domain.verified', 'expo.release.published', 'presence.changed', 'form.submitted'];
 
 /** Atelier Webhooks — abonnements signés HMAC, test d'envoi, historique des livraisons. */
 export default function WebhooksScreen() {

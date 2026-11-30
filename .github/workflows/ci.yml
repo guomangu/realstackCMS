@@ -5,12 +5,13 @@ on:
     branches: [main, "vibe/**"]
   pull_request:
 
+# Install toujours à la RACINE (workspaces) : le root node_modules est indispensable aux
+# imports croisés (harvester/shared-db -> backend/src/db) et aux bins des workspaces.
+# Postgres de CI = image locale infra/postgres (PostGIS + pgvector, migrations 0001 + 0015).
+
 jobs:
   backend-unit:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: backend
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -18,14 +19,11 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run typecheck
-      - run: npm test
+      - run: npm run typecheck --workspace backend
+      - run: npm test --workspace backend
 
   harvester-unit:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: harvester
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -33,14 +31,11 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run typecheck
-      - run: npm test
+      - run: npm run typecheck --workspace harvester
+      - run: npm test --workspace harvester
 
   frontend-test:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: frontend
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -48,30 +43,14 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run typecheck
-      - run: npm run lint
-      - run: npm test
+      - run: npm run typecheck --workspace frontend
+      - run: npm run lint --workspace frontend
+      - run: npm test --workspace frontend
 
   backend-integration:
-    # Tests d'intégration contre un vrai PostgreSQL (migrations, filter-sql, relations, domaines).
+    # Tests d'intégration contre un vrai PostgreSQL (PostGIS + pgvector : migrations, filter-sql, relations, domaines).
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: backend
     services:
-      postgres:
-        image: postgis/postgis:16-3.4
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres_password
-          POSTGRES_DB: universal_test
-        ports:
-          - "5432:5432"
-        options: >-
-          --health-cmd "pg_isready -U postgres -d universal_test"
-          --health-interval 5s
-          --health-timeout 3s
-          --health-retries 20
       redis:
         image: redis:7-alpine
         ports:
@@ -87,9 +66,15 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - name: Postgres PostGIS + pgvector (image locale infra/postgres)
+        run: |
+          docker build -t realstack-pg infra/postgres
+          docker run -d --name postgres -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres_password -e POSTGRES_DB=universal_test -p 5432:5432 realstack-pg
+          for i in $(seq 1 40); do docker exec postgres pg_isready -U postgres -d universal_test >/dev/null 2>&1 && break; sleep 2; done
+          docker exec postgres pg_isready -U postgres -d universal_test
       - run: npm ci
-      - run: npm run typecheck
-      - run: npm run test:integration
+      - run: npm run typecheck --workspace backend
+      - run: npm run test:integration --workspace backend
         env:
           DATABASE_URL: postgres://postgres:postgres_password@localhost:5432/universal_test
           REDIS_URL: redis://localhost:6379
@@ -98,19 +83,6 @@ jobs:
     # 5 parcours critiques Playwright : SSR/SEO, redirections 301, sitemap/robots, API auth+CRUD, login Studio UI.
     runs-on: ubuntu-latest
     services:
-      postgres:
-        image: postgis/postgis:16-3.4
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres_password
-          POSTGRES_DB: universal_test
-        ports:
-          - "5432:5432"
-        options: >-
-          --health-cmd "pg_isready -U postgres -d universal_test"
-          --health-interval 5s
-          --health-timeout 3s
-          --health-retries 20
       redis:
         image: redis:7-alpine
         ports:
@@ -126,6 +98,12 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - name: Postgres PostGIS + pgvector (image locale infra/postgres)
+        run: |
+          docker build -t realstack-pg infra/postgres
+          docker run -d --name postgres -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres_password -e POSTGRES_DB=universal_test -p 5432:5432 realstack-pg
+          for i in $(seq 1 40); do docker exec postgres pg_isready -U postgres -d universal_test >/dev/null 2>&1 && break; sleep 2; done
+          docker exec postgres pg_isready -U postgres -d universal_test
       - run: npm ci
       - run: npx playwright install chromium --with-deps
       - run: EXPO_PUBLIC_API_URL=http://127.0.0.1:3000 npm run build -w frontend

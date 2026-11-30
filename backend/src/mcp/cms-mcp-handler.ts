@@ -14,6 +14,9 @@ import type { EntityStore, FieldStore } from '../cms/admin/entity-store.types.js
 import { MCP_TOOL_NAMES, callMcpTool } from './cms-mcp-tools.js'
 import type { EmbeddingStore } from '../cms/ai/embedding-store.js'
 import type { Embedder } from '../cms/ai/embeddings.js'
+import type { CmsPlugin } from '../cms/plugins/plugin.types.js'
+import { collectPluginMcpTools } from '../cms/plugins/plugin-registry.js'
+import { ApiError } from '../lib/errors.js'
 
 export interface McpDeps {
   sites: SiteStore
@@ -32,6 +35,7 @@ export interface McpDeps {
   events?: EventBus
   embeddings?: EmbeddingStore
   embedder?: Embedder
+  plugins?: CmsPlugin[]
 }
 
 interface JsonRpcRequest {
@@ -48,14 +52,29 @@ export async function handleMcpRequest(deps: McpDeps, body: Record<string, unkno
   for (const raw of requests) {
     const req = raw as unknown as JsonRpcRequest
     try {
+      const pluginTools = deps.plugins?.length ? collectPluginMcpTools(deps.plugins, {}) : []
       if (req.method === 'tools/list') {
         responses.push({
           jsonrpc: '2.0',
           id: req.id ?? null,
-          result: { tools: MCP_TOOL_NAMES.map((name) => ({ name, description: name, inputSchema: { type: 'object', properties: {} } })) },
+          result: {
+            tools: [
+              ...MCP_TOOL_NAMES.map((name) => ({ name, description: name, inputSchema: { type: 'object', properties: {} } })),
+              ...pluginTools.map((t) => ({ name: t.name, description: t.description, inputSchema: t.inputSchema })),
+            ],
+          },
         })
       } else if (req.method === 'tools/call') {
-        const result = await callMcpTool(deps, String(req.params?.name), (req.params?.arguments ?? {}) as Record<string, unknown>)
+        const name = String(req.params?.name)
+        const args = (req.params?.arguments ?? {}) as Record<string, unknown>
+        let result: unknown
+        try {
+          result = await callMcpTool(deps, name, args)
+        } catch (error) {
+          const pluginTool = pluginTools.find((t) => t.name === name)
+          if (!(error instanceof ApiError && error.code === 'UNKNOWN_TOOL') || !pluginTool) throw error
+          result = await pluginTool.handler(args, {})
+        }
         responses.push({ jsonrpc: '2.0', id: req.id ?? null, result: { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] } })
       } else {
         responses.push({ jsonrpc: '2.0', id: req.id ?? null, error: { code: -32601, message: `M\u00e9thode inconnue: ${req.method}` } })

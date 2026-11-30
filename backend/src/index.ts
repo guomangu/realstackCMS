@@ -6,6 +6,7 @@ import { closeDb } from './db/client.js'
 import { runMigrations } from './db/migrate.js'
 import { parsePort } from './lib/env.js'
 import { closeQueues } from './lib/queue.js'
+import { startPluginWorkers } from './cms/plugins/plugin-workers.js'
 
 const port = parsePort(process.env.API_PORT, 3000)
 
@@ -15,8 +16,9 @@ if (applied.length > 0) {
 }
 
 const cms = createCmsContext()
-const { appDeps } = await buildAppDeps(cms)
+const { appDeps, cmsFull } = await buildAppDeps(cms)
 const app = createApp(appDeps)
+const pluginWorkers = startPluginWorkers(appDeps.plugins ?? [], { cms: cmsFull })
 const server = serve({ fetch: app.fetch, port }, (info) => {
   console.log(`🚀 API Hono prête sur http://localhost:${info.port}`)
 })
@@ -32,6 +34,7 @@ async function shutdown(signal: string): Promise<void> {
 
   try {
     await new Promise<void>((resolve) => server.close(() => resolve()))
+    await Promise.all(pluginWorkers.map((w) => w.close()))
     await closeQueues()
     await closeDb()
     process.exit(0)

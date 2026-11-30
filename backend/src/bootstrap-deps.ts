@@ -43,10 +43,7 @@ export async function buildAppDeps(cms: CmsContext): Promise<{ appDeps: AppDeps;
   const tokenAuth = process.env.CMS_BOOTSTRAP_ADMIN_TOKEN ? createTokenAuthorizer({ tokens: cms.tokens, bootstrapToken: process.env.CMS_BOOTSTRAP_ADMIN_TOKEN }) : null
   const userAuth = createUserAuthorizer({ users: cms.users, sites: cms.sites })
   const authorizer = createCompositeAuthorizer([...(tokenAuth ? [tokenAuth] : []), userAuth])
-  const renderBase = {
-    sites: cms.sites, pages: cms.pages, aliases: cms.aliases, redirects, views: cms.views, cards: cms.cards, registry: cms.registry,
-    documents: (siteId: string, entityUid: string) => cms.documents.documents(siteId, entityUid), service: cms.documents,
-  }
+  const renderBase = { sites: cms.sites, pages: cms.pages, aliases: cms.aliases, redirects, views: cms.views, cards: cms.cards, registry: cms.registry, documents: (siteId: string, entityUid: string) => cms.documents.documents(siteId, entityUid), service: cms.documents }
   const appDeps: AppDeps = {
     cms: cmsFull,
     plugins,
@@ -94,6 +91,7 @@ export async function buildAppDeps(cms: CmsContext): Promise<{ appDeps: AppDeps;
       events: cms.events,
       embeddings: createDrizzleEmbeddingStore(),
       embedder: createEmbedder(),
+      plugins,
     },
   }
   return { appDeps, cmsFull }

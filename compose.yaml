@@ -102,7 +102,9 @@ services:
       start_period: 5s
 
   database:
-    image: docker.io/postgis/postgis:16-3.4
+    # Image locale : PostGIS (migration 0001) + pgvector (migration 0015, D14).
+    build: ./infra/postgres
+    image: realstack/postgres-pgvector-postgis:16-3.4
     environment:
       - POSTGRES_USER=${POSTGRES_USER:-postgres}
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-postgres_password}

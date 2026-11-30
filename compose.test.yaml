@@ -2,7 +2,9 @@
 # Usage : podman compose -f compose.test.yaml up -d && cd backend && DATABASE_URL=... npm run test:integration
 services:
   database:
-    image: docker.io/postgis/postgis:16-3.4
+    # Image locale : PostGIS (migration 0001) + pgvector (migration 0015, D14).
+    build: ./infra/postgres
+    image: realstack/postgres-pgvector-postgis:16-3.4
     environment:
       - POSTGRES_USER=postgres
       - POSTGRES_PASSWORD=postgres_password

@@ -33,6 +33,7 @@ import type { CmsContext } from './cms/cms-context.js'
 import type { Authorizer } from './cms/auth/authorizer.js'
 import { registerPluginRoutes } from './cms/plugins/plugin-registry.js'
 import type { CmsPlugin } from './cms/plugins/plugin.types.js'
+import { createPluginsRouter } from './routes/cms-plugins.js'
 import { createDomainResolverMiddleware, siteOriginOf } from './cms/domains/domain-resolver.js'
 import type { DomainStore } from './cms/domains/domain-store.js'
 
@@ -63,14 +64,11 @@ export function createApp(deps: AppDeps = {}): Hono {
   const app = new Hono()
   const allowedOrigins = deps.corsOrigins ?? parseCorsOrigins(process.env.CORS_ORIGINS)
   app.use('*', secureHeaders(), requestIdMiddleware()); if (deps.domainResolver) app.use('*', createDomainResolverMiddleware(deps.domainResolver))
-  app.use(
-    '*',
-    cors({
-      origin: (origin, c) => (!origin ? null : allowedOrigins.includes('*') || allowedOrigins.includes(origin) || origin === siteOriginOf(c) ? origin : null),
-      allowMethods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-      allowHeaders: ['Content-Type', 'Authorization', 'X-Site-Slug', 'Idempotency-Key'],
-    })
-  )
+  app.use('*', cors({
+    origin: (origin, c) => (!origin ? null : allowedOrigins.includes('*') || allowedOrigins.includes(origin) || origin === siteOriginOf(c) ? origin : null),
+    allowMethods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowHeaders: ['Content-Type', 'Authorization', 'X-Site-Slug', 'Idempotency-Key'],
+  }))
   app.get('/', (c) => c.json({ name: 'universal-stack-api', status: 'running', health: '/health', studio: '/studio', ...(deps.plugins?.length ? { plugins: deps.plugins.map((p) => p.name) } : {}) }))
   app.route('/', createHealthRouter(deps.health ?? { checkDb: checkDatabaseHealth, checkRedis: checkRedisHealth }))
   const authorizer = deps.authorizer ?? deps.cms?.authorizer
@@ -94,7 +92,8 @@ export function createApp(deps: AppDeps = {}): Hono {
   if (deps.releases) app.route('/', createReleasesRouter({ authorizer, ...deps.releases }))
   if (deps.search) app.route('/', createSearchRouter({ authorizer, ...deps.search }))
   if (deps.internalTls) app.route('/', createInternalTlsRouter(deps.internalTls))
-  if (deps.plugins && deps.plugins.length > 0) registerPluginRoutes(app, deps.plugins, { cms: deps.cms })
+  if (deps.plugins?.length) { registerPluginRoutes(app, deps.plugins, { cms: deps.cms }); app.route('/', createPluginsRouter({ plugins: deps.plugins, ctx: { cms: deps.cms }, authorizer })) }
+
   registerErrorHandlers(app)
   return app
 }

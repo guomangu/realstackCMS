@@ -1,3 +1,4 @@
+import { createElement } from 'react';
 import { Image } from 'expo-image';
 import { Platform, StyleSheet, View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
@@ -6,22 +7,26 @@ import { useTheme } from '@/hooks/use-theme';
 import type { FieldSlotBinding } from '../types';
 import { RichtextRenderer } from './richtext-renderer';
 import { RS_SOURCE_ATTR } from './visual-edit';
+import { resolvePluginComponent } from '@/cms/studio/plugin-slots';
 
 /** Rend une valeur scalaire selon son widget de carte (texte, tag, m\u00e9trique, date, image). */
 export function FieldWidget({ binding, value, rsSource }: { binding: FieldSlotBinding; value: unknown; rsSource?: string }) {
   const content = <FieldWidgetView binding={binding} value={value} />;
-  if (Platform.OS === 'web' && rsSource) {
-    return <View {...({ [RS_SOURCE_ATTR]: rsSource } as Record<string, string>)}>{content}</View>;
-  }
+  if (Platform.OS === 'web' && rsSource) return <View {...({ [RS_SOURCE_ATTR]: rsSource } as Record<string, string>)}>{content}</View>;
   return content;
 }
 
 function FieldWidgetView({ binding, value }: { binding: FieldSlotBinding; value: unknown }) {
   const theme = useTheme();
+  const widget = binding.widget ?? 'title';
+  if (widget.startsWith('plugin:')) {
+    const PluginComponent = resolvePluginComponent(widget.slice('plugin:'.length));
+    if (!PluginComponent) return <ThemedText style={styles.muted}>Widget plugin inconnu : {widget}</ThemedText>;
+    return createElement(PluginComponent, { binding, value });
+  }
   if (value === null || value === undefined || value === '') {
     return binding.hideIfEmpty ? null : <ThemedText style={styles.muted}>Information indisponible</ThemedText>;
   }
-  const widget = binding.widget ?? 'title';
   if (widget === 'image' || widget === 'avatar' || widget === 'gallery') {
     const url = typeof value === 'string' ? value : '';
     if (!url) return null;

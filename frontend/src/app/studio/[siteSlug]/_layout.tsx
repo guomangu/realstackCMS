@@ -25,6 +25,8 @@ export default function StudioSiteLayout() {
       <Tabs.Screen name="webhooks" options={{ title: 'Webhooks' }} />
       <Tabs.Screen name="mobile" options={{ title: 'Mobile' }} />
       <Tabs.Screen name="ai" options={{ title: 'IA' }} />
+      <Tabs.Screen name="plugins" options={{ title: 'Extensions' }} />
+      <Tabs.Screen name="plugin/[name]" options={{ href: null }} />
     </Tabs>
   );
 }
