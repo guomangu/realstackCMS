@@ -1,20 +1,8 @@
 import { z } from 'zod'
-import type { FieldDef, FieldType } from './registry.types.js'
+import type { FieldDef } from './registry.types.js'
 import type { ComponentDef } from './component.types.js'
-
-/** Vue minimale d'un champ pour la validation (FieldDef ou champ de composant). */
-export interface ValidatorField {
-  fieldType: FieldType
-  required: boolean
-  validationRules?: Record<string, unknown>
-}
-
-/** Shape Zod des champs d'un composant (récursion bornée). */
-function componentShape(comp: ComponentDef, components: Map<string, ComponentDef> | undefined, depth: number): Record<string, z.ZodType> {
-  const shape: Record<string, z.ZodType> = {}
-  for (const cf of comp.fields) shape[cf.name] = buildFieldValidator(cf, components, depth + 1)
-  return shape
-}
+import { validateRichtextAst } from '../richtext/richtext-validate.js'
+import { componentShape, type ValidatorField } from './field-validator-helpers.js'
 
 const rules = (field: ValidatorField): Record<string, unknown> => field.validationRules ?? {}
 const num = (v: unknown): number | undefined => (typeof v === 'number' && Number.isFinite(v) ? v : undefined)
@@ -23,8 +11,7 @@ function scalarValidator(field: ValidatorField, components?: Map<string, Compone
   const r = rules(field)
   switch (field.fieldType) {
     case 'string':
-    case 'text':
-    case 'richtext': {
+    case 'text': {
       let s = z.string()
       if (num(r.minLength) !== undefined) s = s.min(num(r.minLength)!)
       if (num(r.maxLength) !== undefined) s = s.max(num(r.maxLength)!)
@@ -70,6 +57,10 @@ function scalarValidator(field: ValidatorField, components?: Map<string, Compone
         lat: z.number().min(-90).max(90, 'Latitude WGS 84 hors bornes [-90, 90].'),
         lng: z.number().min(-180).max(180, 'Longitude WGS 84 hors bornes [-180, 180].'),
         label: z.string().max(256).optional(),
+      })
+    case 'richtext':
+      return z.unknown().superRefine((v, ctx) => {
+        for (const e of validateRichtextAst(v).errors) ctx.addIssue({ code: 'custom', message: e.message, path: e.path ? e.path.split('.') : [] })
       })
     case 'json':
       return z.unknown()

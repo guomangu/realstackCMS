@@ -3,6 +3,7 @@ import { validateDocumentData } from '../registry/zod-compiler.js'
 import { autoSlug, buildSearchText, extractGeo } from './search-indexer.js'
 import { resolveRelations, syncRelations } from './relation-sync.js'
 import type { MutationCtx } from './document-mutation-helpers.js'
+import { assertRichtextRefsExist } from '../richtext/richtext-refs.js'
 import type { ActorContext, DocumentEnvelope, UpdateDocumentInput } from './document.types.js'
 
 /** Mise \u00e0 jour partielle (+ alias 301 si slug chang\u00e9 sur un document publi\u00e9) + soft-delete. */
@@ -21,6 +22,7 @@ export async function updateDocument(
   if (!validation.success) {
     throw new ApiError(400, 'VALIDATION_ERROR', 'Donn\u00e9es invalides.', { errors: validation.errors })
   }
+  await assertRichtextRefsExist(store, siteId, entity, data)
   const slug = input.slug !== undefined ? input.slug : row.slug ?? autoSlug(entity, data)
   if (row.status === 'published' && slug && row.slug && slug !== row.slug) {
     if (aliases) {

@@ -4,6 +4,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import type { FieldSlotBinding } from '../types';
+import { RichtextRenderer } from './richtext-renderer';
 
 /** Rend une valeur scalaire selon son widget de carte (texte, tag, m\u00e9trique, date, image). */
 export function FieldWidget({ binding, value }: { binding: FieldSlotBinding; value: unknown }) {
@@ -39,7 +40,10 @@ export function FieldWidget({ binding, value }: { binding: FieldSlotBinding; val
   if (widget === 'date_formatted' || widget === 'date_relative') {
     return <ThemedText style={styles.body}>{formatDate(value)}</ThemedText>;
   }
-  if (widget === 'paragraph' || widget === 'richtext') {
+  if (widget === 'richtext') {
+    return <RichtextRenderer value={value} />;
+  }
+  if (widget === 'paragraph') {
     return <ThemedText style={styles.body} numberOfLines={binding.maxLines ?? undefined}>{formatValue(value)}</ThemedText>;
   }
   if (widget === 'subtitle') return <ThemedText style={[styles.body, { color: theme.textSecondary }]}>{formatValue(value)}</ThemedText>;

@@ -1,5 +1,6 @@
 import type { RenderedPage } from '../pages/page-renderer.js'
 import { dataComponentNodes } from './sdui-blocks.js'
+import { richtextToSdui } from './sdui-richtext.js'
 import type { PageBlock } from '../pages/page-repo.js'
 
 export interface SduiNode {
@@ -54,6 +55,7 @@ export function toSdui(rendered: RenderedPage, targetPlatforms: string[] = ['ios
       .map((block) => blockToNode(block, rendered, targetPlatforms))
       .filter((node): node is SduiNode => node !== null),
     ...(rendered.entity ? dataComponentNodes(rendered.entity.data) : []),
+    ...(rendered.entity ? Object.entries(rendered.entity.data ?? {}).map(([f, v]) => richtextToSdui(f, v)).filter((n): n is SduiNode => !!n) : []),
   ]
   return {
     type: 'Screen',

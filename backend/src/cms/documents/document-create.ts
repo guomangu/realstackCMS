@@ -4,6 +4,7 @@ import { validateDocumentData } from '../registry/zod-compiler.js'
 import { autoSlug, buildSearchText, extractGeo } from './search-indexer.js'
 import { resolveRelations, syncRelations } from './relation-sync.js'
 import type { MutationCtx } from './document-mutation-helpers.js'
+import { assertRichtextRefsExist } from '../richtext/richtext-refs.js'
 import type { ActorContext, CreateDocumentInput, DocumentEnvelope } from './document.types.js'
 
 /** Cr\u00e9ation d'un document : validation Zod dynamique, indexation, relations, r\u00e9vision v1. */
@@ -19,6 +20,7 @@ export async function createDocument(
   if (!validation.success) {
     throw new ApiError(400, 'VALIDATION_ERROR', 'Donn\u00e9es invalides.', { errors: validation.errors })
   }
+  await assertRichtextRefsExist(store, siteId, entity, input.data)
   const resolved = input.relations ? await resolveRelations({ store, siteId }, entity, input.relations) : []
   const slug = input.slug ?? autoSlug(entity, input.data)
   const geo = extractGeo(entity, input.data)

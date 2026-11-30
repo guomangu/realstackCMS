@@ -11,6 +11,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import type { CmsComponent, CmsDocument, CmsField, CmsSite } from '@/cms/types';
 import { BlocksEditor } from '@/cms/studio/blocks-editor';
+import { RichtextEditor } from '@/cms/studio/richtext-editor';
 import { cmsContent } from '../api/cms-content-client';
 import type { Block } from '@/cms/studio/blocks-model';
 
@@ -22,6 +23,7 @@ export function DocEditorOverlay({
   site,
   blocksField,
   components,
+  richtextField,
   onSaved,
   onClose,
 }: {
@@ -31,6 +33,7 @@ export function DocEditorOverlay({
   site: CmsSite | null;
   blocksField?: CmsField;
   components?: CmsComponent[];
+  richtextField?: CmsField;
   onSaved: () => void;
   onClose: () => void;
 }) {
@@ -61,6 +64,16 @@ export function DocEditorOverlay({
           onChange={(blocks) =>
             void cmsContent
               .update(siteSlug, entityUid, doc.id, { data: { [blocksField.name]: blocks } }, undefined, `doc-${doc.id}-${blocksField.name}-${Date.now()}`)
+              .then(onSaved)
+          }
+        />
+      ) : null}
+      {richtextField ? (
+        <RichtextEditor
+          value={doc.data[richtextField.name]}
+          onChange={(ast) =>
+            void cmsContent
+              .update(siteSlug, entityUid, doc.id, { data: { [richtextField.name]: ast } }, undefined, `doc-${doc.id}-${richtextField.name}-${Date.now()}`)
               .then(onSaved)
           }
         />

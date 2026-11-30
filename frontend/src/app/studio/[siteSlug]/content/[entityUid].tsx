@@ -39,7 +39,9 @@ export default function ContentScreen() {
   const site = useCmsQuery(fetchSite, `admin:${slug}:site`);
   const entities = useCmsQuery(fetchEntities, `admin:${slug}:entities`);
   const components = useCmsQuery(fetchComponents, `admin:${slug}:components`);
-  const blocksField = entities.data?.items.find((e) => e.uid === entityUid)?.fields.find((f) => f.fieldType === 'blocks');
+  const entityFields = entities.data?.items.find((e) => e.uid === entityUid)?.fields ?? [];
+  const blocksField = entityFields.find((f) => f.fieldType === 'blocks');
+  const richtextField = entityFields.find((f) => f.fieldType === 'richtext');
   const template = ((cards.data?.items ?? []) as CmsCardTemplate[]).find((c) => c.entityUid === entityUid);
   const templatesByUid = new Map(((cards.data?.items ?? []) as CmsCardTemplate[]).map((c) => [c.uid, c]));
 
@@ -86,6 +88,7 @@ export default function ContentScreen() {
             site={site.data ?? null}
             blocksField={blocksField}
             components={components.data?.items ?? []}
+            richtextField={richtextField}
             onSaved={docs.reload}
             onClose={() => setEditing(null)}
           />
