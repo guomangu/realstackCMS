@@ -61,6 +61,7 @@ export async function buildAppDeps(cms: CmsContext): Promise<{ appDeps: AppDeps;
     adminDomains: { sites: cms.sites, domains: cms.domains, tagCache: cms.tagCache, cnameTarget: process.env.CMS_PUBLIC_CNAME_TARGET || undefined },
     adminSites: { sites: cms.sites },
     adminSchema: { sites: cms.sites, service: cms.schemaService, events: cms.events },
+    adminComponents: { sites: cms.sites, components: cms.components },
     documents: { sites: cms.sites, service: documents },
     adminWebhooks: { sites: cms.sites, webhooks: cms.webhooks, enqueue: enqueueCmsJob, dlq: createDrizzleDlqStore() },
     auth: buildAuthDeps(cms),

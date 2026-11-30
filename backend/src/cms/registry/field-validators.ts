@@ -1,10 +1,25 @@
 import { z } from 'zod'
-import type { FieldDef } from './registry.types.js'
+import type { FieldDef, FieldType } from './registry.types.js'
+import type { ComponentDef } from './component.types.js'
 
-const rules = (field: FieldDef): Record<string, unknown> => field.validationRules ?? {}
+/** Vue minimale d'un champ pour la validation (FieldDef ou champ de composant). */
+export interface ValidatorField {
+  fieldType: FieldType
+  required: boolean
+  validationRules?: Record<string, unknown>
+}
+
+/** Shape Zod des champs d'un composant (récursion bornée). */
+function componentShape(comp: ComponentDef, components: Map<string, ComponentDef> | undefined, depth: number): Record<string, z.ZodType> {
+  const shape: Record<string, z.ZodType> = {}
+  for (const cf of comp.fields) shape[cf.name] = buildFieldValidator(cf, components, depth + 1)
+  return shape
+}
+
+const rules = (field: ValidatorField): Record<string, unknown> => field.validationRules ?? {}
 const num = (v: unknown): number | undefined => (typeof v === 'number' && Number.isFinite(v) ? v : undefined)
 
-function scalarValidator(field: FieldDef): z.ZodType {
+function scalarValidator(field: ValidatorField, components?: Map<string, ComponentDef>, depth = 0): z.ZodType {
   const r = rules(field)
   switch (field.fieldType) {
     case 'string':
@@ -58,14 +73,26 @@ function scalarValidator(field: FieldDef): z.ZodType {
       })
     case 'json':
       return z.unknown()
+    case 'component': {
+      const comp = components?.get(String(r.componentUid ?? ''))
+      return comp ? z.object(componentShape(comp, components, 0)) : z.record(z.string(), z.unknown())
+    }
+    case 'blocks': {
+      const comps = components && components.size > 0 ? [...components.values()] : null
+      if (!comps || depth > 3) return z.array(z.looseObject({ _type: z.string() }))
+      const options = comps.map((c) => z.object({ _type: z.literal(c.uid), ...componentShape(c, components, depth) }))
+      const union = options.length === 1 ? options[0] : z.union(options as unknown as [z.ZodType, z.ZodType, ...z.ZodType[]])
+      return z.array(union)
+    }
     default:
       return z.unknown()
   }
 }
 
 /** Construit le validateur Zod v4 d'un champ (relation/computed exclus : g\u00e9r\u00e9s autrement). */
-export function buildFieldValidator(field: FieldDef): z.ZodType {
+export function buildFieldValidator(field: ValidatorField, components?: Map<string, ComponentDef>, depth = 0): z.ZodType {
   if (field.fieldType === 'relation' || field.fieldType === 'computed') return z.unknown()
-  const base = scalarValidator(field)
+  if (depth > 3) return z.unknown()
+  const base = scalarValidator(field, components, depth)
   return field.required ? base : base.optional()
 }

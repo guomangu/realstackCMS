@@ -15,7 +15,7 @@ Audit complet du dépôt (18 défauts `D01`–`D18`, 7 domaines), score de prior
 | 2 | D04, D05 | **Phase 1** — parité Studio : 7 clients API typés + auth/SSE + 6 ateliers (team, médias, vues, domaines, webhooks, mobile) + surcouches collaboration/i18n | 16.7 | ✅ livrée |
 | 3 | D06, D07 | **Phase 2** — SSR/ISR multi-site, métadonnées SEO, moteur de redirections 301/302/307/410 | 15.0 | ✅ livré (D06 SSR/ISR HTML + D07 SEO/redirections) |
 | 7 | D16–D18 | **Phase 2 (durcissement)** — rate-limit Redis, observabilité `/health/live|ready` + `/metrics` + DLQ, `compose.prod.yaml`, E2E Playwright | 12.0 | ✅ livré (rate-limit Redis, health/metrics, DLQ+rejeu, compose.prod, E2E Playwright CI) |
-| 6 | D08, D09 | **Phase 3** — blocs polymorphes `blocks`/`component`, Rich-Text AST JSON multi-plateforme | 13.5 | ⏳ |
+| 6 | D08, D09 | **Phase 3** — blocs polymorphes `blocks`/`component`, Rich-Text AST JSON multi-plateforme | 13.5 | 🚧 D08 ✅ livré, D09 ⏳ |
 | 8 | D11 | **Phase 3** — Content Releases atomiques multi-documents + preview de perspective | 12.0 | ⏳ |
 | 4 | D14, D03 | **Phase 4** — RAG natif `pgvector` + recherche hybride MCP, CLI `realstack` | 15.0 | ⏳ |
 | 5 | D10, D13 | **Phase 4** — Visual Editing (click-to-edit) + console Expo OTA avancée | 14.3 | ⏳ |

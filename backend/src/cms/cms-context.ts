@@ -21,6 +21,7 @@ import type { WebhookStore } from './webhooks/webhook-store.js'
 import type { ExpoStore } from './expo/expo-store.js'
 import type { AuthStore } from './auth/member-store.js'
 import type { MediaStore } from './media/media-repo.js'
+import type { ComponentStore } from './registry/component-store.js'
 
 /** Contexte CMS complet, avec injections possibles pour les tests. */
 export interface CmsContext {
@@ -46,6 +47,7 @@ export interface CmsContext {
   webhooks: WebhookStore
   expo: ExpoStore
   users: AuthStore
+  components: ComponentStore
 }
 
 /** Construit le contexte CMS par d\u00e9faut (Drizzle/Postgres) avec surcharges de test possibles. */
@@ -59,7 +61,8 @@ export function createCmsContext(overrides: Partial<CmsContext> = {}): CmsContex
   const docStore = overrides.docStore ?? d.docStore
   const tagCache = overrides.tagCache ?? createTagCache()
   const events = overrides.events ?? createEventBus()
-  const documentDeps: DocumentServiceDeps = { store: docStore, registry, tagCache, aliases: d.aliases, events }
+  const components = overrides.components ?? d.components
+  const documentDeps: DocumentServiceDeps = { store: docStore, registry, tagCache, aliases: d.aliases, events, components }
   return {
     sites,
     entities,
@@ -83,5 +86,6 @@ export function createCmsContext(overrides: Partial<CmsContext> = {}): CmsContex
     webhooks: overrides.webhooks ?? d.webhooks,
     expo: overrides.expo ?? d.expo,
     users: overrides.users ?? d.users,
+    components,
   }
 }

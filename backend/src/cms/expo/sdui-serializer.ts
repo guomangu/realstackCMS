@@ -1,4 +1,5 @@
 import type { RenderedPage } from '../pages/page-renderer.js'
+import { dataComponentNodes } from './sdui-blocks.js'
 import type { PageBlock } from '../pages/page-repo.js'
 
 export interface SduiNode {
@@ -48,9 +49,12 @@ function blockToNode(block: PageBlock, rendered: RenderedPage, target: string[])
 
 /** Sérialise une page rendue en arbre déclaratif strict (SDUI) pour une cible Expo. */
 export function toSdui(rendered: RenderedPage, targetPlatforms: string[] = ['ios', 'android']): SduiNode {
-  const children = (rendered.page?.blocks ?? [])
-    .map((block) => blockToNode(block, rendered, targetPlatforms))
-    .filter((node): node is SduiNode => node !== null)
+  const children = [
+    ...(rendered.page?.blocks ?? [])
+      .map((block) => blockToNode(block, rendered, targetPlatforms))
+      .filter((node): node is SduiNode => node !== null),
+    ...(rendered.entity ? dataComponentNodes(rendered.entity.data) : []),
+  ]
   return {
     type: 'Screen',
     props: {

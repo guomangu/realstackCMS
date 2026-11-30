@@ -15,7 +15,7 @@ export async function createDocument(
   const { deps, siteId, entityUid, common, invalidate, writeRevision, envelopeFor } = ctx
   const { store } = deps
   const { entity } = await common(siteId, entityUid)
-  const validation = validateDocumentData(entity, input.data)
+  const validation = validateDocumentData(entity, input.data, await ctx.componentMap())
   if (!validation.success) {
     throw new ApiError(400, 'VALIDATION_ERROR', 'Donn\u00e9es invalides.', { errors: validation.errors })
   }

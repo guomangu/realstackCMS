@@ -12,21 +12,24 @@ export function slugify(input: string): string {
 }
 
 /** Extrait le texte de recherche plein texte des champs `searchable`. */
+/** Extrait récursivement les chaînes d'une valeur (blocs/component imbriqués inclus). */
+function collectText(value: unknown, out: string[]): void {
+  if (typeof value === 'string') out.push(value)
+  else if (typeof value === 'number' || typeof value === 'boolean') out.push(String(value))
+  else if (Array.isArray(value)) for (const v of value) collectText(v, out)
+  else if (value && typeof value === 'object') for (const v of Object.values(value)) collectText(v, out)
+}
+
 export function buildSearchText(entity: EntityTypeDef, data: Record<string, unknown>): string {
   const parts: string[] = []
   for (const field of entity.fields) {
     if (!field.searchable) continue
-    const value = data[field.name]
-    if (typeof value === 'string') parts.push(value)
-    else if (typeof value === 'number' || typeof value === 'boolean') parts.push(String(value))
-    else if (value && typeof value === 'object' && 'label' in value && typeof (value as { label: unknown }).label === 'string') {
-      parts.push((value as { label: string }).label)
-    }
+    collectText(data[field.name], parts)
   }
   return parts.join(' ').slice(0, 4_000)
 }
 
-/** Extrait la coordonn\u00e9e g\u00e9o d'un champ geo_point (WGS 84). */
+/** Extrait la coordonnée géo d'un champ geo_point (WGS 84). */
 export function extractGeo(entity: EntityTypeDef, data: Record<string, unknown>): { latitude: number | null; longitude: number | null } {
   const geoField = entity.fields.find((f) => f.fieldType === 'geo_point')
   const value = geoField ? data[geoField.name] : undefined

@@ -32,9 +32,14 @@ export default function ContentScreen() {
     [slug, entityUid]
   );
   const fetchSite = useCallback((signal: AbortSignal) => cmsAdmin.getSite(slug, signal), [slug]);
+  const fetchEntities = useCallback((signal: AbortSignal) => cmsAdmin.listEntityTypes(slug, signal), [slug]);
+  const fetchComponents = useCallback((signal: AbortSignal) => cmsAdmin.listComponents(slug, signal), [slug]);
   const cards = useCmsQuery(fetchCards, `admin:${slug}:cards`);
   const docs = useCmsQuery(fetchDocs, `cms:${slug}:${entityUid}:${mode}`);
   const site = useCmsQuery(fetchSite, `admin:${slug}:site`);
+  const entities = useCmsQuery(fetchEntities, `admin:${slug}:entities`);
+  const components = useCmsQuery(fetchComponents, `admin:${slug}:components`);
+  const blocksField = entities.data?.items.find((e) => e.uid === entityUid)?.fields.find((f) => f.fieldType === 'blocks');
   const template = ((cards.data?.items ?? []) as CmsCardTemplate[]).find((c) => c.entityUid === entityUid);
   const templatesByUid = new Map(((cards.data?.items ?? []) as CmsCardTemplate[]).map((c) => [c.uid, c]));
 
@@ -79,6 +84,8 @@ export default function ContentScreen() {
             entityUid={entityUid}
             doc={editing.doc}
             site={site.data ?? null}
+            blocksField={blocksField}
+            components={components.data?.items ?? []}
             onSaved={docs.reload}
             onClose={() => setEditing(null)}
           />

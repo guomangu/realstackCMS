@@ -4,6 +4,7 @@ import { populateDocuments } from './populate-engine.js'
 import { popCtx, toEnvelope } from './document-context.js'
 import type { DocumentRow } from './document-store.types.js'
 import type { ActorContext, DocumentEnvelope } from './document.types.js'
+import type { ComponentDef } from '../registry/component.types.js'
 import type { DocumentServiceDeps } from './document-service.js'
 
 export type Common = (
@@ -20,6 +21,7 @@ export interface MutationCtx {
   mustRow: (id: string) => Promise<DocumentRow>
   writeRevision: (row: DocumentRow, summary: string, actor: ActorContext) => Promise<void>
   envelopeFor: (row: DocumentRow) => Promise<DocumentEnvelope>
+  componentMap: () => Promise<Map<string, ComponentDef> | undefined>
 }
 
 /** Helpers partag\u00e9s par toutes les mutations du Document Service. */
@@ -27,6 +29,12 @@ export function createMutationCtx(deps: DocumentServiceDeps, siteId: string, ent
   const { store, tagCache } = deps
   const invalidate = async () => {
     await tagCache?.invalidateTags([`site:${siteId}`, `entity:${siteId}:${entityUid}`])
+  }
+  let cachedComponents: Map<string, ComponentDef> | undefined | null = null
+  const componentMap = async () => {
+    if (!deps.components) return undefined
+    if (cachedComponents === null) cachedComponents = new Map((await deps.components.listBySite(siteId)).map((c) => [c.uid, c]))
+    return cachedComponents
   }
   const mustRow = async (id: string) => {
     const row = await store.findByIdOrSlug(siteId, entityUid, id)
@@ -55,5 +63,5 @@ export function createMutationCtx(deps: DocumentServiceDeps, siteId: string, ent
     const populated = await populateDocuments([row], populate, popCtx(entity, byUid, store))
     return toEnvelope(row, populated.get(row.id) ?? {})
   }
-  return { deps, siteId, entityUid, common, invalidate, mustRow, writeRevision, envelopeFor }
+  return { deps, siteId, entityUid, common, invalidate, mustRow, writeRevision, envelopeFor, componentMap }
 }

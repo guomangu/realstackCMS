@@ -45,6 +45,13 @@ export const BlueprintEntitySchema = z.object({
 
 import { BlueprintCardSchema, BlueprintViewSchema, BlueprintPageSchema, SeedDocumentSchema } from './blueprint-presentation.schema.js'
 
+export const BlueprintComponentSchema = z.object({
+  uid: Slug,
+  displayName: z.string().trim().min(1).max(120),
+  description: z.string().trim().max(2000).nullable().optional(),
+  fields: z.array(BlueprintFieldSchema).max(50).default([]),
+})
+
 export const BlueprintSchema = z.object({
   site: z.object({
     slug: Slug,
@@ -59,6 +66,7 @@ export const BlueprintSchema = z.object({
     domains: z.array(z.object({ hostname: z.string().trim().min(3).max(255), role: z.enum(['primary', 'alias', 'preview', 'api']).default('alias'), redirectToPrimary: z.boolean().default(false) })).max(20).default([]),
   }),
   entityTypes: z.array(BlueprintEntitySchema).max(50).default([]),
+  components: z.array(BlueprintComponentSchema).max(50).default([]),
   cardTemplates: z.array(BlueprintCardSchema).max(100).default([]),
   views: z.array(BlueprintViewSchema).max(50).default([]),
   pages: z.array(BlueprintPageSchema).max(50).default([]),

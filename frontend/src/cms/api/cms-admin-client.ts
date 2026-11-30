@@ -1,4 +1,4 @@
-import type { CmsEntityType, CmsSite } from '../types';
+import type { CmsComponent, CmsEntityType, CmsSite } from '../types';
 import { cmsGet, cmsSend } from './client-base';
 
 /** Client d'administration : /api/v1/admin/sites* (schemas, pr\u00e9sentation, tokens). */
@@ -50,5 +50,14 @@ export const cmsAdmin = {
   },
   createToken(body: Record<string, unknown>, signal?: AbortSignal): Promise<unknown> {
     return cmsSend('POST', '/api/v1/admin/tokens', body, signal);
+  },
+  listComponents(siteSlug: string, signal?: AbortSignal): Promise<{ items: CmsComponent[] }> {
+    return cmsGet(`/api/v1/admin/sites/${siteSlug}/components`, signal);
+  },
+  createComponent(siteSlug: string, body: Record<string, unknown>, signal?: AbortSignal): Promise<CmsComponent> {
+    return cmsSend('POST', `/api/v1/admin/sites/${siteSlug}/components`, body, signal);
+  },
+  deleteComponent(siteSlug: string, uid: string, signal?: AbortSignal): Promise<unknown> {
+    return cmsSend('DELETE', `/api/v1/admin/sites/${siteSlug}/components/${uid}`, undefined, signal);
   },
 };

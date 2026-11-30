@@ -22,6 +22,27 @@ export interface CmsField {
   relationConfig?: { targetEntityUid: string; cardinality: string; inverseField?: string; onDelete?: string } | null;
 }
 
+export interface CmsComponentField {
+  name: string;
+  label: string;
+  fieldType: string;
+  required: boolean;
+  validationRules: Record<string, unknown>;
+  uiHints: Record<string, unknown>;
+  position: number;
+}
+
+export interface CmsComponent {
+  id: string;
+  siteId: string;
+  uid: string;
+  displayName: string;
+  description: string | null;
+  fields: CmsComponentField[];
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface CmsEntityType {
   uid: string;
   displayName: string;

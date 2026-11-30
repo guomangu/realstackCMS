@@ -11,6 +11,7 @@ import type { BlueprintRequest } from './blueprint.schema.js'
 import type { DomainStore } from '../domains/domain-store.js'
 import type { EventBus } from '../events/event-bus.js'
 import { applyBlueprintDomains } from '../domains/blueprint-domains.js'
+import { applyBlueprintComponents } from './blueprint-components.js'
 
 export interface ApplierDeps extends StepDeps, ExportDeps {
   snapshots: SnapshotStore
@@ -44,9 +45,7 @@ export async function applyBlueprint(deps: ApplierDeps, req: BlueprintRequest, a
     existingEntityUids: existingSite ? new Set((await deps.entities.listBySite(existingSite.id)).map((e) => e.uid)) : new Set(),
     existingCardUids: existingSite ? new Set((await deps.cards.listBySite(existingSite.id)).map((c) => c.uid)) : new Set(),
   })
-  if (!plan.valid) {
-    throw new ApiError(400, 'BLUEPRINT_INVALID', 'Blueprint invalide.', { errors: plan.errors })
-  }
+  if (!plan.valid) throw new ApiError(400, 'BLUEPRINT_INVALID', 'Blueprint invalide.', { errors: plan.errors })
   if (req.dryRun) {
     return { applied: false, siteSlug: bp.site.slug, previewPath: `/s/${bp.site.slug}`, summary: { created: 0, updated: 0 }, warnings: plan.warnings, plan }
   }
@@ -69,6 +68,7 @@ export async function applyBlueprint(deps: ApplierDeps, req: BlueprintRequest, a
   await applyBlueprintDomains(deps, site.id, bp)
   const summary: StepSummary = { created: 0, updated: 0 }
   await applySchemaSteps(deps, bp, siteId, summary)
+  const compSummary = await applyBlueprintComponents(deps, siteId, bp.components ?? [])
   await deps.registry.invalidate(siteId)
   await applyPresentationSteps(deps, bp, siteId, summary)
   await applySeedDocuments(deps, bp, siteId, summary)

@@ -17,7 +17,7 @@ export async function updateDocument(
   const { entity } = await common(siteId, entityUid)
   const row = await mustRow(id)
   const data = { ...row.data, ...(input.data ?? {}) }
-  const validation = validateDocumentData(entity, data)
+  const validation = validateDocumentData(entity, data, await ctx.componentMap())
   if (!validation.success) {
     throw new ApiError(400, 'VALIDATION_ERROR', 'Donn\u00e9es invalides.', { errors: validation.errors })
   }

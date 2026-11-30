@@ -8,6 +8,7 @@ import { filterCtx, popCtx, toEnvelope } from './document-context.js'
 import { SYSTEM_FIELDS, type SiteDef } from '../registry/registry.types.js'
 import { findByIdOrSlugWithFallback } from '../i18n/document-locale-fallback.js'
 import type { RedirectStore } from '../seo/redirect-store.js'
+import type { ComponentStore } from '../registry/component-store.js'
 import type { DocumentStore } from './document-store.types.js'
 import { createDocumentMutations, type DocumentMutations } from './document-mutations.js'
 import type { DocumentEnvelope, DocumentPage, DocumentQuery } from './document.types.js'
@@ -28,6 +29,7 @@ export interface DocumentServiceDeps {
   events?: EventBus
   siteResolver?: (siteId: string) => Promise<SiteDef | null>
   redirects?: RedirectStore
+  components?: ComponentStore
 }
 
 export interface DocumentServiceApi extends DocumentMutations {

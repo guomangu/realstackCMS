@@ -15,6 +15,7 @@ import { createDrizzleWebhookStore } from './webhooks/webhook-store.drizzle.js'
 import { createDrizzleExpoStore } from './expo/expo-store.drizzle.js'
 import { createDrizzleUserStore } from './auth/user-store.drizzle.js'
 import { createDrizzleMemberStore } from './auth/member-store.drizzle.js'
+import { createDrizzleComponentStore } from './registry/component-store.drizzle.js'
 
 /** Stores Drizzle/Postgres par défaut du contexte CMS (une seule source de vérité). */
 export function createDefaultStores() {
@@ -35,5 +36,6 @@ export function createDefaultStores() {
     webhooks: createDrizzleWebhookStore(),
     expo: createDrizzleExpoStore(),
     users: { ...createDrizzleUserStore(), ...createDrizzleMemberStore() },
+    components: createDrizzleComponentStore(),
   }
 }

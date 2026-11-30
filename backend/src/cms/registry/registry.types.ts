@@ -3,7 +3,7 @@
 export const FIELD_TYPES = [
   'string', 'text', 'richtext', 'number', 'integer', 'boolean',
   'date', 'datetime', 'email', 'url', 'slug', 'enum',
-  'media', 'geo_point', 'relation', 'json', 'computed',
+  'media', 'geo_point', 'relation', 'json', 'computed', 'component', 'blocks',
 ] as const
 export type FieldType = (typeof FIELD_TYPES)[number]
 

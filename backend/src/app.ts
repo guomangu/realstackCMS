@@ -25,6 +25,7 @@ import { createAuthRouter, type AuthDeps } from './routes/cms-auth.js'
 import { createCollaborationRouter, type CollaborationDeps } from './routes/cms-collaboration.js'
 import { createI18nRouter, type I18nDeps } from './routes/cms-i18n.js'
 import { createSeoRouter, type SeoDeps } from './routes/cms-seo.js'
+import { createAdminComponentsRouter, type AdminComponentsDeps } from './routes/cms-admin-components.js'
 import type { CmsContext } from './cms/cms-context.js'
 import type { Authorizer } from './cms/auth/authorizer.js'
 import { registerPluginRoutes } from './cms/plugins/plugin-registry.js'
@@ -47,6 +48,7 @@ export interface AppDeps {
   collaboration?: CollaborationDeps
   i18n?: I18nDeps
   seo?: SeoDeps
+  adminComponents?: AdminComponentsDeps
   adminSites?: AdminSitesDeps
   adminSchema?: AdminSchemaDeps
   documents?: CmsDocumentsDeps
@@ -62,8 +64,7 @@ export interface AppDeps {
 export function createApp(deps: AppDeps = {}): Hono {
   const app = new Hono()
   const allowedOrigins = deps.corsOrigins ?? parseCorsOrigins(process.env.CORS_ORIGINS)
-  app.use('*', secureHeaders(), requestIdMiddleware())
-  if (deps.domainResolver) app.use('*', createDomainResolverMiddleware(deps.domainResolver))
+  app.use('*', secureHeaders(), requestIdMiddleware()); if (deps.domainResolver) app.use('*', createDomainResolverMiddleware(deps.domainResolver))
   app.use(
     '*',
     cors({
@@ -91,6 +92,7 @@ export function createApp(deps: AppDeps = {}): Hono {
   if (deps.collaboration) app.route('/', createCollaborationRouter({ authorizer, ...deps.collaboration }))
   if (deps.i18n) app.route('/', createI18nRouter({ authorizer, ...deps.i18n }))
   if (deps.seo) app.route('/', createSeoRouter({ authorizer, ...deps.seo }))
+  if (deps.adminComponents) app.route('/', createAdminComponentsRouter({ authorizer, ...deps.adminComponents }))
   if (deps.internalTls) app.route('/', createInternalTlsRouter(deps.internalTls))
   if (deps.plugins && deps.plugins.length > 0) registerPluginRoutes(app, deps.plugins, { cms: deps.cms })
   registerErrorHandlers(app)
