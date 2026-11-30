@@ -3,6 +3,7 @@ import { describe, it } from 'node:test'
 import { createApp } from '../src/app.js'
 import { parseCorsOrigins, parsePort, redisConnection } from '../src/lib/env.js'
 import { jobId, queueName } from '../src/lib/queue.js'
+import { parseEnabledPlugins } from '../src/cms/plugins/plugin-registry.js'
 
 describe('env helpers', () => {
   it('reuses fallback when port is missing or blank instead of binding port 0', () => {
@@ -20,6 +21,11 @@ describe('env helpers', () => {
     ])
     const redis = redisConnection('redis://user:p%40ss@redis:6380/2')
     assert.deepEqual(redis, { host: 'redis', port: 6380, username: 'user', password: 'p@ss', db: 2 })
+  })
+
+  it('parses ENABLED_PLUGINS as a clean comma list', () => {
+    assert.deepEqual(parseEnabledPlugins(undefined), [])
+    assert.deepEqual(parseEnabledPlugins(' , legacy-harvester,,'), ['legacy-harvester'])
   })
 })
 
@@ -40,7 +46,7 @@ describe('queue helpers', () => {
   })
 })
 
-describe('HTTP API', () => {
+describe('HTTP API core (sans plugin)', () => {
   it('reports 200 on /health when db and redis are healthy, 503 when degraded', async () => {
     const okApp = createApp({
       health: { checkDb: async () => true, checkRedis: async () => true },
@@ -61,52 +67,17 @@ describe('HTTP API', () => {
     assert.equal(degJson.checks.redis, 'down')
   })
 
-  it('clamps /api/locations limit <= 200 and rejects partial lat/lng pairs', async () => {
-    let capturedLimit = 0
-    const app = createApp({
-      locations: {
-        queryLocations: async (filter) => {
-          capturedLimit = filter.limit
-          return { items: [], total: 0 }
-        },
-        findLocationWithFreshness: async () => null,
-      },
-    })
-
-    const res = await app.request('/api/locations?limit=999&q=gare')
-    assert.equal(res.status, 200)
-    assert.equal(capturedLimit, 200)
-
-    const badGeo = await app.request('/api/locations?lat=48.85')
-    assert.equal(badGeo.status, 400)
-
-    const missing = await app.request('/api/locations/osm/123')
-    assert.equal(missing.status, 404)
-  })
-
-  it('validates POST /api/harvest/:adapter and returns 202 Accepted', async () => {
-    const app = createApp({
-      harvest: {
-        enqueue: async (adapter, payload) => ({ queue: `harvest-${adapter}`, jobId: `job-${payload.externalId}` }),
-      },
-    })
-
-    const badAdapter = await app.request('/api/harvest/Bad:Adapter', {
+  it('ne monte aucune route legacy sans plugin : 404 sur /api/locations et /api/harvest', async () => {
+    const app = createApp({ health: { checkDb: async () => true, checkRedis: async () => true } })
+    assert.equal((await app.request('/api/locations')).status, 404)
+    const res = await app.request('/api/harvest/example', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ externalId: '1' }),
     })
-    assert.equal(badAdapter.status, 400)
-
-    const ok = await app.request('/api/harvest/example', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ externalId: 'place-42' }),
-    })
-    assert.equal(ok.status, 202)
-    const body = (await ok.json()) as { status: string; queue: string; jobId: string }
-    assert.equal(body.status, 'accepted')
-    assert.equal(body.queue, 'harvest-example')
+    assert.equal(res.status, 404)
+    const root = (await (await app.request('/')).json()) as { locations?: string }
+    assert.equal(root.locations, undefined)
   })
 
   it('applies CORS headers only for allowed origins', async () => {

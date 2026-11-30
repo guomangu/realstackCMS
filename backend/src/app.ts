@@ -5,9 +5,7 @@ import { checkDatabaseHealth } from './db/client.js'
 import { parseCorsOrigins } from './lib/env.js'
 import { registerErrorHandlers } from './lib/errors.js'
 import { checkRedisHealth } from './lib/queue.js'
-import { createHarvestRouter, type HarvestDeps } from './routes/harvest.js'
 import { createHealthRouter, type HealthDeps } from './routes/health.js'
-import { createLocationsRouter, type LocationsDeps } from './routes/locations.js'
 import { createAdminSitesRouter, type AdminSitesDeps } from './routes/cms-admin-sites.js'
 import { createAdminSchemaRouter, type AdminSchemaDeps } from './routes/cms-admin-schema.js'
 import { createCmsDocumentsRouter, type CmsDocumentsDeps } from './routes/cms-documents.js'
@@ -18,13 +16,14 @@ import { createAdminTokensRouter, type AdminTokensDeps } from './routes/cms-admi
 import { createCmsMediaRouter, type CmsMediaDeps } from './routes/cms-media.js'
 import type { CmsContext } from './cms/cms-context.js'
 import type { Authorizer } from './cms/auth/authorizer.js'
+import { registerPluginRoutes } from './cms/plugins/plugin-registry.js'
+import type { CmsPlugin } from './cms/plugins/plugin.types.js'
 
 export interface AppDeps {
   health?: HealthDeps
-  locations?: LocationsDeps
-  harvest?: HarvestDeps
   corsOrigins?: string[]
   cms?: CmsContext
+  plugins?: CmsPlugin[]
   adminSites?: AdminSitesDeps
   adminSchema?: AdminSchemaDeps
   documents?: CmsDocumentsDeps
@@ -36,7 +35,7 @@ export interface AppDeps {
   authorizer?: Authorizer
 }
 
-/** Construit l'application Hono avec sécurité, CORS, routes et gestion d'erreurs. */
+/** Construit l'application Hono : sécurité, CORS, routes cœur CMS, puis plugins (ENABLED_PLUGINS). */
 export function createApp(deps: AppDeps = {}): Hono {
   const app = new Hono()
   const allowedOrigins = deps.corsOrigins ?? parseCorsOrigins(process.env.CORS_ORIGINS)
@@ -51,12 +50,16 @@ export function createApp(deps: AppDeps = {}): Hono {
     })
   )
 
+  const hasLegacy = deps.plugins?.some((plugin) => plugin.name === 'legacy-harvester') ?? false
   app.get('/', (c) =>
-    c.json({ name: 'universal-stack-api', status: 'running', health: '/health', locations: '/api/locations' })
+    c.json({
+      name: 'universal-stack-api',
+      status: 'running',
+      health: '/health',
+      ...(hasLegacy ? { locations: '/api/locations' } : {}),
+    })
   )
   app.route('/', createHealthRouter(deps.health ?? { checkDb: checkDatabaseHealth, checkRedis: checkRedisHealth }))
-  app.route('/', createLocationsRouter(deps.locations))
-  app.route('/', createHarvestRouter(deps.harvest))
   const authorizer = deps.authorizer ?? deps.cms?.authorizer
   if (deps.adminSites) app.route('/', createAdminSitesRouter({ authorizer, ...deps.adminSites }))
   if (deps.adminSchema) app.route('/', createAdminSchemaRouter({ authorizer, ...deps.adminSchema }))
@@ -66,6 +69,7 @@ export function createApp(deps: AppDeps = {}): Hono {
   if (deps.ai) app.route('/', createCmsAiRouter({ authorizer, ...deps.ai }))
   if (deps.tokens) app.route('/', createAdminTokensRouter({ authorizer, ...deps.tokens }))
   if (deps.media) app.route('/', createCmsMediaRouter({ authorizer, ...deps.media }))
+  if (deps.plugins && deps.plugins.length > 0) registerPluginRoutes(app, deps.plugins, { cms: deps.cms })
 
   registerErrorHandlers(app)
   return app

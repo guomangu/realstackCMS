@@ -1,6 +1,7 @@
 import { serve } from '@hono/node-server'
 import { createApp } from './app.js'
 import { createCmsContext } from './cms/cms-context.js'
+import { loadEnabledPlugins } from './cms/plugins/plugin-registry.js'
 import { createTokenAuthorizer } from './cms/auth/rbac-middleware.js'
 import { enqueueCmsJob } from './lib/queue.js'
 import { closeDb } from './db/client.js'
@@ -16,11 +17,13 @@ if (applied.length > 0) {
 }
 
 const cms = createCmsContext()
+const plugins = await loadEnabledPlugins(process.env.ENABLED_PLUGINS, { cms })
 const authorizer = process.env.CMS_BOOTSTRAP_ADMIN_TOKEN
   ? createTokenAuthorizer({ tokens: cms.tokens, bootstrapToken: process.env.CMS_BOOTSTRAP_ADMIN_TOKEN })
   : cms.authorizer
 const app = createApp({
   cms,
+  plugins,
   authorizer,
   tokens: { tokens: cms.tokens },
   media: {

@@ -17,3 +17,6 @@ web-build/
 # Journaux et fichiers système
 *.log
 .DS_Store
+
+# Documentations tierces (trop lourdes pour le clone) : restaurer via scripts/fetch-vendor-docs.sh
+docs/stack-tech-docs/
