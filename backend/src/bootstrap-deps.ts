@@ -7,6 +7,7 @@ import { buildAuthDeps } from './bootstrap-auth.js'
 import { loadEnabledPlugins, subscribePluginEvents } from './cms/plugins/plugin-registry.js'
 import { dispatchEvent } from './cms/webhooks/webhook-service.js'
 import { enqueueCmsJob } from './lib/queue.js'
+import { createStorageDriver } from './cms/media/storage-driver.js'
 
 export const SCHEDULED_QUEUE = 'cms-scheduled-publish'
 
@@ -49,6 +50,7 @@ export async function buildAppDeps(cms: CmsContext): Promise<{ appDeps: AppDeps;
     media: {
       sites: cms.sites,
       media: cms.media,
+      storage: createStorageDriver(),
       enqueueProcess: async (mediaId) => {
         await enqueueCmsJob('cms-media-process', 'process', { mediaId }, { jobId: `media-${mediaId}` })
       },

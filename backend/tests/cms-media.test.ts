@@ -6,40 +6,9 @@ import path from 'node:path'
 import { createApp } from '../src/app.js'
 import { safeResolve, storageKeyFor } from '../src/cms/media/media-storage.js'
 import { uploadMedia, MAX_MEDIA_BYTES } from '../src/cms/media/media-service.js'
-import type { MediaRecord, MediaStore } from '../src/cms/media/media-repo.js'
+import type { MediaRecord } from '../src/cms/media/media-repo.js'
+import { createMemoryMediaStore } from './helpers/memory-media-store.js'
 import { createMemoryStores } from './helpers/memory-stores.js'
-
-function memoryMediaStore(): MediaStore & { records: Map<string, MediaRecord> } {
-  const records = new Map<string, MediaRecord>()
-  let seq = 0
-  return {
-    records,
-    create: async (input) => {
-      seq += 1
-      const record: MediaRecord = {
-        id: `media-${seq}`,
-        siteId: input.siteId,
-        filename: input.filename,
-        mimeType: input.mimeType,
-        sizeBytes: input.sizeBytes,
-        storageKey: input.storageKey,
-        url: input.url,
-        width: null,
-        height: null,
-        altText: input.altText ?? '',
-        variants: {},
-      }
-      records.set(record.id, record)
-      return record
-    },
-    findById: async (id) => records.get(id) ?? null,
-    findByStorageKey: async (key) => [...records.values()].find((r) => r.storageKey === key) ?? null,
-    softDelete: async (id) => {
-      records.delete(id)
-    },
-    updateProcessed: async () => {},
-  }
-}
 
 describe('Phase 5 — médias (stockage + service + routes)', () => {
   it('safeResolve bloque le path traversal, storageKey n\u2019utilise jamais le nom d\u2019origine', async () => {
@@ -61,7 +30,7 @@ describe('Phase 5 — médias (stockage + service + routes)', () => {
     const dir = await mkdtemp(path.join(tmpdir(), 'media-'))
     process.env.CMS_MEDIA_DIR = dir
     try {
-      const media = memoryMediaStore()
+      const media = createMemoryMediaStore()
       const enqueued: string[] = []
       const deps = { media, enqueueProcess: async (id: string) => void enqueued.push(id) }
       const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, ...new Array(32).fill(0)])
@@ -85,7 +54,7 @@ describe('Phase 5 — médias (stockage + service + routes)', () => {
 
   it('routes HTTP : POST multipart 201, GET fiche, DELETE soft-delete', async () => {
     const stores = createMemoryStores()
-    const media = memoryMediaStore()
+    const media = createMemoryMediaStore()
     const site = await stores.sites.create({ slug: 'demo', name: 'D' })
     const app = createApp({ media: { sites: stores.sites, media } })
 

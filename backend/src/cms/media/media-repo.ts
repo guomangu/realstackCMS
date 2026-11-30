@@ -13,6 +13,9 @@ export interface MediaRecord {
   url: string
   width: number | null
   height: number | null
+  focalX: number
+  focalY: number
+  blurhash: string | null
   altText: string
   variants: Record<string, unknown>
 }
@@ -33,6 +36,7 @@ export interface MediaStore {
   findByStorageKey: (key: string) => Promise<MediaRecord | null>
   softDelete: (id: string) => Promise<void>
   updateProcessed: (id: string, patch: { width: number | null; height: number | null; variants: Record<string, unknown> }) => Promise<void>
+  updateFocal: (id: string, focalX: number, focalY: number) => Promise<MediaRecord>
 }
 
 const rowToMedia = (r: Record<string, unknown>): MediaRecord => ({
@@ -45,6 +49,9 @@ const rowToMedia = (r: Record<string, unknown>): MediaRecord => ({
   url: String(r.url),
   width: r.width == null ? null : Number(r.width),
   height: r.height == null ? null : Number(r.height),
+  focalX: r.focalX == null ? 0.5 : Number(r.focalX),
+  focalY: r.focalY == null ? 0.5 : Number(r.focalY),
+  blurhash: r.blurhash == null ? null : String(r.blurhash),
   altText: String(r.altText ?? ''),
   variants: (r.variants ?? {}) as Record<string, unknown>,
 })
@@ -71,6 +78,11 @@ export function createDrizzleMediaStore(): MediaStore {
     },
     updateProcessed: async (id, patch) => {
       await db().update(cmsMedia).set({ width: patch.width, height: patch.height, variants: patch.variants }).where(eq(cmsMedia.id, id))
+    },
+    updateFocal: async (id, focalX, focalY) => {
+      const [row] = await db().update(cmsMedia).set({ focalX, focalY }).where(and(eq(cmsMedia.id, id), isNull(cmsMedia.deletedAt))).returning()
+      if (!row) throw new ApiError(404, 'MEDIA_NOT_FOUND', 'Média introuvable.')
+      return rowToMedia(row)
     },
   }
 }
