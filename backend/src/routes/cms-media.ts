@@ -44,6 +44,14 @@ export function createCmsMediaRouter(deps: CmsMediaDeps): Hono {
     return c.json(record, 201)
   })
 
+  router.get('/api/v1/cms/:siteSlug/media', async (c) => {
+    await auth.authorize(c, 'media:read')
+    const sid = await siteId(c)
+    const limit = Math.min(Math.max(1, Number(c.req.query('limit')) || 100), 200)
+    const items = await deps.media.listBySite(sid, limit)
+    return c.json({ items, total: items.length })
+  })
+
   router.get('/api/v1/cms/:siteSlug/media/:mediaId', async (c) => {
     const found = await deps.media.findById(c.req.param('mediaId'))
     if (!found) throw new ApiError(404, 'MEDIA_NOT_FOUND', 'M\u00e9dia introuvable.')

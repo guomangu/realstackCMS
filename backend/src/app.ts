@@ -21,6 +21,7 @@ import { createRealtimeRouter, type RealtimeDeps } from './routes/cms-realtime.j
 import { createExpoRouter, type ExpoDeps } from './routes/cms-expo.js'
 import { createAuthRouter, type AuthDeps } from './routes/cms-auth.js'
 import { createCollaborationRouter, type CollaborationDeps } from './routes/cms-collaboration.js'
+import { createI18nRouter, type I18nDeps } from './routes/cms-i18n.js'
 import type { CmsContext } from './cms/cms-context.js'
 import type { Authorizer } from './cms/auth/authorizer.js'
 import { registerPluginRoutes } from './cms/plugins/plugin-registry.js'
@@ -41,6 +42,7 @@ export interface AppDeps {
   expo?: ExpoDeps
   auth?: AuthDeps
   collaboration?: CollaborationDeps
+  i18n?: I18nDeps
   adminSites?: AdminSitesDeps
   adminSchema?: AdminSchemaDeps
   documents?: CmsDocumentsDeps
@@ -89,6 +91,7 @@ export function createApp(deps: AppDeps = {}): Hono {
   if (deps.expo) app.route('/', createExpoRouter({ authorizer, ...deps.expo }))
   if (deps.auth) app.route('/', createAuthRouter(deps.auth))
   if (deps.collaboration) app.route('/', createCollaborationRouter({ authorizer, ...deps.collaboration }))
+  if (deps.i18n) app.route('/', createI18nRouter({ authorizer, ...deps.i18n }))
   if (deps.internalTls) app.route('/', createInternalTlsRouter(deps.internalTls))
   if (deps.plugins && deps.plugins.length > 0) registerPluginRoutes(app, deps.plugins, { cms: deps.cms })
   registerErrorHandlers(app)

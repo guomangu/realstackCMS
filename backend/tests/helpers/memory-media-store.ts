@@ -29,6 +29,7 @@ export function createMemoryMediaStore(): MediaStore & { records: Map<string, Me
     },
     findById: async (id) => records.get(id) ?? null,
     findByStorageKey: async (key) => [...records.values()].find((r) => r.storageKey === key) ?? null,
+    listBySite: async (siteId, limit = 100) => [...records.values()].filter((r) => r.siteId === siteId).slice(0, Math.min(Math.max(1, limit), 500)),
     softDelete: async (id) => {
       records.delete(id)
     },

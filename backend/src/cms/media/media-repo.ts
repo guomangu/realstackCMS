@@ -1,4 +1,4 @@
-import { and, eq, isNull } from 'drizzle-orm'
+import { and, desc, eq, isNull } from 'drizzle-orm'
 import { getDb } from '../../db/client.js'
 import { cmsMedia } from '../../db/schema.js'
 import { ApiError } from '../../lib/errors.js'
@@ -34,6 +34,7 @@ export interface MediaStore {
   create: (input: MediaInput) => Promise<MediaRecord>
   findById: (id: string) => Promise<MediaRecord | null>
   findByStorageKey: (key: string) => Promise<MediaRecord | null>
+  listBySite: (siteId: string, limit?: number) => Promise<MediaRecord[]>
   softDelete: (id: string) => Promise<void>
   updateProcessed: (id: string, patch: { width: number | null; height: number | null; variants: Record<string, unknown> }) => Promise<void>
   updateFocal: (id: string, focalX: number, focalY: number) => Promise<MediaRecord>
@@ -71,6 +72,15 @@ export function createDrizzleMediaStore(): MediaStore {
     findByStorageKey: async (key) => {
       const [row] = await db().select().from(cmsMedia).where(and(eq(cmsMedia.storageKey, key), isNull(cmsMedia.deletedAt))).limit(1)
       return row ? rowToMedia(row) : null
+    },
+    listBySite: async (siteId, limit = 100) => {
+      const rows = await db()
+        .select()
+        .from(cmsMedia)
+        .where(and(eq(cmsMedia.siteId, siteId), isNull(cmsMedia.deletedAt)))
+        .orderBy(desc(cmsMedia.createdAt))
+        .limit(Math.min(Math.max(1, limit), 500))
+      return rows.map((r) => rowToMedia(r))
     },
     softDelete: async (id) => {
       const [row] = await db().update(cmsMedia).set({ deletedAt: new Date() }).where(and(eq(cmsMedia.id, id), isNull(cmsMedia.deletedAt))).returning()
