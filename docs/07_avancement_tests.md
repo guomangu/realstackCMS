@@ -1,6 +1,6 @@
 # 07 — État d'Avancement, Tests & Roadmap
 
-> **Chapitre 7** | **Statut :** Vivant (à mettre à jour en fin de session) | **Maj :** 2026-11-27
+> **Chapitre 7** | **Statut :** Vivant (à mettre à jour en fin de session) | **Maj :** 2026-11-30
 > **Env. de référence :** Fedora 44 (Ultramarine) — Podman 5.8+, podman-compose 1.6+, Node 22+
 
 ## 1. Étapes achevées `[IMPL]`
@@ -11,18 +11,21 @@
 - **Harvester :** `BaseAdapter`, BullMQ queues `harvest-<name>`, `jobId` SHA1 60 s, 5 retries exponentiels, `fetchJson` (timeout, UA rotatif, 429 `Retry-After` → gel file sans brûler de tentative), `ZodError` → `UnrecoverableError`, adaptateurs démo `example` + `example-photos` (off par défaut), `/health` `:3001`, arrêt propre.
 - **Frontend Expo :** Expo 57 / RN 0.86 / Expo Router (`index`, `explore`), thème bleu nuageux (`theme.ts`), `GlassSurface`, `AsyncSection`, `LocationCard`, `HarvestBubble`, `useStackOverview`, `resolveApiBaseUrl` (`10.0.2.2` Android), `ClientApiError`, ESLint Expo.
 - **Documentation :** refactorisée en chapitres numérotés `docs/00..08` économes en tokens et synchronisés avec le code réel.
+- **CMS multi-sites `[IMPL]` (phases 0–7, 2026-11-30) :** schéma Drizzle modulaire + migrations `0002`–`0004` (verrou `748_291_01`) ; Document Service Engine Strapi-like (filtres AST, populate BFS, cache tags Redis) ; cartes/vues/pages + rendu public ETag/`304`/sitemap ; médias (MIME whitelist, 10 Mo, anti path-traversal) + workers harvester `cms-media-process` / `cms-scheduled-publish` ; RBAC tokens `rsk_ai_*` + AI Control Plane (capabilities, blueprint idempotent, snapshots/rollback, export, MCP, OpenAPI 3.1) ; frontend renderer récursif L1–L3 → `RelationChip`, routes `/s/[siteSlug]/[[...path]]` et `/studio`, Studio 5 ateliers, cache local + file offline. Voir `docs/09..11`.
 
 ## 2. Suites de tests & Commandes de validation
 
 | Suite | Commande | Couverture actuelle |
 | :--- | :--- | :--- |
 | Scripts Bash | `bash -n start.sh scripts/*.sh` | Syntaxe + contrainte < 100 lignes |
-| Backend | `cd backend && npm run typecheck && npm test` | `parsePort`, `CORS_ORIGINS`, `REDIS_URL`, `queueName`/`jobId`, `/health` 200/503, `/api/locations` clamp ≤ 200 + paire lat/lng + 404, `POST /api/harvest/:adapter` 202/400, CORS |
-| Harvester | `cd harvester && npm run typecheck && npm test` | `queueName`/`jobId`, `parseRetryAfter`, `fetchJson` (retries 408/503, fail-fast 404/429/bad JSON/abort/protocole), `requireBaseUrl`, `RawPlaceSchema`, `redisConnection` |
-| Frontend | `cd frontend && npm run typecheck && npm run lint` | Typage TS + lint Expo |
+| Backend | `cd backend && npm run typecheck && npm test` | Socle + suites CMS : `cms-schema`, `cms-documents` (filtres/populate/anti-cycle/rollback), `cms-cards-render` (ETag/304/301/sitemap), `cms-ai-blueprint` (401/403, blueprint E2E idempotent, rollback, MCP), `cms-media` (MIME/taille/path-traversal) — 26 tests, stores mémoire sans DB/Redis |
+| Harvester | `cd harvester && npm run typecheck && npm test` | Socle + `cms-workers` : `cms-sink` (upsert/liens), `media-processor`, `scheduled-publish`, `image-size` — 8 tests |
+| Frontend | `cd frontend && npm run typecheck && npm run lint` | Typage TS + lint Expo (routes `/s/...`, `/studio`, renderer, hooks CMS) |
 | Infra | `podman-compose -f compose.yaml config` | Validité Compose |
 
 ## 3. Chantiers prioritaires (`[SPEC]` → `[IMPL]`)
+
+> **Livré (2026-11-30) :** CMS multi-sites complet (phases 0–7 de la spécification) — schémas vivants, documents, cartes/vues/pages, médias + workers, RBAC + AI Control Plane, frontend `/s/:site` + Studio. Détails : `docs/09..11`.
 
 1. **Adaptateurs réels :** implémenter SIRENE, Open Data SNCF ou OSM Overpass ; garder `HARVESTER_ENABLE_EXAMPLE=0`.
 2. **Hydratation enfants & optimisations API :** `entity_relations`, `provider_sync_state`, ETag/`304`, indicateurs `complete`/`partial`/`stale`.

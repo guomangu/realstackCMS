@@ -1,0 +1,75 @@
+import { Pressable, StyleSheet, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { GlassSurface } from '@/components/glass-surface';
+import { ThemedText } from '@/components/themed-text';
+import { Radius, Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
+import type { CmsEntityType, CmsField } from '../types';
+
+const FIELD_TYPE_ICONS: Record<string, string> = {
+  string: 'Aa',
+  number: '#',
+  boolean: '☑',
+  geo_point: '📍',
+  relation: '🔗',
+  media: '🖼',
+  enum: '🏷',
+  date: '📅',
+};
+
+/** Carte L2 d'une entit\u00e9 avec ses champs en tags + tag "+ Champ" ouvrant une bulle 2 champs. */
+export function EntityCardEditor({ siteSlug, entity, onAddField }: { siteSlug: string; entity: CmsEntityType; onAddField: () => void }) {
+  const theme = useTheme();
+  const router = useRouter();
+  return (
+    <GlassSurface depth={2}>
+      <View style={styles.header}>
+        <ThemedText type="smallBold">
+          {entity.icon ?? '🗂'} {entity.displayName}
+        </ThemedText>
+        <Pressable
+          accessibilityRole="link"
+          onPress={() => router.push(`/studio/${siteSlug}/content/${entity.uid}`)}
+          style={[styles.tag, { backgroundColor: theme.backgroundElement }]}>
+          <ThemedText>Contenus ›</ThemedText>
+        </Pressable>
+      </View>
+      <View style={styles.tagsRow}>
+        {entity.fields.map((field: CmsField) => (
+          <View key={field.name} style={[styles.fieldTag, { backgroundColor: theme.backgroundElement, borderColor: theme.glassBorder }]}>
+            <ThemedText style={styles.fieldIcon}>{FIELD_TYPE_ICONS[field.fieldType] ?? '•'}</ThemedText>
+            <ThemedText style={styles.fieldText}>
+              {field.name}
+              {field.fieldType === 'relation' && field.relationConfig ? ` → ${field.relationConfig.targetEntityUid}` : ''}
+            </ThemedText>
+          </View>
+        ))}
+        <Pressable
+          accessibilityRole="button"
+          onPress={onAddField}
+          style={[styles.tag, styles.addTag, { backgroundColor: theme.accent, borderRadius: Radius.pill }]}>
+          <ThemedText style={styles.addText}>+ Champ</ThemedText>
+        </Pressable>
+      </View>
+    </GlassSurface>
+  );
+}
+
+const styles = StyleSheet.create({
+  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  tagsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
+  fieldTag: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.one,
+    minHeight: 48,
+    paddingHorizontal: Spacing.two + Spacing.half,
+    borderRadius: Radius.tag,
+    borderWidth: 1,
+  },
+  fieldIcon: { fontSize: 14 },
+  fieldText: { fontSize: 15 },
+  tag: { minHeight: 48, paddingHorizontal: Spacing.three, borderRadius: Radius.tag, justifyContent: 'center' },
+  addTag: {},
+  addText: { color: '#f3f9ff', fontSize: 15, fontWeight: '600' },
+});

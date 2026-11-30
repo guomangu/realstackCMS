@@ -29,6 +29,7 @@ export interface RenderedPage {
   page: Page | null
   entity: DocumentEnvelope | null
   routeParams: Record<string, string>
+  views: Awaited<ReturnType<ViewStore['listBySite']>>
   viewsData: Record<string, DocumentPage>
   cardTemplates: CardTemplate[]
   seo: Record<string, unknown>
@@ -75,5 +76,5 @@ export async function resolvePath(deps: RenderDeps, siteSlug: string, rawPath: s
   const seo = { title: page?.title ?? site.name, ...(site.seoDefaults ?? {}), ...(page?.seo ?? {}) }
   const body = { site: site.slug, path, page: page?.id ?? null, entity: entity?.id ?? null, views: Object.keys(viewsData) }
   const etag = `"${createHash('sha1').update(JSON.stringify(body)).digest('hex')}"`
-  return { site, path, page, entity, routeParams, viewsData, cardTemplates, seo, etag }
+  return { site, path, page, entity, routeParams, views: allViews, viewsData, cardTemplates, seo, etag }
 }

@@ -1,6 +1,6 @@
 # 05 — Frontend Universel (Expo Router), SPA, Offline & SEO
 
-> **Chapitre 5** | **Statut :** Socle `[IMPL]` + SPA/Offline/SEO `[SPEC]` | **Maj :** 2026-11-29
+> **Chapitre 5** | **Statut :** Socle `[IMPL]` + SPA/Offline/SEO `[SPEC]` | **Maj :** 2026-11-30
 > **Voir aussi :** [06_charte_ux_ui.md](./06_charte_ux_ui.md) (tokens, verre empilé, cartes ≤ 3 niveaux) · [03_backend_db_modele.md](./03_backend_db_modele.md) (API)
 
 ## 1. Compatibilité universelle & Configuration API `[IMPL]`
@@ -63,3 +63,11 @@ app/
 
 - **SEO :** URLs sémantiques (`/entity/place/<slug>`, `/u/<slug>`), balises `og:*`, Schema.org JSON-LD (`Person`, `Organization`, `Service`), `GET /api/sitemap.xml` dynamique.
 - **Performance :** listes virtualisées > 50 éléments, lazy-loading images/sections secondaires, animations limitées à `opacity`/`transform`, jamais de `backdrop-filter` animé ni sur toute une liste virtualisée.
+
+
+## 6. CMS : sites publics, renderer de cartes & Studio `[IMPL]` (détail : [10_cms_cartes_studio.md](./10_cms_cartes_studio.md))
+
+- **Routes :** `app/s/[siteSlug]/[[...path]].tsx` (site public SPA, ETag/`304` via `use-site-page`) ; `app/studio.tsx` + `app/studio/[siteSlug]/*` (5 ateliers : entités, cartes, contenus, pages, IA).
+- **Renderer :** `cms/renderer/*` — `RecursiveCard` L1–L3 (verre empilé `GlassSurface depth`, ≤ 2 blurs), repli `RelationChip` au-delà, anti-cycle `_circularRef` ; `ViewRenderer` (grid/list/map/kanban/table/carousel) ; `BreadcrumbScrollSpy` (`scroll-margin-top: 84px`).
+- **Data :** `cms/api/*` (clients typés), `cms/hooks/use-cms-query.ts` (cache SWR mémoire + persistant, `AbortController`, zero CLS), `use-offline-queue.ts` (mutations idempotentes `Idempotency-Key` + backoff), `services/local-cache.ts` (localStorage web / mémoire natif, sans secret).
+- **Studio :** bulles progressives 1–2 champs (`cms/studio/*`), zéro formulaire monolithique, actions destructives derrière confirmation explicite.

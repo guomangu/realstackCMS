@@ -1,0 +1,66 @@
+import { useCallback } from 'react';
+import { Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { useLocalSearchParams } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { AsyncSection } from '@/components/async-section';
+import { GlassSurface } from '@/components/glass-surface';
+import { ThemedText } from '@/components/themed-text';
+import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
+import { useCmsQuery } from '@/cms/hooks/use-cms-query';
+import { cmsAdmin } from '@/cms/api/cms-admin-client';
+import { PageCreateBubble } from '@/cms/studio/page-create-bubble';
+import { ThemeTokenEditor } from '@/cms/studio/theme-token-editor';
+import type { CmsPage } from '@/cms/types';
+
+/** Atelier 4 — Pages, sections L1 et Design Tokens avec garde-fou WCAG AA. */
+export default function PagesScreen() {
+  const theme = useTheme();
+  const insets = useSafeAreaInsets();
+  const { siteSlug } = useLocalSearchParams<{ siteSlug: string }>();
+  const slug = String(siteSlug);
+  const fetchPages = useCallback((signal: AbortSignal) => cmsAdmin.listPages(slug, signal), [slug]);
+  const { data, loading, error: loadError, reload } = useCmsQuery(fetchPages, `admin:${slug}:pages`);
+
+  return (
+    <ScrollView
+      style={[styles.screen, { backgroundColor: theme.background }]}
+      contentContainerStyle={[
+        styles.container,
+        { paddingTop: Platform.OS === 'web' ? 24 : insets.top + Spacing.two, paddingBottom: insets.bottom + BottomTabInset + Spacing.four },
+      ]}>
+      <View style={styles.inner}>
+        <ThemedText type="subtitle" style={styles.heading}>
+          Pages & thème de /{slug}
+        </ThemedText>
+        <AsyncSection
+          loading={loading}
+          error={loadError}
+          isEmpty={!data || data.items.length === 0}
+          loadingLabel="Chargement des pages…"
+          emptyTitle="Aucune page"
+          emptyDescription="Créez une première page (lien public /s/<site>)."
+          onRetry={reload}>
+          {((data?.items ?? []) as CmsPage[]).map((page) => (
+            <GlassSurface key={page.id} depth={2}>
+              <ThemedText type="smallBold">{page.title}</ThemedText>
+              <ThemedText style={{ color: theme.textSecondary }}>
+                /s/{slug}
+                {page.path === '/' ? '' : page.path} — {page.status}
+              </ThemedText>
+            </GlassSurface>
+          ))}
+        </AsyncSection>
+        <PageCreateBubble siteSlug={slug} onCreated={reload} />
+        <ThemeTokenEditor siteSlug={slug} onSaved={reload} />
+      </View>
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1 },
+  container: { alignItems: 'center', paddingHorizontal: Spacing.three },
+  inner: { width: '100%', maxWidth: MaxContentWidth, gap: Spacing.three },
+  heading: { fontSize: 24, lineHeight: 32 },
+});

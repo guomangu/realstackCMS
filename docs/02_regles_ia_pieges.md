@@ -1,6 +1,6 @@
 # 02 — Règles IA Obligatoires & Registre des Pièges
 
-> **Chapitre 2** | **Statut :** Obligatoire | **Maj :** 2026-11-29
+> **Chapitre 2** | **Statut :** Obligatoire | **Maj :** 2026-11-30
 > **Usage :** Consulter avant toute création, modification ou refactoring.
 
 ## 1. Règles d'ingénierie obligatoires
@@ -28,7 +28,7 @@
 - **Sobriété :** pagination + index adaptés serveur ; listes virtualisées (>50 items), memoization, max 2 couches de flou client.
 - **Fin de session :** synchroniser les chapitres impactés + [07_avancement_tests.md](./07_avancement_tests.md) ; inscrire tout nouveau piège majeur dans le tableau ci-dessous.
 
-## 2. Registre des 23 Pièges & Anti-Patterns (à ne jamais reproduire)
+## 2. Registre des 24 Pièges & Anti-Patterns (à ne jamais reproduire)
 
 | # | Anti-pattern / Symptôme | Règle / Remédiation obligatoire |
 | :-: | :--- | :--- |
@@ -55,3 +55,4 @@
 | 21 | Imbrication > 3 niveaux de cartes (« effet poupée russe ») ou palettes opaques codées en dur | Limiter strictement à **3 niveaux de cartes** + verre empilé unique ([06_charte_ux_ui.md](./06_charte_ux_ui.md)). |
 | 22 | Vider une valeur pendant un refresh ou décaler la mise en page à l'apparition d'un spinner (CLS) | Garder l'ancienne valeur (`opacity: 0.6`), micro-spinner `14–16px` adjacent dans un espace réservé (Zero CLS). |
 | 23 | Saut d'ancre masqué par un header fixe ou rechargement complet cassant la SPA | Appliquer `scroll-margin-top = H_header + E_respiration`, fil d'Ariane ScrollSpy et transitions SPA sans rupture. |
+| 24 | Écrire du texte contenant des séquences `\uXXXX` via un outil de fichiers (copie à l'identique : `\u00e9` reste du texte brut illisible dans le dépôt) | Toujours écrire l'UTF-8 réel dans les nouveaux fichiers ; pour patcher un fichier existant contenant des `\uXXXX` littéraux, passer par un script (python/sed) avec des ancres 100 % ASCII. |

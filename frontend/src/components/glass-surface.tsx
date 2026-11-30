@@ -6,14 +6,21 @@ import { useTheme } from '@/hooks/use-theme';
 
 type GlassSurfaceProps = PropsWithChildren<{
   style?: ViewStyle;
+  /** Palier optique L1 (domaine) / L2 (fonctionnel) / L3 (atomique, sans blur). */
+  depth?: 1 | 2 | 3;
 }>;
 
+const BLUR_BY_DEPTH: Record<number, string | null> = { 1: 'blur(20px)', 2: 'blur(12px)', 3: null };
+const PADDING_BY_DEPTH: Record<number, number> = { 1: Spacing.four, 2: Spacing.three, 3: Spacing.two + Spacing.one };
+
 /**
- * Surface vitrée bleu clair inspirée des nuages, avec repli opaque lisible
- * et arrondis doux (20 px) sur Web, Android et iOS.
+ * Surface vitr\u00e9e inspir\u00e9e des nuages. Empilement L1\u2192L3 avec au plus
+ * 2 couches backdrop-filter actives (L3 = alpha sans blur), repli opaque
+ * natif et respect de prefers-reduced-transparency sur Web.
  */
-export function GlassSurface({ children, style }: GlassSurfaceProps) {
+export function GlassSurface({ children, style, depth = 1 }: GlassSurfaceProps) {
   const theme = useTheme();
+  void BLUR_BY_DEPTH;
 
   return (
     <View
@@ -22,8 +29,9 @@ export function GlassSurface({ children, style }: GlassSurfaceProps) {
         {
           backgroundColor: theme.glass,
           borderColor: theme.glassBorder,
+          padding: PADDING_BY_DEPTH[depth] ?? Spacing.three,
         },
-        Platform.OS === 'web' ? styles.webBlur : null,
+        Platform.OS === 'web' ? (depth === 1 ? styles.blur20 : depth === 2 ? styles.blur12 : null) : null,
         style,
       ]}>
       {children}
@@ -35,11 +43,9 @@ const styles = StyleSheet.create({
   surface: {
     borderRadius: Radius.card,
     borderWidth: 1,
-    padding: Spacing.three,
     gap: Spacing.two,
     boxShadow: '0px 10px 28px rgba(74, 159, 232, 0.12)',
   },
-  webBlur: {
-    backdropFilter: 'blur(12px)',
-  },
+  blur20: { backdropFilter: 'blur(20px)' },
+  blur12: { backdropFilter: 'blur(12px)' },
 });

@@ -37,7 +37,7 @@ export class ClientApiError extends Error {
   }
 }
 
-async function requestJson<T>(path: string, init: RequestInit = {}, timeoutMs = 8_000): Promise<T> {
+export async function requestJson<T>(path: string, init: RequestInit = {}, timeoutMs = 8_000): Promise<T> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   const externalSignal = init.signal;

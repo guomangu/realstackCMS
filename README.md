@@ -99,7 +99,7 @@ podman-compose down    # ou : docker compose down
 - étiquetage SELinux `:z`, volumes nommés pour `node_modules`, attente active de `/health`, arrêt propre sur `Ctrl-C` ;
 - génération d'un `frontend/.env` public uniquement (les secrets serveur restent côté backend).
 
-## **📚 Documentation (Chapitres 00 → 08)**
+## **📚 Documentation (Chapitres 00 → 11)**
 
 Documentation structurée par chapitres, économe en tokens et optimisée pour les agents IA — point d'entrée : [**`docs/00_sommaire.md`**](./docs/00_sommaire.md).
 
@@ -114,5 +114,8 @@ Documentation structurée par chapitres, économe en tokens et optimisée pour l
 | 06 | [`docs/06_charte_ux_ui.md`](./docs/06_charte_ux_ui.md) | Jakob/Hick/Fitts, tokens `theme.ts`, verre empilé (≤ 3 cartes), tags & accessibilité AA/senior |
 | 07 | [`docs/07_avancement_tests.md`](./docs/07_avancement_tests.md) | État réel, suites de tests, validations & roadmap prioritaire |
 | 08 | [`docs/08_protocoles_templates.md`](./docs/08_protocoles_templates.md) | Protocole « Copier et Faire Mieux » & modèle de document de fonctionnalité |
+| 09 | [`docs/09_cms_modele_api.md`](./docs/09_cms_modele_api.md) | CMS : schéma modulaire, Document Engine, API REST, workers médias |
+| 10 | [`docs/10_cms_cartes_studio.md`](./docs/10_cms_cartes_studio.md) | Cartes récursives L1–L3 → RelationChip, vues, pages, Studio 5 ateliers |
+| 11 | [`docs/11_cms_ai_control_plane.md`](./docs/11_cms_ai_control_plane.md) | Tokens `rsk_ai_*` RBAC, blueprints idempotents, snapshots/rollback, MCP |
 
 *Conçu pour l'échelle. Bâti pour la vitesse.*

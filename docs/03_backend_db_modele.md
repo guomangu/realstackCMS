@@ -1,6 +1,6 @@
 # 03 — Backend Hono, Drizzle/PostGIS & Modèle de Données
 
-> **Chapitre 3** | **Statut :** Socle `[IMPL]` + Modèle cible `[SPEC]` | **Maj :** 2026-11-27
+> **Chapitre 3** | **Statut :** Socle + CMS `[IMPL]` + Auth frictionless `[SPEC]` | **Maj :** 2026-11-30
 > **Voir aussi :** [04_api_cache_harvester.md](./04_api_cache_harvester.md) (ingestion) · [02_regles_ia_pieges.md](./02_regles_ia_pieges.md) (pièges #2–#7)
 
 ## 1. Architecture Backend Hono `[IMPL]`
@@ -59,3 +59,10 @@ Toute entité externe exposée à l'UI suit cette enveloppe :
 - **Hachage serveur :** Argon2 ou Bcrypt (comparaison timing-safe).
 - **Sessions :** jeton signé (`AUTH_SECRET`) en cookie `HttpOnly` couplé à l'empreinte IP.
 - **Résilience :** rate-limiting strict par IP (blocage après $N$ échecs) + index composites sur tables polymorphiques.
+
+
+## 5. CMS multi-sites `[IMPL]` (détail : [09_cms_modele_api.md](./09_cms_modele_api.md))
+
+- **Schéma modulaire :** `backend/src/db/schema.ts` ré-exporte `schema/{legacy,sites,entities,documents,revisions-media,presentation,auth-ai}.ts` ; migrations `0002`–`0004` idempotentes (verrou consultatif `748_291_01`), soft-delete, jamais de `ON DELETE CASCADE` sur les tables importantes.
+- **Stores DI :** interfaces (`SiteStore`, `DocumentStore`, …) + implémentations Drizzle + mémoire (`backend/tests/helpers/*`) — tests sans DB/Redis ; services dans `cms/{admin,documents,cards,views,pages,media,auth,ai}/`.
+- **Routes :** `/api/v1/admin/*` (sites, entity-types, fields, card-templates, views, pages, presentation, tokens), `/api/v1/cms/:site/:entity*` + `/query` (Strapi-like : filtres AST, populate BFS anti-N+1/anti-cycle, cache par tags Redis, PostGIS `$near`), `/api/v1/render/:siteSlug/resolve` + `sitemap.xml` (ETag/`304`, alias `301`), `/api/v1/ai/*` + `/api/v1/mcp` (voir [11](./11_cms_ai_control_plane.md)), médias `POST /api/v1/admin/sites/:slug/media` (MIME whitelist, 10 Mo max, stockage `uuid` anti path-traversal).

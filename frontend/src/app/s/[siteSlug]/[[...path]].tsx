@@ -1,0 +1,65 @@
+import { useEffect } from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { ThemedText } from '@/components/themed-text';
+import { GlassSurface } from '@/components/glass-surface';
+import { Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
+import { useSitePage } from '@/cms/hooks/use-site-page';
+import { PageRenderer } from '@/cms/renderer/page-renderer';
+import type { RenderRedirect } from '@/cms/types';
+
+/** Renderer public universel multi-site : /s/[siteSlug]/[[...path]] (SPA + deep links). */
+export default function SitePageScreen() {
+  const theme = useTheme();
+  const router = useRouter();
+  const params = useLocalSearchParams<{ siteSlug: string; path?: string[] }>();
+  const siteSlug = String(params.siteSlug);
+  const path = '/' + (Array.isArray(params.path) ? params.path.join('/') : (params.path ?? ''));
+  const { data, loading, error, reload } = useSitePage(siteSlug, path || '/');
+
+  useEffect(() => {
+    if (data && 'redirect' in data) {
+      const redirect = (data as RenderRedirect).redirect;
+      router.replace(`/s/${siteSlug}${redirect.targetPath === '/' ? '' : redirect.targetPath}`);
+    }
+  }, [data, router, siteSlug]);
+
+  if (loading && !data) {
+    return (
+      <View style={[styles.center, { backgroundColor: theme.background }]}>
+        <GlassSurface>
+          <ActivityIndicator color={theme.accent} />
+          <ThemedText style={styles.body}>Chargement du site {siteSlug}\u2026</ThemedText>
+        </GlassSurface>
+      </View>
+    );
+  }
+  if (error && !data) {
+    return (
+      <View style={[styles.center, { backgroundColor: theme.background }]}>
+        <GlassSurface>
+          <ThemedText style={styles.body}>{error}</ThemedText>
+          <Pressable accessibilityRole="button" onPress={reload} style={[styles.retry, { backgroundColor: theme.accent }]}>
+            <ThemedText style={styles.retryText}>Réessayer</ThemedText>
+          </Pressable>
+        </GlassSurface>
+      </View>
+    );
+  }
+  if (!data || 'redirect' in data) {
+    return (
+      <View style={[styles.center, { backgroundColor: theme.background }]}>
+        <ActivityIndicator color={theme.accent} />
+      </View>
+    );
+  }
+  return <PageRenderer rendered={data} />;
+}
+
+const styles = StyleSheet.create({
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: Spacing.four },
+  body: { fontSize: 17 },
+  retry: { minHeight: 48, paddingHorizontal: Spacing.three, borderRadius: 9999, justifyContent: 'center' },
+  retryText: { color: '#f3f9ff', fontSize: 16, fontWeight: '600' },
+});
