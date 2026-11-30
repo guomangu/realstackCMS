@@ -11,6 +11,7 @@ import { applyBlueprint, type ApplierDeps } from '../cms/ai/blueprint-applier.js
 import { exportBlueprint, rollbackSnapshot, type SnapshotServiceDeps } from '../cms/ai/snapshot-service.js'
 import { buildCapabilities } from '../cms/ai/capabilities-service.js'
 import { generateOpenApi } from '../cms/ai/openapi-generator.js'
+import { generateSdk } from '../cms/ai/sdk-generator.js'
 import { handleMcpRequest, type McpDeps } from '../mcp/cms-mcp-handler.js'
 import { ApiError } from '../lib/errors.js'
 
@@ -42,6 +43,14 @@ export function createCmsAiRouter(deps: CmsAiDeps): Hono {
       if (site) entityTypes = (await deps.registry.getSchema(site.id)).entityTypes
     }
     return c.json(generateOpenApi(siteSlug, entityTypes))
+  })
+
+  router.get('/api/v1/ai/sdk/:siteSlug', async (c) => {
+    await auth.authorize(c, 'ai:read')
+    const site = await deps.sites.findBySlug(c.req.param('siteSlug'))
+    if (!site) throw new ApiError(404, 'SITE_NOT_FOUND', 'Site introuvable.')
+    const schema = await deps.registry.getSchema(site.id)
+    return c.text(generateSdk(site.slug, schema), 200, { 'content-type': 'application/typescript; charset=utf-8' })
   })
 
   router.post('/api/v1/ai/blueprint', async (c) => {
