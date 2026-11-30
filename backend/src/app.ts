@@ -19,7 +19,6 @@ import { createInternalTlsRouter, type InternalTlsDeps } from './routes/internal
 import { createAdminWebhooksRouter, type AdminWebhooksDeps } from './routes/cms-admin-webhooks.js'
 import { createRealtimeRouter, type RealtimeDeps } from './routes/cms-realtime.js'
 import { createExpoRouter, type ExpoDeps } from './routes/cms-expo.js'
-import type { EventBus } from './cms/events/event-bus.js'
 import type { CmsContext } from './cms/cms-context.js'
 import type { Authorizer } from './cms/auth/authorizer.js'
 import { registerPluginRoutes } from './cms/plugins/plugin-registry.js'
@@ -38,7 +37,6 @@ export interface AppDeps {
   adminWebhooks?: AdminWebhooksDeps
   realtime?: RealtimeDeps
   expo?: ExpoDeps
-  events?: EventBus
   adminSites?: AdminSitesDeps
   adminSchema?: AdminSchemaDeps
   documents?: CmsDocumentsDeps
