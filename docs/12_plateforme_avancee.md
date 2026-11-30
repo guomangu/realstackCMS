@@ -64,3 +64,12 @@
 | :--- | :--- |
 | Migrations | `0005_cms_domains`, `0006_cms_webhooks_events`, `0007_cms_expo`, `0008_cms_users_auth`, `0009_cms_i18n` (`locale_fallback`), `0010_cms_collaboration` (`cms_document_locks`) |
 | Env | `CMS_STORAGE_DRIVER`, `S3_*`, `CMS_PREVIEW_TOKEN`, `CMS_INTERNAL_SECRET`, `CMS_PUBLIC_CNAME_TARGET`, `OIDC_*` (issuer/client/secret/redirect), `API_BASE_URL` |
+
+## 11. Plugins full-stack & plugin Formulaires (Phase 4, D15/D12) — livré 2026-12-01
+
+- Contrat `CmsPlugin` étendu : routes + outils MCP + **slots Studio** (`tab`/`fieldWidget`/`cardSlot`/`pageBlock`) + **workers BullMQ** déclarés + hook `onDocumentEvent`.
+- Activation : `ENABLED_PLUGINS=forms` (builtin) ou `ENABLED_PLUGINS=path:./examples/locations-harvester/.../index.ts` (default export `CmsPlugin | (ctx) => CmsPlugin`). Manifest admin : `GET /api/v1/plugins`.
+- Plugin officiel **forms** : migration `0016_cms_forms`, soumission publique `POST /api/v1/forms/:site/:formUid/submissions` (honeypot + rate-limit IP 5/60 s + validation), événement `form.submitted` (webhooks), MCP `cms_forms_submit` / `cms_forms_list_submissions`, worker `forms-notify` (audit), onglet Studio **Extensions** + `FormsTab` + widget `plugin:FormEmbedWidget`.
+- RAG pgvector (D14) : migration `0015_cms_pgvector` (`CREATE EXTENSION vector`) — **l'image Postgres doit contenir pgvector** : `infra/postgres/Dockerfile` (base `postgres:16-bookworm` + `postgresql-16-postgis-3` + `postgresql-16-pgvector` depuis PGDG), utilisée par `compose.yaml`, `compose.test.yaml` et la CI.
+- Visual editing (D10) : `data-rs-source="entityUid:docId:field:locale"` en mode preview (`sourceMap=1` + `x-preview-token` ou session `content:read`), aperçu live Studio split-screen (Desktop/Tablet/Mobile) + click-to-edit.
+- CI : install racine `npm ci` (workspaces) ; jobs `backend-unit`, `harvester-unit`, `frontend-test`, `backend-integration`, `e2e` (Playwright, serveur statique `e2e/serve-static.mjs`).
