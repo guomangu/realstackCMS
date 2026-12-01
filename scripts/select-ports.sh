@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
-# Ports dynamiques : port du service actif conservé (`compose port`), sinon itération
-# depuis le port du .env jusqu'au premier port libre (hors ports déjà retenus).
+# Ports dynamiques : port du service actif conservé (`compose port`), sinon itération depuis le .env (hors ports retenus).
 set -euo pipefail
-
 declare -F log >/dev/null 2>&1 || log() { printf '\n\033[1;36m%s\033[0m\n' "$*"; }
 declare -F die >/dev/null 2>&1 || die() { printf '\n\033[1;31m✖ %s\033[0m\n' "$*" >&2; exit 1; }
 PROJECT_DIR="${PROJECT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
@@ -81,9 +79,11 @@ select_dynamic_ports() {
   else
     pick_port PORT __web 0
   fi
+  ensure_cors_localhost   # idempotent : ajoute localhost:$PORT / 127.0.0.1:$PORT s'il manque (jamais de suppression)
   if [ "$old" != "$PORT $API_PORT $DB_PORT $REDIS_PORT $HARVESTER_PORT $CADDY_HTTP_PORT $CADDY_HTTPS_PORT" ]; then
     sync_derived_env "$old_port" "$old_api"
   fi
+  export CORS_ORIGINS="$(env_value CORS_ORIGINS)" EXPO_PUBLIC_API_URL="$(env_value EXPO_PUBLIC_API_URL)"
   log "🔌 Ports : Web=$PORT API=$API_PORT DB=$DB_PORT Redis=$REDIS_PORT Harv=$HARVESTER_PORT HTTP=$CADDY_HTTP_PORT HTTPS=$CADDY_HTTPS_PORT"
 }
 

@@ -65,7 +65,7 @@ fi
 
 log "🌐 Build de l'export statique web (expo export → frontend/dist)..."
 DIST_INDEX="$SCRIPT_DIR/frontend/dist/index.html"
-if [ -f "$DIST_INDEX" ] && [ -z "$(find "$SCRIPT_DIR/frontend/src" "$SCRIPT_DIR/frontend/package.json" "$SCRIPT_DIR/frontend/app.json" -newer "$DIST_INDEX" -print -quit 2>/dev/null)" ]; then
+if [ -f "$DIST_INDEX" ] && [ -z "$(find "$SCRIPT_DIR/frontend/src" "$SCRIPT_DIR/frontend/package.json" "$SCRIPT_DIR/frontend/app.json" "$SCRIPT_DIR/.env" "$SCRIPT_DIR/frontend/.env" -newer "$DIST_INDEX" -print -quit 2>/dev/null)" ]; then
   log "🌐 Export web déjà à jour (frontend/dist conservé)."
 else
   npm run build -w frontend

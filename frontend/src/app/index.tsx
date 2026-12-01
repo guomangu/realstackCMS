@@ -51,8 +51,11 @@ export default function HomeScreen() {
           <ThemedText style={styles.bodyText}>
             Gérez sites multi-domaines, contenus, médias, équipe et IA depuis le Studio.
           </ThemedText>
+          {/* Piège #28 : asChild (radix Slot) + style tableau = crash web prod (CSSStyleDeclaration indexé) → toujours flatten. */}
           <Link href="/studio" asChild>
-            <Pressable accessibilityRole="button" style={[styles.tagButton, { backgroundColor: theme.accent }]}>
+            <Pressable
+              accessibilityRole="button"
+              style={StyleSheet.flatten([styles.tagButton, { backgroundColor: theme.accent }])}>
               <ThemedText style={styles.tagText}>Ouvrir le Studio</ThemedText>
             </Pressable>
           </Link>

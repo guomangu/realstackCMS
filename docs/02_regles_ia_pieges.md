@@ -36,7 +36,7 @@
 - **Variantes d'images par presets nommés** (pas de génération infinie) + cache disque + `Cache-Control: immutable`.
 - **Fallback de locales avec garde-fou de cycle** ; préfixe `/fr/...` uniquement si la locale est activée sur le site.
 
-## 2. Registre des 27 Pièges & Anti-Patterns (à ne jamais reproduire)
+## 2. Registre des 28 Pièges & Anti-Patterns (à ne jamais reproduire)
 
 | # | Anti-pattern / Symptôme | Règle / Remédiation obligatoire |
 | :-: | :--- | :--- |
@@ -67,3 +67,4 @@
 | 25 | Ports codés en dur ou `.env` désynchronisé des ports réellement bindés (`rootlessport ... bind: address already in use` au `up`) | Ports dynamiques à chaque lancement (`scripts/select-ports.sh`) : port des services actifs lu via `compose port`, sinon itération depuis le port du `.env` jusqu'au premier port libre (bind test toutes interfaces, plage +100) ; `.env` réécrit + `CORS_ORIGINS`/`EXPO_PUBLIC_API_URL` resynchronisés si changement ; appels `compose` protégés (`|| true`) : sous `set -euo pipefail`, un pipeline en échec ne doit jamais quitter le script silencieusement ; le `.env` n'est jamais réinitialisé (patch par ligne de port) et les URL dérivées sont patchées par segment `:port` (`scripts/sync-urls.sh`) pour préserverer les domaines personnalisés ; anti-collision entre ports retenus (`USED_PORTS`). |
 | 26 | `FROM postgres:16-bookworm` non qualifié dans un Dockerfile → prompt interactif podman « Please select an image » qui bloque `start.sh` | Toujours qualifier les images (`docker.io/library/...`) dans tous les Dockerfile, `infra/postgres` inclus. |
 | 27 | `depends_on: condition: service_healthy` sous podman-compose → `podman wait --condition=healthy` bloque indéfiniment si la dépendance ne devient jamais healthy (ex. `data/postgres` avec mauvais propriétaire) | `condition: service_started` + `restart: always` (le backend réessaie jusqu'à la dispo réelle) + attentes applicatives avec progression et timeout (`scripts/wait-up.sh` : `wait_port_open`, `wait_api_health`) → échec rapide avec `ps` + logs au lieu d'un hang. |
+| 28 | `<Link asChild>` (expo-router / radix Slot) avec enfant en `style={[...]}` (tableau) → crash web en export de production : `Failed to set an indexed property [n] on 'CSSStyleDeclaration'` (écran blanc) | Toujours `StyleSheet.flatten([...])` le style de l'enfant d'un `asChild` sur web (ex. `frontend/src/app/index.tsx`). |
