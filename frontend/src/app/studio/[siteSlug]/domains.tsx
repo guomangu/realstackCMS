@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
+import { useStudioSiteSlug } from '@/cms/studio/use-studio-site-slug';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
 
 import { AsyncSection } from '@/components/async-section';
 import { GlassSurface } from '@/components/glass-surface';
@@ -15,8 +15,7 @@ import { ScreenShell } from '@/cms/studio/screen-shell';
 /** Atelier Domaines — domaines personnalisés, vérification DNS 1 clic, primaire, statut TLS. */
 export default function DomainsScreen() {
   const theme = useTheme();
-  const { siteSlug } = useLocalSearchParams<{ siteSlug: string }>();
-  const slug = String(siteSlug);
+  const slug = useStudioSiteSlug();
   const domains = useCmsQuery(useCallback((s: AbortSignal) => cmsDomains.list(slug, s), [slug]), `domains:${slug}`);
   const [hostname, setHostname] = useState('');
   const [role, setRole] = useState<'primary' | 'alias'>('alias');

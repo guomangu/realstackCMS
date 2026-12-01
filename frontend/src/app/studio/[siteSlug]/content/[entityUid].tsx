@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { Platform, ScrollView, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
+import { useStudioSiteSlug } from '@/cms/studio/use-studio-site-slug';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ThemedText } from '@/components/themed-text';
 import { BottomTabInset, Spacing } from '@/constants/theme';
@@ -21,7 +22,7 @@ export default function ContentScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{ siteSlug: string; entityUid: string }>();
-  const slug = String(params.siteSlug);
+  const slug = useStudioSiteSlug();
   const entityUid = String(params.entityUid);
   const [mode, setMode] = useState<StudioDisplayMode>('grid');
 

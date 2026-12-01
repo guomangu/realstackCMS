@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
+import { useStudioSiteSlug } from '@/cms/studio/use-studio-site-slug';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
 
 import { AsyncSection } from '@/components/async-section';
 import { ThemedText } from '@/components/themed-text';
@@ -14,8 +14,7 @@ import { ScreenShell } from '@/cms/studio/screen-shell';
 /** Atelier Médias (DAM) — grille des médias, upload, mode point focal, suppression. */
 export default function MediaScreen() {
   const theme = useTheme();
-  const { siteSlug } = useLocalSearchParams<{ siteSlug: string }>();
-  const slug = String(siteSlug);
+  const slug = useStudioSiteSlug();
   const media = useCmsQuery(useCallback((s: AbortSignal) => cmsMedia.list(slug, s, 100), [slug]), `media:${slug}`);
   const [focalMode, setFocalMode] = useState(false);
 

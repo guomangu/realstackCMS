@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
+import { useStudioSiteSlug } from '@/cms/studio/use-studio-site-slug';
 import { Pressable, TextInput, View } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
 import { AsyncSection } from '@/components/async-section';
 import { GlassSurface } from '@/components/glass-surface';
 import { ThemedText } from '@/components/themed-text';
@@ -18,8 +18,7 @@ const STATUS_LABEL: Record<string, string> = { draft: 'Brouillon', scheduled: 'P
 /** Atelier Releases (D11) : publication atomique groupée multi-documents + preview + rollback. */
 export default function ReleasesScreen() {
   const theme = useTheme();
-  const { siteSlug } = useLocalSearchParams<{ siteSlug: string }>();
-  const slug = String(siteSlug);
+  const slug = useStudioSiteSlug();
   const releases = useCmsQuery(useCallback((s: AbortSignal) => cmsAdmin.listReleases(slug, s), [slug]), `releases:${slug}`);
   const docs = useCmsQuery(useCallback((s: AbortSignal) => cmsContent.list(slug, 'article', { status: 'all', limit: 50 }, s).catch(() => ({ items: [] as never[] })), [slug]), `releases-docs:${slug}`);
   const [name, setName] = useState('');

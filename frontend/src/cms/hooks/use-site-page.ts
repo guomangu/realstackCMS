@@ -30,6 +30,9 @@ export function useSitePage(siteSlug: string, path: string, locale = 'fr'): Site
   const etagRef = useRef<string | null>(null);
 
   useEffect(() => {
+    // Paramètre de route pas encore disponible (montage client) : ne rien requêter
+    // (loading reste à son état initial, true tant qu'aucune donnée n'est arrivée).
+    if (!siteSlug) return;
     const controller = new AbortController();
     let cancelled = false;
     const key = cacheKey('render', siteSlug, path, locale);

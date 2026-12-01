@@ -77,12 +77,14 @@ export function createApp(deps: AppDeps = {}): Hono {
   const authorizer = deps.authorizer ?? deps.cms?.authorizer
   if (deps.adminSites) app.route('/', createAdminSitesRouter({ authorizer, ...deps.adminSites }))
   if (deps.adminSchema) app.route('/', createAdminSchemaRouter({ authorizer, ...deps.adminSchema }))
+  // AVANT le routeur documents : sinon `/api/v1/cms/:siteSlug/:entityUid` capture
+  // `/api/v1/cms/:siteSlug/media` et répond ENTITY_TYPE_NOT_FOUND (404).
+  if (deps.media) app.route('/', createCmsMediaRouter({ authorizer, ...deps.media }))
   if (deps.documents) app.route('/', createCmsDocumentsRouter({ authorizer, ...deps.documents }))
   if (deps.presentation) app.route('/', createAdminPresentationRouter({ authorizer, ...deps.presentation }))
   if (deps.render) app.route('/', createRenderRouter({ authorizer, ...deps.render })); if (deps.ssr) app.route('/', createSsrRouter(deps.ssr))
   if (deps.ai) app.route('/', createCmsAiRouter({ authorizer, ...deps.ai }))
   if (deps.tokens) app.route('/', createAdminTokensRouter({ authorizer, ...deps.tokens }))
-  if (deps.media) app.route('/', createCmsMediaRouter({ authorizer, ...deps.media }))
   if (deps.adminDomains) app.route('/', createAdminDomainsRouter({ authorizer, ...deps.adminDomains }))
   if (deps.adminWebhooks) app.route('/', createAdminWebhooksRouter({ authorizer, ...deps.adminWebhooks }))
   if (deps.realtime) app.route('/', createRealtimeRouter(deps.realtime))

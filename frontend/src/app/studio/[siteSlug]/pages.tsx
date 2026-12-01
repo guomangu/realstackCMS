@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
+import { useStudioSiteSlug } from '@/cms/studio/use-studio-site-slug';
 import { Platform, ScrollView, StyleSheet, View } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AsyncSection } from '@/components/async-section';
 import { GlassSurface } from '@/components/glass-surface';
@@ -17,8 +17,7 @@ import type { CmsPage } from '@/cms/types';
 export default function PagesScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const { siteSlug } = useLocalSearchParams<{ siteSlug: string }>();
-  const slug = String(siteSlug);
+  const slug = useStudioSiteSlug();
   const fetchPages = useCallback((signal: AbortSignal) => cmsAdmin.listPages(slug, signal), [slug]);
   const { data, loading, error: loadError, reload } = useCmsQuery(fetchPages, `admin:${slug}:pages`);
 

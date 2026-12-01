@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
+import { useStudioSiteSlug } from '@/cms/studio/use-studio-site-slug';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
 import { AsyncSection } from '@/components/async-section';
 import { GlassSurface } from '@/components/glass-surface';
 import { ThemedText } from '@/components/themed-text';
@@ -14,8 +14,7 @@ import type { CmsComponent } from '@/cms/types';
 /** Atelier Composants (D08) : composants réutilisables utilisés par les champs `blocks`/`component`. */
 export default function ComponentsScreen() {
   const theme = useTheme();
-  const { siteSlug } = useLocalSearchParams<{ siteSlug: string }>();
-  const slug = String(siteSlug);
+  const slug = useStudioSiteSlug();
   const components = useCmsQuery(useCallback((s: AbortSignal) => cmsAdmin.listComponents(slug, s), [slug]), `components:${slug}`);
   const [uid, setUid] = useState('');
   const [name, setName] = useState('');

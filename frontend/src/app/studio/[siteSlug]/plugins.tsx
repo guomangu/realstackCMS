@@ -1,5 +1,6 @@
 import { Pressable, ScrollView, View } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useStudioSiteSlug } from '@/cms/studio/use-studio-site-slug';
+import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Platform } from 'react-native';
 import { AsyncSection } from '@/components/async-section';
@@ -14,8 +15,7 @@ export default function PluginsScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { siteSlug } = useLocalSearchParams<{ siteSlug: string }>();
-  const slug = String(siteSlug);
+  const slug = useStudioSiteSlug();
   const manifest = usePluginSlots();
   const tabs = tabSlots(manifest.data ?? null);
 

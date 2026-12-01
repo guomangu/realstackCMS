@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
+import { useStudioSiteSlug } from '@/cms/studio/use-studio-site-slug';
 import { Platform, ScrollView, StyleSheet, View } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GlassSurface } from '@/components/glass-surface';
 import { ThemedText } from '@/components/themed-text';
@@ -15,8 +15,7 @@ import { TokenCreatePanel } from '@/cms/studio/token-create-panel';
 export default function AiScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const { siteSlug } = useLocalSearchParams<{ siteSlug: string }>();
-  const slug = String(siteSlug);
+  const slug = useStudioSiteSlug();
   const [msg, setMsg] = useState<string | null>(null);
   const fetchCaps = useCallback((signal: AbortSignal) => cmsAi.capabilities(slug, signal), [slug]);
   const caps = useCmsQuery(fetchCaps, `ai:${slug}:capabilities`);

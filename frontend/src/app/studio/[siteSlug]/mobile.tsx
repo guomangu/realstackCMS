@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
+import { useStudioSiteSlug } from '@/cms/studio/use-studio-site-slug';
 import { Platform, Pressable, TextInput, View } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
 
 import { AsyncSection } from '@/components/async-section';
 import { GlassSurface } from '@/components/glass-surface';
@@ -16,8 +16,7 @@ import { styles } from './mobile-styles';
 /** Console Expo — apps SDUI, canaux OTA, releases, rollback 1 clic, lien de preview. */
 export default function MobileScreen() {
   const theme = useTheme();
-  const { siteSlug } = useLocalSearchParams<{ siteSlug: string }>();
-  const slug = String(siteSlug);
+  const slug = useStudioSiteSlug();
   const apps = useCmsQuery(useCallback((s: AbortSignal) => cmsExpo.listApps(slug, s), [slug]), `expo:${slug}:apps`);
   const [selected, setSelected] = useState('');
   const [releases, setReleases] = useState<ExpoRelease[]>([]);

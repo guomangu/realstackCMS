@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
+import { useStudioSiteSlug } from '@/cms/studio/use-studio-site-slug';
 import { Pressable, TextInput, View } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
 
 import { AsyncSection } from '@/components/async-section';
 import { GlassSurface } from '@/components/glass-surface';
@@ -18,8 +18,7 @@ import { styles } from './views-styles';
 /** Atelier Vues — constructeur visuel de filtres/tris + aperçu direct (query) + sauvegarde. */
 export default function ViewsScreen() {
   const theme = useTheme();
-  const { siteSlug } = useLocalSearchParams<{ siteSlug: string }>();
-  const slug = String(siteSlug);
+  const slug = useStudioSiteSlug();
   const entities = useCmsQuery(useCallback((s: AbortSignal) => cmsAdmin.listEntityTypes(slug, s), [slug]), `admin:${slug}:entities`);
   const views = useCmsQuery(useCallback((s: AbortSignal) => cmsAdmin.listViews(slug, s), [slug]), `admin:${slug}:views`);
   const entityList = (entities.data?.items ?? []) as CmsEntityType[];

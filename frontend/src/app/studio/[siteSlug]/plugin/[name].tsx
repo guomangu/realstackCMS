@@ -1,6 +1,7 @@
 import { createElement } from 'react';
 import { Platform, ScrollView, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
+import { useStudioSiteSlug } from '@/cms/studio/use-studio-site-slug';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AsyncSection } from '@/components/async-section';
 import { ThemedText } from '@/components/themed-text';
@@ -13,7 +14,7 @@ export default function PluginSlotScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{ siteSlug: string; name: string }>();
-  const slug = String(params.siteSlug);
+  const slug = useStudioSiteSlug();
   const name = String(params.name);
   const manifest = usePluginSlots();
   const slot = (manifest.data?.slots ?? []).find((s) => s.area === 'tab' && s.name === name) ?? null;

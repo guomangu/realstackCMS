@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
+import { useStudioSiteSlug } from '@/cms/studio/use-studio-site-slug';
 import { Pressable, TextInput, View } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
 
 import { AsyncSection } from '@/components/async-section';
 import { GlassSurface } from '@/components/glass-surface';
@@ -19,8 +19,7 @@ import { styles } from './team-styles';
 /** Atelier Équipe — membres, rôles, règles row/field-level, invitations, tokens API. */
 export default function TeamScreen() {
   const theme = useTheme();
-  const { siteSlug } = useLocalSearchParams<{ siteSlug: string }>();
-  const slug = String(siteSlug);
+  const slug = useStudioSiteSlug();
   const members = useCmsQuery(useCallback((s: AbortSignal) => cmsAuth.listMembers(slug, s), [slug]), `auth:${slug}:members`);
   const tokens = useCmsQuery(useCallback((s: AbortSignal) => cmsAdmin.listTokens(s), []), 'admin:tokens');
   const [formFor, setFormFor] = useState<Member | 'new' | null>(null);

@@ -1,6 +1,6 @@
 // Petit serveur statique pour l'export Expo `output: static` (fichiers à plat : /login -> login.html).
 // Usage : start.sh (sert frontend/dist sur $PORT, var STATIC_PORT) et CI e2e (STATIC_PORT=8081).
-// Clean URLs (/login -> login.html) + fallback SPA (index.html).
+// Clean URLs (/login -> login.html) + coquille SPA pour les routes dynamiques.
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { extname, join, normalize } from 'node:path'
@@ -41,27 +41,31 @@ async function resolveFile(pathname) {
 // Routes dynamiques (/s/:slug/..., /studio/:slug/...) : l'export statique n'a que des
 // fichiers à littéraux `[siteSlug]` qui ne correspondent pas à l'URL demandée. Servir
 // index.html (HTML pré-rendu d'une autre route) ferait hydrater le routeur client sur
-// un DOM étranger → React #418. On sert donc une coquille SPA vide SANS le marqueur
-// __EXPO_ROUTER_HYDRATE__ : React monte alors en createRoot (client-only), sans hydratation.
-let spaShell = null
-async function getSpaShell() {
-  if (spaShell != null) return spaShell
+// un DOM étranger → React #418. On sert une coquille vide SANS `__EXPO_ROUTER_HYDRATE__`
+// (montage createRoot client-only). Lue à CHAQUE navigation : le nom du bundle hashé
+// change à chaque rebuild, une coquille cachée servirait un script inexistant.
+async function spaShell() {
   const html = await readFile(join(root, 'index.html'), 'utf8')
-  spaShell = html
+  return html
     .replace(/<script type="module">globalThis\.__EXPO_ROUTER_HYDRATE__=true;<\/script>/, '')
     .replace(/(<div id="root">)[\s\S]*?(<\/div>)(?=<script src="\/_expo\/static\/js)/, '$1$2')
-  return spaShell
 }
+
+// Un chemin « asset » ne doit JAMAIS recevoir du HTML (sinon « Unexpected token '<' »).
+const isAssetPath = (pathname) => pathname.startsWith('/_expo/') || pathname.startsWith('/assets/') || /\.[a-z0-9]+$/i.test(pathname)
 
 createServer(async (req, res) => {
   const pathname = decodeURIComponent(new URL(req.url ?? '/', 'http://localhost').pathname)
-  const found =
-    (await resolveFile(pathname === '/' ? '/index.html' : pathname)) ?? {
-      file: join(root, 'index.html'),
-      body: Buffer.from(await getSpaShell()),
-    }
-  const type = TYPES[extname(found.file)] ?? 'application/octet-stream'
-  let body = found.body
+  const found = await resolveFile(pathname === '/' ? '/index.html' : pathname)
+  const accept = req.headers.accept ?? ''
+  const wantsHtml = accept.includes('text/html') || accept.includes('*/*')
+  if (!found && (isAssetPath(pathname) || !wantsHtml)) {
+    res.writeHead(404).end('not found')
+    return
+  }
+  const file = found?.file ?? join(root, 'index.html')
+  const type = TYPES[extname(file)] ?? 'application/octet-stream'
+  let body = found?.body ?? Buffer.from(await spaShell())
   if (type.startsWith('text/html') && ENV_SCRIPT) {
     // Injection DANS <head> — jamais avant <!DOCTYPE html> (sinon quirks mode + nœud en trop).
     const html = body.toString('utf8')

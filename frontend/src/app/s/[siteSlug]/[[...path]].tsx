@@ -14,10 +14,10 @@ import type { RenderRedirect } from '@/cms/types';
 export default function SitePageScreen() {
   const theme = useTheme();
   const router = useRouter();
-  const params = useLocalSearchParams<{ siteSlug: string; path?: string[] }>();
-  const siteSlug = String(params.siteSlug);
+  const params = useLocalSearchParams<{ siteSlug?: string | string[]; path?: string[] }>();
+  const siteSlug = Array.isArray(params.siteSlug) ? params.siteSlug[0] : params.siteSlug;
   const path = '/' + (Array.isArray(params.path) ? params.path.join('/') : (params.path ?? ''));
-  const { data, loading, error, reload } = useSitePage(siteSlug, path || '/');
+  const { data, loading, error, reload } = useSitePage(siteSlug ?? '', path || '/');
   useVisualEditing();
 
   useEffect(() => {
@@ -27,6 +27,14 @@ export default function SitePageScreen() {
     }
   }, [data, router, siteSlug]);
 
+  // Pas encore de slug : simple attente (aucune requête `/render/undefined`).
+  if (!siteSlug) {
+    return (
+      <View style={[styles.center, { backgroundColor: theme.background }]}>
+        <ActivityIndicator color={theme.accent} />
+      </View>
+    );
+  }
   if (loading && !data) {
     return (
       <View style={[styles.center, { backgroundColor: theme.background }]}>
