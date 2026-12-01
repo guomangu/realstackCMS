@@ -14,7 +14,17 @@ export interface SsrInput {
 
 /** Corps sémantique : titre de page, champs texte de l'entité, sections des vues (ISR/SEO). */
 function renderBodyHtml(rendered: RenderedPage): string {
+  const navItems = (Array.isArray(rendered.site.navigation) ? rendered.site.navigation : [])
+    .filter((v): v is { label: string; path: string } => typeof v === 'object' && v !== null && 'label' in v && 'path' in v)
+    .map((v) => ({ label: String(v.label), path: String(v.path) }))
   const parts = ['<main>']
+  if (navItems.length) {
+    parts.unshift(
+      `<nav>${navItems
+        .map((item) => `<a href="/s/${escapeHtml(rendered.site.slug)}${item.path === '/' ? '' : escapeHtml(item.path)}">${escapeHtml(item.label)}</a>`)
+        .join('')}</nav>`
+    )
+  }
   if (rendered.page) parts.push(`<h1>${escapeHtml(rendered.page.title)}</h1>`)
   if (rendered.entity) {
     for (const [key, value] of Object.entries(rendered.entity.data ?? {})) {

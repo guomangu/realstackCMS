@@ -15,7 +15,7 @@ import { ContentDocGrid } from '@/cms/studio/content-doc-grid';
 import { LivePreviewPane } from '@/cms/studio/live-preview-pane';
 import { usePreviewEdit } from '@/cms/studio/use-preview-edit';
 import type { CmsCardTemplate } from '@/cms/types';
-import { styles } from './[entityUid]-styles';
+import { styles } from '@/cms/studio/styles/content-entity-styles';
 
 /** Atelier Contenus : cartes + édition inline + surcouches collaboration (verrou, workflow, révisions, i18n). */
 export default function ContentScreen() {

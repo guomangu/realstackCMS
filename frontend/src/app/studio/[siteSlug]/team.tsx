@@ -14,7 +14,7 @@ import { MemberForm } from '@/cms/studio/member-form';
 import { ROLE_SLUGS } from '@/cms/studio/member-rules';
 import { ScreenShell } from '@/cms/studio/screen-shell';
 import { TokenCreatePanel } from '@/cms/studio/token-create-panel';
-import { styles } from './team-styles';
+import { styles } from '@/cms/studio/styles/team-styles';
 
 /** Atelier Équipe — membres, rôles, règles row/field-level, invitations, tokens API. */
 export default function TeamScreen() {

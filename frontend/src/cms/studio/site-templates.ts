@@ -14,13 +14,28 @@ export interface TemplateEntity {
   fields: TemplateField[];
 }
 
+export interface TemplateNavItem {
+  label: string;
+  path: string;
+}
+
+export interface TemplatePage {
+  slug: string;
+  path: string;
+  title: string;
+  /** Divs principales de la page (sections L1 rendues par le renderer public). */
+  blocks?: { type: string; title?: string; text?: string; viewUid?: string }[];
+}
+
 export interface SiteTemplate {
   id: string;
   name: string;
   icon: string;
   hint: string;
   entities: TemplateEntity[];
-  pages: { slug: string; path: string; title: string }[];
+  /** Menu du site (site.navigation) : entrées label + chemin public. */
+  navigation: TemplateNavItem[];
+  pages: TemplatePage[];
   samples: Record<string, Record<string, unknown>[]>;
 }
 
@@ -34,9 +49,26 @@ export const SITE_TEMPLATES: SiteTemplate[] = [
     icon: '📝',
     hint: 'Articles avec titre, résumé et date — prêt à publier.',
     entities: [articleEntity],
+    navigation: [
+      { label: 'Accueil', path: '/' },
+      { label: 'Articles', path: '/articles' },
+    ],
     pages: [
-      { slug: 'accueil', path: '/', title: 'Accueil' },
-      { slug: 'articles', path: '/articles', title: 'Articles' },
+      {
+        slug: 'accueil',
+        path: '/',
+        title: 'Accueil',
+        blocks: [
+          { type: 'hero', title: 'Bienvenue', text: 'Mon blog — des articles réguliers.' },
+          { type: 'view', viewUid: 'view-article', title: 'Derniers articles' },
+        ],
+      },
+      {
+        slug: 'articles',
+        path: '/articles',
+        title: 'Articles',
+        blocks: [{ type: 'view', viewUid: 'view-article', title: 'Tous les articles' }],
+      },
     ],
     samples: {
       article: [
@@ -51,9 +83,26 @@ export const SITE_TEMPLATES: SiteTemplate[] = [
     icon: '🏪',
     hint: 'Produits avec prix et stock pour présenter une offre.',
     entities: [productEntity],
+    navigation: [
+      { label: 'Accueil', path: '/' },
+      { label: 'Catalogue', path: '/catalogue' },
+    ],
     pages: [
-      { slug: 'accueil', path: '/', title: 'Accueil' },
-      { slug: 'catalogue', path: '/catalogue', title: 'Catalogue' },
+      {
+        slug: 'accueil',
+        path: '/',
+        title: 'Accueil',
+        blocks: [
+          { type: 'hero', title: 'Ma vitrine', text: 'Découvrez nos produits.' },
+          { type: 'view', viewUid: 'view-product', title: 'Produits phares' },
+        ],
+      },
+      {
+        slug: 'catalogue',
+        path: '/catalogue',
+        title: 'Catalogue',
+        blocks: [{ type: 'view', viewUid: 'view-product', title: 'Tout le catalogue' }],
+      },
     ],
     samples: {
       product: [
@@ -68,9 +117,26 @@ export const SITE_TEMPLATES: SiteTemplate[] = [
     icon: '📍',
     hint: 'Lieux avec ville et position GPS, affichables sur une carte.',
     entities: [placeEntity],
+    navigation: [
+      { label: 'Accueil', path: '/' },
+      { label: 'Carte', path: '/carte' },
+    ],
     pages: [
-      { slug: 'accueil', path: '/', title: 'Accueil' },
-      { slug: 'carte', path: '/carte', title: 'Carte' },
+      {
+        slug: 'accueil',
+        path: '/',
+        title: 'Accueil',
+        blocks: [
+          { type: 'hero', title: 'Annuaire', text: 'Retrouvez tous les lieux référencés.' },
+          { type: 'view', viewUid: 'view-place', title: 'Lieux récents' },
+        ],
+      },
+      {
+        slug: 'carte',
+        path: '/carte',
+        title: 'Carte',
+        blocks: [{ type: 'view', viewUid: 'view-place', title: 'Carte des lieux' }],
+      },
     ],
     samples: {
       place: [

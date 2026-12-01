@@ -9,6 +9,7 @@ import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useCmsQuery } from '@/cms/hooks/use-cms-query';
 import { cmsAdmin } from '@/cms/api/cms-admin-client';
+import { MenuEditor } from '@/cms/studio/menu-editor';
 import { PageCreateBubble } from '@/cms/studio/page-create-bubble';
 import { ThemeTokenEditor } from '@/cms/studio/theme-token-editor';
 import { STATUS_LABELS } from '@/cms/studio/workflow';
@@ -21,6 +22,8 @@ export default function PagesScreen() {
   const slug = useStudioSiteSlug();
   const fetchPages = useCallback((signal: AbortSignal) => cmsAdmin.listPages(slug, signal), [slug]);
   const { data, loading, error: loadError, reload } = useCmsQuery(fetchPages, `admin:${slug}:pages`);
+  const fetchSite = useCallback((signal: AbortSignal) => cmsAdmin.getSite(slug, signal), [slug]);
+  const site = useCmsQuery(fetchSite, `admin:${slug}:site`);
 
   const removePage = (page: CmsPage) => {
     const doDelete = () => void cmsAdmin.deletePage(slug, page.id).then(reload);
@@ -67,6 +70,7 @@ export default function PagesScreen() {
             </GlassSurface>
           ))}
         </AsyncSection>
+        <MenuEditor siteSlug={slug} navigation={site.data?.navigation} onSaved={site.reload} />
         <PageCreateBubble siteSlug={slug} onCreated={reload} />
         <ThemeTokenEditor siteSlug={slug} onSaved={reload} />
       </View>

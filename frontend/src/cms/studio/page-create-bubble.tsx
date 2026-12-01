@@ -11,6 +11,7 @@ export function PageCreateBubble({ siteSlug, onCreated }: { siteSlug: string; on
   const theme = useTheme();
   const [path, setPath] = useState('/');
   const [title, setTitle] = useState('');
+  const [intro, setIntro] = useState('');
   const [error, setError] = useState<string | null>(null);
 
   const createPage = async () => {
@@ -21,9 +22,12 @@ export function PageCreateBubble({ siteSlug, onCreated }: { siteSlug: string; on
         path: path.trim() || '/',
         title: title.trim() || path,
         status: 'published',
+        // Div principale « hero » (bandeau d'intro) si un texte est saisi.
+        ...(intro.trim() ? { blocks: [{ type: 'hero', title: title.trim() || path, text: intro.trim() }] } : {}),
       });
       setPath('/');
       setTitle('');
+      setIntro('');
       onCreated();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Cr\u00e9ation impossible.');
@@ -46,6 +50,14 @@ export function PageCreateBubble({ siteSlug, onCreated }: { siteSlug: string; on
         placeholder="Titre de la page"
         value={title}
         onChangeText={setTitle}
+        style={[styles.input, { color: theme.text, borderColor: theme.glassBorder }]}
+        placeholderTextColor={theme.textSecondary}
+      />
+      <TextInput
+        placeholder="Texte d'intro (div principale en haut de page, optionnel)"
+        value={intro}
+        onChangeText={setIntro}
+        multiline
         style={[styles.input, { color: theme.text, borderColor: theme.glassBorder }]}
         placeholderTextColor={theme.textSecondary}
       />

@@ -14,7 +14,7 @@ import { ScreenShell } from '@/cms/studio/screen-shell';
 import { ViewBuilder } from '@/cms/studio/view-builder';
 import { viewConfigToState, type ViewBuilderState } from '@/cms/studio/view-query-builder';
 import type { CmsDocumentPage, CmsEntityType } from '@/cms/types';
-import { styles } from './views-styles';
+import { styles } from '@/cms/studio/styles/views-styles';
 
 /** Atelier Vues — « listes intelligentes » : briques visuelles sans code (docs/14 §6) + aperçu + sauvegarde. */
 export default function ViewsScreen() {

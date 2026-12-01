@@ -48,6 +48,14 @@ export async function applySiteTemplate(siteSlug: string, template: SiteTemplate
     }
   }
   for (const page of template.pages) {
-    await cmsAdmin.createPage(siteSlug, { slug: page.slug, path: page.path, title: page.title, status: 'published' });
+    await cmsAdmin.createPage(siteSlug, {
+      slug: page.slug,
+      path: page.path,
+      title: page.title,
+      status: 'published',
+      ...(page.blocks?.length ? { blocks: page.blocks } : {}),
+    });
   }
+  // Menu du site (site.navigation) : géré comme un template, éditable ensuite dans l'atelier Pages.
+  await cmsAdmin.patchSite(siteSlug, { navigation: template.navigation });
 }

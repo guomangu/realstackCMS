@@ -9,7 +9,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { useCmsQuery } from '@/cms/hooks/use-cms-query';
 import { cmsWebhooks, type Webhook } from '@/cms/api/cms-webhooks-client';
 import { ScreenShell } from '@/cms/studio/screen-shell';
-import { styles } from './webhooks-styles';
+import { styles } from '@/cms/studio/styles/webhooks-styles';
 
 const ALL_EVENTS = ['document.*', 'schema.updated', 'domain.verified', 'expo.release.published', 'presence.changed', 'form.submitted'];
 

@@ -7,7 +7,7 @@ import type { useTheme } from '@/hooks/use-theme';
 import { RecursiveCard } from '@/cms/renderer/recursive-card';
 import type { StudioDisplayMode } from '@/cms/studio/display-mode-picker';
 import { cmsContent } from '@/cms/api/cms-content-client';
-import { styles } from '@/app/studio/[siteSlug]/content/[entityUid]-styles';
+import { styles } from '@/cms/studio/styles/content-entity-styles';
 
 type DocsQuery = { data: { items: CmsDocument[] } | null; loading: boolean; error: string | null; reload: () => void };
 

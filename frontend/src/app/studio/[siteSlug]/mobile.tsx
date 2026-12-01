@@ -11,7 +11,7 @@ import { cmsExpo, type ExpoApp, type ExpoRelease } from '@/cms/api/cms-expo-clie
 import { ChoiceRow } from '@/cms/studio/choice-row';
 import { ExpoReleasePanel } from '@/cms/studio/expo-release-panel';
 import { ScreenShell } from '@/cms/studio/screen-shell';
-import { styles } from './mobile-styles';
+import { styles } from '@/cms/studio/styles/mobile-styles';
 
 /** Console Expo — apps SDUI, canaux OTA, releases, rollback 1 clic, lien de preview. */
 export default function MobileScreen() {

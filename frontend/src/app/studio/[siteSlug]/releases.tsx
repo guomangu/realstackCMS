@@ -10,7 +10,7 @@ import { useCmsQuery } from '@/cms/hooks/use-cms-query';
 import { cmsAdmin } from '@/cms/api/cms-admin-client';
 import { cmsContent } from '@/cms/api/cms-content-client';
 import { ScreenShell } from '@/cms/studio/screen-shell';
-import { styles } from './releases-styles';
+import { styles } from '@/cms/studio/styles/releases-styles';
 import type { CmsRelease } from '@/cms/types';
 
 const STATUS_LABEL: Record<string, string> = { draft: 'Brouillon', scheduled: 'Planifiée', published: 'Publiée', rolled_back: 'Annulée' };
