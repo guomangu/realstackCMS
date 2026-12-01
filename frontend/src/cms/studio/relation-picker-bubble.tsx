@@ -3,8 +3,9 @@ import { ThemedText } from '@/components/themed-text';
 import { useTheme } from '@/hooks/use-theme';
 import type { CmsEntityType } from '../types';
 import { ChoiceRow } from './choice-row';
+import { CARDINALITY_LIST, cardinalityLabel } from './field-types';
 
-const CARDINALITIES = ['manyToOne', 'oneToMany', 'oneToOne', 'manyToMany'];
+const CARDINALITY_LABELS = CARDINALITY_LIST.map((c) => c.label);
 
 /** Micro-bulle relation : entit\u00e9 cible + cardinalit\u00e9 + bascule lien inverse. */
 export function RelationPickerBubble({
@@ -29,8 +30,8 @@ export function RelationPickerBubble({
   const theme = useTheme();
   return (
     <View style={styles.wrap}>
-      <ChoiceRow options={entities.map((e) => e.uid)} selected={target} onSelect={setTarget} />
-      <ChoiceRow options={CARDINALITIES} selected={cardinality} onSelect={setCardinality} />
+      <ChoiceRow options={entities.map((e) => e.displayName)} selected={entities.find((e) => e.uid === target)?.displayName ?? ''} onSelect={(label) => setTarget(entities.find((e) => e.displayName === label)?.uid ?? '')} />
+      <ChoiceRow options={CARDINALITY_LABELS} selected={cardinalityLabel(cardinality)} onSelect={(label) => setCardinality(CARDINALITY_LIST.find((c) => c.label === label)?.value ?? 'manyToOne')} />
       <Pressable
         accessibilityRole="switch"
         accessibilityState={{ checked: inverse }}

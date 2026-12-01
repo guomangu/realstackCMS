@@ -9,8 +9,9 @@ import type { CmsEntityType } from '../types';
 import { buildFieldBody } from './field-body';
 import { ChoiceRow } from './choice-row';
 import { RelationPickerBubble } from './relation-picker-bubble';
+import { FIELD_TYPE_LIST, fieldTypeHint } from './field-types';
 
-const FIELD_TYPES = ['string', 'text', 'number', 'boolean', 'date', 'email', 'url', 'slug', 'enum', 'media', 'geo_point', 'relation'];
+const FIELD_TYPE_LABELS = FIELD_TYPE_LIST.map((f) => f.label);
 
 /** Bulle "+ Champ" : nom + type, puis micro-bulle relation si type relation. */
 export function FieldAddBubble({ siteSlug, entity, entities, onDone, onClose }: {
@@ -50,7 +51,8 @@ export function FieldAddBubble({ siteSlug, entity, entities, onDone, onClose }: 
         style={[styles.input, { color: theme.text, borderColor: theme.glassBorder }]}
         placeholderTextColor={theme.textSecondary}
       />
-      <ChoiceRow options={FIELD_TYPES} selected={type} onSelect={setType} />
+      <ChoiceRow options={FIELD_TYPE_LABELS} selected={FIELD_TYPE_LIST.find((f) => f.type === type)?.label ?? type} onSelect={(label) => setType(FIELD_TYPE_LIST.find((f) => f.label === label)?.type ?? 'string')} />
+      <ThemedText style={{ color: theme.textSecondary, fontSize: 13 }}>{fieldTypeHint(type)}</ThemedText>
       {type === 'relation' ? (
         <RelationPickerBubble
           entity={entity}

@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { useStudioSiteSlug } from '@/cms/studio/use-studio-site-slug';
-import { Pressable, TextInput, View } from 'react-native';
+import { Pressable } from 'react-native';
 
 import { AsyncSection } from '@/components/async-section';
 import { GlassSurface } from '@/components/glass-surface';
@@ -11,11 +11,11 @@ import { cmsAdmin } from '@/cms/api/cms-admin-client';
 import { cmsContent } from '@/cms/api/cms-content-client';
 import { ChoiceRow } from '@/cms/studio/choice-row';
 import { ScreenShell } from '@/cms/studio/screen-shell';
-import { FILTER_OPS, rowsToFilters, rowsToViewConfig, type FilterRow } from '@/cms/studio/view-query-builder';
+import { ViewBuilder } from '@/cms/studio/view-builder';
 import type { CmsDocumentPage, CmsEntityType } from '@/cms/types';
 import { styles } from './views-styles';
 
-/** Atelier Vues — constructeur visuel de filtres/tris + aperçu direct (query) + sauvegarde. */
+/** Atelier Vues — « listes intelligentes » : briques visuelles sans code (docs/14 §6) + aperçu + sauvegarde. */
 export default function ViewsScreen() {
   const theme = useTheme();
   const slug = useStudioSiteSlug();
@@ -23,54 +23,43 @@ export default function ViewsScreen() {
   const views = useCmsQuery(useCallback((s: AbortSignal) => cmsAdmin.listViews(slug, s), [slug]), `admin:${slug}:views`);
   const entityList = (entities.data?.items ?? []) as CmsEntityType[];
   const [entityUid, setEntityUid] = useState('');
-  const [rows, setRows] = useState<FilterRow[]>([{ field: '', op: '$eq', value: '' }]);
-  const [sort, setSort] = useState('');
-  const [limit, setLimit] = useState('20');
   const [preview, setPreview] = useState<CmsDocumentPage | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
+  const selected = entityList.find((e) => e.uid === entityUid) ?? null;
 
-  const runPreview = async () => {
+  const runPreview = async (config: Record<string, unknown>) => {
     if (!entityUid) return;
-    setPreview(await cmsContent.query(slug, entityUid, { filters: rowsToFilters(rows), sort: sort || undefined, limit: Number(limit) || 20, status: 'all' }));
+    setPreview(await cmsContent.query(slug, entityUid, { ...config, status: 'all' }));
   };
 
-  const save = async () => {
+  const save = async (config: Record<string, unknown>) => {
     if (!entityUid) return;
     try {
-      await cmsAdmin.createView(slug, { uid: `view-${Date.now().toString(36)}`, name: `${entityUid} filtré`, entityUid, queryConfig: rowsToViewConfig(entityUid, rows, sort, Number(limit) || 20), displayMode: 'grid', cardTemplateUid: '' });
-      setMsg('Vue sauvegardée.');
+      await cmsAdmin.createView(slug, {
+        uid: `view-${Date.now().toString(36)}`,
+        name: `Liste de ${selected?.displayName ?? entityUid}`,
+        entityUid,
+        queryConfig: config,
+        displayMode: 'grid',
+        cardTemplateUid: '',
+      });
+      setMsg('Liste enregistrée.');
       views.reload();
     } catch (e) {
-      setMsg(e instanceof Error ? e.message : 'Sauvegarde impossible.');
+      setMsg(e instanceof Error ? e.message : 'Enregistrement impossible.');
     }
   };
 
-  const setRow = (i: number, patch: Partial<FilterRow>) => setRows(rows.map((r, idx) => (idx === i ? { ...r, ...patch } : r)));
-
   return (
-    <ScreenShell title={`Vues de /${slug}`}>
-      <ChoiceRow options={entityList.map((e) => e.uid)} selected={entityUid} onSelect={setEntityUid} />
-      {rows.map((row, i) => (
-        <View key={i} style={styles.filterRow}>
-          <TextInput style={[styles.input, styles.field, { backgroundColor: theme.glass, color: theme.text, borderColor: theme.glassBorder }]} value={row.field} onChangeText={(v) => setRow(i, { field: v })} placeholder="champ" placeholderTextColor={theme.textSecondary} />
-          <ChoiceRow options={[...FILTER_OPS]} selected={row.op} onSelect={(op) => setRow(i, { op: op as FilterRow['op'] })} />
-          <TextInput style={[styles.input, { backgroundColor: theme.glass, color: theme.text, borderColor: theme.glassBorder }]} value={row.value} onChangeText={(v) => setRow(i, { value: v })} placeholder="valeur" placeholderTextColor={theme.textSecondary} />
-          <Pressable accessibilityRole="button" onPress={() => setRows(rows.filter((_, idx) => idx !== i))}><ThemedText style={styles.danger}>✕</ThemedText></Pressable>
-        </View>
-      ))}
-      <Pressable accessibilityRole="button" onPress={() => setRows([...rows, { field: '', op: '$eq', value: '' }])}><ThemedText style={styles.link}>+ filtre</ThemedText></Pressable>
-      <View style={styles.filterRow}>
-        <TextInput style={[styles.input, { backgroundColor: theme.glass, color: theme.text, borderColor: theme.glassBorder }]} value={sort} onChangeText={setSort} placeholder="tri (ex. -createdAt)" placeholderTextColor={theme.textSecondary} />
-        <TextInput style={[styles.input, styles.limit, { backgroundColor: theme.glass, color: theme.text, borderColor: theme.glassBorder }]} value={limit} onChangeText={setLimit} placeholder="20" keyboardType="number-pad" placeholderTextColor={theme.textSecondary} />
-      </View>
-      <View style={styles.filterRow}>
-        <Pressable accessibilityRole="button" disabled={!entityUid} onPress={() => void runPreview()} style={[styles.button, { backgroundColor: theme.accent }]}>
-          <ThemedText style={styles.buttonText}>Aperçu</ThemedText>
-        </Pressable>
-        <Pressable accessibilityRole="button" disabled={!entityUid} onPress={() => void save()} style={[styles.button, styles.save, { borderColor: theme.glassBorder }]}>
-          <ThemedText style={{ color: theme.text }}>Sauvegarder la vue</ThemedText>
-        </Pressable>
-      </View>
+    <ScreenShell title={`Listes intelligentes de /${slug}`}>
+      <ThemedText type="smallBold">1. Quoi afficher ?</ThemedText>
+      <ThemedText style={[styles.msg, { color: theme.textSecondary }]}>Choisissez le type de fiche à lister (ex. vos produits, articles…).</ThemedText>
+      <ChoiceRow
+        options={entityList.length ? entityList.map((e) => e.displayName) : ['(créez d’abord un type de fiche dans Entités)']}
+        selected={selected?.displayName ?? ''}
+        onSelect={(label) => setEntityUid(entityList.find((e) => e.displayName === label)?.uid ?? '')}
+      />
+      {selected ? <ViewBuilder entity={selected} onPreview={(c) => void runPreview(c)} onSave={(c) => void save(c)} /> : null}
       {msg ? <ThemedText style={styles.msg}>{msg}</ThemedText> : null}
       {preview ? (
         <GlassSurface depth={2} style={styles.panel}>
@@ -80,7 +69,7 @@ export default function ViewsScreen() {
           ))}
         </GlassSurface>
       ) : null}
-      <AsyncSection loading={views.loading} error={views.error} isEmpty={!views.data || views.data.items.length === 0} loadingLabel="Chargement…" emptyTitle="Aucune vue sauvegardée" emptyDescription="Construisez-en une ci-dessus." onRetry={views.reload}>
+      <AsyncSection loading={views.loading} error={views.error} isEmpty={!views.data || views.data.items.length === 0} loadingLabel="Chargement…" emptyTitle="Aucune liste enregistrée" emptyDescription="Construisez-en une ci-dessus." onRetry={views.reload}>
         {(views.data?.items ?? []).map((v) => (
           <GlassSurface key={(v as { uid: string }).uid} depth={2} style={styles.panel}>
             <ThemedText type="smallBold">{(v as { name?: string }).name ?? (v as { uid: string }).uid}</ThemedText>

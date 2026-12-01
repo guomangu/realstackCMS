@@ -1,6 +1,29 @@
 export const FILTER_OPS = ['$eq', '$ne', '$gt', '$gte', '$lt', '$lte', '$in', '$contains', '$null'] as const;
 export type FilterOp = (typeof FILTER_OPS)[number];
 
+/** Libellés vulgarisés des opérateurs (docs/14 §5) : jamais de `$eq` affiché à l'utilisateur. */
+export const FILTER_OP_LABELS: Record<FilterOp, string> = {
+  $eq: 'est égal à',
+  $ne: 'est différent de',
+  $gt: 'est supérieur à',
+  $gte: 'est supérieur ou égal à',
+  $lt: 'est inférieur à',
+  $lte: 'est inférieur ou égal à',
+  $in: 'fait partie de',
+  $contains: 'contient',
+  $null: 'est vide',
+};
+
+export const SORT_DIRECTIONS = ['croissant', 'décroissant'] as const;
+export type SortDirection = (typeof SORT_DIRECTIONS)[number];
+
+/** Champ + direction → syntaxe de tri backend (`-champ` = décroissant). */
+export function sortToString(field: string, direction: SortDirection): string {
+  const f = field.trim();
+  if (!f) return '';
+  return direction === 'décroissant' ? `-${f}` : f;
+}
+
 export interface FilterRow {
   field: string;
   op: FilterOp;

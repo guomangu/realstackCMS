@@ -102,16 +102,31 @@ Toute l'infrastructure serveur (API, harvester, Redis, base de données) et les 
 - étiquetage SELinux `:z`, volumes nommés pour `node_modules`, attente active de `/health` ;
 - génération d'un `frontend/.env` public uniquement (les secrets serveur restent côté backend).
 
+### **Mise en production (profil `compose.prod.yaml`)**
+
+```bash
+# Images construites, aucun montage du code source, NODE_ENV=production,
+# Caddy edge durci (infra/caddy/Caddyfile.prod : HSTS, en-têtes de sécurité,
+# TLS à la demande pour vos domaines personnalisés).
+podman compose -f compose.yaml -f compose.prod.yaml up -d --build
+
+# Sauvegarde / restauration de la base (voir database/README.md) :
+podman-compose exec -T database pg_dump -U postgres -d universal_db -Fc > universal_db.dump
+```
+
+Checklist de mise en production : renseigner `AUTH_SECRET`, `POSTGRES_PASSWORD`, `ACME_EMAIL` et vos domaines dans `.env` (jamais commité) ; vérifier `CORS_ORIGINS` / `EXPO_PUBLIC_API_URL` ; exécuter `npm run ci:local` (ou la CI GitHub : unités + intégration PostgreSQL + e2e Playwright) avant tout déploiement.
+
 ## **🚀 Plateforme CMS Avancée**
 
 Au-delà du moteur CMS (chapitres 09–11), la plateforme embarque en production : **multi-domaines avec TLS automatique** (Caddy on-demand), **webhooks signés HMAC** + publication programmée, **SDK TypeScript + Live Preview SSE**, **hub Expo** (SDUI, feature flags, mises à jour OTA auto-hébergées avec rollback 1 clic), **authentification utilisateurs** (Argon2id, sessions rotatives, invitations, OIDC) avec **RBAC row-level/field-level**, **DAM médias** (stockage local ou S3/R2/MinIO signé SigV4, transformations d'images à la volée par presets avec point focal et cache immutable), **i18n natif** (fallback de locales, préfixes `/fr/...`, traduction par agent IA via MCP) et **collaboration éditoriale** (verrous souples TTL 30 s avec présence SSE, diff/restauration de révisions, workflow `draft → in_review → approved → published → archived`). CI GitHub Actions avec tests d'intégration sur vrai PostgreSQL (`compose.test.yaml`). Détails : [**`docs/12_plateforme_avancee.md`**](./docs/12_plateforme_avancee.md).
 | 13 | [`docs/13_plan_audit_phases.md`](./docs/13_plan_audit_phases.md) | Plan directeur d’audit : 18 défauts, score S=(I×A)/E, phases 0–4, jalons, pyramide de tests | Gouvernance & avancement |
+| 14 | [`docs/14_ux_tdah_zero_friction.md`](./docs/14_ux_tdah_zero_friction.md) | Référentiel UX TDAH-friendly & zéro friction : groupement fractal, navigation temporelle, vulgarisation, briques zéro code, 5 états, checklist 10 tests | Toute page `/studio/*`, refonte UX |
 
 ## **🧩 Dépôt & Gouvernance**
 
 Projet open-source sous licence **MIT** ([`LICENSE`](./LICENSE)) avec [`CONTRIBUTING.md`](./CONTRIBUTING.md) (règles de code, flux PR, commandes de test) et [`SECURITY.md`](./SECURITY.md) (signalement privé des vulnérabilités). Le noyau CMS reste 100 % agnostique du domaine métier : la démo historique « locations » vit dans [`examples/locations-harvester/`](./examples/locations-harvester/). Scripts unifiés à la racine du monorepo : `npm run typecheck`, `npm test`, `npm run build`.
 
-## **📚 Documentation (Chapitres 00 → 13)**
+## **📚 Documentation (Chapitres 00 → 14)**
 
 Documentation structurée par chapitres, économe en tokens et optimisée pour les agents IA — point d'entrée : [**`docs/00_sommaire.md`**](./docs/00_sommaire.md).
 

@@ -32,9 +32,10 @@ export function PageCreateBubble({ siteSlug, onCreated }: { siteSlug: string; on
 
   return (
     <GlassSurface depth={2}>
-      <ThemedText type="smallBold">+ Page (2 champs)</ThemedText>
+      <ThemedText type="smallBold">+ Page</ThemedText>
+      <ThemedText style={{ color: theme.textSecondary, fontSize: 13 }}>Une page publique de votre site, avec son adresse web.</ThemedText>
       <TextInput
-        placeholder="Chemin (ex. / ou /blog/:slug)"
+        placeholder="Adresse web (ex. / ou /blog/:slug)"
         value={path}
         onChangeText={setPath}
         autoCapitalize="none"
@@ -42,7 +43,7 @@ export function PageCreateBubble({ siteSlug, onCreated }: { siteSlug: string; on
         placeholderTextColor={theme.textSecondary}
       />
       <TextInput
-        placeholder="Titre"
+        placeholder="Titre de la page"
         value={title}
         onChangeText={setTitle}
         style={[styles.input, { color: theme.text, borderColor: theme.glassBorder }]}

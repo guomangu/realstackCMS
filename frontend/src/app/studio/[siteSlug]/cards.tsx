@@ -51,6 +51,9 @@ export default function CardsScreen() {
         <ThemedText type="subtitle" style={styles.heading}>
           Cartes de /{slug}
         </ThemedText>
+        <ThemedText style={{ color: theme.textSecondary, fontSize: 14 }}>
+          L’apparence de vos fiches. 1. Choisissez une fiche → 2. Touchez un champ → 3. Touchez une zone de la carte.
+        </ThemedText>
         <AsyncSection
           loading={entities.loading}
           error={entities.error}
