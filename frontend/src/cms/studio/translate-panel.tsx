@@ -64,7 +64,7 @@ const styles = StyleSheet.create({
   panel: { gap: Spacing.two, padding: Spacing.three },
   row: { flexDirection: 'row' },
   button: { minHeight: 44, paddingHorizontal: Spacing.three, borderRadius: Radius.pill, justifyContent: 'center' },
-  buttonText: { color: '#f3f9ff', fontWeight: '600' },
+  buttonText: { color: '#ffffff', fontWeight: '600' },
   pressed: { opacity: 0.78 },
   result: { fontSize: 13 },
 });

@@ -43,5 +43,5 @@ export function LockBanner({ siteSlug, entityUid, docId, label }: { siteSlug: st
 
 const styles = StyleSheet.create({
   banner: { minHeight: 40, borderRadius: 12, justifyContent: 'center', paddingHorizontal: Spacing.three },
-  text: { fontSize: 14, color: '#f3f9ff' },
+  text: { fontSize: 14, color: '#ffffff' },
 });

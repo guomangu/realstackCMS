@@ -70,7 +70,7 @@ const styles = StyleSheet.create({
   checkRow: { minHeight: 44, justifyContent: 'center' },
   row: { flexDirection: 'row', gap: Spacing.two },
   button: { minHeight: 44, paddingHorizontal: Spacing.three, borderRadius: Radius.pill, justifyContent: 'center' },
-  buttonText: { color: '#f3f9ff', fontWeight: '600' },
+  buttonText: { color: '#ffffff', fontWeight: '600' },
   close: { backgroundColor: 'transparent', borderWidth: 1 },
-  error: { color: '#d33', fontSize: 13 },
+  error: { color: '#d02b20', fontSize: 13 },
 });

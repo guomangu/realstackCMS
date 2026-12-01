@@ -12,6 +12,6 @@ export const styles = StyleSheet.create({
   error: { fontSize: 14, marginTop: Spacing.two },
   button: { minHeight: 48, borderRadius: Radius.pill, justifyContent: 'center', alignItems: 'center', marginTop: Spacing.three },
   oidc: { backgroundColor: 'transparent', borderWidth: 1 },
-  buttonText: { color: '#f3f9ff', fontSize: 16, fontWeight: '600' },
+  buttonText: { color: '#ffffff', fontSize: 16, fontWeight: '600' },
   pressed: { opacity: 0.78 },
 });

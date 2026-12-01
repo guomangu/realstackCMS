@@ -61,5 +61,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignSelf: 'flex-start',
   },
-  actionText: { color: '#f3f9ff', fontSize: 16, fontWeight: '600' },
+  actionText: { color: '#ffffff', fontSize: 16, fontWeight: '600' },
 });

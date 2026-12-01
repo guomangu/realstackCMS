@@ -65,6 +65,6 @@ const styles = StyleSheet.create({
   toolbar: { flexDirection: 'row', gap: Spacing.two },
   button: { minHeight: 44, paddingHorizontal: Spacing.three, borderRadius: Radius.pill, justifyContent: 'center' },
   toggle: { borderWidth: 1 },
-  buttonText: { color: '#f3f9ff', fontWeight: '600' },
+  buttonText: { color: '#ffffff', fontWeight: '600' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.three },
 });

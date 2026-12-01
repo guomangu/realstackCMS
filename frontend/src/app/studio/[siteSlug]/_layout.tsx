@@ -34,7 +34,9 @@ export default function StudioSiteLayout() {
         screenOptions={{
           tabBarActiveTintColor: theme.accent,
           tabBarInactiveTintColor: theme.textSecondary,
-          tabBarStyle: { backgroundColor: theme.background, borderTopColor: theme.glassBorder },
+          tabBarActiveBackgroundColor: theme.backgroundSelected,
+          tabBarLabelStyle: { fontWeight: '600' },
+          tabBarStyle: { backgroundColor: theme.surface, borderTopColor: theme.border },
           headerShown: false,
         }}>
         <Tabs.Screen name="entities" options={{ title: 'Entités' }} />

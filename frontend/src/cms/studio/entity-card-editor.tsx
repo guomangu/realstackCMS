@@ -78,5 +78,5 @@ const styles = StyleSheet.create({
   kindTag: { fontSize: 12, paddingHorizontal: Spacing.two, paddingVertical: Spacing.one, borderRadius: Radius.pill },
   tag: { minHeight: 48, paddingHorizontal: Spacing.three, borderRadius: Radius.tag, justifyContent: 'center' },
   addTag: {},
-  addText: { color: '#f3f9ff', fontSize: 15, fontWeight: '600' },
+  addText: { color: '#ffffff', fontSize: 15, fontWeight: '600' },
 });

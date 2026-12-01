@@ -94,7 +94,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  tagText: { color: '#f3f9ff', fontSize: 16, fontWeight: '600' },
+  tagText: { color: '#ffffff', fontSize: 16, fontWeight: '600' },
   row: { flexDirection: 'row', gap: Spacing.two },
   miniTag: { minHeight: 48, paddingHorizontal: Spacing.three, borderRadius: Radius.pill, justifyContent: 'center' },
 });

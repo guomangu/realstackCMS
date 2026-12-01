@@ -65,7 +65,7 @@ export function LivePreviewPane({ siteSlug, path = '/', onEdit }: { siteSlug: st
 const styles = StyleSheet.create({
   wrap: { gap: Spacing.two },
   toggle: { alignSelf: 'flex-start', minHeight: 40, paddingHorizontal: Spacing.three, justifyContent: 'center' },
-  toggleText: { color: '#f3f9ff', fontSize: 14, fontWeight: '600' },
+  toggleText: { color: '#ffffff', fontSize: 14, fontWeight: '600' },
   pane: { gap: Spacing.two },
   bar: { flexDirection: 'row', gap: Spacing.two },
   chip: { minHeight: 32, paddingHorizontal: Spacing.two, justifyContent: 'center', borderRadius: Radius.tag, borderWidth: 1 },

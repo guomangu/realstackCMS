@@ -2,36 +2,52 @@ import '@/global.css';
 
 import { Platform } from 'react-native';
 
+/**
+ * Design tokens inspirés du Design System Strapi v5 (@strapi/design-system) :
+ * fond de page gris doux `neutral100`, surfaces blanches `neutral0` bordées
+ * d'un filet `neutral200`, texte anthracite `neutral800`, primaire indigo
+ * `primary600`, rayons sobres de 4 px et ombres discrètes.
+ */
 export const Colors = {
   light: {
-    text: '#1f3a56',
-    background: '#f3f9ff',
-    backgroundElement: '#e3f2ff',
-    backgroundSelected: '#cfe8ff',
-    textSecondary: '#476582',
-    accent: '#3b82c4',
-    accentSoft: '#5aa9e6',
-    glass: 'rgba(255, 255, 255, 0.72)',
-    glassBorder: 'rgba(148, 197, 240, 0.55)',
-    danger: '#b91c1c',
-    dangerSoft: '#fee2e2',
-    success: '#15803d',
-    successSoft: '#dcfce7',
+    text: '#32324d',
+    background: '#f6f6f9',
+    backgroundElement: '#eaeaef',
+    backgroundSelected: '#e9e8ff',
+    textSecondary: '#666687',
+    accent: '#4945ff',
+    accentSoft: '#7b79ff',
+    accentHover: '#271fe0',
+    surface: '#ffffff',
+    border: '#dcdce4',
+    glass: '#ffffff',
+    glassBorder: '#dcdce4',
+    danger: '#d02b20',
+    dangerSoft: '#fcecea',
+    success: '#328048',
+    successSoft: '#eafbe7',
+    warning: '#d9822f',
+    warningSoft: '#fdf4dc',
   },
   dark: {
-    text: '#e8f3ff',
-    background: '#0f172a',
-    backgroundElement: '#1e293b',
-    backgroundSelected: '#334155',
-    textSecondary: '#9fb8d4',
-    accent: '#5aa9e6',
-    accentSoft: '#3b82c4',
-    glass: 'rgba(30, 41, 59, 0.82)',
-    glassBorder: 'rgba(90, 169, 230, 0.28)',
-    danger: '#fca5a5',
-    dangerSoft: 'rgba(185, 28, 28, 0.25)',
-    success: '#86efac',
-    successSoft: 'rgba(21, 128, 61, 0.25)',
+    text: '#ffffff',
+    background: '#212134',
+    backgroundElement: '#32324d',
+    backgroundSelected: '#4a4a6a',
+    textSecondary: '#a5a5ba',
+    accent: '#7b79ff',
+    accentSoft: '#9b98ff',
+    accentHover: '#a5a3ff',
+    surface: '#32324d',
+    border: '#4a4a6a',
+    glass: '#32324d',
+    glassBorder: '#4a4a6a',
+    danger: '#ff9d94',
+    dangerSoft: 'rgba(210, 43, 32, 0.25)',
+    success: '#8fd6a9',
+    successSoft: 'rgba(50, 128, 72, 0.30)',
+    warning: '#f0b26b',
+    warningSoft: 'rgba(217, 130, 47, 0.25)',
   },
 } as const;
 
@@ -69,11 +85,17 @@ export const Spacing = {
 } as const;
 
 export const Radius = {
-  input: 14,
-  tag: 16,
-  card: 20,
-  pill: 9999,
+  input: 4,
+  tag: 9999,
+  card: 4,
+  pill: 4,
+} as const;
+
+/** Ombre de carte Strapi (élévation discrète sur fond `neutral100`). */
+export const Shadows = {
+  card: '0px 1px 4px rgba(33, 33, 52, 0.10)',
+  cardHover: '0px 2px 8px rgba(33, 33, 52, 0.14)',
 } as const;
 
 export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
-export const MaxContentWidth = 800;
+export const MaxContentWidth = 1080;

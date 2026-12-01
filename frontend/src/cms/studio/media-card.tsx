@@ -68,7 +68,7 @@ const styles = StyleSheet.create({
   card: { width: 160, borderRadius: Radius.card, padding: Spacing.two, gap: Spacing.one },
   thumb: { width: '100%', height: 110, borderRadius: Radius.tag },
   name: { fontSize: 12 },
-  focalHint: { fontSize: 11, color: '#f3f9ff' },
+  focalHint: { fontSize: 11, color: '#ffffff' },
   del: { minHeight: 36, justifyContent: 'center' },
-  delText: { fontSize: 12, color: '#d33' },
+  delText: { fontSize: 12, color: '#d02b20' },
 });

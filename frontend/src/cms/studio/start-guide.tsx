@@ -54,6 +54,6 @@ const styles = StyleSheet.create({
     gap: Spacing.two,
   },
   badge: { width: 32, height: 32, borderRadius: 16, justifyContent: 'center', alignItems: 'center' },
-  badgeText: { color: '#f3f9ff', fontWeight: '700' },
+  badgeText: { color: '#ffffff', fontWeight: '700' },
   stepText: { flex: 1, gap: 2 },
 });

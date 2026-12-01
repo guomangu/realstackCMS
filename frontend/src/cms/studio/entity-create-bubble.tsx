@@ -74,5 +74,5 @@ export function EntityCreateBubble({ siteSlug, onCreated }: { siteSlug: string; 
 const styles = StyleSheet.create({
   input: { minHeight: 48, borderWidth: 1, borderRadius: Radius.input, paddingHorizontal: Spacing.three, fontSize: 17 },
   tagButton: { minHeight: 48, paddingHorizontal: Spacing.three, borderRadius: Radius.pill, justifyContent: 'center', alignSelf: 'flex-start' },
-  tagText: { color: '#f3f9ff', fontSize: 16, fontWeight: '600' },
+  tagText: { color: '#ffffff', fontSize: 16, fontWeight: '600' },
 });

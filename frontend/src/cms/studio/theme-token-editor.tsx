@@ -32,7 +32,7 @@ export function contrastRatio(a: string, b: string): number {
 /** \u00c9diteur des Design Tokens du site avec validation WCAG AA. */
 export function ThemeTokenEditor({ siteSlug, onSaved }: { siteSlug: string; onSaved: () => void }) {
   const theme = useTheme();
-  const [accent, setAccent] = useState('#3b82c4');
+  const [accent, setAccent] = useState('#4945ff');
   const [error, setError] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
 
@@ -79,5 +79,5 @@ const styles = StyleSheet.create({
   swatch: { width: 48, height: 48, borderRadius: Radius.input, borderWidth: 1 },
   input: { flex: 1, minHeight: 48, borderWidth: 1, borderRadius: Radius.input, paddingHorizontal: Spacing.three, fontSize: 17 },
   tagButton: { minHeight: 48, paddingHorizontal: Spacing.three, borderRadius: Radius.pill, justifyContent: 'center', alignSelf: 'flex-start' },
-  tagText: { color: '#f3f9ff', fontSize: 16, fontWeight: '600' },
+  tagText: { color: '#ffffff', fontSize: 16, fontWeight: '600' },
 });

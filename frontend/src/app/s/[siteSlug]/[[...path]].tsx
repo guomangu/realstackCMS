@@ -71,5 +71,5 @@ const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: Spacing.four },
   body: { fontSize: 17 },
   retry: { minHeight: 48, paddingHorizontal: Spacing.three, borderRadius: 9999, justifyContent: 'center' },
-  retryText: { color: '#f3f9ff', fontSize: 16, fontWeight: '600' },
+  retryText: { color: '#ffffff', fontSize: 16, fontWeight: '600' },
 });

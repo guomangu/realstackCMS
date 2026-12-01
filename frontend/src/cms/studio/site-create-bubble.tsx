@@ -82,5 +82,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  tagText: { color: '#f3f9ff', fontSize: 16, fontWeight: '600' },
+  tagText: { color: '#ffffff', fontSize: 16, fontWeight: '600' },
 });

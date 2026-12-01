@@ -72,5 +72,5 @@ const styles = StyleSheet.create({
   gap: { gap: Spacing.three },
   row: { flexDirection: 'row', gap: Spacing.two },
   tagButton: { minHeight: 48, paddingHorizontal: Spacing.three, borderRadius: Radius.pill, justifyContent: 'center' },
-  tagText: { color: '#f3f9ff', fontSize: 16, fontWeight: '600' },
+  tagText: { color: '#ffffff', fontSize: 16, fontWeight: '600' },
 });

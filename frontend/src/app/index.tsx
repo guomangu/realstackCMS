@@ -74,5 +74,5 @@ const styles = StyleSheet.create({
   cardTitle: { fontSize: 18, lineHeight: 24 },
   bodyText: { fontSize: 17, lineHeight: 25, marginBottom: Spacing.two },
   tagButton: { minHeight: 48, paddingHorizontal: Spacing.three, borderRadius: Radius.pill, justifyContent: 'center', alignItems: 'center', alignSelf: 'flex-start' },
-  tagText: { color: '#f3f9ff', fontSize: 16, fontWeight: '600' },
+  tagText: { color: '#ffffff', fontSize: 16, fontWeight: '600' },
 });

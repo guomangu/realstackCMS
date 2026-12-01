@@ -38,7 +38,7 @@ export function FormsTab({ siteSlug }: { siteSlug: string }) {
                 <ThemedText style={{ color: theme.textSecondary }}>{form.fields.length} champ(s) — {form.status}</ThemedText>
               </Pressable>
               <Pressable accessibilityRole="button" onPress={() => void remove(form.uid)} style={{ marginTop: Spacing.one, alignSelf: 'flex-start', backgroundColor: theme.accent, borderRadius: Radius.pill, paddingHorizontal: Spacing.two, minHeight: 32, justifyContent: 'center' }}>
-                <ThemedText style={{ color: '#f3f9ff', fontSize: 13 }}>Supprimer</ThemedText>
+                <ThemedText style={{ color: '#ffffff', fontSize: 13 }}>Supprimer</ThemedText>
               </Pressable>
             </GlassSurface>
           ))}
@@ -81,7 +81,7 @@ export function FormEmbedWidget({ binding }: { binding?: FieldSlotBinding }) {
     <View style={{ gap: Spacing.one }}>
       <TextInput value={email} onChangeText={setEmail} placeholder="votre@email.fr" keyboardType="email-address" autoCapitalize="none" style={{ backgroundColor: theme.glass, color: theme.text, borderColor: theme.glassBorder, borderWidth: 1, borderRadius: Radius.input, paddingHorizontal: Spacing.two, minHeight: 44 }} />
       <Pressable accessibilityRole="button" onPress={() => void submit()} style={{ alignSelf: 'flex-start', backgroundColor: theme.accent, borderRadius: Radius.pill, paddingHorizontal: Spacing.three, minHeight: 40, justifyContent: 'center' }}>
-        <ThemedText style={{ color: '#f3f9ff', fontWeight: '600' }}>Envoyer</ThemedText>
+        <ThemedText style={{ color: '#ffffff', fontWeight: '600' }}>Envoyer</ThemedText>
       </Pressable>
       {status ? <ThemedText style={{ color: theme.textSecondary, fontSize: 13 }}>{status}</ThemedText> : null}
     </View>

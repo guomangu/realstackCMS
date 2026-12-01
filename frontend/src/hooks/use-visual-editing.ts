@@ -11,7 +11,7 @@ export function useVisualEditing() {
     if (Platform.OS !== 'web' || typeof window === 'undefined' || typeof document === 'undefined') return;
     let active = false;
     const style = document.createElement('style');
-    style.textContent = `[${RS_SOURCE_ATTR}]{cursor:pointer}[${RS_SOURCE_ATTR}]:hover{outline:2px dashed #7c5cff;outline-offset:2px}`;
+    style.textContent = `[${RS_SOURCE_ATTR}]{cursor:pointer}[${RS_SOURCE_ATTR}]:hover{outline:2px dashed #4945ff;outline-offset:2px}`;
     document.head.appendChild(style);
     const onMessage = (event: MessageEvent) => {
       if (event.data?.type === RS_PREVIEW_INIT_MESSAGE) active = true;

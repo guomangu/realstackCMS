@@ -76,5 +76,5 @@ const styles = StyleSheet.create({
   mb: { marginBottom: Spacing.two },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.two },
   btn: { minHeight: 44, paddingHorizontal: Spacing.three, justifyContent: 'center' },
-  btnText: { color: '#f3f9ff', fontWeight: '600' },
+  btnText: { color: '#ffffff', fontWeight: '600' },
 });

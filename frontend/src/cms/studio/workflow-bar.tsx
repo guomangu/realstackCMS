@@ -63,6 +63,6 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, flexWrap: 'wrap' },
   status: { fontSize: 15 },
   chip: { minHeight: 40, paddingHorizontal: Spacing.three, borderRadius: Radius.pill, justifyContent: 'center' },
-  chipText: { color: '#f3f9ff', fontSize: 14, fontWeight: '600' },
+  chipText: { color: '#ffffff', fontSize: 14, fontWeight: '600' },
   pressed: { opacity: 0.78 },
 });

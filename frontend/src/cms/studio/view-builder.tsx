@@ -96,5 +96,5 @@ const styles = StyleSheet.create({
   actions: { flexDirection: 'row', gap: Spacing.two, flexWrap: 'wrap' },
   button: { minHeight: 48, paddingHorizontal: Spacing.three, borderRadius: Radius.pill, justifyContent: 'center' },
   save: { backgroundColor: 'transparent', borderWidth: 1 },
-  buttonText: { color: '#f3f9ff', fontWeight: '600' },
+  buttonText: { color: '#ffffff', fontWeight: '600' },
 });

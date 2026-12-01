@@ -88,6 +88,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  retryText: { color: '#f3f9ff', fontSize: 17, fontWeight: '600' },
+  retryText: { color: '#ffffff', fontSize: 17, fontWeight: '600' },
   pressed: { opacity: 0.78 },
 });
