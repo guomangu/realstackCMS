@@ -28,20 +28,22 @@ Table `cms_card_templates` → JSON : `{ uid, name, entityUid, defaultDepth: 1|2
 | Chemin (`frontend/src/`) | Rôle |
 | :--- | :--- |
 | `app/s/[siteSlug]/[[...path]].tsx` | Site public SPA (résolve → `PageRenderer`, ETag/`304` via `use-site-page`) |
-| `app/studio.tsx` + `app/studio/[siteSlug]/_layout.tsx` | Hub Studio + onglets (Entités, Cartes, Contenus, Pages, IA) |
+| `app/studio.tsx` + `app/studio/[siteSlug]/_layout.tsx` | Hub Studio (guide « Par où commencer ? » en 5 étapes) + menu du bas ordonné temporellement (docs/14 §4) : **Entités → Vues → Cartes → Pages → Médias → Plus** (≤ 6 onglets) ; ateliers avancés (Contenus, Composants, Releases, Équipe, Domaines, Webhooks, Mobile, IA, Extensions) en `href: null`, groupés par intention sur l'écran **Plus** (`plus.tsx` + `cms/studio/plus-menu.ts`) |
 | `cms/renderer/*` | `RecursiveCard`, `CardSlotRenderer`, `FieldWidget`, `MediaGeoWidget`, `RelationChip`, `ViewRenderer`, `ViewFiltersBar`, `BreadcrumbScrollSpy` (`scroll-margin-top: 84px`) |
 | `cms/api/*` + `cms/hooks/*` | Clients typés (`cmsAdmin`, `cmsContent`, `cmsRender`, `cmsAi`), `useCmsQuery` (cache SWR + `AbortController` + reset `loading` en `finally`), `useOfflineQueue` (mutations idempotentes `Idempotency-Key` + backoff) |
 | `services/local-cache.ts`, `services/storage-adapter.ts` | Cache persistant (localStorage web / mémoire natif), sans secret |
 
-## 5. Studio visuel ludique — 5 ateliers `[IMPL]`
+## 5. Studio visuel ludique — ateliers guidés `[IMPL]`
 
-Zéro formulaire monolithique : bulles progressives de **1–2 champs** (piège #9).
+Zéro formulaire monolithique : bulles progressives de **1–2 champs** (piège #9). Référentiel UX TDAH-friendly appliqué : [14_ux_tdah_zero_friction.md](./14_ux_tdah_zero_friction.md) (groupement fractal, navigation temporelle, vulgarisation, zéro code).
 
 1. **Entités** (`entities.tsx`) : `EntityCardEditor` (L2) + `FieldAddBubble` (nom → type → micro-bulle relation cible/cardinalité/inverse) + `EntityCreateBubble`.
-2. **Cartes** (`cards.tsx`) : `CardBuilderPalette` (tap champ → tap zone de slot) + `CardPreviewSection` (aperçu live `RecursiveCard` + sauvegarde).
-3. **Contenus** (`content/[entityUid].tsx`) : `DisplayModePicker` (grid/list/map/kanban/table) + cartes cliquables + `InlineDocBubble` (édition 1 champ, PATCH optimiste).
-4. **Pages** (`pages.tsx`) : liste des pages + `PageCreateBubble` + `ThemeTokenEditor` (garde-fou WCAG AA : `assertWcagAA`, ratio ≥ 4,5:1).
-5. **IA** (`ai.tsx`) : capacités, `TokenCreatePanel` (scopes), `SnapshotList` (export JSON, rollback derrière **confirmation explicite** — action destructive masquée, piège #10).
+2. **Vues** (`views.tsx`) : constructeur de **briques visuelles zéro code** (`cms/studio/view-builder.tsx`) — 1. choix du type de fiche, 2. conditions en briques [champ (liste des champs) → opérateur vulgarisé (« est égal à », « contient », « est vide »…) → valeur], 3. tri (champ + croissant/décroissant), 4. limite (10/20/50/100) + aperçu live + sauvegarde ; libellés dans `view-query-builder.ts` (`FILTER_OP_LABELS`, `sortToString`).
+3. **Cartes** (`cards.tsx`) : `CardBuilderPalette` (tap champ → tap zone de slot) + `CardPreviewSection` (aperçu live `RecursiveCard` + sauvegarde).
+4. **Contenus** (`content/[entityUid].tsx`) : `DisplayModePicker` (grid/list/map/kanban/table) + cartes cliquables + `InlineDocBubble` (édition 1 champ, PATCH optimiste).
+5. **Pages** (`pages.tsx`) : liste des pages + `PageCreateBubble` + `ThemeTokenEditor` (garde-fou WCAG AA : `assertWcagAA`, ratio ≥ 4,5:1).
+6. **Plus** (`plus.tsx`) : réglages avancés groupés par intention (Mise en ligne, Équipe, Applications mobiles, Outils avancés).
+7. **IA** (`ai.tsx`) : capacités, `TokenCreatePanel` (scopes), `SnapshotList` (export JSON, rollback derrière **confirmation explicite** — action destructive masquée, piège #10).
 
 ## 6. Invariants UX appliqués
 

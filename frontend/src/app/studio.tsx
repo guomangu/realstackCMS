@@ -9,6 +9,7 @@ import { BottomTabInset, MaxContentWidth, Radius, Spacing } from '@/constants/th
 import { useTheme } from '@/hooks/use-theme';
 import { useStudioSites } from '@/cms/studio/use-studio-sites';
 import { SiteCreateBubble } from '@/cms/studio/site-create-bubble';
+import { StartGuide } from '@/cms/studio/start-guide';
 import type { CmsSite } from '@/cms/types';
 
 /** Hub Studio : cartes des sites + cr\u00e9ation progressive via bulle 2 champs. */
@@ -47,6 +48,7 @@ export default function StudioScreen() {
           </Pressable>
         </View>
         {creating ? <SiteCreateBubble onCreated={reload} onClose={() => setCreating(false)} /> : null}
+        {data && data.items.length > 0 ? <StartGuide slug={data.items[0].slug} /> : null}
         <AsyncSection
           loading={loading}
           error={loadError}

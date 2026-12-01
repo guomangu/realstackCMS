@@ -21,6 +21,7 @@
 | 11 | [11_cms_ai_control_plane.md](./11_cms_ai_control_plane.md) | Tokens `rsk_ai_*`, RBAC, blueprints idempotents, snapshots/rollback, MCP | IA, sécurité API admin, MCP |
 | 12 | [12_plateforme_avancee.md](./12_plateforme_avancee.md) | Chantiers 2–9 : domaines/TLS, webhooks signés, SDK+SSE preview, Expo, auth users/RBAC fin, DAM, i18n, collaboration, CI intégration PG | Production, multi-domaines, équipes, mobile, i18n |
 | 13 | [13_plan_audit_phases.md](./13_plan_audit_phases.md) | Plan directeur d’audit : matrice S=(I×A)/E, phases 0–4, jalons, pyramide de tests | Gouvernance, priorisation, avancement |
+| 14 | [14_ux_tdah_zero_friction.md](./14_ux_tdah_zero_friction.md) | Référentiel UX TDAH-friendly & zéro friction : groupement fractal, navigation temporelle, vulgarisation, briques visuelles, 5 états, checklist 10 tests | Toute page `/studio/*`, refonte UX |
 
 **Veille externe (non-vérité) :** [`stack-tech-docs/`](./stack-tech-docs/README.md) (`drizzle`, `expo`, `hono`, `podman`, `react-native`). ⚠️ `stack-tech-docs/harvester-docs/` concerne SUSE Harvester HCI, **pas** notre worker `harvester/`.
 
@@ -80,7 +81,7 @@ bash -n start.sh stop.sh scripts/*.sh           # Syntaxe scripts
 | **Infra** | `start.sh`, `scripts/*`, `compose.yaml` (Podman/Docker, `:z`, healthchecks) | Vérif rootless `/etc/subuid`, CI bootstrap |
 | **Backend/DB** | Socle Hono/Drizzle + **CMS multi-sites `[IMPL]`** : schémas vivants, Document Engine, cartes/vues/pages, médias, RBAC tokens, AI Control Plane (`/api/v1/admin| cms| render| ai| mcp`, docs 09–11) | Auth frictionless PIN/Magic Link, EAV polymorphique générique |
 | **Harvester** | Socle BullMQ + workers CMS `cms-media-process`, `cms-scheduled-publish`, `cms-sink` | Adaptateurs réels (SIRENE, SNCF, OSM), ETag/304, Bloom |
-| **Frontend** | Expo Router (`index`, `explore`, `s/[siteSlug]/[[...path]]`, `studio`), `GlassSurface depth 1|2|3`, renderer de cartes récursives, Studio 5 ateliers, cache local + file offline | SEO OG/JSON-LD avancé, listes virtualisées > 50 items |
+| **Frontend** | Expo Router (`index`, `explore`, `s/[siteSlug]/[[...path]]`, `studio`), `GlassSurface depth 1|2|3`, renderer de cartes récursives, Studio TDAH-friendly (menu temporel ≤ 6 onglets + écran « Plus » groupé, constructeur de vues en briques zéro code, guide de démarrage — [14](./14_ux_tdah_zero_friction.md)), cache local + file offline | SEO OG/JSON-LD avancé, listes virtualisées > 50 items |
 
 ## 5. Règle de synchronisation fin de session
 
