@@ -10,6 +10,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { useStudioSites } from '@/cms/studio/use-studio-sites';
 import { SiteCreateBubble } from '@/cms/studio/site-create-bubble';
 import { StartGuide } from '@/cms/studio/start-guide';
+import { TemplatePicker } from '@/cms/studio/template-picker';
 import type { CmsSite } from '@/cms/types';
 
 /** Hub Studio : cartes des sites + cr\u00e9ation progressive via bulle 2 champs. */
@@ -20,7 +21,6 @@ export default function StudioScreen() {
   const [creating, setCreating] = useState(false);
   const { data, loading, error: loadError, errorCode, reload } = useStudioSites();
 
-  // Session absente/expirée (401 + refresh 401 → SESSION_EXPIRED) : retour au login.
   useEffect(() => {
     if (errorCode === 'SESSION_EXPIRED') router.replace('/login');
   }, [errorCode, router]);
@@ -47,7 +47,7 @@ export default function StudioScreen() {
             <ThemedText style={styles.tagText}>+ Nouveau site</ThemedText>
           </Pressable>
         </View>
-        {creating ? <SiteCreateBubble onCreated={reload} onClose={() => setCreating(false)} /> : null}
+        {creating ? <SiteCreateBubble onCreated={reload} onClose={() => setCreating(false)} /> : <TemplatePicker onCreated={reload} />}
         {data && data.items.length > 0 ? <StartGuide slug={data.items[0].slug} /> : null}
         <AsyncSection
           loading={loading}
