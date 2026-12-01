@@ -7,7 +7,7 @@
 
 - **1 codebase → 3 cibles :** Web (SPA sans rupture / static / SSR via React Native Web), Android natif, iOS natif (Expo 57 + Expo Router 57 + React Native 0.86).
 - **Paradigme SPA sans rupture :** conserver en-tête, navigation et fil d'Ariane intacts entre les transitions ; ne muter que les zones concernées (zéro rechargement complet).
-- **Résolution API (`frontend/src/lib/config.ts`) :** `resolveApiBaseUrl()` lit `EXPO_PUBLIC_API_URL` (défaut `http://localhost:3000`). Sur Android (`Platform.OS === 'android'`), réécrit `localhost`/`127.0.0.1` en `10.0.2.2`.
+- **Résolution API (`frontend/src/lib/config.ts`) :** `resolveApiBaseUrl()` = injection runtime `window.__RS_ENV__.API_BASE_URL` (web statique servi par `scripts/serve-static.mjs` via `RS_API_BASE_URL` — l'export statique n'inline PAS `EXPO_PUBLIC_API_URL`) > `EXPO_PUBLIC_API_URL` (défaut `http://localhost:3000`) > défaut. Sur Android (`Platform.OS === 'android'`), réécrit `localhost`/`127.0.0.1` en `10.0.2.2`.
 - **Client HTTP (`frontend/src/lib/api.ts`) :** `requestJson<T>()` avec `AbortController`, timeout 8 s, annulation externe, `ClientApiError(status, code, message)`. Fonctions : `fetchHealth`, `fetchLocations` (clamp `1..200`), `triggerHarvest`.
 
 ## 2. Routes & Modules actuels `[IMPL]`

@@ -36,7 +36,7 @@
 - **Variantes d'images par presets nommés** (pas de génération infinie) + cache disque + `Cache-Control: immutable`.
 - **Fallback de locales avec garde-fou de cycle** ; préfixe `/fr/...` uniquement si la locale est activée sur le site.
 
-## 2. Registre des 28 Pièges & Anti-Patterns (à ne jamais reproduire)
+## 2. Registre des 29 Pièges & Anti-Patterns (à ne jamais reproduire)
 
 | # | Anti-pattern / Symptôme | Règle / Remédiation obligatoire |
 | :-: | :--- | :--- |
@@ -68,3 +68,4 @@
 | 26 | `FROM postgres:16-bookworm` non qualifié dans un Dockerfile → prompt interactif podman « Please select an image » qui bloque `start.sh` | Toujours qualifier les images (`docker.io/library/...`) dans tous les Dockerfile, `infra/postgres` inclus. |
 | 27 | `depends_on: condition: service_healthy` sous podman-compose → `podman wait --condition=healthy` bloque indéfiniment si la dépendance ne devient jamais healthy (ex. `data/postgres` avec mauvais propriétaire) | `condition: service_started` + `restart: always` (le backend réessaie jusqu'à la dispo réelle) + attentes applicatives avec progression et timeout (`scripts/wait-up.sh` : `wait_port_open`, `wait_api_health`) → échec rapide avec `ps` + logs au lieu d'un hang. |
 | 28 | `<Link asChild>` (expo-router / radix Slot) avec enfant en `style={[...]}` (tableau) → crash web en export de production : `Failed to set an indexed property [n] on 'CSSStyleDeclaration'` (écran blanc) | Toujours `StyleSheet.flatten([...])` le style de l'enfant d'un `asChild` sur web (ex. `frontend/src/app/index.tsx`). |
+| 29 | Croire que `expo export` (web statique) inline `EXPO_PUBLIC_*` depuis `.env`/process.env → bundle figé sur le défaut `localhost:3000`, URL perso ignorée (`ERR_CONNECTION_REFUSED`) | Sur web statique, injection runtime : `scripts/serve-static.mjs` injecte `window.__RS_ENV__` (var `RS_API_BASE_URL`) dans le HTML ; `resolveApiBaseUrl()` le lit en priorité. Test : build propre, grep du bundle. |

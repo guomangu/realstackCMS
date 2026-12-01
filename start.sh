@@ -75,7 +75,7 @@ log "🌐 Service du site sur http://localhost:$PORT (journaux : .logs/web.log).
 mkdir -p "$SCRIPT_DIR/.logs"
 (
   cd "$SCRIPT_DIR"
-  STATIC_PORT="$PORT" setsid nohup node scripts/serve-static.mjs > "$SCRIPT_DIR/.logs/web.log" 2>&1 &
+  RS_API_BASE_URL="${EXPO_PUBLIC_API_URL:-http://localhost:$API_PORT}" STATIC_PORT="$PORT" setsid nohup node scripts/serve-static.mjs > "$SCRIPT_DIR/.logs/web.log" 2>&1 &
   echo $! > "$SCRIPT_DIR/.logs/web.pid"
 )
 wait_web "$PORT" 60 || log "⚠️ Site pas encore joignable sur le port $PORT — voir .logs/web.log"

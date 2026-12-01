@@ -7,6 +7,11 @@ import { extname, join, normalize } from 'node:path'
 
 const root = new URL('../frontend/dist/', import.meta.url).pathname
 const port = Number(process.env.STATIC_PORT ?? 8081)
+// Injection runtime de l'env web (RS_API_BASE_URL) dans chaque page HTML servie :
+// l'export statique n'inline pas EXPO_PUBLIC_API_URL -> window.__RS_ENV__ lu par src/lib/config.ts.
+const ENV_SCRIPT = process.env.RS_API_BASE_URL
+  ? `<script>window.__RS_ENV__=${JSON.stringify({ API_BASE_URL: process.env.RS_API_BASE_URL }).replace(/<\//g, '<\\/')}</script>`
+  : ''
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -40,6 +45,7 @@ createServer(async (req, res) => {
     res.writeHead(404).end('not found')
     return
   }
-  res.writeHead(200, { 'content-type': TYPES[extname(found.file)] ?? 'application/octet-stream', 'cache-control': 'no-store' })
-  res.end(found.body)
+  const type = TYPES[extname(found.file)] ?? 'application/octet-stream'
+  res.writeHead(200, { 'content-type': type, 'cache-control': 'no-store' })
+  res.end(type.startsWith('text/html') && ENV_SCRIPT ? ENV_SCRIPT + found.body : found.body)
 }).listen(port, () => console.log(`static dist servi sur :${port}`))

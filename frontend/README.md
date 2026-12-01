@@ -28,7 +28,7 @@ npx expo start -c --web --port 8081
 
 - `frontend/.env` est généré et **régénéré à chaque lancement** par `start.sh` avec uniquement les variables `EXPO_PUBLIC_*` et `PORT` (ports retenus après sélection dynamique). Les secrets serveur (base de données, SMTP, clés API privées) ne sont jamais exposés au processus Expo.
 - Le `.env` racine est la source de vérité : ajoutez-y les variables publiques avec le préfixe `EXPO_PUBLIC_`.
-- La variable `EXPO_PUBLIC_API_URL` doit pointer vers l'API (`http://localhost:3000` en développement).
+- La variable `EXPO_PUBLIC_API_URL` doit pointer vers l'API (`http://localhost:3000` en développement). En web statique (`./start.sh`), elle est injectée à l'exécution par `scripts/serve-static.mjs` (`RS_API_BASE_URL` → `window.__RS_ENV__`) car l'export statique n'inline pas les `EXPO_PUBLIC_*` — aucun rebuild nécessaire quand l'URL change.
 - **Android** : dans l'émulateur, `localhost` désigne l'émulateur lui-même. Utiliser `http://10.0.2.2:3000` (ou l'IP LAN de la machine pour un appareil physique).
 - **iOS / Web** : `http://localhost:3000` fonctionne.
 
