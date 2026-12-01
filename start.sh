@@ -2,10 +2,10 @@
 # ==============================================================================
 # Lancement automatique de The Universal Stack — aucune option requise.
 # git pull auto, dépendances auto-installées, ports dynamiques (premier port
-# libre à partir de ceux du .env), services détachés avec restart: always,
-# puis le SITE WEB uniquement (export statique servi sur $PORT, sans Metro :
-# pas de génération Android/iOS) : le terminal est libéré pour un usage long terme.
-# Arrêt propre : ./stop.sh
+# libre à partir de ceux du .env), images buildées puis services détachés avec
+# restart: always, enfin le SITE WEB uniquement (export statique servi sur
+# $PORT, sans Metro : pas de génération Android/iOS). Le terminal est libéré
+# pour un usage long terme. Arrêt propre : ./stop.sh
 # ==============================================================================
 set -euo pipefail
 
@@ -32,7 +32,7 @@ detect_compose
 
 . "$SCRIPT_DIR/scripts/select-ports.sh"
 if compose_running; then
-  log "♻️ Services déjà actifs : ports du .env conservés (Expo=$PORT API=$API_PORT DB=$DB_PORT Redis=$REDIS_PORT Harvester=$HARVESTER_PORT)."
+  log "♻️ Services déjà actifs : ports du .env conservés (Web=$PORT API=$API_PORT DB=$DB_PORT Redis=$REDIS_PORT Harvester=$HARVESTER_PORT)."
 else
   select_dynamic_ports
 fi
@@ -43,14 +43,14 @@ if [ "${COMPOSE[0]}" = "podman" ] || [ "${COMPOSE[0]}" = "podman-compose" ]; the
   podman info >/dev/null 2>&1 || die "Podman ne répond pas. Vérifiez 'podman info' ; en rootless, assurez-vous que /etc/subuid et /etc/subgid contiennent votre utilisateur."
 fi
 
-log "🚀 Démarrage détaché de PostgreSQL/PostGIS, Redis, API et Harvester (restart: always)..."
-"${COMPOSE[@]}" -f "$COMPOSE_FILE" up --build -d
+. "$SCRIPT_DIR/scripts/wait-up.sh"
+trap 'log "⏸️ Interrompu : les services déjà lancés continuent (restart: always) — relancez ./start.sh pour terminer."; exit 0' INT TERM
 
-health_ok() {
-  local body
-  body="$(curl -fsS --max-time 2 "http://127.0.0.1:${API_PORT}/health" 2>/dev/null)" || return 1
-  [[ "$body" =~ \"status\"[[:space:]]*:[[:space:]]*\"ok\" ]]
-}
+log "🔨 Build des images (cache moteur ; ~1 min la première fois)..."
+"${COMPOSE[@]}" -f "$COMPOSE_FILE" build
+
+log "🚀 Démarrage détaché de PostgreSQL/PostGIS, Redis, API et Harvester (restart: always)..."
+"${COMPOSE[@]}" -f "$COMPOSE_FILE" up -d
 
 report_failure() {
   printf '\n⚠️ Service défaillant.\n\nÉtat des services :\n\n'
@@ -60,15 +60,7 @@ report_failure() {
   die "Corrigez l'erreur ci-dessus puis relancez ./start.sh."
 }
 
-HEALTH_TIMEOUT="${API_HEALTH_TIMEOUT:-300}"
-HEALTH_INTERVAL=2
-HEALTH_TICKS=$(( HEALTH_TIMEOUT / HEALTH_INTERVAL ))
-printf '⏳ Attente de l’API sur http://127.0.0.1:%s/health (max %s s)' "$API_PORT" "$HEALTH_TIMEOUT"
-for _ in $(seq 1 "$HEALTH_TICKS"); do
-  health_ok && { echo ' ✔'; break; }
-  printf '.'; sleep "$HEALTH_INTERVAL"
-done
-health_ok || report_failure
+wait_api_health "$API_PORT" "${API_HEALTH_TIMEOUT:-300}" || report_failure
 if "${COMPOSE[@]}" -f "$COMPOSE_FILE" ps 2>/dev/null | grep -i 'harvester' | grep -qiE 'exited|dead|created'; then
   report_failure
 fi
@@ -76,7 +68,7 @@ fi
 log "🌐 Build de l'export statique web (expo export → frontend/dist)..."
 DIST_INDEX="$SCRIPT_DIR/frontend/dist/index.html"
 if [ -f "$DIST_INDEX" ] && [ -z "$(find "$SCRIPT_DIR/frontend/src" "$SCRIPT_DIR/frontend/package.json" "$SCRIPT_DIR/frontend/app.json" -newer "$DIST_INDEX" -print -quit 2>/dev/null)" ]; then
-  log "🌐 Export web déjà jour (frontend/dist conservé)."
+  log "🌐 Export web déjà à jour (frontend/dist conservé)."
 else
   npm run build -w frontend
 fi
@@ -88,6 +80,7 @@ mkdir -p "$SCRIPT_DIR/.logs"
   STATIC_PORT="$PORT" setsid nohup node scripts/serve-static.mjs > "$SCRIPT_DIR/.logs/web.log" 2>&1 &
   echo $! > "$SCRIPT_DIR/.logs/web.pid"
 )
+wait_web "$PORT" 60 || log "⚠️ Site pas encore joignable sur le port $PORT — voir .logs/web.log"
 
 log "✅ Stack démarrée en arrière-plan (terminal libéré)."
 log "   Site web   : http://localhost:$PORT"
