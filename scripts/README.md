@@ -8,7 +8,8 @@ Ces scripts sont appelés par `start.sh`, qui reste **le seul point d'entrée** 
 | `prepare-environment.sh` | Crée/charge `.env`, prépare `data/*`, génère `frontend/.env` (public uniquement) et installe les dépendances npm. |
 | `git-update.sh` | `git pull --ff-only` automatique si le dépôt est propre (jamais bloquant). |
 | `compose-lib.sh` | Détection du moteur Compose partagée par `start.sh` / `stop.sh` + test « services déjà actifs ». |
-| `select-ports.sh` | **Ports dynamiques** : conserve le port réellement réservé par chaque service actif (`compose port`), sinon itère depuis le port du `.env` jusqu'au premier port libre (plage +100) ; réécrit `.env` et resynchronise `CORS_ORIGINS` / `EXPO_PUBLIC_API_URL` si un port a changé. |
+| `select-ports.sh` | **Ports dynamiques** : conserve le port réellement réservé par chaque service actif (`compose port`), sinon itère depuis le port du `.env` jusqu'au premier port libre (plage +100, hors ports déjà retenus — anti-collision) ; réécrit uniquement les lignes de ports changés. |
+| `sync-urls.sh` | Patch des URL dérivées (`EXPO_PUBLIC_API_URL`, `CORS_ORIGINS`, `OIDC_REDIRECT_URI`) **par segment `:port`** après changement de ports : domaines personnalisés préservés, `.env` jamais réinitialisé. |
 | `wait-up.sh` | Attentes de démarrage avec progression et timeout : `wait_port_open` (TCP DB/Redis), `wait_api_health` (`/health` → `"status":"ok"`), `wait_web` (HTTP 200 sur `$PORT`). |
 | `serve-static.mjs` | Sert l'export statique `frontend/dist` (clean URLs + fallback SPA) — utilisé par `start.sh` (`STATIC_PORT=$PORT`) et la CI e2e. |
 | `ci-local.sh` | CI locale sans conteneur (`npm run ci:local`) : rejoue tous les jobs CI hors Docker/Podman. |
@@ -36,7 +37,8 @@ Ces scripts sont appelés par `start.sh`, qui reste **le seul point d'entrée** 
 - Les ports du `.env` (`PORT`, `API_PORT`, `DB_PORT`, `REDIS_PORT`, `HARVESTER_PORT`, `CADDY_HTTP_PORT`, `CADDY_HTTPS_PORT`) sont des **ports de départ**.
 - `select-ports.sh` lit d'abord le port hôte réellement mappé par chaque service compose actif (`compose port <service> <port>`) et le recopie dans `.env` — jamais de conflit `bind: address already in use`.
 - Sans service actif, il teste chaque port (bind Node sur toutes les interfaces, comme rootlessport) et itère vers le haut (+100) jusqu'au premier libre, puis réécrit `.env`.
-- Si un port change, `CORS_ORIGINS` et `EXPO_PUBLIC_API_URL` sont resynchronisés (sinon laissés intacts) ; `frontend/.env` est régénéré ensuite par `prepare_frontend`.
+- Si un port change, seules les lignes de ports concernées sont réécrites dans `.env`, puis `sync-urls.sh` patch les URL dérivées par segment `:port` (vos domaines, ex. `https://guuv.fr`, sont conservés) ; sinon `.env` est inchangé.
+- Les ports déjà retenus pour un autre service sont exclus (anti-collision `API_PORT`/`HARVESTER_PORT`).
 - Relancer `./start.sh` est idempotent : les ports des services actifs sont conservés.
 
 ## CI locale (sans Docker/Podman)
