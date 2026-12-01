@@ -13,13 +13,7 @@ PORT_RANGE=100
 
 # exit 0 si le port est libre (bind test sur toutes les interfaces, comme rootlessport).
 port_is_free() {
-  node -e '
-    const net = require("net")
-    const s = net.createServer()
-    s.once("error", () => process.exit(1))
-    s.once("listening", () => s.close(() => process.exit(0)))
-    s.listen(Number(process.argv[1]))
-  ' "$1" >/dev/null 2>&1
+  node -e 'const n=require("net"),s=n.createServer();s.once("error",()=>process.exit(1));s.once("listening",()=>s.close(()=>process.exit(0)));s.listen(Number(process.argv[1]))' "$1" >/dev/null 2>&1
 }
 
 find_free_port() {
@@ -39,18 +33,22 @@ set_env_var() {
   fi
 }
 
-# Port hôte actuellement mappé par un service compose (vide si inactif/absent).
+# Port hôte mappé par un service compose (vide si inactif). Jamais de statut non nul :
+# sous set -euo pipefail, un `compose port` en échec ne doit pas quitter le script.
 compose_host_port() {
   [ -n "${COMPOSE_FILE:-}" ] || return 0
   declare -p COMPOSE >/dev/null 2>&1 && [ "${#COMPOSE[@]}" -gt 0 ] || return 0
-  "${COMPOSE[@]}" -f "$COMPOSE_FILE" port "$1" "$2" 2>/dev/null | head -n1 | sed -n 's/.*:\([0-9][0-9]*\)$/\1/p'
+  local out
+  out="$("${COMPOSE[@]}" -f "$COMPOSE_FILE" port "$1" "$2" 2>/dev/null || true)"
+  printf '%s\n' "$out" | sed -n 's/.*:\([0-9][0-9]*\)$/\1/p' | head -n1
+  return 0
 }
 
 # Choisit $1 (var) : port mappé du service actif, sinon premier port libre depuis la valeur courante.
 pick_port() {
   local var=$1 svc=$2 internal=$3 current mapped chosen
   current="${!var}"
-  mapped="$(compose_host_port "$svc" "$internal")"
+  mapped="$(compose_host_port "$svc" "$internal" || true)"
   if [ -n "$mapped" ]; then
     if [ "$mapped" != "$current" ]; then
       set_env_var "$var" "$mapped"
@@ -89,10 +87,9 @@ select_dynamic_ports() {
 if [ "${BASH_SOURCE[0]}" = "$0" ]; then
   COMPOSE_FILE="$PROJECT_DIR/compose.yaml"
   . "$PROJECT_DIR/scripts/compose-lib.sh"
-  # Détection NON fatale en standalone : sans moteur, on teste juste les ports libres.
-  COMPOSE=()
+  COMPOSE=()  # détection non fatale en standalone (sans moteur : on teste juste les ports)
   for cand in podman-compose "podman compose" "docker compose" docker-compose; do
-    if $cand version >/dev/null 2>&1; then COMPOSE=($cand); break; fi  # shellcheck disable=SC2086
+    $cand version >/dev/null 2>&1 && { COMPOSE=($cand); break; }  # shellcheck disable=SC2086
   done
   set -a; . "$ENV_FILE"; set +a
   select_dynamic_ports
