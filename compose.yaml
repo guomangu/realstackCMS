@@ -29,7 +29,7 @@ services:
     # Ne réinstalle les dépendances que si le volume est vide ou obsolète,
     # puis démarre le serveur de développement.
     command: ["sh", "/app/docker-entrypoint.sh", "npm", "run", "dev"]
-    restart: unless-stopped
+    restart: always
     depends_on:
       database:
         condition: service_healthy
@@ -72,7 +72,7 @@ services:
       # M\u00e9dias lus par le worker de traitement (media-processor).
       - ./data/media:/app/data/media:z
     command: ["sh", "/app/docker-entrypoint.sh", "npm", "run", "dev"]
-    restart: unless-stopped
+    restart: always
     depends_on:
       database:
         condition: service_healthy
@@ -93,7 +93,7 @@ services:
     volumes:
       # :z garantit l'étiquetage SELinux en rootless.
       - ./data/redis:/data:z
-    restart: unless-stopped
+    restart: always
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -114,7 +114,7 @@ services:
     volumes:
       # :z applique l'étiquetage SELinux requis sur Fedora.
       - ./data/postgres:/var/lib/postgresql/data:z
-    restart: on-failure
+    restart: always
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-universal_db}"]
       interval: 5s
@@ -137,7 +137,7 @@ services:
     depends_on:
       backend:
         condition: service_started
-    restart: unless-stopped
+    restart: always
 
 volumes:
   backend_node_modules:

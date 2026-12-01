@@ -8,28 +8,25 @@ L'application frontend est conçue avec **Expo** et **React Native**. Une seule 
 
 ## Lancement
 
-Le plus simple est d'utiliser le script racine, qui prépare l'environnement et lance Expo :
+Le plus simple est d'utiliser le script racine : `git pull` auto, dépendances auto-installées, **ports dynamiques** (itération depuis ceux du `.env` jusqu'au premier port libre), stack lancée en **arrière-plan** (`restart: always`, terminal libéré) :
 
 ```bash
-./start.sh
+./start.sh      # puis ouvrir http://localhost:8081  (Studio : http://localhost:8081/login)
+./stop.sh       # arrêt propre (compose down + Expo)
 ```
 
-Puis :
-
-- `w` : Web (SPA)
-- `a` : Android
-- `i` : iOS (macOS uniquement)
+Expo tourne en arrière-plan (journaux `.logs/expo.log`, PID `.logs/expo.pid`, QR Expo Go dans les logs pour Android/iOS).
 
 ## Lancement manuel
 
 ```bash
 npm ci
-npx expo start -c --port 8081
+npx expo start -c --web --port 8081
 ```
 
 ## Environnement
 
-- `frontend/.env` est généré et **régénéré à chaque lancement** par `start.sh` avec uniquement les variables `EXPO_PUBLIC_*` et `PORT`. Les secrets serveur (base de données, SMTP, clés API privées) ne sont jamais exposés au processus Expo.
+- `frontend/.env` est généré et **régénéré à chaque lancement** par `start.sh` avec uniquement les variables `EXPO_PUBLIC_*` et `PORT` (ports retenus après sélection dynamique). Les secrets serveur (base de données, SMTP, clés API privées) ne sont jamais exposés au processus Expo.
 - Le `.env` racine est la source de vérité : ajoutez-y les variables publiques avec le préfixe `EXPO_PUBLIC_`.
 - La variable `EXPO_PUBLIC_API_URL` doit pointer vers l'API (`http://localhost:3000` en développement).
 - **Android** : dans l'émulateur, `localhost` désigne l'émulateur lui-même. Utiliser `http://10.0.2.2:3000` (ou l'IP LAN de la machine pour un appareil physique).

@@ -37,17 +37,20 @@ flowchart LR
   Worker -->|jobs enfants| Redis
 ```
 
-## 4. Bootstrap & Lancement (`./start.sh`)
+## 4. Bootstrap & Lancement (`./start.sh` — tout est automatique et détaché)
 
-- **Règle stricte :** `./start.sh` refuse tout argument (`$# -eq 0`).
+- **Règle stricte :** `./start.sh` refuse tout argument (`$# -eq 0`). Arrêt propre : `./stop.sh` (aucune option non plus).
 - **Séquence :**
-  1. `scripts/ensure-dependencies.sh` : vérifie `curl`, moteur Compose (`podman-compose` / `podman compose` / `docker compose` / `docker-compose`), Node ≥ 20, `npm`/`npx`. Installe les manquants via `dnf` (`nodejs`/`nodejs22`/`nodejs20`), `apt-get`, `pacman` ou `zypper`.
+  1. `scripts/git-update.sh` : `git pull --ff-only` si le dépôt est propre (ignoré avec avertissement si modifications locales, hors-ligne ou divergence) — le projet est à jour à chaque lancement.
+  2. `scripts/ensure-dependencies.sh` : vérifie `curl`, moteur Compose (`podman-compose` / `podman compose` / `docker compose` / `docker-compose`), Node ≥ 20, `npm`/`npx`. Installe les manquants via `dnf` (`nodejs`/`nodejs22`/`nodejs20`), `apt-get`, `pacman` ou `zypper`.
      - Élévation de privilèges testée dans l'ordre : `root` → `sudo -n` → `sudo` interactif (si TTY) → `pkexec` (si GUI) → `doas`.
-  2. `scripts/prepare-environment.sh` : copie `.env.example` → `.env` (ou génère un `.env` minimal, `chmod 600`), reconstruit `DATABASE_URL` si vide, génère `AUTH_SECRET` aléatoire si vide/valeur d'exemple, crée `data/postgres` et `data/redis`, génère `frontend/.env` filtré (`EXPO_PUBLIC_*` et `PORT` uniquement), lance `npm ci` frontend si `node_modules` manque ou `package*.json` a changé.
-  3. Détection Compose : `COMPOSE_CMD` → `podman-compose` → `podman compose` → `docker compose` → `docker-compose`. Vérifie `podman info`.
-  4. `compose up --build -d` → attend `GET 127.0.0.1:$API_PORT/health` (`"status":"ok"`, 2 s, max `API_HEALTH_TIMEOUT=300` s) + vérifie que `harvester` n'est pas `exited/dead/created` (sinon affiche `ps` + 40 lignes de logs de tous les services).
-  5. Lance `npx expo start -c --port $PORT` au premier plan (`w` Web, `a` Android, `i` iOS macOS).
-  6. **Arrêt propre :** `trap cleanup EXIT INT TERM HUP` → `timeout 30s compose down` (libère `3000/5432/6379/3001/8081`).
+  3. `scripts/prepare-environment.sh` (`load_env`) : copie `.env.example` → `.env` (ou génère un `.env` minimal, `chmod 600`), reconstruit `DATABASE_URL` si vide, génère `AUTH_SECRET` / `CMS_BOOTSTRAP_ADMIN_TOKEN` si vides, crée `data/postgres`, `data/redis`, `data/media`.
+  4. `scripts/compose-lib.sh` (`detect_compose`) : `COMPOSE_CMD` → `podman-compose` → `podman compose` → `docker compose` → `docker-compose`. Vérifie `podman info`.
+  5. `scripts/select-ports.sh` (**ports dynamiques**) : si aucun service ne tourne déjà (`compose ps -q` vide), itère à partir de chaque port du `.env` (`PORT` 8081, `API_PORT` 3000, `DB_PORT` 5432, `REDIS_PORT` 6379, `HARVESTER_PORT` 3001) jusqu'au premier port libre (bind test Node sur toutes les interfaces, plage +100), réécrit `.env` et resynchronise `CORS_ORIGINS` + `EXPO_PUBLIC_API_URL`. Services déjà actifs → ports du `.env` conservés (relance idempotente).
+  6. `prepare_frontend` : régénère `frontend/.env` filtré (`EXPO_PUBLIC_*` + `PORT`) avec les ports retenus, `npm ci` frontend si `node_modules` manque ou `package*.json` a changé.
+  7. `compose up --build -d` : services **détachés** avec `restart: always` (usage long terme, le terminal est libéré). Attend `GET 127.0.0.1:$API_PORT/health` (`"status":"ok"`, 2 s, max `API_HEALTH_TIMEOUT=300` s) + vérifie que `harvester` n'est pas `exited/dead/created` (sinon affiche `ps` + 40 lignes de logs de tous les services).
+  8. Expo en arrière-plan : `setsid nohup npx expo start -c --web --port $PORT` (PID dans `.logs/expo.pid`, journaux `.logs/expo.log`) → Web sur `http://localhost:$PORT`, Studio sur `/login`, QR Expo Go dans les logs.
+  9. **Arrêt :** `./stop.sh` → `compose down` + `kill` du groupe de processus Expo (`-$pid`).
 
 ## 5. Règles Compose, SELinux & Podman Rootless
 
@@ -85,6 +88,8 @@ flowchart LR
 | `EXPO_PUBLIC_API_URL` | **Public** (`frontend/.env`) | URL API (Android mappe `localhost` → `10.0.2.2`) | `http://localhost:3000` |
 
 > **Sécurité :** seules `EXPO_PUBLIC_*` et `PORT` passent dans `frontend/.env`. Jamais de secret serveur dans `EXPO_PUBLIC_*`.
+
+> **Ports dynamiques :** les valeurs du `.env` sont des ports de **départ** ; `./start.sh` itère vers le haut (+100) pour trouver le premier port libre et réécrit le `.env` (`CORS_ORIGINS` / `EXPO_PUBLIC_API_URL` resynchronisés).
 
 ## 7. Build mobile (EAS & Bare)
 

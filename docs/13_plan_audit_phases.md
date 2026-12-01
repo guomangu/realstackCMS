@@ -27,7 +27,7 @@ Audit complet du dépôt (18 défauts `D01`–`D18`, 7 domaines), score de prior
 - **Phase 1 :** 100 % des routes admin pilotables depuis le Studio sans outil externe.
 - **Phase 2 :** `curl` sur une page publique renvoie un HTML complet (title, meta, OG, JSON-LD) ; changement de slug → `301` immédiat + sitemap invalidé ; rate-limit cohérent sur 2 instances ; CI E2E bloquante.
 - **Phase 3 :** landing modulaire (blocs + rich-text + médias) publiée atomiquement avec 3 articles dans une Release, prévisualisable, sur Web + Mobile.
-- **Phase 4 :** ✅ lots 4.1 (D10/D13), 4.2 (D14/D03), 4.3 (D15/D12) livrés — RAG pgvector+RRF+MCP+CLI, visual editing + SDK expo-sdui, plugins full-stack + plugin forms. Reste : valider le dernier run CI e2e (spec 05).
+- **Phase 4 :** ✅ lots 4.1 (D10/D13), 4.2 (D14/D03), 4.3 (D15/D12) livrés — RAG pgvector+RRF+MCP+CLI, visual editing + SDK expo-sdui, plugins full-stack + plugin forms. ✅ e2e spec 05 validé en CI (run main `46540549544`, 6/6) — **CI 100 % verte**. Outillage livré en transverse : `start.sh` v2 (git pull auto, ports dynamiques, `restart: always` détaché, `./stop.sh`), `npm run ci:local`, artifacts e2e CI (`error-context.md`), node 24.
 
 ## 4. Pyramide de tests cible
 
@@ -36,4 +36,4 @@ Audit complet du dépôt (18 défauts `D01`–`D18`, 7 domaines), score de prior
 | `backend/` | node:test (mémoire) + intégration PostgreSQL (`compose.test.yaml`, job `backend-integration`) | chaque PR |
 | `harvester/` | node:test | chaque PR |
 | `frontend/` | Vitest + Testing Library (jsdom, `react-native` → `react-native-web`) | chaque PR (`frontend-test`) |
-| E2E | Playwright (5 parcours critiques) sur `compose.test.yaml` | chaque PR / main |
+| E2E | Playwright (6 parcours critiques) sur `compose.test.yaml` + artifacts `test-results/` uploadés en CI (`error-context.md` + capture + trace) | chaque PR / main |

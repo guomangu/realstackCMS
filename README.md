@@ -10,9 +10,9 @@ L'architecture de référence pour les applications modernes. Déployez une plat
 
 | Cible | Mode de rendu | Lancement |
 | :---- | :---- | :---- |
-| **Web (SPA)** | React Native Web + Expo Router, rendu statique/SPA | `./start.sh` puis touche `w` |
-| **Android** | Application native via Expo / EAS Build | `./start.sh` puis touche `a`, ou `eas build --platform android` |
-| **iOS** | Application native via Expo / EAS Build | Sur macOS : `./start.sh` puis `i`. Sur Linux : `eas build --platform ios` |
+| **Web (SPA)** | React Native Web + Expo Router, rendu statique/SPA | `./start.sh` puis ouvrir `http://localhost:8081` |
+| **Android** | Application native via Expo / EAS Build | `./start.sh` (QR Expo Go dans `.logs/expo.log`), ou `eas build --platform android` |
+| **iOS** | Application native via Expo / EAS Build | macOS : Expo Go via `./start.sh`. Linux : `eas build --platform ios` |
 
 Cette unicité de code source garantit des parcours, des composants et des styles identiques sur les trois cibles, sans duplication de développement.
 
@@ -83,20 +83,23 @@ eas build \--platform ios \--profile production
 Toute l'infrastructure serveur (API, harvester, Redis, base de données) et les volumes géospatiaux sont isolés et pilotés par un fichier compose.yaml central.
 
 ```bash
-# Lancement automatique : aucune option, aucune installation manuelle
-./start.sh
+# Lancement automatique : aucune option, aucune installation manuelle.
+# Tout est détaché (restart: always) : le terminal est libéré immédiatement.
+./start.sh      # Web : http://localhost:8081 · Studio : /login · API : :3000/health
 
-# Ctrl-C arrête Expo et l'infrastructure (nettoyage automatique).
-# Arrêt manuel si nécessaire :
-podman-compose down    # ou : docker compose down
+# Arrêt propre :
+./stop.sh       # compose down + arrêt du processus Expo détaché
 ```
 
 `start.sh` est pensé pour **Fedora 44 (Ultramarine / Podman rootless)** et reste compatible Docker :
 
+- `git pull --ff-only` automatique avant chaque lancement (ignoré si modifications locales) ;
 - détection de `COMPOSE_CMD`, `podman-compose`, `podman compose`, `docker compose`, `docker-compose` ;
 - **installation automatique** des dépendances manquantes (Podman, podman-compose, Node.js 20+, npm, curl) via `dnf`, `apt-get`, `pacman` ou `zypper` ;
 - gestion des droits administrateur testée dans l'ordre `root`, `sudo -n`, `sudo` interactif, `pkexec`, `doas` ;
-- étiquetage SELinux `:z`, volumes nommés pour `node_modules`, attente active de `/health`, arrêt propre sur `Ctrl-C` ;
+- **ports dynamiques** : premier port libre trouvé en itérant à partir de ceux du `.env` (`PORT`, `API_PORT`, `DB_PORT`, `REDIS_PORT`, `HARVESTER_PORT`), réécrits dans `.env` avec `CORS_ORIGINS` / `EXPO_PUBLIC_API_URL` resynchronisés ;
+- services lancés avec `up --build -d` et `restart: always` (usage long terme, terminal détaché), Expo en arrière-plan (`.logs/expo.log`) ;
+- étiquetage SELinux `:z`, volumes nommés pour `node_modules`, attente active de `/health` ;
 - génération d'un `frontend/.env` public uniquement (les secrets serveur restent côté backend).
 
 ## **🚀 Plateforme CMS Avancée**

@@ -54,9 +54,9 @@
 
 ## 9. Tests & CI (transverse)
 
-- Pyramide : tests unitaires mémoire (`backend/tests/*.test.ts`, 82 tests) + **intégration PostgreSQL réelle** (`backend/tests/integration-pg.test.ts`, skippée sans `DATABASE_URL`) : migrations `0001..0010` idempotentes, `filter-sql` compilé, `relation-sync`, résolution de domaine par `Host`.
-- `compose.test.yaml` (PostGIS + Redis éphémères, ports 5433/6380) et `.github/workflows/ci.yml` : jobs `backend-unit`, `harvester-unit`, `backend-integration` (services PostGIS/Redis, `DATABASE_URL` injecté).
-- Commandes : `cd backend && npm run typecheck && npm test` ; intégration : `podman compose -f compose.test.yaml up -d` puis `DATABASE_URL=postgres://postgres:postgres_password@localhost:5433/universal_test npm run test:integration`.
+- Pyramide : tests unitaires mémoire (`backend/tests/*.test.ts`, 133 tests) + **intégration PostgreSQL réelle** (`backend/tests/integration-pg.test.ts`, skippée sans `DATABASE_URL`) : migrations `0001..0016` idempotentes, `filter-sql` compilé, `relation-sync`, résolution de domaine par `Host`.
+- `compose.test.yaml` (PostGIS + Redis éphémères, ports 5433/6380) et `.github/workflows/ci.yml` (node 24) : jobs `backend-unit`, `harvester-unit`, `frontend-test`, `backend-integration` (image `infra/postgres` PostGIS+pgvector + Redis 7), `e2e` (Playwright 6 parcours, artifacts `e2e-artifacts` : `test-results/` avec `error-context.md`, `playwright-report/`, `e2e-logs/`, `if: always()`).
+- Commandes : `cd backend && npm run typecheck && npm test` ; intégration : `podman compose -f compose.test.yaml up -d` puis `DATABASE_URL=postgres://postgres:postgres_password@localhost:5433/universal_test npm run test:integration` ; sans conteneur : `npm run ci:local` (tous les jobs hors PG/navigateur).
 
 ## 10. Migrations & variables d'environnement ajoutées
 

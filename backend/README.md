@@ -11,7 +11,7 @@ Le backend est orchestré par `compose.yaml`, compatible **Podman** (Fedora 44) 
 ./start.sh
 ```
 
-L'API écoute sur `http://localhost:${API_PORT}` (par défaut `3000`).
+L'API écoute sur `http://localhost:${API_PORT}` (par défaut `3000` ; port dynamique : `./start.sh` itère depuis `API_PORT` jusqu'au premier port libre et réécrit le `.env`).
 
 ## Endpoints actuels
 

@@ -16,7 +16,13 @@ web-build/
 
 # Journaux et fichiers système
 *.log
+.logs/
 .DS_Store
+
+# Résultats des tests e2e (Playwright) + logs CI locaux du job e2e
+test-results/
+playwright-report/
+e2e-logs/
 
 # Documentations tierces (trop lourdes pour le clone) : restaurer via scripts/fetch-vendor-docs.sh
 docs/stack-tech-docs/

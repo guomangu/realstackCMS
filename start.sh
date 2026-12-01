@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Lancement automatique de The Universal Stack.
-# Aucune option : dépendances, environnement, conteneurs et Expo sont gérés.
-# Ctrl-C arrête Expo et l'infrastructure.
+# Lancement automatique de The Universal Stack — aucune option requise.
+# git pull auto, dépendances auto-installées, ports dynamiques (premier port
+# libre à partir de ceux du .env), services détachés avec restart: always :
+# le terminal est libéré immédiatement pour un usage long terme.
+# Arrêt propre : ./stop.sh
 # ==============================================================================
 set -euo pipefail
 
@@ -17,47 +19,30 @@ die() { printf '\n\033[1;31m✖ %s\033[0m\n' "$*" >&2; exit 1; }
 
 . "$SCRIPT_DIR/scripts/ensure-dependencies.sh"
 ensure_dependencies
-. "$SCRIPT_DIR/scripts/prepare-environment.sh"
-prepare_environment
 
-detect_compose() {
-  if [ -n "${COMPOSE_CMD:-}" ]; then
-    read -r -a COMPOSE <<< "$COMPOSE_CMD"
-    [ "${#COMPOSE[@]}" -gt 0 ] || die "COMPOSE_CMD est vide ou invalide."
-  elif command -v podman-compose >/dev/null 2>&1; then
-    COMPOSE=(podman-compose)
-  elif command -v podman >/dev/null 2>&1 && podman compose version >/dev/null 2>&1; then
-    COMPOSE=(podman compose)
-  elif command -v docker >/dev/null 2>&1 && docker compose version >/dev/null 2>&1; then
-    COMPOSE=(docker compose)
-  elif command -v docker-compose >/dev/null 2>&1; then
-    COMPOSE=(docker-compose)
-  else
-    die "Aucun moteur Compose disponible."
-  fi
-  log "🐳 Moteur de conteneurs : ${COMPOSE[*]}"
-}
+. "$SCRIPT_DIR/scripts/git-update.sh"
+git_update_repo "$SCRIPT_DIR"
+
+. "$SCRIPT_DIR/scripts/prepare-environment.sh"
+load_env
+
+. "$SCRIPT_DIR/scripts/compose-lib.sh"
 detect_compose
 
-STARTED=0
-CLEANED=0
-cleanup() {
-  trap '' INT TERM HUP
-  [ "$CLEANED" -eq 1 ] && return 0
-  CLEANED=1
-  if [ "$STARTED" -eq 1 ]; then
-    log "🧹 Arrêt de l'infrastructure..."
-    ( cd "$SCRIPT_DIR" && timeout 30s "${COMPOSE[@]}" -f "$COMPOSE_FILE" down ) >/dev/null 2>&1 || true
-  fi
-}
-trap cleanup EXIT INT TERM HUP
+. "$SCRIPT_DIR/scripts/select-ports.sh"
+if compose_running; then
+  log "♻️ Services déjà actifs : ports du .env conservés (Expo=$PORT API=$API_PORT DB=$DB_PORT Redis=$REDIS_PORT Harvester=$HARVESTER_PORT)."
+else
+  select_dynamic_ports
+fi
+
+prepare_frontend
 
 if [ "${COMPOSE[0]}" = "podman" ] || [ "${COMPOSE[0]}" = "podman-compose" ]; then
   podman info >/dev/null 2>&1 || die "Podman ne répond pas. Vérifiez 'podman info' ; en rootless, assurez-vous que /etc/subuid et /etc/subgid contiennent votre utilisateur."
 fi
 
-log "🚀 Démarrage de PostgreSQL/PostGIS, Redis, API et Harvester..."
-STARTED=1
+log "🚀 Démarrage détaché de PostgreSQL/PostGIS, Redis, API et Harvester (restart: always)..."
 "${COMPOSE[@]}" -f "$COMPOSE_FILE" up --build -d
 
 health_ok() {
@@ -87,7 +72,17 @@ if "${COMPOSE[@]}" -f "$COMPOSE_FILE" ps 2>/dev/null | grep -i 'harvester' | gre
   report_failure
 fi
 
-log "📱 Interface universelle : w = Web (SPA), a = Android, i = iOS"
-log "🛑 Ctrl-C pour arrêter Expo et l'infrastructure."
-cd "$SCRIPT_DIR/frontend"
-npx expo start -c --port "$PORT"
+log "🖥️ Lancement d'Expo en arrière-plan (journaux : .logs/expo.log)..."
+mkdir -p "$SCRIPT_DIR/.logs"
+(
+  cd "$SCRIPT_DIR/frontend"
+  setsid nohup npx expo start -c --web --port "$PORT" > "$SCRIPT_DIR/.logs/expo.log" 2>&1 &
+  echo $! > "$SCRIPT_DIR/.logs/expo.pid"
+)
+
+log "✅ Stack démarrée en arrière-plan (terminal libéré)."
+log "   Web (SPA)  : http://localhost:$PORT"
+log "   Studio     : http://localhost:$PORT/login"
+log "   API health : http://localhost:$API_PORT/health"
+log "   Journaux   : .logs/expo.log · ${COMPOSE[*]} -f compose.yaml logs -f"
+log "   Arrêt      : ./stop.sh"

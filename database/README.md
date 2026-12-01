@@ -29,7 +29,7 @@ podman-compose exec -T database \
 Avec Podman rootless, les fichiers de `data/postgres` appartiennent à l'UID mappé du conteneur. Utilisez donc `podman unshare` (et non `sudo chown`) pour les inspecter ou les supprimer :
 
 ```bash
-# Ctrl-C dans ./start.sh arrête déjà l'infrastructure ; sinon :
+# ./stop.sh arrête déjà l'infrastructure (compose down + Expo) ; sinon :
 podman-compose down
 podman unshare rm -rf data/postgres
 ./start.sh

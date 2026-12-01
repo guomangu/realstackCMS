@@ -5,7 +5,7 @@ Merci de votre intérêt ! Ce dépôt suit le protocole « Copier et Faire Mieux
 ## Prérequis
 
 - Fedora 44 (Ultramarine) recommandé : Podman 5.8+ rootless, Node.js 20+, npm 10+ (ou Docker compatible).
-- Démarrage local en une commande : `./start.sh` (installe les dépendances manquantes, prépare `.env`, monte PostGIS/Redis/backend/harvester/Caddy).
+- Démarrage local en une commande : `./start.sh` (git pull auto, installe les dépendances manquantes, prépare `.env`, choisit des ports libres en itérant depuis ceux du `.env`, monte PostGIS/Redis/backend/harvester/Caddy en détaché `restart: always` + Expo en arrière-plan). Arrêt : `./stop.sh`.
 
 ## Règles de code (obligatoires, voir `docs/02_regles_ia_pieges.md`)
 
@@ -21,12 +21,10 @@ Merci de votre intérêt ! Ce dépôt suit le protocole « Copier et Faire Mieux
 
 1. Branche `vibe/<sujet>-c6f2af` depuis `main`, un lot atomique = une PR (code + migration éventuelle + tests de non-régression + docs).
 2. Vérifications locales avant push :
-   - `npm run typecheck` à la racine (backend + harvester + frontend)
+   - `npm run ci:local` (équivalent local sans conteneur : `bash -n`, `npm ci`, typecheck racine, tests unitaires backend/harvester/frontend, lint frontend, CLI, SDK)
    - `cd backend && npm test` (unitaires) ; `npm run test:integration` avec `compose.test.yaml` pour l'intégration PostgreSQL
-   - `cd harvester && npm test`
-   - `cd frontend && npm run typecheck && npm run lint && npm test`
-   - `bash -n start.sh scripts/*.sh`
-3. CI verte requise (`.github/workflows/ci.yml` : unités + intégration PG + frontend).
+   - `bash -n start.sh stop.sh scripts/*.sh`
+3. CI verte requise (`.github/workflows/ci.yml`, node 24 : unités + intégration PG + frontend + e2e Playwright avec artifacts `e2e-artifacts`).
 
 ## Signalement de sécurité
 

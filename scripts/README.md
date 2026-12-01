@@ -1,11 +1,15 @@
 # Scripts d'Automatisation
 
-Ces scripts sont appelés par `start.sh`, qui reste **le seul point d'entrée** pour l'utilisateur. Ils peuvent aussi être exécutés seuls pour diagnostiquer l'environnement.
+Ces scripts sont appelés par `start.sh`, qui reste **le seul point d'entrée** pour l'utilisateur (`./stop.sh` arrête proprement). Ils peuvent aussi être exécutés seuls pour diagnostiquer l'environnement.
 
 | Script | Rôle |
 | :---- | :---- |
 | `ensure-dependencies.sh` | Vérifie et installe automatiquement Podman, podman-compose, Node.js 20+, npm et curl. |
-| `prepare-environment.sh` | Crée/charge `.env`, prépare `data/postgres` et `data/redis`, génère `frontend/.env` (public uniquement) et installe les dépendances npm. |
+| `prepare-environment.sh` | Crée/charge `.env`, prépare `data/*`, génère `frontend/.env` (public uniquement) et installe les dépendances npm. |
+| `git-update.sh` | `git pull --ff-only` automatique si le dépôt est propre (jamais bloquant). |
+| `compose-lib.sh` | Détection du moteur Compose partagée par `start.sh` / `stop.sh` + test « services déjà actifs ». |
+| `select-ports.sh` | **Ports dynamiques** : itère depuis chaque port du `.env` jusqu'au premier port libre (plage +100), réécrit `.env`, resynchronise `CORS_ORIGINS` / `EXPO_PUBLIC_API_URL`. |
+| `ci-local.sh` | CI locale sans conteneur (`npm run ci:local`) : rejoue tous les jobs CI hors Docker/Podman. |
 
 ## Bootstrap des dépendances
 
@@ -25,11 +29,27 @@ Ces scripts sont appelés par `start.sh`, qui reste **le seul point d'entrée** 
 - Les dossiers `data/postgres` et `data/redis` sont créés avant le démarrage des conteneurs.
 - `npm ci` n'est relancé que si `node_modules` est absent ou si `package-lock.json` est plus récent.
 
+## Ports dynamiques
+
+- Les ports du `.env` (`PORT`, `API_PORT`, `DB_PORT`, `REDIS_PORT`, `HARVESTER_PORT`) sont des **ports de départ**.
+- `select-ports.sh` teste chaque port (bind Node sur toutes les interfaces) et itère vers le haut (+100) jusqu'au premier libre, puis réécrit `.env`.
+- `CORS_ORIGINS` et `EXPO_PUBLIC_API_URL` sont resynchronisés avec les ports retenus ; `frontend/.env` est régénéré ensuite par `prepare_frontend`.
+- Si des services tournent déjà (`compose ps -q` non vide), les ports du `.env` sont conservés : relancer `./start.sh` est idempotent.
+
+## CI locale (sans Docker/Podman)
+
+```bash
+npm run ci:local        # bash -n + npm ci + typecheck + tests unitaires + lint + CLI + SDK
+```
+
+L'intégration PostgreSQL et l'e2e Playwright nécessitent un moteur de conteneurs (`compose.test.yaml`) ou la CI GitHub, qui upload désormais les artifacts e2e (`test-results/` avec `error-context.md`, `playwright-report/`, `e2e-logs/`).
+
 ## Exécution directe
 
 ```bash
 bash scripts/ensure-dependencies.sh
 bash scripts/prepare-environment.sh
+bash scripts/select-ports.sh    # nécessite un .env à la racine
 ```
 
 > Chaque script respecte la limite de 100 lignes et ne contient qu'une responsabilité.

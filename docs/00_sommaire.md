@@ -28,10 +28,11 @@
 
 ```text
 realstack/
-├── start.sh                    # Point d'entrée unique (aucune option), trap cleanup
-├── compose.yaml                # Services: backend, harvester, redis, database (PostGIS)
-├── .env.example                # Modèle de configuration racine
-├── scripts/                    # ensure-dependencies.sh, prepare-environment.sh
+├── start.sh                    # Point d'entrée unique (aucune option) : git pull, deps auto, ports dynamiques, up -d
+├── stop.sh                     # Arrêt propre (compose down + Expo détaché)
+├── compose.yaml                # Services restart: always : backend, harvester, redis, database (PostGIS), caddy
+├── .env.example                # Modèle de configuration racine (ports de départ ; itération auto si occupés)
+├── scripts/                    # ensure-dependencies, prepare-environment, select-ports, git-update, compose-lib, ci-local
 ├── backend/                    # API Hono + Drizzle ORM + migrations SQL
 │   ├── src/{index,app}.ts      # Serveur, DI AppDeps, secureHeaders, CORS
 │   ├── src/db/                 # schema.ts (SOURCE UNIQUE), client.ts, migrate.ts, migrations/, locations-repo.ts
@@ -63,8 +64,10 @@ realstack/
 ## 3. Commandes essentielles
 
 ```bash
-./start.sh                                      # Tout auto (deps, .env, Compose, Expo w/a/i); Ctrl-C = compose down
-bash -n start.sh scripts/*.sh                   # Syntaxe scripts
+./start.sh                                      # Tout auto (git pull, deps, ports dynamiques, services détachés restart:always, Expo en arrière-plan)
+./stop.sh                                       # Arrêt propre (compose down + Expo)
+npm run ci:local                                # CI locale sans conteneur (typecheck + tests + lint + CLI + SDK)
+bash -n start.sh stop.sh scripts/*.sh           # Syntaxe scripts
 (cd backend && npm run typecheck && npm test)   # Checks & tests backend
 (cd harvester && npm run typecheck && npm test) # Checks & tests harvester
 (cd frontend && npm run typecheck && npm run lint) # Checks frontend

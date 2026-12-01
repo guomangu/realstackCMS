@@ -36,7 +36,7 @@
 - **Variantes d'images par presets nommés** (pas de génération infinie) + cache disque + `Cache-Control: immutable`.
 - **Fallback de locales avec garde-fou de cycle** ; préfixe `/fr/...` uniquement si la locale est activée sur le site.
 
-## 2. Registre des 24 Pièges & Anti-Patterns (à ne jamais reproduire)
+## 2. Registre des 25 Pièges & Anti-Patterns (à ne jamais reproduire)
 
 | # | Anti-pattern / Symptôme | Règle / Remédiation obligatoire |
 | :-: | :--- | :--- |
@@ -56,7 +56,7 @@
 | 14 | Charger un parent sans hydrater ni persister ses entités enfants | Dispatcher automatiquement les jobs enfants (`dispatchNextJob`), persister relations, servir cache + SWR. |
 | 15 | Écrans blancs globaux pendant le chargement / UI illisible pour seniors | Spinners/squelettes locaux, 4 états explicites, texte ≥ 17px, contraste AA, cibles ≥ 48px. |
 | 16 | Prérequis système implicites (`podman`/`node` supposés installés) | `ensure-dependencies.sh` détecte et installe les manquants (`dnf`/`apt-get`/`pacman`/`zypper`) puis revérifie. |
-| 17 | Script à flags multiples et conteneurs orphelins après `Ctrl-C` | `./start.sh` sans option + `trap cleanup EXIT INT TERM HUP` exécutant `compose down`. |
+| 17 | Script à flags multiples et conteneurs orphelins après arrêt | `./start.sh` sans option, tout détaché (`up -d` + `restart: always` dans `compose.yaml`) + `./stop.sh` pour arrêter proprement (`compose down` + kill Expo). |
 | 18 | Copier `.env` racine dans `frontend/.env` (fuite secrets serveur) | Filtrer `frontend/.env` sur `^(EXPO_PUBLIC_.*\|PORT)=` uniquement ; `frontend/.env` dans `.gitignore`. |
 | 19 | Doc absente, dispersée ou non synchronisée avec le code | Chapitres numérotés `docs/00..08`, source unique par sujet, sync obligatoire en fin de session. |
 | 20 | Bind `./harvester:/app:z` exposant symlink hôte `shared-db` sous `crun` | Montages sélectifs (`src`, `package*.json`, `tsconfig.json`, `docker-entrypoint.sh`) + `./backend/src/db:/app/shared-db:ro,z`. |
@@ -64,3 +64,4 @@
 | 22 | Vider une valeur pendant un refresh ou décaler la mise en page à l'apparition d'un spinner (CLS) | Garder l'ancienne valeur (`opacity: 0.6`), micro-spinner `14–16px` adjacent dans un espace réservé (Zero CLS). |
 | 23 | Saut d'ancre masqué par un header fixe ou rechargement complet cassant la SPA | Appliquer `scroll-margin-top = H_header + E_respiration`, fil d'Ariane ScrollSpy et transitions SPA sans rupture. |
 | 24 | Écrire du texte contenant des séquences `\uXXXX` via un outil de fichiers (copie à l'identique : `\u00e9` reste du texte brut illisible dans le dépôt) | Toujours écrire l'UTF-8 réel dans les nouveaux fichiers ; pour patcher un fichier existant contenant des `\uXXXX` littéraux, passer par un script (python/sed) avec des ancres 100 % ASCII. |
+| 25 | Ports codés en dur (`3000` déjà pris au lancement → `compose up` échoue) | Ports dynamiques : itération depuis le port du `.env` jusqu'au premier port libre, plage +100 (`scripts/select-ports.sh`), réécriture du `.env` + resync `CORS_ORIGINS` / `EXPO_PUBLIC_API_URL` ; services déjà actifs = ports conservés. |
