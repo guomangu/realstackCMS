@@ -27,7 +27,7 @@ const TYPES = {
 
 async function resolveFile(pathname) {
   const clean = normalize(pathname).replace(/^(\.\.[/\\])+/, '')
-  const candidates = [join(root, clean.endsWith('/') ? `${clean}index.html` : clean), join(root, `${clean}.html`), join(root, 'index.html')]
+  const candidates = [join(root, clean.endsWith('/') ? `${clean}index.html` : clean), join(root, `${clean}.html`), join(root, clean, 'index.html')]
   for (const file of candidates) {
     try {
       return { file, body: await readFile(file) }
@@ -38,13 +38,28 @@ async function resolveFile(pathname) {
   return null
 }
 
+// Routes dynamiques (/s/:slug/..., /studio/:slug/...) : l'export statique n'a que des
+// fichiers à littéraux `[siteSlug]` qui ne correspondent pas à l'URL demandée. Servir
+// index.html (HTML pré-rendu d'une autre route) ferait hydrater le routeur client sur
+// un DOM étranger → React #418. On sert donc une coquille SPA vide SANS le marqueur
+// __EXPO_ROUTER_HYDRATE__ : React monte alors en createRoot (client-only), sans hydratation.
+let spaShell = null
+async function getSpaShell() {
+  if (spaShell != null) return spaShell
+  const html = await readFile(join(root, 'index.html'), 'utf8')
+  spaShell = html
+    .replace(/<script type="module">globalThis\.__EXPO_ROUTER_HYDRATE__=true;<\/script>/, '')
+    .replace(/(<div id="root">)[\s\S]*?(<\/div>)(?=<script src="\/_expo\/static\/js)/, '$1$2')
+  return spaShell
+}
+
 createServer(async (req, res) => {
   const pathname = decodeURIComponent(new URL(req.url ?? '/', 'http://localhost').pathname)
-  const found = await resolveFile(pathname === '/' ? '/index.html' : pathname)
-  if (!found) {
-    res.writeHead(404).end('not found')
-    return
-  }
+  const found =
+    (await resolveFile(pathname === '/' ? '/index.html' : pathname)) ?? {
+      file: join(root, 'index.html'),
+      body: Buffer.from(await getSpaShell()),
+    }
   const type = TYPES[extname(found.file)] ?? 'application/octet-stream'
   let body = found.body
   if (type.startsWith('text/html') && ENV_SCRIPT) {

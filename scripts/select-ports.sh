@@ -33,9 +33,8 @@ compose_host_port() {
   declare -p COMPOSE >/dev/null 2>&1 && [ "${#COMPOSE[@]}" -gt 0 ] || return 0
   local out ln first=""
   out="$("${COMPOSE[@]}" -f "$COMPOSE_FILE" port "$1" "$2" 2>/dev/null || true)"
-  # Parsing en bash pur (jamais de `| head` : podman port renvoie 2 lignes IPv4+IPv6,
-  # head fermerait tôt -> SIGPIPE -> pipefail -> set -e tuerait le script en silence).
-  while IFS= read -r ln; do case "$ln" in *:[0-9]*) first="${ln##*:}"; break ;; esac; done <<< "$out"
+  # Bash pur (jamais `| head`) ; podman-compose peut renvoyer `3001` ou `0.0.0.0:3001`.
+  while IFS= read -r ln; do case "$ln" in *:[0-9]*) first="${ln##*:}"; break ;; [0-9]*) first="$ln"; break ;; esac; done <<< "$out"
   printf '%s' "$first"
   return 0
 }
