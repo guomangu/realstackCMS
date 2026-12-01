@@ -10,13 +10,22 @@ import { useVisualEditing } from '@/hooks/use-visual-editing';
 import { PageRenderer } from '@/cms/renderer/page-renderer';
 import type { RenderRedirect } from '@/cms/types';
 
-/** Renderer public universel multi-site : /s/[siteSlug]/[[...path]] (SPA + deep links). */
-export default function SitePageScreen() {
+/**
+ * Écran partagé des routes publiques d'un site :
+ * - `s/[siteSlug]/index.tsx`   → /s/:siteSlug (path undefined → '/')
+ * - `s/[siteSlug]/[...path].tsx` → /s/:siteSlug/* (path = string[])
+ *
+ * NB : un unique fichier `[[...path]].tsx` ne matche aucune URL (le segment
+ * optionnel « [[...path]] » n'est pas converti en wildcard par le linking
+ * d'expo-router → « Unmatched Route » sur toutes les pages /s/*).
+ */
+export function SitePageScreen() {
   const theme = useTheme();
   const router = useRouter();
-  const params = useLocalSearchParams<{ siteSlug?: string | string[]; path?: string[] }>();
+  const params = useLocalSearchParams<{ siteSlug?: string | string[]; path?: string | string[] }>();
   const siteSlug = Array.isArray(params.siteSlug) ? params.siteSlug[0] : params.siteSlug;
-  const path = '/' + (Array.isArray(params.path) ? params.path.join('/') : (params.path ?? ''));
+  const pathParam = Array.isArray(params.path) ? params.path.join('/') : params.path;
+  const path = '/' + (pathParam ?? '');
   const { data, loading, error, reload } = useSitePage(siteSlug ?? '', path || '/');
   useVisualEditing();
 
@@ -40,7 +49,7 @@ export default function SitePageScreen() {
       <View style={[styles.center, { backgroundColor: theme.background }]}>
         <GlassSurface>
           <ActivityIndicator color={theme.accent} />
-          <ThemedText style={styles.body}>Chargement du site {siteSlug}\u2026</ThemedText>
+          <ThemedText style={styles.body}>Chargement du site {siteSlug}…</ThemedText>
         </GlassSurface>
       </View>
     );
