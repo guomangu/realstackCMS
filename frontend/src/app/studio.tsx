@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -7,8 +7,7 @@ import { GlassSurface } from '@/components/glass-surface';
 import { ThemedText } from '@/components/themed-text';
 import { BottomTabInset, MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { useCmsQuery } from '@/cms/hooks/use-cms-query';
-import { cmsAdmin } from '@/cms/api/cms-admin-client';
+import { useStudioSites } from '@/cms/studio/use-studio-sites';
 import { SiteCreateBubble } from '@/cms/studio/site-create-bubble';
 import type { CmsSite } from '@/cms/types';
 
@@ -18,8 +17,7 @@ export default function StudioScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const [creating, setCreating] = useState(false);
-  const fetchSites = useCallback((signal: AbortSignal) => cmsAdmin.listSites(signal), []);
-  const { data, loading, error: loadError, errorCode, reload } = useCmsQuery(fetchSites, 'admin:sites');
+  const { data, loading, error: loadError, errorCode, reload } = useStudioSites();
 
   // Session absente/expirée (401 + refresh 401 → SESSION_EXPIRED) : retour au login.
   useEffect(() => {

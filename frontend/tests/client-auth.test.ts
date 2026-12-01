@@ -77,4 +77,18 @@ describe('cmsAuth', () => {
     expect(init?.method).toBe('POST')
     expect(JSON.parse(String(init?.body))).toEqual({ email: 'a@b.c', password: 'secret123' })
   })
+
+  it('status expose l’ouverture de l’inscription du 1er admin et l’état OIDC', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse({ hasUsers: false, registrationOpen: true, oidcConfigured: false }))
+    vi.stubGlobal('fetch', fetchMock)
+    await expect(cmsAuth.status()).resolves.toEqual({ hasUsers: false, registrationOpen: true, oidcConfigured: false })
+    expect(fetchMock.mock.calls[0][0]).toMatch(/\/api\/v1\/auth\/status$/)
+  })
+
+  it('session renvoie 200 non authentifié sans déclencher de refresh', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse({ authenticated: false, user: null }))
+    vi.stubGlobal('fetch', fetchMock)
+    await expect(cmsAuth.session()).resolves.toEqual({ authenticated: false, user: null })
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
 })

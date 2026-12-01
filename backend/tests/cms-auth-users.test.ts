@@ -54,6 +54,31 @@ describe('auth utilisateurs (register/login/refresh/logout)', () => {
     assert.ok((ok.headers.get('set-cookie') ?? '').includes('HttpOnly'))
   })
 
+  it('status public (inscription du 1er admin) + session tolérante sans cookie', async () => {
+    const { app } = buildApp()
+
+    const before = await app.request('/api/v1/auth/status')
+    assert.equal(before.status, 200)
+    assert.deepEqual(await before.json(), { hasUsers: false, registrationOpen: true, oidcConfigured: false })
+
+    const anon = await app.request('/api/v1/auth/session')
+    assert.equal(anon.status, 200)
+    assert.deepEqual(await anon.json(), { authenticated: false, user: null })
+
+    const created = await post(app, '/api/v1/auth/register', { email: 'first@x.ch', displayName: 'First', password: 'supersecret1' })
+    assert.equal(created.status, 201)
+    const { tokens } = (await created.json()) as { tokens: { accessToken: string } }
+
+    const after = await app.request('/api/v1/auth/status')
+    assert.deepEqual(await after.json(), { hasUsers: true, registrationOpen: false, oidcConfigured: false })
+
+    const authed = await app.request('/api/v1/auth/session', { headers: { authorization: 'Bearer ' + tokens.accessToken } })
+    assert.equal(authed.status, 200)
+    const body = (await authed.json()) as { authenticated: boolean; user: { email: string } }
+    assert.equal(body.authenticated, true)
+    assert.equal(body.user.email, 'first@x.ch')
+  })
+
   it('refresh rotatif : ancien refresh réutilisé = session révoquée (détection vol)', async () => {
     const { users, hasher } = buildApp()
     const user = await users.createUser({ email: 'c@x.ch', displayName: 'C', passwordHash: await hasher.hash('supersecret1'), roleSlug: 'editor' })

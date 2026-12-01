@@ -17,6 +17,17 @@ export interface MeResponse {
   fieldRules: Record<string, unknown> | null;
 }
 
+export interface AuthStatus {
+  hasUsers: boolean;
+  registrationOpen: boolean;
+  oidcConfigured: boolean;
+}
+
+export interface SessionInfo {
+  authenticated: boolean;
+  user: AuthUser | null;
+}
+
 export interface Member {
   id: string;
   userId: string;
@@ -28,6 +39,8 @@ export interface Member {
 
 /** Client auth : sessions (login/refresh/logout/me), OIDC, invitations et membres (RBAC par site). */
 export const cmsAuth = {
+  status: (signal?: AbortSignal) => cmsGet<AuthStatus>('/api/v1/auth/status', signal),
+  session: (signal?: AbortSignal) => cmsGet<SessionInfo>('/api/v1/auth/session', signal),
   login: (email: string, password: string, signal?: AbortSignal) =>
     cmsSend<{ user: AuthUser; accessToken: string }>('POST', '/api/v1/auth/login', { email, password }, signal),
   register: (body: { email: string; displayName: string; password: string; invitationToken?: string }, signal?: AbortSignal) =>
