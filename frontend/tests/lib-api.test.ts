@@ -11,6 +11,8 @@ describe('requestJson', () => {
     const out = await requestJson<{ ok: boolean }>('/x')
     expect(out).toEqual({ ok: true })
     expect(fetchMock.mock.calls[0][1]?.headers.accept).toBe('application/json')
+    // cookies de session cross-origin (Studio → API sur un autre port/domaine)
+    expect(fetchMock.mock.calls[0][1]?.credentials).toBe('include')
   })
 
   it('mappe une erreur API sur ClientApiError (status + code)', async () => {

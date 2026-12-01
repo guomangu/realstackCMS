@@ -84,6 +84,8 @@ describe('HTTP API core (sans plugin)', () => {
     const app = createApp({ corsOrigins: ['http://localhost:8081'] })
     const allowed = await app.request('/', { headers: { Origin: 'http://localhost:8081' } })
     assert.equal(allowed.headers.get('access-control-allow-origin'), 'http://localhost:8081')
+    // cookies de session cross-origin (fetch credentials: 'include' côté Studio)
+    assert.equal(allowed.headers.get('access-control-allow-credentials'), 'true')
 
     const denied = await app.request('/', { headers: { Origin: 'https://evil.example' } })
     assert.equal(denied.headers.get('access-control-allow-origin'), null)

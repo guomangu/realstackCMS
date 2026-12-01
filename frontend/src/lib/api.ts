@@ -29,6 +29,9 @@ export async function requestJson<T>(path: string, init: RequestInit = {}, timeo
     const response = await fetch(`${API_BASE_URL}${path}`, {
       ...init,
       signal: controller.signal,
+      // Cookies de session (HttpOnly) indispensables en cross-origin (guuv.fr → api.guuv.fr,
+      // ou localhost:8081 → localhost:3000) : sans 'include', le navigateur ne les envoie pas.
+      credentials: 'include',
       headers: { accept: 'application/json', ...init.headers },
     });
     const body = (await response.json().catch(() => null)) as
