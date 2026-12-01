@@ -36,7 +36,7 @@
 - **Variantes d'images par presets nommés** (pas de génération infinie) + cache disque + `Cache-Control: immutable`.
 - **Fallback de locales avec garde-fou de cycle** ; préfixe `/fr/...` uniquement si la locale est activée sur le site.
 
-## 2. Registre des 26 Pièges & Anti-Patterns (à ne jamais reproduire)
+## 2. Registre des 27 Pièges & Anti-Patterns (à ne jamais reproduire)
 
 | # | Anti-pattern / Symptôme | Règle / Remédiation obligatoire |
 | :-: | :--- | :--- |
@@ -66,3 +66,4 @@
 | 24 | Écrire du texte contenant des séquences `\uXXXX` via un outil de fichiers (copie à l'identique : `\u00e9` reste du texte brut illisible dans le dépôt) | Toujours écrire l'UTF-8 réel dans les nouveaux fichiers ; pour patcher un fichier existant contenant des `\uXXXX` littéraux, passer par un script (python/sed) avec des ancres 100 % ASCII. |
 | 25 | Ports codés en dur (`3000` déjà pris au lancement → `compose up` échoue) | Ports dynamiques : itération depuis le port du `.env` jusqu'au premier port libre, plage +100 (`scripts/select-ports.sh`), réécriture du `.env` + resync `CORS_ORIGINS` / `EXPO_PUBLIC_API_URL` ; services déjà actifs = ports conservés. |
 | 26 | `FROM postgres:16-bookworm` non qualifié dans un Dockerfile → prompt interactif podman « Please select an image » qui bloque `start.sh` | Toujours qualifier les images (`docker.io/library/...`) dans tous les Dockerfile, `infra/postgres` inclus. |
+| 27 | `depends_on: condition: service_healthy` sous podman-compose → `podman wait --condition=healthy` bloque indéfiniment si la dépendance ne devient jamais healthy (ex. `data/postgres` avec mauvais propriétaire) | `condition: service_started` + `restart: always` (le backend réessaie jusqu'à la dispo réelle) + attentes applicatives avec progression et timeout (`scripts/wait-up.sh` : `wait_port_open`, `wait_api_health`) → échec rapide avec `ps` + logs au lieu d'un hang. |

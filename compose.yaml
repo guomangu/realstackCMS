@@ -30,11 +30,15 @@ services:
     # puis démarre le serveur de développement.
     command: ["sh", "/app/docker-entrypoint.sh", "npm", "run", "dev"]
     restart: always
+    # service_started (et PAS service_healthy) : sous podman-compose, un
+    # `podman wait --condition=healthy` sur une dépendance peut bloquer
+    # indéfiniment (piège #27). L'ordre réel est assuré par restart: always
+    # (le backend réessaie jusqu'à ce que la DB soit prête) + wait-up.sh.
     depends_on:
       database:
-        condition: service_healthy
+        condition: service_started
       redis:
-        condition: service_healthy
+        condition: service_started
     healthcheck:
       test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:' + (process.env.API_PORT || 3000) + '/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
       interval: 10s
@@ -75,9 +79,9 @@ services:
     restart: always
     depends_on:
       database:
-        condition: service_healthy
+        condition: service_started
       redis:
-        condition: service_healthy
+        condition: service_started
     healthcheck:
       test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:' + (process.env.HARVESTER_PORT || 3001) + '/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
       interval: 10s

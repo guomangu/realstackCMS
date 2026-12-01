@@ -60,6 +60,8 @@ report_failure() {
   die "Corrigez l'erreur ci-dessus puis relancez ./start.sh."
 }
 
+wait_port_open "$DB_PORT" 120 || report_failure
+wait_port_open "$REDIS_PORT" 60 || report_failure
 wait_api_health "$API_PORT" "${API_HEALTH_TIMEOUT:-300}" || report_failure
 if "${COMPOSE[@]}" -f "$COMPOSE_FILE" ps 2>/dev/null | grep -i 'harvester' | grep -qiE 'exited|dead|created'; then
   report_failure
