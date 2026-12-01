@@ -37,11 +37,11 @@ Table `cms_card_templates` → JSON : `{ uid, name, entityUid, defaultDepth: 1|2
 
 Zéro formulaire monolithique : bulles progressives de **1–2 champs** (piège #9). Référentiel UX TDAH-friendly appliqué : [14_ux_tdah_zero_friction.md](./14_ux_tdah_zero_friction.md) (groupement fractal, navigation temporelle, vulgarisation, zéro code).
 
-1. **Entités** (`entities.tsx`) : `EntityCardEditor` (L2) + `FieldAddBubble` (nom → type → micro-bulle relation cible/cardinalité/inverse) + `EntityCreateBubble`.
+1. **Entités** (`entities.tsx`) : `EntityCardEditor` (L2, badge « Plusieurs fiches / Fiche unique » + tags champ avec type vulgarisé) + `FieldAddBubble` (nom → type choisi dans le catalogue vulgarisé `field-types.ts` avec micro-aide → micro-bulle relation cible affichée + cardinalité vulgarisée + lien inverse) + `EntityCreateBubble` (identifiant + nom + collection/unique — inspiré du Content-Type Builder Strapi).
 2. **Vues** (`views.tsx`) : constructeur de **briques visuelles zéro code** (`cms/studio/view-builder.tsx`) — 1. choix du type de fiche, 2. conditions en briques [champ (liste des champs) → opérateur vulgarisé (« est égal à », « contient », « est vide »…) → valeur], 3. tri (champ + croissant/décroissant), 4. limite (10/20/50/100) + aperçu live + sauvegarde ; libellés dans `view-query-builder.ts` (`FILTER_OP_LABELS`, `sortToString`).
-3. **Cartes** (`cards.tsx`) : `CardBuilderPalette` (tap champ → tap zone de slot) + `CardPreviewSection` (aperçu live `RecursiveCard` + sauvegarde).
+3. **Cartes** (`cards.tsx`) : étapes guidées (1. fiche → 2. champ → 3. zone) + `CardBuilderPalette` (tap champ → tap zone de slot, libellés des champs) + `CardPreviewSection` (aperçu live `RecursiveCard` + sauvegarde).
 4. **Contenus** (`content/[entityUid].tsx`) : `DisplayModePicker` (grid/list/map/kanban/table) + cartes cliquables + `InlineDocBubble` (édition 1 champ, PATCH optimiste).
-5. **Pages** (`pages.tsx`) : liste des pages + `PageCreateBubble` + `ThemeTokenEditor` (garde-fou WCAG AA : `assertWcagAA`, ratio ≥ 4,5:1).
+5. **Pages** (`pages.tsx`) : liste des pages (micro-label ADRESSE WEB + statut vulgarisé) + `PageCreateBubble` (adresse web + titre) + `ThemeTokenEditor` (garde-fou WCAG AA : `assertWcagAA`, ratio ≥ 4,5:1).
 6. **Plus** (`plus.tsx`) : réglages avancés groupés par intention (Mise en ligne, Équipe, Applications mobiles, Outils avancés).
 7. **IA** (`ai.tsx`) : capacités, `TokenCreatePanel` (scopes), `SnapshotList` (export JSON, rollback derrière **confirmation explicite** — action destructive masquée, piège #10).
 

@@ -11,6 +11,7 @@ import { useCmsQuery } from '@/cms/hooks/use-cms-query';
 import { cmsAdmin } from '@/cms/api/cms-admin-client';
 import { PageCreateBubble } from '@/cms/studio/page-create-bubble';
 import { ThemeTokenEditor } from '@/cms/studio/theme-token-editor';
+import { STATUS_LABELS } from '@/cms/studio/workflow';
 import type { CmsPage } from '@/cms/types';
 
 /** Atelier 4 — Pages, sections L1 et Design Tokens avec garde-fou WCAG AA. */
@@ -43,9 +44,10 @@ export default function PagesScreen() {
           {((data?.items ?? []) as CmsPage[]).map((page) => (
             <GlassSurface key={page.id} depth={2}>
               <ThemedText type="smallBold">{page.title}</ThemedText>
+              <ThemedText style={{ color: theme.textSecondary, fontSize: 13 }}>ADRESSE WEB</ThemedText>
               <ThemedText style={{ color: theme.textSecondary }}>
                 /s/{slug}
-                {page.path === '/' ? '' : page.path} — {page.status}
+                {page.path === '/' ? '' : page.path} — {STATUS_LABELS[page.status] ?? page.status}
               </ThemedText>
             </GlassSurface>
           ))}

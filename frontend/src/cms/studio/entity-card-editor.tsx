@@ -4,6 +4,7 @@ import { GlassSurface } from '@/components/glass-surface';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { entityKindLabel, fieldTypeLabel } from './field-types';
 import type { CmsEntityType, CmsField } from '../types';
 
 const FIELD_TYPE_ICONS: Record<string, string> = {
@@ -27,6 +28,9 @@ export function EntityCardEditor({ siteSlug, entity, onAddField }: { siteSlug: s
         <ThemedText type="smallBold">
           {entity.icon ?? '🗂'} {entity.displayName}
         </ThemedText>
+        <ThemedText style={[styles.kindTag, { backgroundColor: theme.backgroundElement, color: theme.textSecondary }]}>
+          {entityKindLabel(entity.kind)}
+        </ThemedText>
         <Pressable
           accessibilityRole="link"
           onPress={() => router.push(`/studio/${siteSlug}/content/${entity.uid}`)}
@@ -39,9 +43,10 @@ export function EntityCardEditor({ siteSlug, entity, onAddField }: { siteSlug: s
           <View key={field.name} style={[styles.fieldTag, { backgroundColor: theme.backgroundElement, borderColor: theme.glassBorder }]}>
             <ThemedText style={styles.fieldIcon}>{FIELD_TYPE_ICONS[field.fieldType] ?? '•'}</ThemedText>
             <ThemedText style={styles.fieldText}>
-              {field.name}
+              {field.label || field.name}
               {field.fieldType === 'relation' && field.relationConfig ? ` → ${field.relationConfig.targetEntityUid}` : ''}
             </ThemedText>
+            <ThemedText style={[styles.typeTag, { color: theme.textSecondary }]}>{fieldTypeLabel(field.fieldType)}</ThemedText>
           </View>
         ))}
         <Pressable
@@ -69,6 +74,8 @@ const styles = StyleSheet.create({
   },
   fieldIcon: { fontSize: 14 },
   fieldText: { fontSize: 15 },
+  typeTag: { fontSize: 11 },
+  kindTag: { fontSize: 12, paddingHorizontal: Spacing.two, paddingVertical: Spacing.one, borderRadius: Radius.pill },
   tag: { minHeight: 48, paddingHorizontal: Spacing.three, borderRadius: Radius.tag, justifyContent: 'center' },
   addTag: {},
   addText: { color: '#f3f9ff', fontSize: 15, fontWeight: '600' },

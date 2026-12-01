@@ -55,7 +55,7 @@ export function CardBuilderPalette({
               onPress={() => onPickField(field.name)}
               style={[styles.choice, { backgroundColor: pendingField === field.name ? theme.backgroundSelected : theme.backgroundElement }]}>
               <ThemedText>
-                {field.fieldType === 'relation' ? '🔗' : '•'} {field.name}
+                {field.fieldType === 'relation' ? '🔗' : '•'} {field.label || field.name}
               </ThemedText>
             </Pressable>
           ))}
