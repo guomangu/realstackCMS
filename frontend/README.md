@@ -17,6 +17,13 @@ Le plus simple est d'utiliser le script racine : `git pull` auto, dépendances a
 
 Le site servi est l'export statique `frontend/dist` (build `expo export`, ignoré si à jour), servi par `scripts/serve-static.mjs` (journaux `.logs/web.log`, PID `.logs/web.pid`).
 
+## Production (conteneur `frontend`, derrière le Caddy edge)
+
+`compose.prod.yaml` build le conteneur `frontend` (`frontend/Dockerfile` : `expo export` puis Caddy sur `/srv`). Deux points de vigilance :
+
+- `frontend/Caddyfile` : `try_files {path} {path}.html {path}/index.html /index.html` — le `{path}.html` est **indispensable** (piège #32) : sinon `/login` reçoit `index.html` et le routeur client hydrate la route `/login` sur le HTML prerendu de `/` → erreur React #418 (hydration) dans la console.
+- Pas d'injection runtime en prod (pas de `serve-static.mjs`) : l'URL API est bakée dans l'export au build via le build-arg `EXPO_PUBLIC_API_URL` (transmis par `compose.prod.yaml` depuis le `.env` racine).
+
 ## Lancement manuel (dev interactif, HMR)
 
 ```bash

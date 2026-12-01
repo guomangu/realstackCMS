@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
+import { ClientApiError } from '@/lib/api';
 import { cacheGet, cacheKey, cacheSet } from '@/services/local-cache';
 
 interface QueryState<T> {
   data: T | null;
   loading: boolean;
   error: string | null;
+  /** Code d'erreur API (ex. SESSION_EXPIRED) quand l'erreur est une ClientApiError. */
+  errorCode: string | null;
   reload: () => void;
 }
 
@@ -18,6 +21,7 @@ export function useCmsQuery<T>(fetcher: (signal: AbortSignal) => Promise<T>, key
   const [data, setData] = useState<T | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [errorCode, setErrorCode] = useState<string | null>(null);
   const [tick, setTick] = useState(0);
 
   useEffect(() => {
@@ -35,10 +39,12 @@ export function useCmsQuery<T>(fetcher: (signal: AbortSignal) => Promise<T>, key
         if (cancelled || controller.signal.aborted) return;
         setData(fresh);
         setError(null);
+        setErrorCode(null);
         await cacheSet(ck, fresh, ttlSec).catch(() => {});
       } catch (err) {
         if (cancelled || controller.signal.aborted) return;
         setError(err instanceof Error ? err.message : 'Erreur de chargement.');
+        setErrorCode(err instanceof ClientApiError ? err.code : null);
       } finally {
         if (!cancelled && !controller.signal.aborted) setLoading(false);
       }
@@ -52,8 +58,9 @@ export function useCmsQuery<T>(fetcher: (signal: AbortSignal) => Promise<T>, key
   const reload = useCallback(() => {
     setLoading(true);
     setError(null);
+    setErrorCode(null);
     setTick((n) => n + 1);
   }, []);
 
-  return { data, loading, error, reload };
+  return { data, loading, error, errorCode, reload };
 }

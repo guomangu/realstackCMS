@@ -36,7 +36,7 @@
 - **Variantes d'images par presets nommés** (pas de génération infinie) + cache disque + `Cache-Control: immutable`.
 - **Fallback de locales avec garde-fou de cycle** ; préfixe `/fr/...` uniquement si la locale est activée sur le site.
 
-## 2. Registre des 31 Pièges & Anti-Patterns (à ne jamais reproduire)
+## 2. Registre des 32 Pièges & Anti-Patterns (à ne jamais reproduire)
 
 | # | Anti-pattern / Symptôme | Règle / Remédiation obligatoire |
 | :-: | :--- | :--- |
@@ -71,3 +71,4 @@
 | 29 | Croire que `expo export` (web statique) inline `EXPO_PUBLIC_*` depuis `.env`/process.env → bundle figé sur le défaut `localhost:3000`, URL perso ignorée (`ERR_CONNECTION_REFUSED`) | Sur web statique, injection runtime : `scripts/serve-static.mjs` injecte `window.__RS_ENV__` (var `RS_API_BASE_URL`) dans le HTML ; `resolveApiBaseUrl()` le lit en priorité. Test : build propre, grep du bundle. |
 | 30 | Pipeline `… | head -n1` sous `set -euo pipefail` : `podman port` renvoie 2 lignes (IPv4+IPv6), head ferme tôt → SIGPIPE (141) sur sed → `set -e` tue le script SANS message | Parser en bash pur (`while IFS= read -r ln; do … done <<< "$out"`) ou protéger toute la pipeline par `|| true` ; + `trap … ERR` dans `start.sh` qui logue `ligne $LINENO : $BASH_COMMAND` — plus jamais de sortie silencieuse. |
 | 31 | Dernière commande d'une fonction en `A && B` (ex. `[ -n "$add" ] && set_env_var …`) : si A échoue, la fonction renvoie 1 → `set -e` tue le script au niveau de l'appel, sans message (cas réel : CORS déjà à jour → add vide) | Toujours terminer une fonction par un `if …; then …; fi` (qui renvoie 0) ou un `return 0` explicite — jamais par un `A && B` potentiellement faux. |
+| 32 | Servir l'export statique Expo avec un fallback SPA qui ne tente pas `{path}.html` (ex. Caddy `try_files {path} /index.html`) : `/login` reçoit `index.html`, le routeur client hydrate la route `/login` sur le HTML prerendu de `/` → **React #418** (hydration) en console, page sinon OK après re-rendu client | Toujours `try_files {path} {path}.html {path}/index.html /index.html` (`frontend/Caddyfile`) — idem clean URLs dans `scripts/serve-static.mjs` (`${path}.html` avant le fallback). Sans navigateur local, valider l'hydratation en jsdom (`hydrateRoot` sur le HTML servi) : #418 reproduit si mauvais fichier servi. |

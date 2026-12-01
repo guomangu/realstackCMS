@@ -1,4 +1,12 @@
 // Helpers E2E : seeding via l'API admin (token bootstrap) contre le backend.
+import type { Page } from '@playwright/test'
+
+/** Collecte les pageerror (ex. React #418 hydratation) pour assertion en fin de test. */
+export function trackPageErrors(page: Page): string[] {
+  const errors: string[] = []
+  page.on('pageerror', (err) => errors.push(err.message))
+  return errors
+}
 export const API = process.env.E2E_API_URL ?? 'http://127.0.0.1:3000'
 export const TOKEN = process.env.E2E_BOOTSTRAP_TOKEN ?? 'e2e-token'
 

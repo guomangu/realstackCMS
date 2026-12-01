@@ -6,6 +6,7 @@ node_modules/
 # Expo
 .expo/
 dist/
+dist-*/ # sorties d'export manuelles (--output-dir dist-dev…)
 web-build/
 expo-env.d.ts
 

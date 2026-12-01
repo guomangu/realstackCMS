@@ -24,6 +24,9 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
+      args:
+        # Bakée dans l'export statique (pas d'injection runtime en prod).
+        - EXPO_PUBLIC_API_URL=${EXPO_PUBLIC_API_URL:-}
     restart: always
 
   caddy:

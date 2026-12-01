@@ -46,6 +46,12 @@ createServer(async (req, res) => {
     return
   }
   const type = TYPES[extname(found.file)] ?? 'application/octet-stream'
+  let body = found.body
+  if (type.startsWith('text/html') && ENV_SCRIPT) {
+    // Injection DANS <head> — jamais avant <!DOCTYPE html> (sinon quirks mode + nœud en trop).
+    const html = body.toString('utf8')
+    body = html.includes('<head>') ? html.replace('<head>', '<head>' + ENV_SCRIPT) : ENV_SCRIPT + html
+  }
   res.writeHead(200, { 'content-type': type, 'cache-control': 'no-store' })
-  res.end(type.startsWith('text/html') && ENV_SCRIPT ? ENV_SCRIPT + found.body : found.body)
+  res.end(body)
 }).listen(port, () => console.log(`static dist servi sur :${port}`))

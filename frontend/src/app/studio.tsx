@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -19,7 +19,12 @@ export default function StudioScreen() {
   const insets = useSafeAreaInsets();
   const [creating, setCreating] = useState(false);
   const fetchSites = useCallback((signal: AbortSignal) => cmsAdmin.listSites(signal), []);
-  const { data, loading, error: loadError, reload } = useCmsQuery(fetchSites, 'admin:sites');
+  const { data, loading, error: loadError, errorCode, reload } = useCmsQuery(fetchSites, 'admin:sites');
+
+  // Session absente/expirée (401 + refresh 401 → SESSION_EXPIRED) : retour au login.
+  useEffect(() => {
+    if (errorCode === 'SESSION_EXPIRED') router.replace('/login');
+  }, [errorCode, router]);
 
   return (
     <ScrollView
