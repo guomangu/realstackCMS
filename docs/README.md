@@ -6,7 +6,7 @@
 | :-: | :--- | :--- |
 | 00 | [00_sommaire.md](./00_sommaire.md) | Sommaire, routage IA, arborescence, commandes |
 | 01 | [01_architecture_infra.md](./01_architecture_infra.md) | Stack + versions, invariants, Compose/Podman, `start.sh`, `.env`, EAS |
-| 02 | [02_regles_ia_pieges.md](./02_regles_ia_pieges.md) | Règles obligatoires (≤100L, sécurité) + 29 anti-patterns |
+| 02 | [02_regles_ia_pieges.md](./02_regles_ia_pieges.md) | Règles obligatoires (≤100L, sécurité) + 30 anti-patterns |
 | 03 | [03_backend_db_modele.md](./03_backend_db_modele.md) | API Hono, Drizzle/PostGIS, migrations + modèle cible EAV/États/Auth |
 | 04 | [04_api_cache_harvester.md](./04_api_cache_harvester.md) | Cache/SWR/ETag/Bloom, Harvester BullMQ/Zod, ajout d'adaptateur |
 | 05 | [05_frontend_spa_offline.md](./05_frontend_spa_offline.md) | Expo Router, SPA ancrée/ScrollSpy, Zero CLS, offline, SEO |

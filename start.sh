@@ -15,6 +15,8 @@ cd "$SCRIPT_DIR"
 
 log() { printf '\n\033[1;36m%s\033[0m\n' "$*"; }
 die() { printf '\n\033[1;31m✖ %s\033[0m\n' "$*" >&2; exit 1; }
+# Jamais de sortie silencieuse : toute commande en échec (hors if/&&/||) logue sa ligne.
+trap 'printf "\n\033[1;31m✖ Échec inattendu ligne %s : %s\033[0m\n" "$LINENO" "$BASH_COMMAND" >&2' ERR
 
 [ "$#" -eq 0 ] || die "Aucune option n'est nécessaire : lancez simplement ./start.sh"
 

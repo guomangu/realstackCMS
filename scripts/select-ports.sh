@@ -14,7 +14,6 @@ port_free_for_us() {
   [ -z "${USED_PORTS[$1]:-}" ] || return 1
   node -e 'const n=require("net"),s=n.createServer();s.once("error",()=>process.exit(1));s.once("listening",()=>s.close(()=>process.exit(0)));s.listen(Number(process.argv[1]))' "$1" >/dev/null 2>&1
 }
-
 find_free_port() {
   local start=$1 p
   for ((p = start; p < start + PORT_RANGE; p++)); do
@@ -22,21 +21,22 @@ find_free_port() {
   done
   return 1
 }
-
 set_env_var() {
   local key=$1 value=$2
   if grep -q "^${key}=" "$ENV_FILE"; then sed -i "s|^${key}=.*|${key}=${value}|" "$ENV_FILE"
   else printf '%s=%s\n' "$key" "$value" >> "$ENV_FILE"; fi
 }
-
 # Port hôte mappé par un service compose (vide si inactif). Jamais de statut non nul :
 # sous set -euo pipefail, un `compose port` en échec ne doit pas quitter le script.
 compose_host_port() {
   [ -n "${COMPOSE_FILE:-}" ] || return 0
   declare -p COMPOSE >/dev/null 2>&1 && [ "${#COMPOSE[@]}" -gt 0 ] || return 0
-  local out
+  local out ln first=""
   out="$("${COMPOSE[@]}" -f "$COMPOSE_FILE" port "$1" "$2" 2>/dev/null || true)"
-  printf '%s\n' "$out" | sed -n 's/.*:\([0-9][0-9]*\)$/\1/p' | head -n1
+  # Parsing en bash pur (jamais de `| head` : podman port renvoie 2 lignes IPv4+IPv6,
+  # head fermerait tôt -> SIGPIPE -> pipefail -> set -e tuerait le script en silence).
+  while IFS= read -r ln; do case "$ln" in *:[0-9]*) first="${ln##*:}"; break ;; esac; done <<< "$out"
+  printf '%s' "$first"
   return 0
 }
 

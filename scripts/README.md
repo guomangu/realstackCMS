@@ -40,6 +40,7 @@ Ces scripts sont appelés par `start.sh`, qui reste **le seul point d'entrée** 
 - Si un port change, seules les lignes de ports concernées sont réécrites dans `.env`, puis `sync-urls.sh` patch les URL dérivées par segment `:port` (vos domaines, ex. `https://guuv.fr`, sont conservés) ; sinon `.env` est inchangé.
 - Les ports déjà retenus pour un autre service sont exclus (anti-collision `API_PORT`/`HARVESTER_PORT`).
 - Relancer `./start.sh` est idempotent : les ports des services actifs sont conservés.
+- `compose_host_port` parse en bash pur (`while read`) : jamais de `| head` sous `set -euo pipefail` (SIGPIPE, piège #30).
 
 ## CI locale (sans Docker/Podman)
 
