@@ -21,7 +21,8 @@ export const ViewInputSchema = z.object({
   queryConfig: z.record(z.string(), z.unknown()).default({}),
   exposedFilters: z.array(z.record(z.string(), z.unknown())).default([]),
   displayMode: z.enum(['grid', 'list', 'map', 'table', 'kanban', 'carousel']).default('grid'),
-  cardTemplateUid: SlugSchema,
+  // '' = aucune carte liée pour l'instant (le Studio envoie '' tant qu'aucun modèle de carte n'existe).
+  cardTemplateUid: z.union([SlugSchema, z.literal('')]).default(''),
   layoutConfig: z.record(z.string(), z.unknown()).default({}),
   cacheTtlSec: z.number().int().min(0).max(86_400).default(60),
 })

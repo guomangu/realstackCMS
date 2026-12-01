@@ -21,6 +21,7 @@ export default function ViewsScreen() {
   const slug = useStudioSiteSlug();
   const entities = useCmsQuery(useCallback((s: AbortSignal) => cmsAdmin.listEntityTypes(slug, s), [slug]), `admin:${slug}:entities`);
   const views = useCmsQuery(useCallback((s: AbortSignal) => cmsAdmin.listViews(slug, s), [slug]), `admin:${slug}:views`);
+  const cards = useCmsQuery(useCallback((s: AbortSignal) => cmsAdmin.listCards(slug, s), [slug]), `admin:${slug}:cards`);
   const entityList = (entities.data?.items ?? []) as CmsEntityType[];
   const [entityUid, setEntityUid] = useState('');
   const [preview, setPreview] = useState<CmsDocumentPage | null>(null);
@@ -34,6 +35,7 @@ export default function ViewsScreen() {
 
   const save = async (config: Record<string, unknown>) => {
     if (!entityUid) return;
+    const entityCard = ((cards.data?.items ?? []) as { uid: string; entityUid: string }[]).find((c) => c.entityUid === entityUid);
     try {
       await cmsAdmin.createView(slug, {
         uid: `view-${Date.now().toString(36)}`,
@@ -41,7 +43,7 @@ export default function ViewsScreen() {
         entityUid,
         queryConfig: config,
         displayMode: 'grid',
-        cardTemplateUid: '',
+        cardTemplateUid: entityCard?.uid ?? '',
       });
       setMsg('Liste enregistrée.');
       views.reload();
