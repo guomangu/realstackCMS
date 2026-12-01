@@ -33,7 +33,7 @@ Ces scripts sont appelés par `start.sh`, qui reste **le seul point d'entrée** 
 
 ## Ports dynamiques
 
-- Les ports du `.env` (`PORT`, `API_PORT`, `DB_PORT`, `REDIS_PORT`, `HARVESTER_PORT`) sont des **ports de départ**.
+- Les ports du `.env` (`PORT`, `API_PORT`, `DB_PORT`, `REDIS_PORT`, `HARVESTER_PORT`, `CADDY_HTTP_PORT`, `CADDY_HTTPS_PORT`) sont des **ports de départ**.
 - `select-ports.sh` lit d'abord le port hôte réellement mappé par chaque service compose actif (`compose port <service> <port>`) et le recopie dans `.env` — jamais de conflit `bind: address already in use`.
 - Sans service actif, il teste chaque port (bind Node sur toutes les interfaces, comme rootlessport) et itère vers le haut (+100) jusqu'au premier libre, puis réécrit `.env`.
 - Si un port change, `CORS_ORIGINS` et `EXPO_PUBLIC_API_URL` sont resynchronisés (sinon laissés intacts) ; `frontend/.env` est régénéré ensuite par `prepare_frontend`.

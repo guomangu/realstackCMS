@@ -1,16 +1,13 @@
 #!/usr/bin/env bash
-# Ports dynamiques : pour chaque service compose actif, conserve le port hôte
-# réellement réservé (lu via `compose port`) ; sinon itère depuis le port du
-# .env jusqu'au premier port libre. Réécrit .env si un port change.
+# Ports dynamiques : conserve le port hôte réellement réservé par un service compose
+# actif (lu via `compose port`), sinon itère depuis le port du .env jusqu'au premier
+# port libre ; réécrit .env si un port change.
 set -euo pipefail
-
 declare -F log >/dev/null 2>&1 || log() { printf '\n\033[1;36m%s\033[0m\n' "$*"; }
 declare -F die >/dev/null 2>&1 || die() { printf '\n\033[1;31m✖ %s\033[0m\n' "$*" >&2; exit 1; }
-
 PROJECT_DIR="${PROJECT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 ENV_FILE="$PROJECT_DIR/.env"
 PORT_RANGE=100
-
 # exit 0 si le port est libre (bind test sur toutes les interfaces, comme rootlessport).
 port_is_free() {
   node -e 'const n=require("net"),s=n.createServer();s.once("error",()=>process.exit(1));s.once("listening",()=>s.close(()=>process.exit(0)));s.listen(Number(process.argv[1]))' "$1" >/dev/null 2>&1
@@ -65,25 +62,31 @@ pick_port() {
 }
 
 select_dynamic_ports() {
-  : "${PORT:=8081}" "${API_PORT:=3000}" "${DB_PORT:=5432}" "${REDIS_PORT:=6379}" "${HARVESTER_PORT:=3001}"
-  export PORT API_PORT DB_PORT REDIS_PORT HARVESTER_PORT
-  local old_port=$PORT old_api=$API_PORT old_db=$DB_PORT old_redis=$REDIS_PORT old_harv=$HARVESTER_PORT
-  pick_port DB_PORT database 5432
-  pick_port REDIS_PORT redis 6379
-  pick_port API_PORT backend "$API_PORT"
+  : "${PORT:=8081}" "${API_PORT:=3000}" "${DB_PORT:=5432}" "${REDIS_PORT:=6379}" "${HARVESTER_PORT:=3001}" "${CADDY_HTTP_PORT:=80}" "${CADDY_HTTPS_PORT:=443}"
+  export PORT API_PORT DB_PORT REDIS_PORT HARVESTER_PORT CADDY_HTTP_PORT CADDY_HTTPS_PORT
+  local old="$PORT $API_PORT $DB_PORT $REDIS_PORT $HARVESTER_PORT $CADDY_HTTP_PORT $CADDY_HTTPS_PORT" entry var svc int
+  for entry in "DB_PORT database 5432" "REDIS_PORT redis 6379" "API_PORT backend self" "CADDY_HTTP_PORT caddy 80" "CADDY_HTTPS_PORT caddy 443"; do
+    set -- $entry; var=$1; svc=$2; int=$3
+    [ "$int" = self ] && int="${!var}"
+    pick_port "$var" "$svc" "$int"
+  done
   if [ -f "$PROJECT_DIR/.logs/web.pid" ] && kill -0 "$(cat "$PROJECT_DIR/.logs/web.pid")" 2>/dev/null; then
     log "🔌 PORT=$PORT conservé (serveur web actif)"
   else
     pick_port PORT __web 0
   fi
-  port_is_free "$HARVESTER_PORT" || { chosen="$(find_free_port "$HARVESTER_PORT")" || die "Aucun port libre pour HARVESTER_PORT entre $HARVESTER_PORT et $((HARVESTER_PORT + PORT_RANGE - 1))."; log "🔌 Port $HARVESTER_PORT occupé → HARVESTER_PORT=$chosen"; set_env_var HARVESTER_PORT "$chosen"; export HARVESTER_PORT="$chosen"; }
-  if [ "$PORT" != "$old_port" ] || [ "$API_PORT" != "$old_api" ] || [ "$DB_PORT" != "$old_db" ] || [ "$REDIS_PORT" != "$old_redis" ] || [ "$HARVESTER_PORT" != "$old_harv" ]; then
+  if ! port_is_free "$HARVESTER_PORT"; then
+    chosen="$(find_free_port "$HARVESTER_PORT")" || die "Aucun port libre pour HARVESTER_PORT ($HARVESTER_PORT..$((HARVESTER_PORT + PORT_RANGE - 1)))."
+    log "🔌 Port $HARVESTER_PORT occupé → HARVESTER_PORT=$chosen"; set_env_var HARVESTER_PORT "$chosen"; export HARVESTER_PORT="$chosen"
+  fi
+  if [ "$old" != "$PORT $API_PORT $DB_PORT $REDIS_PORT $HARVESTER_PORT $CADDY_HTTP_PORT $CADDY_HTTPS_PORT" ]; then
     set_env_var CORS_ORIGINS "http://localhost:${PORT},http://127.0.0.1:${PORT}"
     set_env_var EXPO_PUBLIC_API_URL "http://localhost:${API_PORT}"
     export CORS_ORIGINS EXPO_PUBLIC_API_URL
   fi
-  log "🔌 Ports : Web=$PORT API=$API_PORT DB=$DB_PORT Redis=$REDIS_PORT Harvester=$HARVESTER_PORT"
+  log "🔌 Ports : Web=$PORT API=$API_PORT DB=$DB_PORT Redis=$REDIS_PORT Harv=$HARVESTER_PORT HTTP=$CADDY_HTTP_PORT HTTPS=$CADDY_HTTPS_PORT"
 }
+
 if [ "${BASH_SOURCE[0]}" = "$0" ]; then
   COMPOSE_FILE="$PROJECT_DIR/compose.yaml"
   . "$PROJECT_DIR/scripts/compose-lib.sh"

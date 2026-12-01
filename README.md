@@ -97,7 +97,7 @@ Toute l'infrastructure serveur (API, harvester, Redis, base de données) et les 
 - détection de `COMPOSE_CMD`, `podman-compose`, `podman compose`, `docker compose`, `docker-compose` ;
 - **installation automatique** des dépendances manquantes (Podman, podman-compose, Node.js 20+, npm, curl) via `dnf`, `apt-get`, `pacman` ou `zypper` ;
 - gestion des droits administrateur testée dans l'ordre `root`, `sudo -n`, `sudo` interactif, `pkexec`, `doas` ;
-- **ports dynamiques** : premier port libre trouvé en itérant à partir de ceux du `.env` (`PORT`, `API_PORT`, `DB_PORT`, `REDIS_PORT`, `HARVESTER_PORT`), réécrits dans `.env` avec `CORS_ORIGINS` / `EXPO_PUBLIC_API_URL` resynchronisés ;
+- **ports dynamiques** : premier port libre trouvé en itérant à partir de ceux du `.env` (`PORT`, `API_PORT`, `DB_PORT`, `REDIS_PORT`, `HARVESTER_PORT`, `CADDY_HTTP_PORT`, `CADDY_HTTPS_PORT` — 80/443 inclus), réécrits dans `.env` avec `CORS_ORIGINS` / `EXPO_PUBLIC_API_URL` resynchronisés ;
 - services lancés avec `up --build -d` et `restart: always` (usage long terme, terminal détaché), puis **le site web uniquement** : export statique `expo export` → `frontend/dist`, servi par `scripts/serve-static.mjs` en arrière-plan (`.logs/web.log`) — aucune génération Android/iOS ;
 - étiquetage SELinux `:z`, volumes nommés pour `node_modules`, attente active de `/health` ;
 - génération d'un `frontend/.env` public uniquement (les secrets serveur restent côté backend).
