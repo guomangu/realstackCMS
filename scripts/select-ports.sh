@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Ports dynamiques : itère à partir du port défini dans .env pour trouver le
-# premier port libre, puis réécrit .env (sourcé par start.sh).
+# Ports dynamiques : pour chaque service compose actif, conserve le port hôte
+# réellement réservé (lu via `compose port`) ; sinon itère depuis le port du
+# .env jusqu'au premier port libre. Réécrit .env si un port change.
 set -euo pipefail
 
 declare -F log >/dev/null 2>&1 || log() { printf '\n\033[1;36m%s\033[0m\n' "$*"; }
@@ -10,7 +11,7 @@ PROJECT_DIR="${PROJECT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 ENV_FILE="$PROJECT_DIR/.env"
 PORT_RANGE=100
 
-# exit 0 si le port est libre (bind test sur toutes les interfaces).
+# exit 0 si le port est libre (bind test sur toutes les interfaces, comme rootlessport).
 port_is_free() {
   node -e '
     const net = require("net")
@@ -38,30 +39,61 @@ set_env_var() {
   fi
 }
 
-# Pour chaque port de .env occupé, itère vers le haut ; réécrit .env et exporte.
+# Port hôte actuellement mappé par un service compose (vide si inactif/absent).
+compose_host_port() {
+  [ -n "${COMPOSE_FILE:-}" ] || return 0
+  declare -p COMPOSE >/dev/null 2>&1 && [ "${#COMPOSE[@]}" -gt 0 ] || return 0
+  "${COMPOSE[@]}" -f "$COMPOSE_FILE" port "$1" "$2" 2>/dev/null | head -n1 | sed -n 's/.*:\([0-9][0-9]*\)$/\1/p'
+}
+
+# Choisit $1 (var) : port mappé du service actif, sinon premier port libre depuis la valeur courante.
+pick_port() {
+  local var=$1 svc=$2 internal=$3 current mapped chosen
+  current="${!var}"
+  mapped="$(compose_host_port "$svc" "$internal")"
+  if [ -n "$mapped" ]; then
+    if [ "$mapped" != "$current" ]; then
+      set_env_var "$var" "$mapped"
+      log "🔌 $var=$mapped (réservé par le service $svc déjà actif)"
+    fi
+    export "$var=$mapped"
+    return 0
+  fi
+  if port_is_free "$current"; then export "$var=$current"; return 0; fi
+  chosen="$(find_free_port "$current")" || die "Aucun port libre entre $current et $((current + PORT_RANGE - 1))."
+  log "🔌 Port $current occupé → $var=$chosen"
+  set_env_var "$var" "$chosen"
+  export "$var=$chosen"
+}
+
 select_dynamic_ports() {
   : "${PORT:=8081}" "${API_PORT:=3000}" "${DB_PORT:=5432}" "${REDIS_PORT:=6379}" "${HARVESTER_PORT:=3001}"
   export PORT API_PORT DB_PORT REDIS_PORT HARVESTER_PORT
-  local vars=(PORT API_PORT DB_PORT REDIS_PORT HARVESTER_PORT)
-  local v start chosen changed=0
-  for v in "${vars[@]}"; do
-    start="${!v}"
-    port_is_free "$start" && continue
-    chosen="$(find_free_port "$start")" || die "Aucun port libre entre $start et $((start + PORT_RANGE - 1))."
-    log "🔌 Port $start occupé → $v=$chosen"
-    set_env_var "$v" "$chosen"
-    export "$v=$chosen"
-    changed=1
-  done
-  if [ "$changed" -eq 1 ]; then
+  local old_port=$PORT old_api=$API_PORT old_db=$DB_PORT old_redis=$REDIS_PORT old_harv=$HARVESTER_PORT
+  pick_port DB_PORT database 5432
+  pick_port REDIS_PORT redis 6379
+  pick_port API_PORT backend "$API_PORT"
+  if [ -f "$PROJECT_DIR/.logs/web.pid" ] && kill -0 "$(cat "$PROJECT_DIR/.logs/web.pid")" 2>/dev/null; then
+    log "🔌 PORT=$PORT conservé (serveur web actif)"
+  else
+    pick_port PORT __web 0
+  fi
+  port_is_free "$HARVESTER_PORT" || { chosen="$(find_free_port "$HARVESTER_PORT")" || die "Aucun port libre pour HARVESTER_PORT entre $HARVESTER_PORT et $((HARVESTER_PORT + PORT_RANGE - 1))."; log "🔌 Port $HARVESTER_PORT occupé → HARVESTER_PORT=$chosen"; set_env_var HARVESTER_PORT "$chosen"; export HARVESTER_PORT="$chosen"; }
+  if [ "$PORT" != "$old_port" ] || [ "$API_PORT" != "$old_api" ] || [ "$DB_PORT" != "$old_db" ] || [ "$REDIS_PORT" != "$old_redis" ] || [ "$HARVESTER_PORT" != "$old_harv" ]; then
     set_env_var CORS_ORIGINS "http://localhost:${PORT},http://127.0.0.1:${PORT}"
     set_env_var EXPO_PUBLIC_API_URL "http://localhost:${API_PORT}"
     export CORS_ORIGINS EXPO_PUBLIC_API_URL
   fi
-  log "🔌 Ports : Expo=$PORT API=$API_PORT DB=$DB_PORT Redis=$REDIS_PORT Harvester=$HARVESTER_PORT"
+  log "🔌 Ports : Web=$PORT API=$API_PORT DB=$DB_PORT Redis=$REDIS_PORT Harvester=$HARVESTER_PORT"
 }
-
 if [ "${BASH_SOURCE[0]}" = "$0" ]; then
+  COMPOSE_FILE="$PROJECT_DIR/compose.yaml"
+  . "$PROJECT_DIR/scripts/compose-lib.sh"
+  # Détection NON fatale en standalone : sans moteur, on teste juste les ports libres.
+  COMPOSE=()
+  for cand in podman-compose "podman compose" "docker compose" docker-compose; do
+    if $cand version >/dev/null 2>&1; then COMPOSE=($cand); break; fi  # shellcheck disable=SC2086
+  done
   set -a; . "$ENV_FILE"; set +a
   select_dynamic_ports
 fi

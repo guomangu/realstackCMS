@@ -24,8 +24,3 @@ detect_compose() {
   log "🐳 Moteur de conteneurs : ${COMPOSE[*]}"
 }
 
-# Vrai si au moins un service du projet tourne déjà (les ports du .env sont alors conservés).
-compose_running() {
-  [ -n "${COMPOSE_FILE:-}" ] || return 1
-  "${COMPOSE[@]}" -f "$COMPOSE_FILE" ps -q 2>/dev/null | grep -q .
-}

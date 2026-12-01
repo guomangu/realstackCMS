@@ -31,11 +31,7 @@ load_env
 detect_compose
 
 . "$SCRIPT_DIR/scripts/select-ports.sh"
-if compose_running; then
-  log "♻️ Services déjà actifs : ports du .env conservés (Web=$PORT API=$API_PORT DB=$DB_PORT Redis=$REDIS_PORT Harvester=$HARVESTER_PORT)."
-else
-  select_dynamic_ports
-fi
+select_dynamic_ports   # conserve les ports réellement réservés par les services actifs, sinon itère depuis le .env
 
 prepare_frontend
 
