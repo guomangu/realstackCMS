@@ -55,12 +55,13 @@
 > **Livré (2026-11-30) :** CMS multi-sites complet (phases 0–7) — voir `docs/09..11`.
 > **Livré (2026-12-01) :** chantiers 2–9 + transverse de la spécification d'amélioration — domaines/TLS, webhooks signés, SDK+preview SSE, hub Expo, auth utilisateurs/RBAC fin, DAM, i18n, collaboration, CI intégration PG. Voir `docs/12`.
 > **Livré (2026-12-01) :** CI 100 % verte (e2e 6/6, run `46540549544`) + `start.sh` v2 (git pull auto, ports dynamiques, services détachés `restart: always`, `./stop.sh`) + `npm run ci:local` + artifacts e2e en CI (node 24).
+> **Prêt pour la production (2026-12-01) :** `npm run ci:local` 100 % verte, lint 0 warning, typecheck OK, 52 tests frontend + 136 backend ; profil `compose.prod.yaml` documenté dans le README (Caddy durci `Caddyfile.prod` : HSTS + en-têtes + TLS à la demande, images construites sans montage du code, `NODE_ENV=production`) ; sauvegarde/restauration DB documentées (`database/README.md`) ; checklist de mise en production ajoutée au README.
 
 1. **Adaptateurs réels :** implémenter SIRENE, Open Data SNCF ou OSM Overpass ; garder `HARVESTER_ENABLE_EXAMPLE=0`.
 2. **Hydratation enfants & optimisations API :** `entity_relations`, `provider_sync_state`, indicateurs `complete`/`partial`/`stale`.
 3. **Frontend SPA complet & Offline :** groupe `(tabs)`, `entity/[type]/[slug]`, cache persistant `AsyncStorage`, file de mutations hors-ligne, SEO (OG, JSON-LD).
 4. **Studio éditeur visuel :** FAIT (lot 4.1, aperçu live split-screen + click-to-edit `data-rs-source`).
-5. **Reste ouvert (cosmétique) :** `animated-icon*.tsx` >100 lignes (exception historique admise) ; 3 warnings lint « unused vars ».
+5. **Reste ouvert (cosmétique) :** `animated-icon*.tsx` >100 lignes (exception historique admise). ✅ 2026-12-01 : les 3 warnings lint « unused vars » sont corrigés (`mobile.tsx`, `plugins.tsx`, `richtext-editor.tsx`) — `npm run lint` = 0 warning.
 5. **Tests bout-en-bout & UX :** intégration réelle API → Redis → Harvester → PostGIS, vérif rootless `/etc/subuid`, tests rendu/a11y à 200 % de zoom.
 
 ## 4. Points d'attention opérationnels
