@@ -9,15 +9,22 @@ export const MAX_LIMIT = 200
 export const DEFAULT_LIMIT = 25
 export const MAX_OFFSET = 50_000
 
-/** Parse 'createdAt:desc' | ['ordre:asc', 'titre:asc'] en clauses ordonn\u00e9es. */
+/**
+ * Parse en clauses ordonn\u00e9es. Formats accept\u00e9s par champ :
+ * 'champ:asc' | 'champ:desc' (canon), '-champ' = d\u00e9croissant, '+champ' ou 'champ' = croissant.
+ */
 export function parseSort(sort?: string | string[]): SortClause[] {
   const raw = Array.isArray(sort) ? sort : sort ? [sort] : []
   const clauses = raw
     .filter((s) => typeof s === 'string' && s.trim())
     .map((s) => {
-      const [field, dir] = s.split(':')
-      return { field: field.trim(), dir: dir?.toLowerCase() === 'asc' ? 'asc' as const : 'desc' as const }
+      const trimmed = s.trim()
+      if (trimmed.startsWith('-')) return { field: trimmed.slice(1).trim(), dir: 'desc' as const }
+      if (trimmed.startsWith('+')) return { field: trimmed.slice(1).trim(), dir: 'asc' as const }
+      const [field, dir] = trimmed.split(':')
+      return { field: field.trim(), dir: dir?.toLowerCase() === 'desc' ? 'desc' as const : 'asc' as const }
     })
+    .filter((c) => c.field)
   return clauses.length > 0 ? clauses : [{ field: 'createdAt', dir: 'desc' }]
 }
 

@@ -35,7 +35,7 @@ export function ViewBuilder({
   const theme = useTheme();
   const [rows, setRows] = useState<FilterRow[]>(initial?.rows ?? [{ field: '', op: '$eq', value: '' }]);
   const [sortField, setSortField] = useState(initial?.sort ?? '');
-  const [sortDir, setSortDir] = useState<SortDirection>('croissant');
+  const [sortDir, setSortDir] = useState<SortDirection>(initial?.sortDir ?? 'croissant');
   const [limit, setLimit] = useState(String(initial?.limit ?? 20));
 
   const fields = entity?.fields ?? [];

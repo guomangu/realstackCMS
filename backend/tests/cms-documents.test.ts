@@ -6,7 +6,7 @@ import { createSchemaService } from '../src/cms/admin/schema-service.js'
 import { createSchemaRegistry } from '../src/cms/registry/schema-registry.js'
 import { createDocumentService } from '../src/cms/documents/document-service.js'
 import { createMemoryTagCache } from '../src/cms/cache/tag-cache.js'
-import { clampLimit } from '../src/cms/documents/sort-pagination.js'
+import { clampLimit, parseSort } from '../src/cms/documents/sort-pagination.js'
 import { createMemoryStores } from './helpers/memory-stores.js'
 import { createMemoryDocStore } from './helpers/memory-doc-store.js'
 import type { ActorContext, DocumentEnvelope } from '../src/cms/documents/document.types.js'
@@ -136,6 +136,32 @@ describe('Phase 2 — Document Service Engine', () => {
     assert.equal(bad.status, 400)
     const body = (await bad.json()) as { error: { code: string } }
     assert.equal(body.error.code, 'INVALID_QUERY_FIELD')
+  })
+
+  it('tri : accepte "-champ" (desc), "champ" (asc) et "champ:dir" (regression 400 sur "-age")', async () => {
+    const { service, app, site } = await setup()
+    await seedArticles(service, site.id)
+    assert.deepEqual(parseSort('-age'), [{ field: 'age', dir: 'desc' }])
+    assert.deepEqual(parseSort('prix'), [{ field: 'prix', dir: 'asc' }])
+    assert.deepEqual(parseSort('+prix'), [{ field: 'prix', dir: 'asc' }])
+    assert.deepEqual(parseSort(['prix:asc', '-createdAt']), [
+      { field: 'prix', dir: 'asc' },
+      { field: 'createdAt', dir: 'desc' },
+    ])
+    assert.deepEqual(parseSort(undefined), [{ field: 'createdAt', dir: 'desc' }])
+    const docs = service.documents(site.id, 'article')
+    const desc = await docs.findMany({ sort: '-prix', status: 'all' })
+    assert.deepEqual(desc.items.map((i) => (i.data as { prix: number }).prix), [25, 10])
+    const asc = await docs.findMany({ sort: 'prix', status: 'all' })
+    assert.deepEqual(asc.items.map((i) => (i.data as { prix: number }).prix), [10, 25])
+    const viaApi = await app.request('/api/v1/cms/demo/article/query', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ sort: '-prix', status: 'all' }),
+    })
+    assert.equal(viaApi.status, 200)
+    const body = (await viaApi.json()) as { items: { data: { prix: number } }[] }
+    assert.deepEqual(body.items.map((i) => i.data.prix), [25, 10])
   })
 
   it('r\u00e9vision immuable + rollback v1 + soft-delete via l\u2019API REST', async () => {

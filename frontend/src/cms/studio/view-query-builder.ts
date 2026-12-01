@@ -17,11 +17,11 @@ export const FILTER_OP_LABELS: Record<FilterOp, string> = {
 export const SORT_DIRECTIONS = ['croissant', 'décroissant'] as const;
 export type SortDirection = (typeof SORT_DIRECTIONS)[number];
 
-/** Champ + direction → syntaxe de tri backend (`-champ` = décroissant). */
+/** Champ + direction → syntaxe de tri backend canonique (`champ:desc` / `champ:asc`). */
 export function sortToString(field: string, direction: SortDirection): string {
   const f = field.trim();
   if (!f) return '';
-  return direction === 'décroissant' ? `-${f}` : f;
+  return `${f}:${direction === 'décroissant' ? 'desc' : 'asc'}`;
 }
 
 export interface FilterRow {
@@ -62,6 +62,7 @@ export function rowsToViewConfig(entityUid: string, rows: FilterRow[], sort: str
 export interface ViewBuilderState {
   rows: FilterRow[];
   sort: string;
+  sortDir: SortDirection;
   limit: number;
 }
 
@@ -72,11 +73,22 @@ export function viewConfigToState(config: Record<string, unknown> | null | undef
     const [op, value] = Object.entries(cond ?? {})[0] ?? ['$eq', ''];
     return { field, op: (FILTER_OPS.includes(op as FilterOp) ? op : '$eq') as FilterOp, value: value === null || value === undefined ? '' : String(value) };
   });
-  const sortRaw = typeof config?.sort === 'string' ? config.sort : '';
-  const sort = sortRaw.startsWith('-') ? sortRaw.slice(1) : sortRaw;
+  const sortRaw = typeof config?.sort === 'string' ? config.sort.trim() : '';
+  let sort = sortRaw;
+  let sortDir: SortDirection = 'croissant';
+  if (sortRaw.startsWith('-')) {
+    sort = sortRaw.slice(1);
+    sortDir = 'décroissant';
+  } else if (sortRaw.endsWith(':desc')) {
+    sort = sortRaw.slice(0, -':desc'.length);
+    sortDir = 'décroissant';
+  } else if (sortRaw.endsWith(':asc')) {
+    sort = sortRaw.slice(0, -':asc'.length);
+  }
   return {
     rows: rows.length ? rows : [{ field: '', op: '$eq', value: '' }],
     sort,
+    sortDir,
     limit: Number(config?.limit) || 20,
   };
 }
