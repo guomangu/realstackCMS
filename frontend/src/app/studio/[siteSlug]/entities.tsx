@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { useStudioSiteSlug } from '@/cms/studio/use-studio-site-slug';
-import { Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AsyncSection } from '@/components/async-section';
 import { ThemedText } from '@/components/themed-text';
@@ -21,6 +21,40 @@ export default function EntitiesScreen() {
   const [addingFor, setAddingFor] = useState<string | null>(null);
   const fetchEntities = useCallback((signal: AbortSignal) => cmsAdmin.listEntityTypes(slug, signal), [slug]);
   const { data, loading, error, reload } = useCmsQuery(fetchEntities, `admin:${slug}:entities`);
+
+  const confirm = (message: string, onYes: () => void) => {
+    if (Platform.OS === 'web') {
+      if (window.confirm(message)) onYes();
+    } else {
+      Alert.alert('Confirmation', message, [
+        { text: 'Annuler', style: 'cancel' },
+        { text: 'Confirmer', style: 'destructive', onPress: onYes },
+      ]);
+    }
+  };
+
+  const renameEntity = (entity: CmsEntityType) => {
+    if (Platform.OS === 'web') {
+      const name = window.prompt('Nouveau nom affiché', entity.displayName);
+      if (name && name.trim() && name.trim() !== entity.displayName) {
+        void cmsAdmin.patchEntityType(slug, entity.uid, { displayName: name.trim() }).then(reload);
+      }
+    } else {
+      Alert.prompt?.('Renommer', 'Nouveau nom affiché', (name) => {
+        if (name?.trim()) void cmsAdmin.patchEntityType(slug, entity.uid, { displayName: name.trim() }).then(reload);
+      }, 'plain-text', entity.displayName);
+    }
+  };
+
+  const removeEntity = (entity: CmsEntityType) =>
+    confirm(`Supprimer le type de fiche « ${entity.displayName} » et ses champs ?`, () => {
+      void cmsAdmin.deleteEntityType(slug, entity.uid).then(reload);
+    });
+
+  const removeField = (entity: CmsEntityType, fieldName: string) =>
+    confirm(`Supprimer le champ « ${fieldName} » de « ${entity.displayName} » ?`, () => {
+      void cmsAdmin.deleteField(slug, entity.uid, fieldName).then(reload);
+    });
 
   return (
     <ScrollView
@@ -43,7 +77,14 @@ export default function EntitiesScreen() {
           onRetry={reload}>
           {(data?.items ?? []).map((entity: CmsEntityType) => (
             <View key={entity.uid}>
-              <EntityCardEditor siteSlug={slug} entity={entity} onAddField={() => setAddingFor(entity.uid)} />
+              <EntityCardEditor
+                siteSlug={slug}
+                entity={entity}
+                onAddField={() => setAddingFor(entity.uid)}
+                onRename={renameEntity}
+                onDelete={removeEntity}
+                onDeleteField={(fieldName) => removeField(entity, fieldName)}
+              />
               {addingFor === entity.uid ? (
                 <FieldAddBubble
                   siteSlug={slug}

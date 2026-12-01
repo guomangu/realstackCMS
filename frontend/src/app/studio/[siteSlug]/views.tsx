@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { useStudioSiteSlug } from '@/cms/studio/use-studio-site-slug';
-import { Pressable } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { AsyncSection } from '@/components/async-section';
 import { GlassSurface } from '@/components/glass-surface';
@@ -12,6 +12,7 @@ import { cmsContent } from '@/cms/api/cms-content-client';
 import { ChoiceRow } from '@/cms/studio/choice-row';
 import { ScreenShell } from '@/cms/studio/screen-shell';
 import { ViewBuilder } from '@/cms/studio/view-builder';
+import { viewConfigToState, type ViewBuilderState } from '@/cms/studio/view-query-builder';
 import type { CmsDocumentPage, CmsEntityType } from '@/cms/types';
 import { styles } from './views-styles';
 
@@ -24,9 +25,12 @@ export default function ViewsScreen() {
   const cards = useCmsQuery(useCallback((s: AbortSignal) => cmsAdmin.listCards(slug, s), [slug]), `admin:${slug}:cards`);
   const entityList = (entities.data?.items ?? []) as CmsEntityType[];
   const [entityUid, setEntityUid] = useState('');
+  const [editingUid, setEditingUid] = useState<string | null>(null);
+  const [editingState, setEditingState] = useState<ViewBuilderState | null>(null);
   const [preview, setPreview] = useState<CmsDocumentPage | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const selected = entityList.find((e) => e.uid === entityUid) ?? null;
+  const savedViews = (views.data?.items ?? []) as { uid: string; name?: string; entityUid: string; queryConfig: Record<string, unknown>; displayMode?: string; cardTemplateUid?: string }[];
 
   const runPreview = async (config: Record<string, unknown>) => {
     if (!entityUid) return;
@@ -36,20 +40,30 @@ export default function ViewsScreen() {
   const save = async (config: Record<string, unknown>) => {
     if (!entityUid) return;
     const entityCard = ((cards.data?.items ?? []) as { uid: string; entityUid: string }[]).find((c) => c.entityUid === entityUid);
+    const previous = editingUid ? savedViews.find((v) => v.uid === editingUid) : undefined;
     try {
       await cmsAdmin.createView(slug, {
-        uid: `view-${Date.now().toString(36)}`,
-        name: `Liste de ${selected?.displayName ?? entityUid}`,
+        uid: editingUid ?? `view-${Date.now().toString(36)}`,
+        name: previous?.name ?? `Liste de ${selected?.displayName ?? entityUid}`,
         entityUid,
         queryConfig: config,
-        displayMode: 'grid',
-        cardTemplateUid: entityCard?.uid ?? '',
+        displayMode: previous?.displayMode ?? 'grid',
+        cardTemplateUid: previous?.cardTemplateUid || entityCard?.uid || '',
       });
-      setMsg('Liste enregistrée.');
+      setMsg(editingUid ? 'Liste mise à jour.' : 'Liste enregistrée.');
+      setEditingUid(null);
+      setEditingState(null);
       views.reload();
     } catch (e) {
       setMsg(e instanceof Error ? e.message : 'Enregistrement impossible.');
     }
+  };
+
+  const editView = (v: (typeof savedViews)[number]) => {
+    setEntityUid(v.entityUid);
+    setEditingUid(v.uid);
+    setEditingState(viewConfigToState(v.queryConfig));
+    setMsg(null);
   };
 
   return (
@@ -61,7 +75,14 @@ export default function ViewsScreen() {
         selected={selected?.displayName ?? ''}
         onSelect={(label) => setEntityUid(entityList.find((e) => e.displayName === label)?.uid ?? '')}
       />
-      {selected ? <ViewBuilder entity={selected} onPreview={(c) => void runPreview(c)} onSave={(c) => void save(c)} /> : null}
+      {selected ? (
+        <ViewBuilder key={editingUid ?? 'new'} entity={selected} initial={editingState} onPreview={(c) => void runPreview(c)} onSave={(c) => void save(c)} />
+      ) : null}
+      {editingUid ? (
+        <Pressable accessibilityRole="button" onPress={() => { setEditingUid(null); setEditingState(null); }}>
+          <ThemedText style={{ color: theme.textSecondary, fontWeight: '600' }}>✕ Annuler la modification</ThemedText>
+        </Pressable>
+      ) : null}
       {msg ? <ThemedText style={styles.msg}>{msg}</ThemedText> : null}
       {preview ? (
         <GlassSurface depth={2} style={styles.panel}>
@@ -72,12 +93,17 @@ export default function ViewsScreen() {
         </GlassSurface>
       ) : null}
       <AsyncSection loading={views.loading} error={views.error} isEmpty={!views.data || views.data.items.length === 0} loadingLabel="Chargement…" emptyTitle="Aucune liste enregistrée" emptyDescription="Construisez-en une ci-dessus." onRetry={views.reload}>
-        {(views.data?.items ?? []).map((v) => (
-          <GlassSurface key={(v as { uid: string }).uid} depth={2} style={styles.panel}>
-            <ThemedText type="smallBold">{(v as { name?: string }).name ?? (v as { uid: string }).uid}</ThemedText>
-            <Pressable accessibilityRole="button" onPress={() => void cmsAdmin.deleteView(slug, (v as { uid: string }).uid).then(views.reload)}>
-              <ThemedText style={styles.danger}>Supprimer</ThemedText>
-            </Pressable>
+        {savedViews.map((v) => (
+          <GlassSurface key={v.uid} depth={2} style={styles.panel}>
+            <ThemedText type="smallBold">{v.name ?? v.uid}</ThemedText>
+            <View style={styles.row}>
+              <Pressable accessibilityRole="button" onPress={() => editView(v)}>
+                <ThemedText style={{ color: theme.accent, fontWeight: '600' }}>Modifier</ThemedText>
+              </Pressable>
+              <Pressable accessibilityRole="button" onPress={() => void cmsAdmin.deleteView(slug, v.uid).then(views.reload)}>
+                <ThemedText style={styles.danger}>Supprimer</ThemedText>
+              </Pressable>
+            </View>
           </GlassSurface>
         ))}
       </AsyncSection>

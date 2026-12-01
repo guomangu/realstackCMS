@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, View, Alert } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AsyncSection } from '@/components/async-section';
@@ -8,6 +8,7 @@ import { ThemedText } from '@/components/themed-text';
 import { BottomTabInset, MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useStudioSites } from '@/cms/studio/use-studio-sites';
+import { cmsAdmin } from '@/cms/api/cms-admin-client';
 import { SiteCreateBubble } from '@/cms/studio/site-create-bubble';
 import { StartGuide } from '@/cms/studio/start-guide';
 import { TemplatePicker } from '@/cms/studio/template-picker';
@@ -20,6 +21,25 @@ export default function StudioScreen() {
   const insets = useSafeAreaInsets();
   const [creating, setCreating] = useState(false);
   const { data, loading, error: loadError, errorCode, reload } = useStudioSites();
+
+  const removeSite = (site: CmsSite) => {
+    const doDelete = async () => {
+      try {
+        await cmsAdmin.deleteSite(site.slug);
+        reload();
+      } catch {
+        Alert.alert('Suppression impossible', 'Vérifiez que le site ne contient plus de contenus bloquants.');
+      }
+    };
+    if (Platform.OS === 'web') {
+      if (window.confirm(`Supprimer définitivement le site « ${site.name} » (/${site.slug}) ?`)) void doDelete();
+    } else {
+      Alert.alert('Supprimer le site', `Supprimer « ${site.name} » (/${site.slug}) ?`, [
+        { text: 'Annuler', style: 'cancel' },
+        { text: 'Supprimer', style: 'destructive', onPress: () => void doDelete() },
+      ]);
+    }
+  };
 
   useEffect(() => {
     if (errorCode === 'SESSION_EXPIRED') router.replace('/login');
@@ -70,6 +90,9 @@ export default function StudioScreen() {
                     onPress={() => router.push(`/s/${site.slug}`)}
                     style={[styles.miniTag, { backgroundColor: theme.backgroundElement }]}>
                     <ThemedText>Voir le site public</ThemedText>
+                  </Pressable>
+                  <Pressable accessibilityRole="button" onPress={() => removeSite(site)} style={[styles.miniTag, { backgroundColor: theme.dangerSoft }]}>
+                    <ThemedText style={{ color: theme.danger, fontWeight: '600' }}>Supprimer</ThemedText>
                   </Pressable>
                 </View>
               </GlassSurface>

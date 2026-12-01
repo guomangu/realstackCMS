@@ -15,14 +15,32 @@ export const cmsAdmin = {
   patchSite(siteSlug: string, body: Record<string, unknown>, signal?: AbortSignal): Promise<CmsSite> {
     return cmsSend('PATCH', `/api/v1/admin/sites/${siteSlug}`, body, signal);
   },
+  deleteSite(siteSlug: string, signal?: AbortSignal): Promise<unknown> {
+    return cmsSend('DELETE', `/api/v1/admin/sites/${siteSlug}`, undefined, signal);
+  },
   listEntityTypes(siteSlug: string, signal?: AbortSignal): Promise<{ items: CmsEntityType[] }> {
     return cmsGet(`/api/v1/admin/sites/${siteSlug}/entity-types`, signal);
+  },
+  getEntityType(siteSlug: string, uid: string, signal?: AbortSignal): Promise<CmsEntityType> {
+    return cmsGet(`/api/v1/admin/sites/${siteSlug}/entity-types/${uid}`, signal);
   },
   createEntityType(siteSlug: string, body: Record<string, unknown>, signal?: AbortSignal): Promise<CmsEntityType> {
     return cmsSend('POST', `/api/v1/admin/sites/${siteSlug}/entity-types`, body, signal);
   },
+  patchEntityType(siteSlug: string, uid: string, body: Record<string, unknown>, signal?: AbortSignal): Promise<CmsEntityType> {
+    return cmsSend('PATCH', `/api/v1/admin/sites/${siteSlug}/entity-types/${uid}`, body, signal);
+  },
+  deleteEntityType(siteSlug: string, uid: string, signal?: AbortSignal): Promise<unknown> {
+    return cmsSend('DELETE', `/api/v1/admin/sites/${siteSlug}/entity-types/${uid}`, undefined, signal);
+  },
   addField(siteSlug: string, entityUid: string, body: Record<string, unknown>, signal?: AbortSignal): Promise<unknown> {
     return cmsSend('POST', `/api/v1/admin/sites/${siteSlug}/entity-types/${entityUid}/fields`, body, signal);
+  },
+  patchField(siteSlug: string, entityUid: string, fieldName: string, body: Record<string, unknown>, signal?: AbortSignal): Promise<unknown> {
+    return cmsSend('PATCH', `/api/v1/admin/sites/${siteSlug}/entity-types/${entityUid}/fields/${fieldName}`, body, signal);
+  },
+  deleteField(siteSlug: string, entityUid: string, fieldName: string, signal?: AbortSignal): Promise<unknown> {
+    return cmsSend('DELETE', `/api/v1/admin/sites/${siteSlug}/entity-types/${entityUid}/fields/${fieldName}`, undefined, signal);
   },
   listCards(siteSlug: string, signal?: AbortSignal): Promise<{ items: unknown[] }> {
     return cmsGet(`/api/v1/admin/sites/${siteSlug}/card-templates`, signal);
@@ -30,8 +48,14 @@ export const cmsAdmin = {
   createCard(siteSlug: string, body: Record<string, unknown>, signal?: AbortSignal): Promise<unknown> {
     return cmsSend('POST', `/api/v1/admin/sites/${siteSlug}/card-templates`, body, signal);
   },
+  deleteCard(siteSlug: string, cardUid: string, signal?: AbortSignal): Promise<unknown> {
+    return cmsSend('DELETE', `/api/v1/admin/sites/${siteSlug}/card-templates/${cardUid}`, undefined, signal);
+  },
   listViews(siteSlug: string, signal?: AbortSignal): Promise<{ items: unknown[] }> {
     return cmsGet(`/api/v1/admin/sites/${siteSlug}/views`, signal);
+  },
+  getView(siteSlug: string, viewUid: string, signal?: AbortSignal): Promise<unknown> {
+    return cmsGet(`/api/v1/admin/sites/${siteSlug}/views/${viewUid}`, signal);
   },
   createView(siteSlug: string, body: Record<string, unknown>, signal?: AbortSignal): Promise<unknown> {
     return cmsSend('POST', `/api/v1/admin/sites/${siteSlug}/views`, body, signal);
@@ -45,6 +69,21 @@ export const cmsAdmin = {
   createPage(siteSlug: string, body: Record<string, unknown>, signal?: AbortSignal): Promise<unknown> {
     return cmsSend('POST', `/api/v1/admin/sites/${siteSlug}/pages`, body, signal);
   },
+  deletePage(siteSlug: string, pageId: string, signal?: AbortSignal): Promise<unknown> {
+    return cmsSend('DELETE', `/api/v1/admin/sites/${siteSlug}/pages/${pageId}`, undefined, signal);
+  },
+  listRedirects(siteSlug: string, signal?: AbortSignal): Promise<{ items: unknown[] }> {
+    return cmsGet(`/api/v1/admin/sites/${siteSlug}/redirects`, signal);
+  },
+  createRedirect(siteSlug: string, body: Record<string, unknown>, signal?: AbortSignal): Promise<unknown> {
+    return cmsSend('POST', `/api/v1/admin/sites/${siteSlug}/redirects`, body, signal);
+  },
+  patchRedirect(siteSlug: string, redirectId: string, body: Record<string, unknown>, signal?: AbortSignal): Promise<unknown> {
+    return cmsSend('PATCH', `/api/v1/admin/sites/${siteSlug}/redirects/${redirectId}`, body, signal);
+  },
+  deleteRedirect(siteSlug: string, redirectId: string, signal?: AbortSignal): Promise<unknown> {
+    return cmsSend('DELETE', `/api/v1/admin/sites/${siteSlug}/redirects/${redirectId}`, undefined, signal);
+  },
   listTokens(signal?: AbortSignal): Promise<{ items: unknown[] }> {
     return cmsGet('/api/v1/admin/tokens', signal);
   },
@@ -56,6 +95,9 @@ export const cmsAdmin = {
   },
   createComponent(siteSlug: string, body: Record<string, unknown>, signal?: AbortSignal): Promise<CmsComponent> {
     return cmsSend('POST', `/api/v1/admin/sites/${siteSlug}/components`, body, signal);
+  },
+  patchComponent(siteSlug: string, uid: string, body: Record<string, unknown>, signal?: AbortSignal): Promise<unknown> {
+    return cmsSend('PATCH', `/api/v1/admin/sites/${siteSlug}/components/${uid}`, body, signal);
   },
   deleteComponent(siteSlug: string, uid: string, signal?: AbortSignal): Promise<unknown> {
     return cmsSend('DELETE', `/api/v1/admin/sites/${siteSlug}/components/${uid}`, undefined, signal);

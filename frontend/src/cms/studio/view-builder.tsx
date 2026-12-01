@@ -13,6 +13,7 @@ import {
   sortToString,
   type FilterRow,
   type SortDirection,
+  type ViewBuilderState,
 } from './view-query-builder';
 import type { CmsEntityType } from '../types';
 
@@ -21,18 +22,21 @@ const LIMIT_PRESETS = ['10', '20', '50', '100'];
 /** Constructeur visuel de vue (docs/14 §6) : briques numérotées, zéro code, listes uniquement. */
 export function ViewBuilder({
   entity,
+  initial,
   onPreview,
   onSave,
 }: {
   entity: CmsEntityType | null;
+  /** État initial en édition (vue existante rechargée via viewConfigToState). */
+  initial?: ViewBuilderState | null;
   onPreview: (config: Record<string, unknown>) => void;
   onSave: (config: Record<string, unknown>) => void;
 }) {
   const theme = useTheme();
-  const [rows, setRows] = useState<FilterRow[]>([{ field: '', op: '$eq', value: '' }]);
-  const [sortField, setSortField] = useState('');
+  const [rows, setRows] = useState<FilterRow[]>(initial?.rows ?? [{ field: '', op: '$eq', value: '' }]);
+  const [sortField, setSortField] = useState(initial?.sort ?? '');
   const [sortDir, setSortDir] = useState<SortDirection>('croissant');
-  const [limit, setLimit] = useState('20');
+  const [limit, setLimit] = useState(String(initial?.limit ?? 20));
 
   const fields = entity?.fields ?? [];
   const fieldLabels = fields.map((f) => f.label || f.name);

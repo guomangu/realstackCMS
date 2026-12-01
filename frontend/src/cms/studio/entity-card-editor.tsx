@@ -19,7 +19,21 @@ const FIELD_TYPE_ICONS: Record<string, string> = {
 };
 
 /** Carte L2 d'une entit\u00e9 avec ses champs en tags + tag "+ Champ" ouvrant une bulle 2 champs. */
-export function EntityCardEditor({ siteSlug, entity, onAddField }: { siteSlug: string; entity: CmsEntityType; onAddField: () => void }) {
+export function EntityCardEditor({
+  siteSlug,
+  entity,
+  onAddField,
+  onRename,
+  onDelete,
+  onDeleteField,
+}: {
+  siteSlug: string;
+  entity: CmsEntityType;
+  onAddField: () => void;
+  onRename?: (entity: CmsEntityType) => void;
+  onDelete?: (entity: CmsEntityType) => void;
+  onDeleteField?: (fieldName: string) => void;
+}) {
   const theme = useTheme();
   const router = useRouter();
   return (
@@ -38,6 +52,18 @@ export function EntityCardEditor({ siteSlug, entity, onAddField }: { siteSlug: s
           <ThemedText>Contenus ›</ThemedText>
         </Pressable>
       </View>
+      <View style={styles.actionsRow}>
+        {onRename ? (
+          <Pressable accessibilityRole="button" onPress={() => onRename(entity)} style={[styles.miniAction, { backgroundColor: theme.backgroundElement }]}>
+            <ThemedText style={{ color: theme.accent, fontWeight: '600', fontSize: 13 }}>Renommer</ThemedText>
+          </Pressable>
+        ) : null}
+        {onDelete ? (
+          <Pressable accessibilityRole="button" onPress={() => onDelete(entity)} style={[styles.miniAction, { backgroundColor: theme.dangerSoft }]}>
+            <ThemedText style={{ color: theme.danger, fontWeight: '600', fontSize: 13 }}>Supprimer</ThemedText>
+          </Pressable>
+        ) : null}
+      </View>
       <View style={styles.tagsRow}>
         {entity.fields.map((field: CmsField) => (
           <View key={field.name} style={[styles.fieldTag, { backgroundColor: theme.backgroundElement, borderColor: theme.glassBorder }]}>
@@ -47,6 +73,11 @@ export function EntityCardEditor({ siteSlug, entity, onAddField }: { siteSlug: s
               {field.fieldType === 'relation' && field.relationConfig ? ` → ${field.relationConfig.targetEntityUid}` : ''}
             </ThemedText>
             <ThemedText style={[styles.typeTag, { color: theme.textSecondary }]}>{fieldTypeLabel(field.fieldType)}</ThemedText>
+            {onDeleteField ? (
+              <Pressable accessibilityRole="button" onPress={() => onDeleteField(field.name)} hitSlop={8}>
+                <ThemedText style={{ color: theme.danger, fontWeight: '700' }}>✕</ThemedText>
+              </Pressable>
+            ) : null}
           </View>
         ))}
         <Pressable
@@ -62,6 +93,8 @@ export function EntityCardEditor({ siteSlug, entity, onAddField }: { siteSlug: s
 
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  actionsRow: { flexDirection: 'row', gap: Spacing.two },
+  miniAction: { minHeight: 36, paddingHorizontal: Spacing.two + Spacing.half, borderRadius: Radius.tag, justifyContent: 'center' },
   tagsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
   fieldTag: {
     flexDirection: 'row',

@@ -201,6 +201,22 @@ describe('Phase 2 — routes SEO, health & auto-301', () => {
     assert.equal(((await after.json()) as { items: unknown[] }).items.length, 0)
   })
 
+  it('PATCH admin redirect : met à jour cible/statut, normalise les chemins, 400 si statut invalide', async () => {
+    const { app } = await setup()
+    const created = await app.request('/api/v1/admin/sites/demo/redirects', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ sourcePath: '/old', targetPath: '/new', statusCode: 301 }) })
+    const item = (await created.json()) as RedirectDef
+    const patched = await app.request(`/api/v1/admin/sites/demo/redirects/${item.id}`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ targetPath: 'new-place', statusCode: 308 }) })
+    assert.equal(patched.status, 200)
+    const updated = (await patched.json()) as RedirectDef
+    assert.equal(updated.targetPath, '/new-place')
+    assert.equal(updated.statusCode, 308)
+    assert.equal(updated.sourcePath, '/old')
+    const bad = await app.request(`/api/v1/admin/sites/demo/redirects/${item.id}`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ statusCode: 200 }) })
+    assert.equal(bad.status, 400)
+    const missing = await app.request('/api/v1/admin/sites/demo/redirects/00000000-0000-0000-0000-000000000000', { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ targetPath: '/x' }) })
+    assert.equal(missing.status, 404)
+  })
+
   it('robots.txt public + résolution /redirect (301 Location, 410, null)', async () => {
     const { app, site, redirects } = await setup()
     const robots = await app.request('/api/v1/seo/demo/robots.txt')

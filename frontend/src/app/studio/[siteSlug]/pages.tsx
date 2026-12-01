@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import { useStudioSiteSlug } from '@/cms/studio/use-studio-site-slug';
-import { Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AsyncSection } from '@/components/async-section';
 import { GlassSurface } from '@/components/glass-surface';
@@ -21,6 +21,18 @@ export default function PagesScreen() {
   const slug = useStudioSiteSlug();
   const fetchPages = useCallback((signal: AbortSignal) => cmsAdmin.listPages(slug, signal), [slug]);
   const { data, loading, error: loadError, reload } = useCmsQuery(fetchPages, `admin:${slug}:pages`);
+
+  const removePage = (page: CmsPage) => {
+    const doDelete = () => void cmsAdmin.deletePage(slug, page.id).then(reload);
+    if (Platform.OS === 'web') {
+      if (window.confirm(`Supprimer la page « ${page.title} » (${page.path}) ?`)) doDelete();
+    } else {
+      Alert.alert('Supprimer la page', `Supprimer « ${page.title} » (${page.path}) ?`, [
+        { text: 'Annuler', style: 'cancel' },
+        { text: 'Supprimer', style: 'destructive', onPress: doDelete },
+      ]);
+    }
+  };
 
   return (
     <ScrollView
@@ -49,6 +61,9 @@ export default function PagesScreen() {
                 /s/{slug}
                 {page.path === '/' ? '' : page.path} — {STATUS_LABELS[page.status] ?? page.status}
               </ThemedText>
+              <Pressable accessibilityRole="button" onPress={() => removePage(page)} style={styles.deletePage}>
+                <ThemedText style={{ color: theme.danger, fontWeight: '600' }}>Supprimer</ThemedText>
+              </Pressable>
             </GlassSurface>
           ))}
         </AsyncSection>
@@ -64,4 +79,5 @@ const styles = StyleSheet.create({
   container: { alignItems: 'center', paddingHorizontal: Spacing.three },
   inner: { width: '100%', maxWidth: MaxContentWidth, gap: Spacing.three },
   heading: { fontSize: 24, lineHeight: 32 },
+  deletePage: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
 });

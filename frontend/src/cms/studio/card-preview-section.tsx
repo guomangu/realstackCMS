@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Alert, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { GlassSurface } from '@/components/glass-surface';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
@@ -58,9 +58,26 @@ export function CardPreviewSection({ siteSlug, entity, slots, cards, onSaved }: 
         {(cards?.items ?? []).map((card) => {
           const c = card as CmsCardTemplate;
           return (
-            <ThemedText key={c.uid} style={{ color: theme.textSecondary }}>
-              • {c.name} ({c.entityUid})
-            </ThemedText>
+            <View key={c.uid} style={styles.cardRow}>
+              <ThemedText style={{ color: theme.textSecondary, flex: 1 }}>
+                • {c.name} ({c.entityUid})
+              </ThemedText>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => {
+                  const doDelete = () => cmsAdmin.deleteCard(siteSlug, c.uid).then(onSaved).catch(() => setSaveMsg('Suppression impossible.'));
+                  if (Platform.OS === 'web') {
+                    if (window.confirm(`Supprimer la carte « ${c.name} » ?`)) void doDelete();
+                  } else {
+                    Alert.alert('Supprimer la carte', `Supprimer « ${c.name} » ?`, [
+                      { text: 'Annuler', style: 'cancel' },
+                      { text: 'Supprimer', style: 'destructive', onPress: () => void doDelete() },
+                    ]);
+                  }
+                }}>
+                <ThemedText style={{ color: theme.danger, fontWeight: '600' }}>Supprimer</ThemedText>
+              </Pressable>
+            </View>
           );
         })}
       </GlassSurface>
@@ -71,6 +88,7 @@ export function CardPreviewSection({ siteSlug, entity, slots, cards, onSaved }: 
 const styles = StyleSheet.create({
   gap: { gap: Spacing.three },
   row: { flexDirection: 'row', gap: Spacing.two },
+  cardRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, minHeight: 44 },
   tagButton: { minHeight: 48, paddingHorizontal: Spacing.three, borderRadius: Radius.pill, justifyContent: 'center' },
   tagText: { color: '#ffffff', fontSize: 16, fontWeight: '600' },
 });

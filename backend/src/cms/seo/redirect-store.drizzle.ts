@@ -1,5 +1,6 @@
 import { and, desc, eq, sql } from 'drizzle-orm'
 import { getDb } from '../../db/client.js'
+import { ApiError } from '../../lib/errors.js'
 import { cmsRedirects } from '../../db/schema.js'
 import type { RedirectDef, RedirectInput, RedirectStore } from './redirect-store.js'
 
@@ -23,6 +24,16 @@ export function createDrizzleRedirectStore(): RedirectStore {
         .insert(cmsRedirects)
         .values({ siteId, sourcePath: input.sourcePath, targetPath: input.targetPath, statusCode: input.statusCode, isRegex: input.isRegex ?? false })
         .returning()
+      return rowToRedirect(row as unknown as Record<string, unknown>)
+    },
+    update: async (id, input) => {
+      const patch: Record<string, unknown> = {}
+      if (input.sourcePath !== undefined) patch.sourcePath = input.sourcePath
+      if (input.targetPath !== undefined) patch.targetPath = input.targetPath
+      if (input.statusCode !== undefined) patch.statusCode = input.statusCode
+      if (input.isRegex !== undefined) patch.isRegex = input.isRegex
+      const [row] = await db().update(cmsRedirects).set(patch).where(eq(cmsRedirects.id, id)).returning()
+      if (!row) throw new ApiError(404, 'REDIRECT_NOT_FOUND', 'Redirection introuvable.')
       return rowToRedirect(row as unknown as Record<string, unknown>)
     },
     listBySite: async (siteId) => {

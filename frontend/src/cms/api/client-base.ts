@@ -3,6 +3,15 @@ import { ClientApiError, requestJson } from '@/lib/api';
 
 let refreshing: Promise<boolean> | null = null;
 
+/** Événement web émis quand la session est définitivement expirée (refresh impossible). */
+export const SESSION_EXPIRED_EVENT = 'rs:session-expired';
+
+function notifySessionExpired(): void {
+  if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+    window.dispatchEvent(new CustomEvent(SESSION_EXPIRED_EVENT));
+  }
+}
+
 /**
  * requestJson avec gestion de session : sur 401, tente un POST /api/v1/auth/refresh
  * (cookies HttpOnly same-origin) puis rejoue la requête une fois ; sinon SESSION_EXPIRED.
@@ -19,7 +28,10 @@ export async function requestJsonAuth<T>(path: string, init: RequestInit = {}, t
       .finally(() => {
         refreshing = null;
       });
-    if (!(await refreshing)) throw new ClientApiError(401, 'SESSION_EXPIRED', 'Session expirée, reconnexion requise.');
+    if (!(await refreshing)) {
+      notifySessionExpired();
+      throw new ClientApiError(401, 'SESSION_EXPIRED', 'Session expirée, reconnexion requise.');
+    }
     return requestJson<T>(path, init, timeoutMs);
   }
 }

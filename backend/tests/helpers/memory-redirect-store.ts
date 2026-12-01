@@ -25,6 +25,13 @@ export function createMemoryRedirectStore(): RedirectStore & { rows: Map<string,
       rows.set(row.id, row)
       return { ...row }
     },
+    update: async (id, input) => {
+      const row = rows.get(id)
+      if (!row) throw new ApiError(404, 'REDIRECT_NOT_FOUND', 'Redirection introuvable.')
+      const updated: MemRow = { ...row, ...input }
+      rows.set(id, updated)
+      return { ...updated }
+    },
     listBySite: async (siteId) => [...rows.values()].filter((r) => r.siteId === siteId).map((r) => ({ ...r })),
     findBySource: async (siteId, sourcePath) => {
       const row = [...rows.values()].find((r) => r.siteId === siteId && r.sourcePath === sourcePath)

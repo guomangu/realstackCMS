@@ -50,6 +50,17 @@ export function createSeoRouter(deps: SeoDeps): Hono {
     return c.json(created, 201)
   })
 
+  router.patch('/api/v1/admin/sites/:siteSlug/redirects/:id', async (c) => {
+    await auth.authorize(c, 'site:write')
+    const input = RedirectInputSchema.partial().parse(await c.req.json().catch(() => ({})))
+    const patch = { ...input }
+    if (patch.sourcePath !== undefined) patch.sourcePath = normalizeRedirectPath(patch.sourcePath)
+    if (patch.targetPath !== undefined) patch.targetPath = normalizeRedirectPath(patch.targetPath)
+    if (Object.keys(input).length > 0) validateRedirectInput({ sourcePath: patch.sourcePath ?? '/', targetPath: patch.targetPath ?? '/', statusCode: patch.statusCode ?? 301, isRegex: patch.isRegex })
+    const updated = await deps.redirects.update(c.req.param('id') as string, patch)
+    return c.json(updated)
+  })
+
   router.delete('/api/v1/admin/sites/:siteSlug/redirects/:id', async (c) => {
     await auth.authorize(c, 'site:write')
     await deps.redirects.delete(c.req.param('id') as string)

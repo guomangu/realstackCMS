@@ -10,4 +10,5 @@ export const styles = StyleSheet.create({
   list: { gap: Spacing.three },
   toolbar: { flexDirection: 'row', gap: Spacing.two },
   chip: { minHeight: 40, paddingHorizontal: Spacing.three, borderRadius: 9999, borderWidth: 1, justifyContent: 'center' },
+  deleteDoc: { minHeight: 40, justifyContent: 'center', alignSelf: 'flex-start' },
 });

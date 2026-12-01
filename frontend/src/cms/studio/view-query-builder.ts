@@ -58,3 +58,25 @@ export function rowsToViewConfig(entityUid: string, rows: FilterRow[], sort: str
     limit: Math.min(Math.max(1, Math.round(limit) || 20), 200),
   };
 }
+
+export interface ViewBuilderState {
+  rows: FilterRow[];
+  sort: string;
+  limit: number;
+}
+
+/** Inverse de rowsToViewConfig : recharge une vue enregistrée dans le constructeur (édition). */
+export function viewConfigToState(config: Record<string, unknown> | null | undefined): ViewBuilderState {
+  const filters = (config?.filters ?? {}) as Record<string, Record<string, unknown>>;
+  const rows: FilterRow[] = Object.entries(filters).map(([field, cond]) => {
+    const [op, value] = Object.entries(cond ?? {})[0] ?? ['$eq', ''];
+    return { field, op: (FILTER_OPS.includes(op as FilterOp) ? op : '$eq') as FilterOp, value: value === null || value === undefined ? '' : String(value) };
+  });
+  const sortRaw = typeof config?.sort === 'string' ? config.sort : '';
+  const sort = sortRaw.startsWith('-') ? sortRaw.slice(1) : sortRaw;
+  return {
+    rows: rows.length ? rows : [{ field: '', op: '$eq', value: '' }],
+    sort,
+    limit: Number(config?.limit) || 20,
+  };
+}

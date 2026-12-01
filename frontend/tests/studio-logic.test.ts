@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { clampFocal, focalFromTap } from '../src/cms/studio/focal-math'
 import { formToRules, ROLE_SLUGS, rulesToForm } from '../src/cms/studio/member-rules'
-import { rowsToFilters, rowsToViewConfig, type FilterRow } from '../src/cms/studio/view-query-builder'
+import { rowsToFilters, rowsToViewConfig, viewConfigToState, type FilterRow } from '../src/cms/studio/view-query-builder'
 import { STATUS_LABELS, transitionsFrom } from '../src/cms/studio/workflow'
 
 describe('focal-math (point focal DAM)', () => {
@@ -50,6 +50,25 @@ describe('view-query-builder', () => {
     expect(cfg.limit).toBe(200)
     expect(cfg.sort).toBe('-createdAt')
     expect(cfg.entityUid).toBe('article')
+  })
+
+  it('viewConfigToState : round-trip édition d\u2019une vue enregistrée', () => {
+    const rows: FilterRow[] = [
+      { field: 'prix', op: '$gte', value: '10' },
+      { field: 'publie', op: '$eq', value: 'true' },
+    ]
+    const cfg = rowsToViewConfig('article', rows, '-createdAt', 50)
+    const state = viewConfigToState(cfg)
+    expect(state.sort).toBe('createdAt')
+    expect(state.limit).toBe(50)
+    expect(state.rows).toHaveLength(2)
+    expect(state.rows[0]).toEqual({ field: 'prix', op: '$gte', value: '10' })
+    expect(state.rows[1]).toEqual({ field: 'publie', op: '$eq', value: 'true' })
+    // round-trip complet : l'état rechargé redonne la même config
+    expect(rowsToViewConfig('article', state.rows, state.sort.startsWith('-') ? state.sort : `-${state.sort}`, state.limit)).toEqual(cfg)
+    // config vide -> état par défaut (1 ligne vide, limite 20)
+    expect(viewConfigToState(null).rows).toEqual([{ field: '', op: '$eq', value: '' }])
+    expect(viewConfigToState({}).limit).toBe(20)
   })
 })
 

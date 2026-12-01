@@ -12,5 +12,6 @@ export const styles = StyleSheet.create({
   link: { color: '#4945ff', fontWeight: '600' },
   danger: { color: '#d02b20', fontWeight: '600' },
   panel: { padding: Spacing.three },
+  row: { flexDirection: 'row', gap: Spacing.three },
   msg: { fontSize: 13 },
 });
