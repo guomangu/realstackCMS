@@ -2,8 +2,9 @@
 # ==============================================================================
 # Lancement automatique de The Universal Stack — aucune option requise.
 # git pull auto, dépendances auto-installées, ports dynamiques (premier port
-# libre à partir de ceux du .env), services détachés avec restart: always :
-# le terminal est libéré immédiatement pour un usage long terme.
+# libre à partir de ceux du .env), services détachés avec restart: always,
+# puis le SITE WEB uniquement (export statique servi sur $PORT, sans Metro :
+# pas de génération Android/iOS) : le terminal est libéré pour un usage long terme.
 # Arrêt propre : ./stop.sh
 # ==============================================================================
 set -euo pipefail
@@ -72,17 +73,25 @@ if "${COMPOSE[@]}" -f "$COMPOSE_FILE" ps 2>/dev/null | grep -i 'harvester' | gre
   report_failure
 fi
 
-log "🖥️ Lancement d'Expo en arrière-plan (journaux : .logs/expo.log)..."
+log "🌐 Build de l'export statique web (expo export → frontend/dist)..."
+DIST_INDEX="$SCRIPT_DIR/frontend/dist/index.html"
+if [ -f "$DIST_INDEX" ] && [ -z "$(find "$SCRIPT_DIR/frontend/src" "$SCRIPT_DIR/frontend/package.json" "$SCRIPT_DIR/frontend/app.json" -newer "$DIST_INDEX" -print -quit 2>/dev/null)" ]; then
+  log "🌐 Export web déjà jour (frontend/dist conservé)."
+else
+  npm run build -w frontend
+fi
+
+log "🌐 Service du site sur http://localhost:$PORT (journaux : .logs/web.log)..."
 mkdir -p "$SCRIPT_DIR/.logs"
 (
-  cd "$SCRIPT_DIR/frontend"
-  setsid nohup npx expo start -c --web --port "$PORT" > "$SCRIPT_DIR/.logs/expo.log" 2>&1 &
-  echo $! > "$SCRIPT_DIR/.logs/expo.pid"
+  cd "$SCRIPT_DIR"
+  STATIC_PORT="$PORT" setsid nohup node scripts/serve-static.mjs > "$SCRIPT_DIR/.logs/web.log" 2>&1 &
+  echo $! > "$SCRIPT_DIR/.logs/web.pid"
 )
 
 log "✅ Stack démarrée en arrière-plan (terminal libéré)."
-log "   Web (SPA)  : http://localhost:$PORT"
+log "   Site web   : http://localhost:$PORT"
 log "   Studio     : http://localhost:$PORT/login"
 log "   API health : http://localhost:$API_PORT/health"
-log "   Journaux   : .logs/expo.log · ${COMPOSE[*]} -f compose.yaml logs -f"
+log "   Journaux   : .logs/web.log · ${COMPOSE[*]} -f compose.yaml logs -f"
 log "   Arrêt      : ./stop.sh"

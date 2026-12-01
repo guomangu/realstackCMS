@@ -49,12 +49,13 @@ flowchart LR
   5. `scripts/select-ports.sh` (**ports dynamiques**) : si aucun service ne tourne déjà (`compose ps -q` vide), itère à partir de chaque port du `.env` (`PORT` 8081, `API_PORT` 3000, `DB_PORT` 5432, `REDIS_PORT` 6379, `HARVESTER_PORT` 3001) jusqu'au premier port libre (bind test Node sur toutes les interfaces, plage +100), réécrit `.env` et resynchronise `CORS_ORIGINS` + `EXPO_PUBLIC_API_URL`. Services déjà actifs → ports du `.env` conservés (relance idempotente).
   6. `prepare_frontend` : régénère `frontend/.env` filtré (`EXPO_PUBLIC_*` + `PORT`) avec les ports retenus, `npm ci` frontend si `node_modules` manque ou `package*.json` a changé.
   7. `compose up --build -d` : services **détachés** avec `restart: always` (usage long terme, le terminal est libéré). Attend `GET 127.0.0.1:$API_PORT/health` (`"status":"ok"`, 2 s, max `API_HEALTH_TIMEOUT=300` s) + vérifie que `harvester` n'est pas `exited/dead/created` (sinon affiche `ps` + 40 lignes de logs de tous les services).
-  8. Expo en arrière-plan : `setsid nohup npx expo start -c --web --port $PORT` (PID dans `.logs/expo.pid`, journaux `.logs/expo.log`) → Web sur `http://localhost:$PORT`, Studio sur `/login`, QR Expo Go dans les logs.
-  9. **Arrêt :** `./stop.sh` → `compose down` + `kill` du groupe de processus Expo (`-$pid`).
+  8. **Site web uniquement** (pas de Metro, pas de build Android/iOS) : `npm run build -w frontend` (`expo export` → `frontend/dist`, ignoré si déjà à jour), puis serveur statique en arrière-plan `STATIC_PORT=$PORT setsid nohup node scripts/serve-static.mjs` (PID `.logs/web.pid`, journaux `.logs/web.log`, clean URLs + fallback SPA) → site sur `http://localhost:$PORT`, Studio sur `/login`.
+  9. **Arrêt :** `./stop.sh` → `compose down` + `kill` du groupe du serveur web (`-$pid`).
 
 ## 5. Règles Compose, SELinux & Podman Rootless
 
-- **Images qualifiées :** préfixe `docker.io/...` pour éviter les invites de registre Podman.
+- **Images qualifiées :** préfixe `docker.io/...` partout, y compris `infra/postgres/Dockerfile` (`docker.io/library/postgres:16-bookworm`) — un nom court déclenche le prompt interactif « Please select an image » de podman, qui bloque `start.sh` (piège #26).
+- **Builds natifs sur alpine :** `backend/Dockerfile` installe `python3 make g++` (`argon2` n'a pas de prebuild musl ; `sharp` en a).
 - **SELinux :** tout bind mount utilise `:z` (ou `:ro,z` en lecture seule).
 - **Protection `node_modules` :** volumes nommés `backend_node_modules` et `harvester_node_modules` montés sur `/app/node_modules` + `docker-entrypoint.sh` avec hash `.deps-hash` (évite que le bind du code masque les binaires `tsx` de l'image).
 - **Montage sélectif `harvester` :** ne JAMAIS monter `./harvester:/app:z` (casserait le symlink local `shared-db -> ../backend/src/db` sous `crun`). `compose.yaml` monte sélectivement `src`, `package*.json`, `tsconfig.json`, `docker-entrypoint.sh` + `./backend/src/db:/app/shared-db:ro,z`.

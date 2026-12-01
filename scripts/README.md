@@ -9,6 +9,7 @@ Ces scripts sont appelés par `start.sh`, qui reste **le seul point d'entrée** 
 | `git-update.sh` | `git pull --ff-only` automatique si le dépôt est propre (jamais bloquant). |
 | `compose-lib.sh` | Détection du moteur Compose partagée par `start.sh` / `stop.sh` + test « services déjà actifs ». |
 | `select-ports.sh` | **Ports dynamiques** : itère depuis chaque port du `.env` jusqu'au premier port libre (plage +100), réécrit `.env`, resynchronise `CORS_ORIGINS` / `EXPO_PUBLIC_API_URL`. |
+| `serve-static.mjs` | Sert l'export statique `frontend/dist` (clean URLs + fallback SPA) — utilisé par `start.sh` (`STATIC_PORT=$PORT`) et la CI e2e. |
 | `ci-local.sh` | CI locale sans conteneur (`npm run ci:local`) : rejoue tous les jobs CI hors Docker/Podman. |
 
 ## Bootstrap des dépendances

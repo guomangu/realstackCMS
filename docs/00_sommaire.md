@@ -32,7 +32,7 @@ realstack/
 ├── stop.sh                     # Arrêt propre (compose down + Expo détaché)
 ├── compose.yaml                # Services restart: always : backend, harvester, redis, database (PostGIS), caddy
 ├── .env.example                # Modèle de configuration racine (ports de départ ; itération auto si occupés)
-├── scripts/                    # ensure-dependencies, prepare-environment, select-ports, git-update, compose-lib, ci-local
+├── scripts/                    # ensure-dependencies, prepare-environment, select-ports, git-update, compose-lib, serve-static, ci-local
 ├── backend/                    # API Hono + Drizzle ORM + migrations SQL
 │   ├── src/{index,app}.ts      # Serveur, DI AppDeps, secureHeaders, CORS
 │   ├── src/db/                 # schema.ts (SOURCE UNIQUE), client.ts, migrate.ts, migrations/, locations-repo.ts
@@ -64,7 +64,7 @@ realstack/
 ## 3. Commandes essentielles
 
 ```bash
-./start.sh                                      # Tout auto (git pull, deps, ports dynamiques, services détachés restart:always, Expo en arrière-plan)
+./start.sh                                      # Tout auto (git pull, deps, ports dynamiques, services détachés restart:always, site web statique servi sur $PORT)
 ./stop.sh                                       # Arrêt propre (compose down + Expo)
 npm run ci:local                                # CI locale sans conteneur (typecheck + tests + lint + CLI + SDK)
 bash -n start.sh stop.sh scripts/*.sh           # Syntaxe scripts

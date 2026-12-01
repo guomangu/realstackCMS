@@ -5,7 +5,7 @@ Merci de votre intérêt ! Ce dépôt suit le protocole « Copier et Faire Mieux
 ## Prérequis
 
 - Fedora 44 (Ultramarine) recommandé : Podman 5.8+ rootless, Node.js 20+, npm 10+ (ou Docker compatible).
-- Démarrage local en une commande : `./start.sh` (git pull auto, installe les dépendances manquantes, prépare `.env`, choisit des ports libres en itérant depuis ceux du `.env`, monte PostGIS/Redis/backend/harvester/Caddy en détaché `restart: always` + Expo en arrière-plan). Arrêt : `./stop.sh`.
+- Démarrage local en une commande : `./start.sh` (git pull auto, installe les dépendances manquantes, prépare `.env`, choisit des ports libres en itérant depuis ceux du `.env`, monte PostGIS/Redis/backend/harvester/Caddy en détaché `restart: always`, puis sert le site web statique sur `http://localhost:$PORT`). Arrêt : `./stop.sh`.
 
 ## Règles de code (obligatoires, voir `docs/02_regles_ia_pieges.md`)
 

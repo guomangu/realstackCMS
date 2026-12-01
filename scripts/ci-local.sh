@@ -39,4 +39,4 @@ printf '\n\033[1;32m✅ CI locale verte (hors intégration PG / e2e navigateur).
 printf 'Intégration + e2e : CI GitHub (artifact e2e-artifacts) ou :\n'
 printf '  podman compose -f compose.test.yaml up -d\n'
 printf '  DATABASE_URL=postgres://postgres:postgres_password@localhost:5433/universal_test REDIS_URL=redis://localhost:6380 npm run test:integration\n'
-printf '  npm run test:e2e  (après build frontend + backend + e2e/serve-static.mjs)\n'
+printf '  npm run test:e2e  (après build frontend + backend + scripts/serve-static.mjs)\n'

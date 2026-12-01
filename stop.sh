@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # Arrêt propre de la stack lancée par ./start.sh : conteneurs (compose down)
-# + processus Expo détaché (.logs/expo.pid). Aucune option requise.
+# + serveur web statique détaché (.logs/web.pid). Aucune option requise.
 # ==============================================================================
 set -euo pipefail
 
@@ -19,13 +19,13 @@ detect_compose
 log "🛑 Arrêt de l'infrastructure (compose down)..."
 "${COMPOSE[@]}" -f "$COMPOSE_FILE" down || true
 
-if [ -f "$SCRIPT_DIR/.logs/expo.pid" ]; then
-  pid="$(cat "$SCRIPT_DIR/.logs/expo.pid")"
+if [ -f "$SCRIPT_DIR/.logs/web.pid" ]; then
+  pid="$(cat "$SCRIPT_DIR/.logs/web.pid")"
   if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
     kill -TERM -- "-$pid" 2>/dev/null || kill -TERM "$pid" 2>/dev/null || true
-    log "🛑 Processus Expo ($pid) arrêté."
+    log "🛑 Serveur web statique ($pid) arrêté."
   fi
-  rm -f "$SCRIPT_DIR/.logs/expo.pid"
+  rm -f "$SCRIPT_DIR/.logs/web.pid"
 fi
 
 log "✅ Stack arrêtée."

@@ -1,5 +1,6 @@
 // Petit serveur statique pour l'export Expo `output: static` (fichiers à plat : /login -> login.html).
-// Usage CI : node e2e/serve-static.mjs  (sert frontend/dist sur 8081, clean URLs + fallback index.html)
+// Usage : start.sh (sert frontend/dist sur $PORT, var STATIC_PORT) et CI e2e (STATIC_PORT=8081).
+// Clean URLs (/login -> login.html) + fallback SPA (index.html).
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { extname, join, normalize } from 'node:path'

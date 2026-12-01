@@ -116,7 +116,7 @@ jobs:
           curl -sf http://127.0.0.1:3000/health
       - name: Servir le frontend statique (export Expo, clean URLs -> .html)
         run: |
-          node e2e/serve-static.mjs > e2e-logs/frontend.log 2>&1 &
+          node scripts/serve-static.mjs > e2e-logs/frontend.log 2>&1 &
           for i in $(seq 1 30); do curl -sf http://127.0.0.1:8081/login > /dev/null && break; sleep 1; done
           curl -sf http://127.0.0.1:8081/login | head -c 120; echo
       - run: npm run test:e2e

@@ -8,16 +8,16 @@ L'application frontend est conçue avec **Expo** et **React Native**. Une seule 
 
 ## Lancement
 
-Le plus simple est d'utiliser le script racine : `git pull` auto, dépendances auto-installées, **ports dynamiques** (itération depuis ceux du `.env` jusqu'au premier port libre), stack lancée en **arrière-plan** (`restart: always`, terminal libéré) :
+Le plus simple est d'utiliser le script racine : `git pull` auto, dépendances auto-installées, **ports dynamiques** (itération depuis ceux du `.env` jusqu'au premier port libre), stack lancée en **arrière-plan** (`restart: always`, terminal libéré), puis le **site web uniquement** : export statique servi sur `http://localhost:8081` (aucune génération Android/iOS) :
 
 ```bash
 ./start.sh      # puis ouvrir http://localhost:8081  (Studio : http://localhost:8081/login)
-./stop.sh       # arrêt propre (compose down + Expo)
+./stop.sh       # arrêt propre (compose down + serveur web)
 ```
 
-Expo tourne en arrière-plan (journaux `.logs/expo.log`, PID `.logs/expo.pid`, QR Expo Go dans les logs pour Android/iOS).
+Le site servi est l'export statique `frontend/dist` (build `expo export`, ignoré si à jour), servi par `scripts/serve-static.mjs` (journaux `.logs/web.log`, PID `.logs/web.pid`).
 
-## Lancement manuel
+## Lancement manuel (dev interactif, HMR)
 
 ```bash
 npm ci

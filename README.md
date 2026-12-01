@@ -11,8 +11,8 @@ L'architecture de référence pour les applications modernes. Déployez une plat
 | Cible | Mode de rendu | Lancement |
 | :---- | :---- | :---- |
 | **Web (SPA)** | React Native Web + Expo Router, rendu statique/SPA | `./start.sh` puis ouvrir `http://localhost:8081` |
-| **Android** | Application native via Expo / EAS Build | `./start.sh` (QR Expo Go dans `.logs/expo.log`), ou `eas build --platform android` |
-| **iOS** | Application native via Expo / EAS Build | macOS : Expo Go via `./start.sh`. Linux : `eas build --platform ios` |
+| **Android** | Application native via Expo / EAS Build | `eas build --platform android` (hors `start.sh`, qui ne sert que le site web) |
+| **iOS** | Application native via Expo / EAS Build | macOS : `eas build --platform ios --profile preview-simulator`. Linux : `eas build --platform ios` |
 
 Cette unicité de code source garantit des parcours, des composants et des styles identiques sur les trois cibles, sans duplication de développement.
 
@@ -85,7 +85,7 @@ Toute l'infrastructure serveur (API, harvester, Redis, base de données) et les 
 ```bash
 # Lancement automatique : aucune option, aucune installation manuelle.
 # Tout est détaché (restart: always) : le terminal est libéré immédiatement.
-./start.sh      # Web : http://localhost:8081 · Studio : /login · API : :3000/health
+./start.sh      # Site : http://localhost:8081 · Studio : /login · API : :3000/health
 
 # Arrêt propre :
 ./stop.sh       # compose down + arrêt du processus Expo détaché
@@ -98,7 +98,7 @@ Toute l'infrastructure serveur (API, harvester, Redis, base de données) et les 
 - **installation automatique** des dépendances manquantes (Podman, podman-compose, Node.js 20+, npm, curl) via `dnf`, `apt-get`, `pacman` ou `zypper` ;
 - gestion des droits administrateur testée dans l'ordre `root`, `sudo -n`, `sudo` interactif, `pkexec`, `doas` ;
 - **ports dynamiques** : premier port libre trouvé en itérant à partir de ceux du `.env` (`PORT`, `API_PORT`, `DB_PORT`, `REDIS_PORT`, `HARVESTER_PORT`), réécrits dans `.env` avec `CORS_ORIGINS` / `EXPO_PUBLIC_API_URL` resynchronisés ;
-- services lancés avec `up --build -d` et `restart: always` (usage long terme, terminal détaché), Expo en arrière-plan (`.logs/expo.log`) ;
+- services lancés avec `up --build -d` et `restart: always` (usage long terme, terminal détaché), puis **le site web uniquement** : export statique `expo export` → `frontend/dist`, servi par `scripts/serve-static.mjs` en arrière-plan (`.logs/web.log`) — aucune génération Android/iOS ;
 - étiquetage SELinux `:z`, volumes nommés pour `node_modules`, attente active de `/health` ;
 - génération d'un `frontend/.env` public uniquement (les secrets serveur restent côté backend).
 
