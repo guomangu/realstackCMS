@@ -31,7 +31,7 @@ ensure_cors_localhost() {
   fi
   case ",$line," in *",http://localhost:${PORT},"*) ;; *) add="http://localhost:${PORT}" ;; esac
   case ",$line," in *",http://127.0.0.1:${PORT},"*) ;; *) add="${add:+$add,}http://127.0.0.1:${PORT}" ;; esac
-  [ -n "$add" ] && set_env_var CORS_ORIGINS "$line,$add"
+  if [ -n "$add" ]; then set_env_var CORS_ORIGINS "$line,$add"; fi  # if explicite : un `A && B` final qui échoue ferait quitter set -e (piège #31)
 }
 
 # Appelé quand un port a changé : patch les URL dérivées puis réexporte.

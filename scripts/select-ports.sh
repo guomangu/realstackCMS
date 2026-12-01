@@ -70,7 +70,7 @@ select_dynamic_ports() {
   local entry var svc int
   for entry in "DB_PORT database 5432" "REDIS_PORT redis 6379" "API_PORT backend self" "CADDY_HTTP_PORT caddy 80" "CADDY_HTTPS_PORT caddy 443" "HARVESTER_PORT __harv 0"; do
     set -- $entry; var=$1; svc=$2; int=$3
-    [ "$int" = self ] && int="${!var}"
+    if [ "$int" = self ]; then int="${!var}"; fi
     pick_port "$var" "$svc" "$int"
   done
   if [ -f "$PROJECT_DIR/.logs/web.pid" ] && kill -0 "$(cat "$PROJECT_DIR/.logs/web.pid")" 2>/dev/null; then
@@ -92,7 +92,7 @@ if [ "${BASH_SOURCE[0]}" = "$0" ]; then
   . "$PROJECT_DIR/scripts/compose-lib.sh"
   COMPOSE=()  # détection non fatale en standalone (sans moteur : on teste juste les ports)
   for cand in podman-compose "podman compose" "docker compose" docker-compose; do
-    $cand version >/dev/null 2>&1 && { COMPOSE=($cand); break; }  # shellcheck disable=SC2086
+    if $cand version >/dev/null 2>&1; then COMPOSE=($cand); break; fi  # shellcheck disable=SC2086
   done
   set -a; . "$ENV_FILE"; set +a
   select_dynamic_ports

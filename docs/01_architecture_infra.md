@@ -39,7 +39,7 @@ flowchart LR
 
 ## 4. Bootstrap & Lancement (`./start.sh` — tout est automatique et détaché)
 
-- **Règle stricte :** `./start.sh` refuse tout argument (`$# -eq 0`). Arrêt propre : `./stop.sh` (aucune option non plus). **Zéro sortie silencieuse :** `trap ERR` logue `ligne $LINENO : $BASH_COMMAND` de toute commande en échec (piège #30 : pas de pipeline `| head` sous `set -euo pipefail`, parsing bash pur dans `compose_host_port`).
+- **Règle stricte :** `./start.sh` refuse tout argument (`$# -eq 0`). Arrêt propre : `./stop.sh` (aucune option non plus). **Zéro sortie silencieuse :** `trap ERR` logue `ligne $LINENO : $BASH_COMMAND` de toute commande en échec (pièges #30/#31 : pas de pipeline `| head` sous `set -euo pipefail`, et jamais de `A && B` en dernière commande d'une fonction — `if` explicite à la place). start.sh simulé de bout en bout en local (faux podman-compose) : exit 0.
 - **Séquence :**
   1. `scripts/git-update.sh` : `git pull --ff-only` si le dépôt est propre (ignoré avec avertissement si modifications locales, hors-ligne ou divergence) — le projet est à jour à chaque lancement.
   2. `scripts/ensure-dependencies.sh` : vérifie `curl`, moteur Compose (`podman-compose` / `podman compose` / `docker compose` / `docker-compose`), Node ≥ 20, `npm`/`npx`. Installe les manquants via `dnf` (`nodejs`/`nodejs22`/`nodejs20`), `apt-get`, `pacman` ou `zypper`.
