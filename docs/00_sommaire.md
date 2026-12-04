@@ -1,6 +1,6 @@
 # 00 — Sommaire & Routage IA (The Universal Stack / `realstack`)
 
-> **Chapitre 0** | **Point d'entrée unique** | **Maj :** 2026-12-01
+> **Chapitre 0** | **Point d'entrée unique** | **Maj :** 2026-12-04
 > **Thèse :** Plateforme full-TypeScript, AI-Native, file-based, spatiale par défaut (Web SPA + Android + iOS). Assemble/normalise des données externes sans jamais inventer de donnée centrale.
 
 ## 1. Routage de lecture (charger UNIQUEMENT les chapitres utiles)
@@ -35,10 +35,10 @@ realstack/
 ├── .env.example                # Modèle de configuration racine (ports de départ ; itération auto si occupés)
 ├── scripts/                    # ensure-dependencies, prepare-environment, select-ports, git-update, compose-lib, wait-up, serve-static, ci-local
 ├── backend/                    # API Hono + Drizzle ORM + migrations SQL
-│   ├── src/{index,app}.ts      # Serveur, DI AppDeps, secureHeaders, CORS
+│   ├── src/{index,app,bootstrap-app-routes}.ts # Serveur, DI AppDeps, routeurs CMS, secureHeaders, CORS
 │   ├── src/db/                 # schema.ts (SOURCE UNIQUE), client.ts, migrate.ts, migrations/, locations-repo.ts
-│   ├── src/routes/             # health.ts, locations.ts, harvest.ts
-│   ├── src/cms/              # registry, admin, documents, cards, views, pages, media, auth, ai, cache
+│   ├── src/routes/             # health.ts, cms-*.ts, internal-tls.ts
+│   ├── src/cms/              # registry, admin, documents, cards, views, pages, media, auth, ai (+ openapi-paths), cache
 │   └── src/mcp/              # handler JSON-RPC 2.0 + outils MCP
 │   ├── src/lib/                # env.ts, errors.ts (ApiError), queue.ts (BullMQ)
 │   └── tests/api.test.ts       # Suite node:test (tsx)
@@ -55,8 +55,8 @@ realstack/
 │   ├── src/components/         # glass-surface, async-section, location-card, harvest-bubble, app-tabs...
 │   ├── src/constants/theme.ts  # Tokens Colors (light/dark), Spacing, Radius
 │   ├── src/hooks/              # use-locations.ts, use-theme.ts, use-color-scheme*.ts
-│   └── src/lib/                # config.ts (10.0.2.2 Android), api.ts (ClientApiError)
-│   ├── src/cms/                # types, api/*, hooks/*, renderer/*, studio/*
+│   ├── src/lib/                # config.ts (10.0.2.2 Android), api.ts (ClientApiError), agent-props.ts (Agent-First)
+│   ├── src/cms/                # types, api/*, hooks/*, renderer/*, studio/* (confirm-action, form-field, redirects-panel)
 │   └── src/services/           # local-cache, storage-adapter
 ├── database/                   # Doc sauvegarde/restauration (volumes dans ./data/postgres & ./data/redis)
 └── docs/                       # Chapitres 00..11 + stack-tech-docs/
