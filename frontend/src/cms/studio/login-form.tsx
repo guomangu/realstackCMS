@@ -5,6 +5,7 @@ import { GlassSurface } from '@/components/glass-surface';
 import { ThemedText } from '@/components/themed-text';
 import { useTheme } from '@/hooks/use-theme';
 import { cmsAuth } from '@/cms/api/cms-auth-client';
+import { agentProps, emitAgentEvent } from '@/lib/agent-props';
 import { ClientApiError } from '@/lib/api';
 import { styles } from './login-styles';
 
@@ -19,11 +20,14 @@ export function LoginForm({ oidcEnabled, onLoggedIn }: { oidcEnabled: boolean; o
   const submit = async () => {
     setLoading(true);
     setError(null);
+    emitAgentEvent('login', 'pending', 'studio');
     try {
       await cmsAuth.login(email.trim(), password);
+      emitAgentEvent('login', 'success', 'studio');
       onLoggedIn();
     } catch (e) {
       setError(e instanceof ClientApiError ? e.message : 'Erreur de connexion.');
+      emitAgentEvent('login', 'error', 'studio');
     } finally {
       setLoading(false);
     }
@@ -66,6 +70,7 @@ export function LoginForm({ oidcEnabled, onLoggedIn }: { oidcEnabled: boolean; o
         accessibilityRole="button"
         disabled={loading}
         onPress={() => void submit()}
+        {...agentProps('login-submit', 'login', loading)}
         style={[styles.button, { backgroundColor: theme.accent }, loading && styles.pressed]}>
         <ThemedText style={styles.buttonText}>{loading ? 'Connexion…' : 'Se connecter'}</ThemedText>
       </Pressable>

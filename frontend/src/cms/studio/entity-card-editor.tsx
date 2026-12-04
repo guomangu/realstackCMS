@@ -4,21 +4,13 @@ import { GlassSurface } from '@/components/glass-surface';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { agentProps } from '@/lib/agent-props';
 import { entityKindLabel, fieldTypeLabel } from './field-types';
 import type { CmsEntityType, CmsField } from '../types';
 
-const FIELD_TYPE_ICONS: Record<string, string> = {
-  string: 'Aa',
-  number: '#',
-  boolean: '☑',
-  geo_point: '📍',
-  relation: '🔗',
-  media: '🖼',
-  enum: '🏷',
-  date: '📅',
-};
+const FIELD_ICONS: Record<string, string> = { string: 'Aa', number: '#', boolean: '☑', geo_point: '📍', relation: '🔗', media: '🖼', enum: '🏷', date: '📅' };
 
-/** Carte L2 d'une entit\u00e9 avec ses champs en tags + tag "+ Champ" ouvrant une bulle 2 champs. */
+/** Carte L2 d'une entité avec ses champs en tags + accès direct aux fiches Contenus. */
 export function EntityCardEditor({
   siteSlug,
   entity,
@@ -39,17 +31,12 @@ export function EntityCardEditor({
   return (
     <GlassSurface depth={2}>
       <View style={styles.header}>
-        <ThemedText type="smallBold">
-          {entity.icon ?? '🗂'} {entity.displayName}
-        </ThemedText>
+        <ThemedText type="smallBold">{entity.icon ?? '🗂'} {entity.displayName}</ThemedText>
         <ThemedText style={[styles.kindTag, { backgroundColor: theme.backgroundElement, color: theme.textSecondary }]}>
           {entityKindLabel(entity.kind)}
         </ThemedText>
-        <Pressable
-          accessibilityRole="link"
-          onPress={() => router.push(`/studio/${siteSlug}/content/${entity.uid}`)}
-          style={[styles.tag, { backgroundColor: theme.backgroundElement }]}>
-          <ThemedText>Contenus ›</ThemedText>
+        <Pressable accessibilityRole="link" onPress={() => router.push(`/studio/${siteSlug}/content/${entity.uid}`)} {...agentProps('open-entity-content', entity.uid)} style={[styles.tag, { backgroundColor: theme.backgroundElement }]}>
+          <ThemedText style={{ color: theme.accent, fontWeight: '600' }}>Gérer les fiches ›</ThemedText>
         </Pressable>
       </View>
       <View style={styles.actionsRow}>
@@ -67,7 +54,7 @@ export function EntityCardEditor({
       <View style={styles.tagsRow}>
         {entity.fields.map((field: CmsField) => (
           <View key={field.name} style={[styles.fieldTag, { backgroundColor: theme.backgroundElement, borderColor: theme.glassBorder }]}>
-            <ThemedText style={styles.fieldIcon}>{FIELD_TYPE_ICONS[field.fieldType] ?? '•'}</ThemedText>
+            <ThemedText style={styles.fieldIcon}>{FIELD_ICONS[field.fieldType] ?? '•'}</ThemedText>
             <ThemedText style={styles.fieldText}>
               {field.label || field.name}
               {field.fieldType === 'relation' && field.relationConfig ? ` → ${field.relationConfig.targetEntityUid}` : ''}
@@ -80,11 +67,8 @@ export function EntityCardEditor({
             ) : null}
           </View>
         ))}
-        <Pressable
-          accessibilityRole="button"
-          onPress={onAddField}
-          style={[styles.tag, styles.addTag, { backgroundColor: theme.accent, borderRadius: Radius.pill }]}>
-          <ThemedText style={styles.addText}>+ Champ</ThemedText>
+        <Pressable accessibilityRole="button" onPress={onAddField} {...agentProps('add-field', entity.uid)} style={[styles.tag, { backgroundColor: theme.accent, borderRadius: Radius.pill }]}>
+          <ThemedText style={styles.addText}>+ Ajouter un champ</ThemedText>
         </Pressable>
       </View>
     </GlassSurface>
@@ -92,24 +76,15 @@ export function EntityCardEditor({
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  header: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: Spacing.two },
   actionsRow: { flexDirection: 'row', gap: Spacing.two },
-  miniAction: { minHeight: 36, paddingHorizontal: Spacing.two + Spacing.half, borderRadius: Radius.tag, justifyContent: 'center' },
+  miniAction: { minHeight: 44, paddingHorizontal: Spacing.three, borderRadius: Radius.tag, justifyContent: 'center' },
   tagsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
-  fieldTag: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.one,
-    minHeight: 48,
-    paddingHorizontal: Spacing.two + Spacing.half,
-    borderRadius: Radius.tag,
-    borderWidth: 1,
-  },
+  fieldTag: { flexDirection: 'row', alignItems: 'center', gap: Spacing.one, minHeight: 48, paddingHorizontal: Spacing.two + Spacing.half, borderRadius: Radius.tag, borderWidth: 1 },
   fieldIcon: { fontSize: 14 },
   fieldText: { fontSize: 15 },
   typeTag: { fontSize: 11 },
   kindTag: { fontSize: 12, paddingHorizontal: Spacing.two, paddingVertical: Spacing.one, borderRadius: Radius.pill },
   tag: { minHeight: 48, paddingHorizontal: Spacing.three, borderRadius: Radius.tag, justifyContent: 'center' },
-  addTag: {},
   addText: { color: '#ffffff', fontSize: 15, fontWeight: '600' },
 });

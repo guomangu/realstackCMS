@@ -6,6 +6,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { cmsAuth } from '@/cms/api/cms-auth-client';
+import { agentProps, emitAgentEvent } from '@/lib/agent-props';
 import { ClientApiError } from '@/lib/api';
 import { styles } from './login-styles';
 
@@ -22,11 +23,14 @@ export function FirstAdminForm({ onCreated }: { onCreated: () => void }) {
   const submit = async () => {
     setLoading(true);
     setError(null);
+    emitAgentEvent('register-first-admin', 'pending', 'login');
     try {
       await cmsAuth.register({ email: email.trim(), displayName: displayName.trim(), password });
+      emitAgentEvent('register-first-admin', 'success', 'login');
       onCreated();
     } catch (e) {
       setError(e instanceof ClientApiError ? e.message : 'Création du compte impossible.');
+      emitAgentEvent('register-first-admin', 'error', 'login');
     } finally {
       setLoading(false);
     }
@@ -67,6 +71,7 @@ export function FirstAdminForm({ onCreated }: { onCreated: () => void }) {
         accessibilityRole="button"
         disabled={loading || !valid}
         onPress={() => void submit()}
+        {...agentProps('register-first-admin', 'login', loading)}
         style={[styles.button, { backgroundColor: theme.accent }, (loading || !valid) && styles.pressed]}>
         <ThemedText style={styles.buttonText}>{loading ? 'Création…' : 'Créer le compte administrateur'}</ThemedText>
       </Pressable>

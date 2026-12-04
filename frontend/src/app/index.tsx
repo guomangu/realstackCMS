@@ -7,6 +7,7 @@ import { GlassSurface } from '@/components/glass-surface';
 import { ThemedText } from '@/components/themed-text';
 import { BottomTabInset, MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { agentProps } from '@/lib/agent-props';
 import { fetchHealth, type HealthResponse } from '@/lib/api';
 
 export default function HomeScreen() {
@@ -55,6 +56,7 @@ export default function HomeScreen() {
           <Link href="/studio" asChild>
             <Pressable
               accessibilityRole="button"
+              {...agentProps('open-studio', 'home')}
               style={StyleSheet.flatten([styles.tagButton, { backgroundColor: theme.accent }])}>
               <ThemedText style={styles.tagText}>Ouvrir le Studio</ThemedText>
             </Pressable>
