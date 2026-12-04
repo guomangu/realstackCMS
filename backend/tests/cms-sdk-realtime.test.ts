@@ -106,7 +106,9 @@ describe('Live Preview SSE', () => {
     // token exigé : 401 sans, 200 avec
     const appTok = createApp({ realtime: { sites: m.sites, events, previewToken: 'tok123', heartbeatMs: 20 } })
     assert.equal((await appTok.request('/api/v1/realtime/preview?siteSlug=demo')).status, 401)
-    assert.equal((await appTok.request('/api/v1/realtime/preview?siteSlug=demo&token=tok123')).status, 200)
+    const tokRes = await appTok.request('/api/v1/realtime/preview?siteSlug=demo&token=tok123')
+    assert.equal(tokRes.status, 200)
+    await tokRes.body?.cancel()
     assert.equal((await app.request('/api/v1/realtime/preview?siteSlug=inconnu')).status, 404)
   })
 })

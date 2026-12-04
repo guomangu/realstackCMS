@@ -95,11 +95,22 @@ prepare_frontend() {
     mv .env.tmp .env
 
     local marker="node_modules/.package-lock.json"
-    if [ ! -d node_modules ] || [ ! -x node_modules/.bin/expo ] \
+    local root_marker="$PROJECT_DIR/node_modules/.package-lock.json"
+    if [ -x "$PROJECT_DIR/node_modules/.bin/expo" ]; then
+      :
+    elif [ -d "$PROJECT_DIR/node_modules" ] && [ -x node_modules/.bin/expo ] \
+      && [ -f "$root_marker" ] && [ ! "$PROJECT_DIR/package-lock.json" -nt "$root_marker" ] \
+      && [ ! package.json -nt "$root_marker" ]; then
+      :
+    elif [ ! -d node_modules ] || [ ! -x node_modules/.bin/expo ] \
       || { [ -f package-lock.json ] && [ package-lock.json -nt "$marker" ]; } \
       || [ package.json -nt "$marker" ]; then
       log "📦 Installation des dépendances frontend (npm ci)..."
-      npm ci --no-audit --no-fund || npm install --no-audit --no-fund
+      if [ -f "$PROJECT_DIR/package-lock.json" ]; then
+        (cd "$PROJECT_DIR" && npm ci --no-audit --no-fund) || npm install --no-audit --no-fund
+      else
+        npm ci --no-audit --no-fund || npm install --no-audit --no-fund
+      fi
     fi
   )
 }

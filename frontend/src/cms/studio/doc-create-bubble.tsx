@@ -7,6 +7,15 @@ import { useTheme } from '@/hooks/use-theme';
 import { cmsContent } from '../api/cms-content-client';
 import type { CmsEntityType } from '../types';
 
+/** Génère un slug et une clé d'idempotence hors du corps de rendu React. */
+function buildDraftIdentity(uid: string): { fallbackSlug: string; idemKey: string } {
+  const stamp = Date.now();
+  return {
+    fallbackSlug: `${uid}-${stamp.toString(36)}`,
+    idemKey: `new-${uid}-${stamp}`,
+  };
+}
+
 /** Formulaire de création d'un document généré depuis les champs de l'entité (1 bulle, zéro code). */
 export function DocCreateBubble({ siteSlug, entity, onCreated, onClose }: { siteSlug: string; entity: CmsEntityType; onCreated: () => void; onClose: () => void }) {
   const theme = useTheme();
@@ -30,11 +39,12 @@ export function DocCreateBubble({ siteSlug, entity, onCreated, onClose }: { site
         else data[f.name] = raw;
       }
       const firstString = editable.find((f) => f.fieldType === 'string' || f.fieldType === 'slug');
+      const { fallbackSlug, idemKey } = buildDraftIdentity(entity.uid);
       const slug = String(data[firstString?.name ?? ''] ?? '')
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-+|-+$/g, '') || `${entity.uid}-${Date.now().toString(36)}`;
-      await cmsContent.create(siteSlug, entity.uid, { data, slug, status: 'draft' }, undefined, `new-${entity.uid}-${Date.now()}`);
+        .replace(/^-+|-+$/g, '') || fallbackSlug;
+      await cmsContent.create(siteSlug, entity.uid, { data, slug, status: 'draft' }, undefined, idemKey);
       onCreated();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Création impossible.');
@@ -48,7 +58,7 @@ export function DocCreateBubble({ siteSlug, entity, onCreated, onClose }: { site
       <ThemedText type="smallBold">+ Nouveau « {entity.displayName} »</ThemedText>
       {editable.length === 0 ? (
         <ThemedText style={{ color: theme.textSecondary, fontSize: 13 }}>
-          Cette fiche n'a pas de champ simple — ajoutez d'abord un champ texte dans l'onglet Entités.
+          Cette fiche n’a pas de champ simple — ajoutez d’abord un champ texte dans l’onglet Entités.
         </ThemedText>
       ) : (
         editable.map((f) => (

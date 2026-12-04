@@ -6,4 +6,5 @@
 FROM docker.io/library/postgres:16-bookworm
 USER root
 RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends postgresql-16-postgis-3 postgresql-16-pgvector && rm -rf /var/lib/apt/lists/*
-USER postgres
+# Garder USER root (comportement amont de postgres:16-bookworm) : l'entrypoint officiel
+# initialise/chown /var/lib/postgresql/data (bind mount rootless) puis bascule via gosu postgres.

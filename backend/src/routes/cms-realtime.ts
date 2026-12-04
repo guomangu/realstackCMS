@@ -50,6 +50,7 @@ export function createRealtimeRouter(deps: RealtimeDeps): Hono {
           .writeSSE({ event: 'heartbeat', data: JSON.stringify({ siteId: site.id, at: new Date().toISOString() }) })
           .catch(() => {})
       }, heartbeatMs)
+      if (typeof hb === 'object' && 'unref' in hb) (hb as { unref: () => void }).unref()
       try {
         await new Promise<void>((resolve) => {
           c.req.raw.signal.addEventListener('abort', () => resolve(), { once: true })

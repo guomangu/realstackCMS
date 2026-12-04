@@ -10,12 +10,37 @@ declare -A USED_PORTS=()
 . "$PROJECT_DIR/scripts/sync-urls.sh"
 
 # exit 0 si le port est libre (bind test toutes interfaces, comme rootlessport) et non retenu.
+unpriv_min_port() {
+  if [ "$(id -u 2>/dev/null || echo 1)" -eq 0 ]; then
+    echo 1
+    return 0
+  fi
+  if [ -r /proc/sys/net/ipv4/ip_unprivileged_port_start ]; then
+    cat /proc/sys/net/ipv4/ip_unprivileged_port_start 2>/dev/null || echo 1024
+    return 0
+  fi
+  echo 1024
+}
 port_free_for_us() {
   [ -z "${USED_PORTS[$1]:-}" ] || return 1
+  local min_p
+  min_p="$(unpriv_min_port)"
+  [ "$1" -ge "$min_p" ] 2>/dev/null || return 1
   node -e 'const n=require("net"),s=n.createServer();s.once("error",()=>process.exit(1));s.once("listening",()=>s.close(()=>process.exit(0)));s.listen(Number(process.argv[1]))' "$1" >/dev/null 2>&1
 }
 find_free_port() {
-  local start=$1 p
+  local start=$1 min_p p
+  min_p="$(unpriv_min_port)"
+  if [ "$start" -lt "$min_p" ] 2>/dev/null; then
+    if [ "$start" -eq 443 ]; then
+      start=8443
+    else
+      start=8080
+    fi
+    if [ "$start" -lt "$min_p" ] 2>/dev/null; then
+      start="$min_p"
+    fi
+  fi
   for ((p = start; p < start + PORT_RANGE; p++)); do
     if port_free_for_us "$p"; then echo "$p"; return 0; fi
   done
