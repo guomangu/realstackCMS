@@ -1,6 +1,6 @@
 {
-  "cycle": "cycle_0",
-  "timestamp": "2026-12-05T00:57:40Z",
+  "cycle": "cycle_1",
+  "timestamp": "2026-12-05T01:11:07Z",
   "smoke_passed": true,
   "defects": [
     {
@@ -11,7 +11,8 @@
       "target_workspace": "frontend",
       "suspected_files": [
         "frontend/src/app/index.tsx",
-        "frontend/src/components/AtomicActionCard.tsx"
+        "frontend/src/app/_layout.tsx",
+        "frontend/src/cms/studio/login-form.tsx"
       ],
       "description": "Balise <title> absente ou vide",
       "suggested_fix": "Renseigner une balise <title> orientee objectif utilisateur.",
@@ -25,7 +26,8 @@
       "target_workspace": "frontend",
       "suspected_files": [
         "frontend/src/app/index.tsx",
-        "frontend/src/components/AtomicActionCard.tsx"
+        "frontend/src/app/_layout.tsx",
+        "frontend/src/cms/studio/login-form.tsx"
       ],
       "description": "Aucun titre principal <h1> detecte",
       "suggested_fix": "Ajouter un titre principal <h1> explicite et une action primaire unique.",
@@ -38,8 +40,10 @@
       "viewport": "desktop",
       "target_workspace": "frontend",
       "suspected_files": [
+        "frontend/src/app/login.tsx",
+        "frontend/src/app/_layout.tsx",
         "frontend/src/app/index.tsx",
-        "frontend/src/components/AtomicActionCard.tsx"
+        "frontend/src/cms/studio/login-form.tsx"
       ],
       "description": "Balise <title> absente ou vide",
       "suggested_fix": "Renseigner une balise <title> orientee objectif utilisateur.",
@@ -52,8 +56,10 @@
       "viewport": "desktop",
       "target_workspace": "frontend",
       "suspected_files": [
+        "frontend/src/app/login.tsx",
+        "frontend/src/app/_layout.tsx",
         "frontend/src/app/index.tsx",
-        "frontend/src/components/AtomicActionCard.tsx"
+        "frontend/src/cms/studio/login-form.tsx"
       ],
       "description": "Aucun titre principal <h1> detecte",
       "suggested_fix": "Ajouter un titre principal <h1> explicite et une action primaire unique.",
@@ -66,8 +72,10 @@
       "viewport": "desktop",
       "target_workspace": "frontend",
       "suspected_files": [
+        "frontend/src/app/login.tsx",
+        "frontend/src/app/_layout.tsx",
         "frontend/src/app/index.tsx",
-        "frontend/src/components/AtomicActionCard.tsx"
+        "frontend/src/cms/studio/login-form.tsx"
       ],
       "description": "2 champ(s) reposant uniquement sur placeholder sans <label> permanent",
       "suggested_fix": "Ajouter un <label> permanent au-dessus de chaque champ (placeholder = exemple seulement).",
@@ -80,8 +88,10 @@
       "viewport": "desktop",
       "target_workspace": "frontend",
       "suspected_files": [
-        "frontend/src/app/index.tsx",
-        "frontend/src/components/AtomicActionCard.tsx"
+        "frontend/src/app/studio.tsx",
+        "frontend/src/app/studio/[siteSlug]/_layout.tsx",
+        "frontend/src/app/_layout.tsx",
+        "frontend/src/app/index.tsx"
       ],
       "description": "Balise <title> absente ou vide",
       "suggested_fix": "Renseigner une balise <title> orientee objectif utilisateur.",
@@ -94,8 +104,10 @@
       "viewport": "desktop",
       "target_workspace": "frontend",
       "suspected_files": [
-        "frontend/src/app/index.tsx",
-        "frontend/src/components/AtomicActionCard.tsx"
+        "frontend/src/app/studio.tsx",
+        "frontend/src/app/studio/[siteSlug]/_layout.tsx",
+        "frontend/src/app/_layout.tsx",
+        "frontend/src/app/index.tsx"
       ],
       "description": "Aucun titre principal <h1> detecte",
       "suggested_fix": "Ajouter un titre principal <h1> explicite et une action primaire unique.",
