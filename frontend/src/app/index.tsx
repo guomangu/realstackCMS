@@ -10,6 +10,14 @@ import { useTheme } from '@/hooks/use-theme';
 import { agentProps } from '@/lib/agent-props';
 import { fetchHealth, type HealthResponse } from '@/lib/api';
 
+export function Head() {
+  return (
+    <>
+      <title>Accueil - RealStackCMS</title>
+    </>
+  );
+}
+
 export default function HomeScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();

@@ -54,6 +54,7 @@ export function LoginForm({ oidcEnabled, onLoggedIn }: { oidcEnabled: boolean; o
         keyboardType="email-address"
         placeholder="vous@exemple.com"
         placeholderTextColor={theme.textSecondary}
+        accessibilityLabel="Email"
       />
       <ThemedText type="smallBold" style={styles.label}>Mot de passe</ThemedText>
       <TextInput
@@ -64,6 +65,7 @@ export function LoginForm({ oidcEnabled, onLoggedIn }: { oidcEnabled: boolean; o
         placeholder="••••••••"
         placeholderTextColor={theme.textSecondary}
         onSubmitEditing={() => void submit()}
+        accessibilityLabel="Mot de passe"
       />
       {error ? <ThemedText style={[styles.error, { color: theme.accent }]}>{error}</ThemedText> : null}
       <Pressable
