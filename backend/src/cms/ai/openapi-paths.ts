@@ -10,6 +10,14 @@ export const OPENAPI_SYSTEM_PATHS: Record<string, unknown> = {
   '/api/v1/admin/sites/{siteSlug}/pages': { get: { summary: 'Pages du site', responses: { '200': { description: 'OK' } } } },
   '/api/v1/admin/sites/{siteSlug}/releases': { get: { summary: 'Releases atomiques', responses: { '200': { description: 'OK' } } } },
   '/api/v1/admin/sites/{siteSlug}/domains': { get: { summary: 'Domaines personnalisés & TLS', responses: { '200': { description: 'OK' } } } },
+  '/api/v1/admin/sites/{siteSlug}/card-templates': { get: { summary: 'Modèles de cartes du site', responses: { '200': { description: 'OK' } } } },
+  '/api/v1/admin/sites/{siteSlug}/components': { get: { summary: 'Composants du site', responses: { '200': { description: 'OK' } } } },
+  '/api/v1/admin/sites/{siteSlug}/webhooks': { get: { summary: 'Webhooks du site', responses: { '200': { description: 'OK' } } } },
+  '/api/v1/admin/sites/{siteSlug}/dlq': { get: { summary: 'Dead Letter Queue du site', responses: { '200': { description: 'OK' } } } },
+  '/api/v1/admin/sites/{siteSlug}/redirects': { get: { summary: 'Redirections du site', responses: { '200': { description: 'OK' } } } },
+  '/api/v1/admin/sites/{siteSlug}/ai/export': { post: { summary: 'Export IA du site', responses: { '200': { description: 'OK' } } } },
+  '/api/v1/mcp': { post: { summary: 'Point d’entrée MCP (Model Context Protocol)', responses: { '200': { description: 'OK' } } } },
+  '/api/v1/expo/{appSlug}/config': { get: { summary: 'Configuration Expo', responses: { '200': { description: 'OK' } } } },
   '/api/v1/cms/{siteSlug}/media': { get: { summary: 'Liste des médias DAM', responses: { '200': { description: 'OK' } } }, post: { summary: 'Upload média multipart', responses: { '201': { description: 'Créé' } } } },
   '/api/v1/cms/{siteSlug}/{entityUid}': { get: { summary: 'findMany Strapi-like', responses: { '200': { description: 'Page de documents' } } } },
   '/api/v1/cms/{siteSlug}/{entityUid}/query': { post: { summary: 'findMany via corps JSON', responses: { '200': { description: 'OK' } } } },
@@ -24,4 +32,5 @@ export const OPENAPI_SYSTEM_PATHS: Record<string, unknown> = {
     security: [{ bearerAuth: [] }], 
     responses: { '200': { description: 'Blueprint appliqué' }, '400': { description: 'Blueprint invalide' }, '401': { description: 'Non autorisé' } } 
   }},
+  '/api/v1/metrics': { get: { summary: 'Métriques système', responses: { '200': { description: 'OK' } } } },
 };

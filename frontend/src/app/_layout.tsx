@@ -9,6 +9,15 @@ import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import AppTabs from '@/components/app-tabs';
 import { SESSION_EXPIRED_EVENT } from '@/cms/api/client-base';
 
+// Ajout de la balise title pour l'accessibilité et SEO
+export function Head() {
+  return (
+    <>
+      <title>Studio - RealStackCMS</title>
+    </>
+  );
+}
+
 SplashScreen.preventAutoHideAsync();
 
 export default function TabLayout() {

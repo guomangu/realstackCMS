@@ -11,6 +11,15 @@ import { LoginForm } from '@/cms/studio/login-form';
 import { useTheme } from '@/hooks/use-theme';
 import { cmsAuth, type AuthStatus } from '@/cms/api/cms-auth-client';
 
+// Ajout de la balise title pour l'accessibilité et SEO
+export function Head() {
+  return (
+    <>
+      <title>Connexion - RealStackCMS</title>
+    </>
+  );
+}
+
 /**
  * Connexion Studio. Si aucun utilisateur n'existe encore, l'écran propose de créer le
  * premier compte (le backend lui donne le rôle admin) au lieu d'un login impossible.

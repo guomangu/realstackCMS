@@ -77,6 +77,13 @@ export async function runWebhookDelivery(deps: WebhookDeliverDeps, payload: Webh
       error: res.ok ? null : `HTTP ${res.status}`,
     })
     if (!res.ok) {
+      // DLQ immédiate pour les erreurs 4xx permanentes
+      if (res.status >= 400 && res.status < 500 && res.status !== 408 && res.status !== 425 && res.status !== 429) {
+        await recordFinalDlq(deps, hook, payload, `HTTP ${res.status}`)
+        return
+      }
+      
+      // Retry pour les erreurs réseau ou serveur (408, 425, 429, 5xx) ou timeout
       if (payload.attempt < MAX_WEBHOOK_ATTEMPTS) await deps.enqueueRetry?.(payload, payload.attempt + 1)
       else await recordFinalDlq(deps, hook, payload, `HTTP ${res.status}`)
     }
@@ -91,6 +98,8 @@ export async function runWebhookDelivery(deps: WebhookDeliverDeps, payload: Webh
       delivered: false,
       error: error instanceof Error ? error.message : String(error),
     })
+    
+    // Retry pour les erreurs réseau ou timeout
     if (payload.attempt < MAX_WEBHOOK_ATTEMPTS) await deps.enqueueRetry?.(payload, payload.attempt + 1)
     else await recordFinalDlq(deps, hook, payload, error instanceof Error ? error.message : String(error))
   }
