@@ -1,0 +1,105 @@
+{
+  "cycle": "cycle_0",
+  "timestamp": "2026-12-05T00:57:40Z",
+  "smoke_passed": true,
+  "defects": [
+    {
+      "id": "UX-TDAH-01",
+      "severity": "P1",
+      "route": "/",
+      "viewport": "desktop",
+      "target_workspace": "frontend",
+      "suspected_files": [
+        "frontend/src/app/index.tsx",
+        "frontend/src/components/AtomicActionCard.tsx"
+      ],
+      "description": "Balise <title> absente ou vide",
+      "suggested_fix": "Renseigner une balise <title> orientee objectif utilisateur.",
+      "category": "meta-title"
+    },
+    {
+      "id": "UX-TDAH-01",
+      "severity": "P2",
+      "route": "/",
+      "viewport": "desktop",
+      "target_workspace": "frontend",
+      "suspected_files": [
+        "frontend/src/app/index.tsx",
+        "frontend/src/components/AtomicActionCard.tsx"
+      ],
+      "description": "Aucun titre principal <h1> detecte",
+      "suggested_fix": "Ajouter un titre principal <h1> explicite et une action primaire unique.",
+      "category": "hierarchy"
+    },
+    {
+      "id": "UX-TDAH-01",
+      "severity": "P1",
+      "route": "/login",
+      "viewport": "desktop",
+      "target_workspace": "frontend",
+      "suspected_files": [
+        "frontend/src/app/index.tsx",
+        "frontend/src/components/AtomicActionCard.tsx"
+      ],
+      "description": "Balise <title> absente ou vide",
+      "suggested_fix": "Renseigner une balise <title> orientee objectif utilisateur.",
+      "category": "meta-title"
+    },
+    {
+      "id": "UX-TDAH-01",
+      "severity": "P2",
+      "route": "/login",
+      "viewport": "desktop",
+      "target_workspace": "frontend",
+      "suspected_files": [
+        "frontend/src/app/index.tsx",
+        "frontend/src/components/AtomicActionCard.tsx"
+      ],
+      "description": "Aucun titre principal <h1> detecte",
+      "suggested_fix": "Ajouter un titre principal <h1> explicite et une action primaire unique.",
+      "category": "hierarchy"
+    },
+    {
+      "id": "UX-TDAH-03",
+      "severity": "P1",
+      "route": "/login",
+      "viewport": "desktop",
+      "target_workspace": "frontend",
+      "suspected_files": [
+        "frontend/src/app/index.tsx",
+        "frontend/src/components/AtomicActionCard.tsx"
+      ],
+      "description": "2 champ(s) reposant uniquement sur placeholder sans <label> permanent",
+      "suggested_fix": "Ajouter un <label> permanent au-dessus de chaque champ (placeholder = exemple seulement).",
+      "category": "ux-memory-label"
+    },
+    {
+      "id": "UX-TDAH-01",
+      "severity": "P1",
+      "route": "/studio",
+      "viewport": "desktop",
+      "target_workspace": "frontend",
+      "suspected_files": [
+        "frontend/src/app/index.tsx",
+        "frontend/src/components/AtomicActionCard.tsx"
+      ],
+      "description": "Balise <title> absente ou vide",
+      "suggested_fix": "Renseigner une balise <title> orientee objectif utilisateur.",
+      "category": "meta-title"
+    },
+    {
+      "id": "UX-TDAH-01",
+      "severity": "P2",
+      "route": "/studio",
+      "viewport": "desktop",
+      "target_workspace": "frontend",
+      "suspected_files": [
+        "frontend/src/app/index.tsx",
+        "frontend/src/components/AtomicActionCard.tsx"
+      ],
+      "description": "Aucun titre principal <h1> detecte",
+      "suggested_fix": "Ajouter un titre principal <h1> explicite et une action primaire unique.",
+      "category": "hierarchy"
+    }
+  ]
+}
