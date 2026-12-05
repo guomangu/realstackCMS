@@ -2,20 +2,19 @@ import { test } from 'node:test'
 import * as assert from 'node:assert/strict'
 import { calculateBackoffDelay, classifyHttpStatus, shouldRetry } from '../src/core/job-backoff.js'
 
-test('calculateBackoffDelay - backoff exponentiel avec jitter', () => {
-  const delay1 = calculateBackoffDelay(1)
-  const delay2 = calculateBackoffDelay(2)
-  const delay3 = calculateBackoffDelay(3)
-  
-  // Vérifie que le délai augmente exponentiellement
-  assert.ok(delay2 >= delay1 * 2)
-  assert.ok(delay3 >= delay2 * 2)
-  
-  // Vérifie que le délai ne dépasse pas le max
-  const maxDelay = 15 * 60_000
-  assert.ok(delay1 <= maxDelay)
-  assert.ok(delay2 <= maxDelay)
-  assert.ok(delay3 <= maxDelay)
+test('calculateBackoffDelay - backoff exponentiel avec jitter deterministe et plafond final', () => {
+  const config = { random: () => 0.5 }
+  assert.equal(calculateBackoffDelay(1, config), 30_000)
+  assert.equal(calculateBackoffDelay(2, config), 60_000)
+  assert.equal(calculateBackoffDelay(3, config), 120_000)
+
+  // Le jitter varie de +/- 10%; il ne garantit pas que deux tirages successifs doublent.
+  assert.equal(calculateBackoffDelay(3, { random: () => 0 }), 108_000)
+  assert.equal(calculateBackoffDelay(3, { random: () => 1 }), 132_000)
+
+  // Le plafond s'applique apres le jitter, y compris au tirage maximal.
+  assert.equal(calculateBackoffDelay(9, { random: () => 1 }), 15 * 60_000)
+  assert.equal(calculateBackoffDelay(0, config), 0)
 })
 
 test('classifyHttpStatus - classification HTTP', () => {

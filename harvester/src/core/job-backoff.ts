@@ -7,6 +7,8 @@ export interface JobBackoffConfig {
   maxDelayMs?: number
   /** Pourcentage de jitter aléatoire (par défaut : 10%). */
   jitterPercent?: number
+  /** Source injectable pour rendre les tests de jitter déterministes. */
+  random?: () => number
 }
 
 const DEFAULT_CONFIG: JobBackoffConfig = {
@@ -19,9 +21,11 @@ const DEFAULT_CONFIG: JobBackoffConfig = {
 /** Calcule le délai de retry avec backoff exponentiel et jitter. */
 export function calculateBackoffDelay(attempt: number, config?: JobBackoffConfig): number {
   const c = { ...DEFAULT_CONFIG, ...config }
+  if (!Number.isFinite(attempt) || attempt <= 0) return 0
   const delay = Math.min(c.initialDelayMs! * Math.pow(c.multiplier!, attempt - 1), c.maxDelayMs!)
-  const jitter = (Math.random() * 2 - 1) * (delay * (c.jitterPercent! / 100))
-  return Math.max(0, delay + jitter)
+  const random = Math.min(1, Math.max(0, (c.random ?? Math.random)()))
+  const jitter = (random * 2 - 1) * (delay * (c.jitterPercent! / 100))
+  return Math.min(c.maxDelayMs!, Math.max(0, Math.round(delay + jitter)))
 }
 
 /** Classifie une erreur HTTP en fonction de son code. */
