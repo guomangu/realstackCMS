@@ -14,9 +14,7 @@ import { cmsAuth, type AuthStatus } from '@/cms/api/cms-auth-client';
 // Ajout de la balise title pour l'accessibilité et SEO
 export function Head() {
   return (
-    <>
-      <title>Connexion - RealStackCMS</title>
-    </>
+    <> <title>Connexion - RealStackCMS</title> </>
   );
 }
 

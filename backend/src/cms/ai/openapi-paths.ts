@@ -13,6 +13,7 @@ export const OPENAPI_SYSTEM_PATHS: Record<string, unknown> = {
   '/api/v1/admin/sites/{siteSlug}/card-templates': { get: { summary: 'Modèles de cartes du site', responses: { '200': { description: 'OK' } } } },
   '/api/v1/admin/sites/{siteSlug}/components': { get: { summary: 'Composants du site', responses: { '200': { description: 'OK' } } } },
   '/api/v1/admin/sites/{siteSlug}/webhooks': { get: { summary: 'Webhooks du site', responses: { '200': { description: 'OK' } } } },
+  '/api/v1/admin/sites/{siteSlug}/webhooks/{id}/deliveries': { get: { summary: 'Livraisons d’un webhook', responses: { '200': { description: 'OK' } } } },
   '/api/v1/admin/sites/{siteSlug}/dlq': { get: { summary: 'Dead Letter Queue du site', responses: { '200': { description: 'OK' } } } },
   '/api/v1/admin/sites/{siteSlug}/redirects': { get: { summary: 'Redirections du site', responses: { '200': { description: 'OK' } } } },
   '/api/v1/admin/sites/{siteSlug}/ai/export': { post: { summary: 'Export IA du site', responses: { '200': { description: 'OK' } } } },

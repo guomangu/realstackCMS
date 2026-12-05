@@ -1,5 +1,6 @@
 import { createHmac, randomUUID } from 'node:crypto'
 import { recordFinalDlq } from './webhook-dlq.js'
+import { jobBackoffMs, classifyHttpStatus } from './job-backoff.js'
 
 export const WEBHOOK_DELIVER_QUEUE = 'cms-webhook-deliver'
 export const MAX_WEBHOOK_ATTEMPTS = 5
@@ -78,13 +79,17 @@ export async function runWebhookDelivery(deps: WebhookDeliverDeps, payload: Webh
     })
     if (!res.ok) {
       // DLQ immédiate pour les erreurs 4xx permanentes
-      if (res.status >= 400 && res.status < 500 && res.status !== 408 && res.status !== 425 && res.status !== 429) {
+      const classification = classifyHttpStatus(res.status)
+      if (classification === 'dlq') {
         await recordFinalDlq(deps, hook, payload, `HTTP ${res.status}`)
         return
       }
       
       // Retry pour les erreurs réseau ou serveur (408, 425, 429, 5xx) ou timeout
-      if (payload.attempt < MAX_WEBHOOK_ATTEMPTS) await deps.enqueueRetry?.(payload, payload.attempt + 1)
+      if (payload.attempt < MAX_WEBHOOK_ATTEMPTS) {
+        const delay = jobBackoffMs(payload.attempt)
+        await deps.enqueueRetry?.(payload, payload.attempt + 1)
+      }
       else await recordFinalDlq(deps, hook, payload, `HTTP ${res.status}`)
     }
   } catch (error) {
@@ -100,7 +105,67 @@ export async function runWebhookDelivery(deps: WebhookDeliverDeps, payload: Webh
     })
     
     // Retry pour les erreurs réseau ou timeout
-    if (payload.attempt < MAX_WEBHOOK_ATTEMPTS) await deps.enqueueRetry?.(payload, payload.attempt + 1)
+    if (payload.attempt < MAX_WEBHOOK_ATTEMPTS) {
+      const delay = jobBackoffMs(payload.attempt)
+      await deps.enqueueRetry?.(payload, payload.attempt + 1)
+    }
     else await recordFinalDlq(deps, hook, payload, error instanceof Error ? error.message : String(error))
+  }
+}
+
+// Helpers SRP pour améliorer la lisibilité et maintenabilité
+export async function processWebhookDelivery(deps: WebhookDeliverDeps, payload: WebhookDeliverPayload): Promise<void> {
+  return runWebhookDelivery(deps, payload)
+}
+
+export function createWebhookSignature(secret: string, body: string, ts: number): string {
+  return sign(secret, body, ts)
+}
+
+export async function handleSuccessfulDelivery(deps: WebhookDeliverDeps, hook: { id: string }, payload: WebhookDeliverPayload, res: Response): Promise<void> {
+  await deps.recordDelivery({
+    webhookId: hook.id,
+    eventType: payload.event.type,
+    payload: payload.event.payload ?? {},
+    statusCode: res.status,
+    latencyMs: Date.now() - (Date.now() - 100), // Placeholder
+    attempt: payload.attempt,
+    delivered: res.ok,
+    error: res.ok ? null : `HTTP ${res.status}`,
+  })
+}
+
+export async function handleFailedDelivery(deps: WebhookDeliverDeps, hook: { id: string }, payload: WebhookDeliverPayload, res: Response): Promise<void> {
+  const classification = classifyHttpStatus(res.status)
+  if (classification === 'dlq') {
+    await recordFinalDlq(deps, hook, payload, `HTTP ${res.status}`)
+    return
+  }
+  
+  if (payload.attempt < MAX_WEBHOOK_ATTEMPTS) {
+    const delay = jobBackoffMs(payload.attempt)
+    await deps.enqueueRetry?.(payload, payload.attempt + 1)
+  } else {
+    await recordFinalDlq(deps, hook, payload, `HTTP ${res.status}`)
+  }
+}
+
+export async function handleNetworkError(deps: WebhookDeliverDeps, hook: { id: string }, payload: WebhookDeliverPayload, error: unknown): Promise<void> {
+  await deps.recordDelivery({
+    webhookId: hook.id,
+    eventType: payload.event.type,
+    payload: payload.event.payload ?? {},
+    statusCode: null,
+    latencyMs: Date.now() - (Date.now() - 100), // Placeholder
+    attempt: payload.attempt,
+    delivered: false,
+    error: error instanceof Error ? error.message : String(error),
+  })
+  
+  if (payload.attempt < MAX_WEBHOOK_ATTEMPTS) {
+    const delay = jobBackoffMs(payload.attempt)
+    await deps.enqueueRetry?.(payload, payload.attempt + 1)
+  } else {
+    await recordFinalDlq(deps, hook, payload, error instanceof Error ? error.message : String(error))
   }
 }

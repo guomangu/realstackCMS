@@ -19,3 +19,29 @@ export function jobBackoffMs(attempt: number): number {
   
   return Math.max(0, baseDelay + jitter)
 }
+
+/**
+ * Classifie un statut HTTP pour déterminer si une erreur est permanente ou non.
+ */
+export function classifyHttpStatus(status: number): 'permanent' | 'retryable' | 'dlq' {
+  if (status >= 400 && status < 500) {
+    // Codes 4xx permanents
+    if (status === 408 || status === 425 || status === 429) return 'retryable'
+    return 'dlq'
+  }
+  
+  // Codes 5xx et erreurs réseau
+  if (status >= 500 || status === 0) return 'retryable'
+  
+  return 'retryable'
+}
+
+/**
+ * Détermine si un job doit être retenté.
+ */
+export function shouldRetry(status: number, attempt: number): boolean {
+  if (attempt > 5) return false
+  
+  const classification = classifyHttpStatus(status)
+  return classification === 'retryable'
+}
