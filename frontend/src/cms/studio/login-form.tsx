@@ -47,7 +47,7 @@ export function LoginForm({ oidcEnabled, onLoggedIn }: { oidcEnabled: boolean; o
     <GlassSurface>
       <ThemedText type="smallBold" style={styles.label}>Email</ThemedText>
       <TextInput
-        style={[styles.input, { backgroundColor: theme.glass, color: theme.text, borderColor: theme.glassBorder }]}
+        style={[styles.input, { backgroundColor: theme.glass, color: theme.text, borderColor: theme.glassBorder }]} 
         value={email}
         onChangeText={setEmail}
         autoCapitalize="none"
@@ -57,7 +57,7 @@ export function LoginForm({ oidcEnabled, onLoggedIn }: { oidcEnabled: boolean; o
       />
       <ThemedText type="smallBold" style={styles.label}>Mot de passe</ThemedText>
       <TextInput
-        style={[styles.input, { backgroundColor: theme.glass, color: theme.text, borderColor: theme.glassBorder }]}
+        style={[styles.input, { backgroundColor: theme.glass, color: theme.text, borderColor: theme.glassBorder }]} 
         value={password}
         onChangeText={setPassword}
         secureTextEntry
@@ -75,7 +75,7 @@ export function LoginForm({ oidcEnabled, onLoggedIn }: { oidcEnabled: boolean; o
         <ThemedText style={styles.buttonText}>{loading ? 'Connexion…' : 'Se connecter'}</ThemedText>
       </Pressable>
       {oidcEnabled ? (
-        <Pressable accessibilityRole="button" onPress={() => void oidc()} style={[styles.button, styles.oidc, { borderColor: theme.glassBorder }]}>
+        <Pressable accessibilityRole="button" onPress={() => void oidc()} style={[styles.button, styles.oidc, { borderColor: theme.glassBorder }]}> 
           <ThemedText style={[styles.buttonText, { color: theme.text }]}>Connexion OIDC (SSO)</ThemedText>
         </Pressable>
       ) : null}

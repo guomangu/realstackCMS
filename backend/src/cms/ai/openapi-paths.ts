@@ -18,4 +18,10 @@ export const OPENAPI_SYSTEM_PATHS: Record<string, unknown> = {
   '/api/v1/ai/capabilities': { get: { summary: 'Manifeste des capacités IA', responses: { '200': { description: 'OK' } } } },
   '/api/v1/ai/blueprint': { post: { summary: 'Applique un blueprint (dryRun/apply)', responses: { '200': { description: 'OK' }, '400': { description: 'Blueprint invalide' } } } },
   '/api/v1/plugins': { get: { summary: 'Manifeste des plugins actifs', responses: { '200': { description: 'OK' } } } },
+  /** Ajout d'une vérification de sécurité pour les routes IA */
+  '/api/v1/ai/blueprint/apply': { post: { 
+    summary: 'Applique un blueprint IA avec validation', 
+    security: [{ bearerAuth: [] }], 
+    responses: { '200': { description: 'Blueprint appliqué' }, '400': { description: 'Blueprint invalide' }, '401': { description: 'Non autorisé' } } 
+  }},
 };

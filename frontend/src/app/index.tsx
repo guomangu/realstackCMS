@@ -27,7 +27,7 @@ export default function HomeScreen() {
 
   return (
     <ScrollView
-      style={[styles.screen, { backgroundColor: theme.background }]}
+      style={[styles.screen, { backgroundColor: theme.background }]} 
       contentContainerStyle={[
         styles.container,
         {

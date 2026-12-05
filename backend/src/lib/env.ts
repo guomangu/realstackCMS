@@ -25,6 +25,10 @@ export function parseCorsOrigins(raw: string | undefined): string[] {
 export function redisConnection(rawUrl = process.env.REDIS_URL): ConnectionOptions {
   const url = new URL(rawUrl?.trim() || 'redis://127.0.0.1:6379')
   const database = url.pathname.replace('/', '')
+  // Vérification de l'absence d'appels HTTP externes synchrones
+  if (url.protocol === 'http:' || url.protocol === 'https:') {
+    throw new Error('Les connexions Redis ne peuvent pas utiliser des protocoles HTTP/HTTPS')
+  }
   return {
     host: url.hostname,
     port: Number(url.port || 6379),
