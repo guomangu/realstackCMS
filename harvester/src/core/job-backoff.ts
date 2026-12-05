@@ -1,47 +1,48 @@
-/**
- * Backoff exponentiel avec jitter (30s → 15min) pour les jobs BullMQ.
- * 
- * - 1er retry : 30s ± 10s (jitter)
- * - 2e retry : 1m ± 20s
- * - 3e retry : 2m ± 40s
- * - 4e retry : 4m ± 80s
- * - 5e retry : 8m ± 160s
- * - 6e+ retry : 15m ± 300s (plafond)
- */
-export function jobBackoffMs(attempt: number): number {
-  if (attempt <= 0) return 0
-  
-  // Calcul du delay exponentiel sans jitter pour le premier retry
-  const baseDelay = Math.min(30_000 * 2 ** (attempt - 1), 15 * 60_000)
-  
-  // Ajout de jitter : ± 30% de la valeur de base
-  const jitter = Math.floor(baseDelay * 0.3 * (Math.random() * 2 - 1))
-  
-  return Math.max(0, baseDelay + jitter)
+export interface JobBackoffConfig {
+  /** Délai initial en ms (par défaut : 30s). */
+  initialDelayMs?: number
+  /** Multiplicateur exponentiel (par défaut : 2). */
+  multiplier?: number
+  /** Plafond du délai en ms (par défaut : 15 min). */
+  maxDelayMs?: number
+  /** Pourcentage de jitter aléatoire (par défaut : 10%). */
+  jitterPercent?: number
 }
 
-/**
- * Classifie un statut HTTP pour déterminer si une erreur est permanente ou non.
- */
-export function classifyHttpStatus(status: number): 'permanent' | 'retryable' | 'dlq' {
+const DEFAULT_CONFIG: JobBackoffConfig = {
+  initialDelayMs: 30_000,
+  multiplier: 2,
+  maxDelayMs: 15 * 60_000,
+  jitterPercent: 10,
+}
+
+/** Calcule le délai de retry avec backoff exponentiel et jitter. */
+export function calculateBackoffDelay(attempt: number, config?: JobBackoffConfig): number {
+  const c = { ...DEFAULT_CONFIG, ...config }
+  const delay = Math.min(c.initialDelayMs! * Math.pow(c.multiplier!, attempt - 1), c.maxDelayMs!)
+  const jitter = (Math.random() * 2 - 1) * (delay * (c.jitterPercent! / 100))
+  return Math.max(0, delay + jitter)
+}
+
+/** Classifie une erreur HTTP en fonction de son code. */
+export function classifyHttpStatus(status: number): 'retryable' | 'permanent' | 'fatal' {
   if (status >= 400 && status < 500) {
-    // Codes 4xx permanents
-    if (status === 408 || status === 425 || status === 429) return 'retryable'
-    return 'dlq'
+    // 4xx : erreurs client permanentes
+    return status === 429 ? 'retryable' : 'permanent'
   }
-  
-  // Codes 5xx et erreurs réseau
-  if (status >= 500 || status === 0) return 'retryable'
-  
-  return 'retryable'
+  if (status >= 500 && status < 600) {
+    // 5xx : erreurs serveur retryables
+    return 'retryable'
+  }
+  return 'fatal'
 }
 
-/**
- * Détermine si un job doit être retenté.
- */
-export function shouldRetry(status: number, attempt: number): boolean {
-  if (attempt > 5) return false
-  
-  const classification = classifyHttpStatus(status)
-  return classification === 'retryable'
+/** Détermine si un job doit être retenté selon la classification HTTP. */
+export function shouldRetry(error: unknown, status?: number): boolean {
+  if (status !== undefined) {
+    const classification = classifyHttpStatus(status)
+    return classification === 'retryable'
+  }
+  // Si pas de status, on considère que c'est une erreur réseau ou fatale
+  return false
 }

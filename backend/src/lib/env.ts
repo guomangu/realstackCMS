@@ -38,3 +38,26 @@ export function redisConnection(rawUrl = process.env.REDIS_URL): ConnectionOptio
     ...(url.protocol === 'rediss:' ? { tls: {} } : {}),
   }
 }
+
+/** Parse une URL de base avec validation sécurisée. */
+export function parseBaseUrl(rawUrl: string | undefined, fallback: string): URL {
+  const trimmed = rawUrl?.trim()
+  if (!trimmed) {
+    return new URL(fallback)
+  }
+  try {
+    // Vérifie que l'URL est valide et ne contient pas de protocole HTTP/HTTPS
+    const url = new URL(trimmed)
+    // Ajout d'une vérification supplémentaire pour s'assurer qu'il n'y a pas de protocole HTTP/HTTPS
+    if (url.protocol === 'http:' || url.protocol === 'https:') {
+      throw new Error('Les URLs de base ne peuvent pas utiliser des protocoles HTTP/HTTPS')
+    }
+    // Vérification supplémentaire : s'assurer que l'URL n'est pas une URL absolue non valide
+    if (url.hostname === '' && url.protocol !== 'file:') {
+      throw new Error('Les URLs de base doivent avoir un nom d’hôte valide')
+    }
+    return url
+  } catch (error) {
+    throw new Error(`URL de base invalide : "${rawUrl}"`)
+  }
+}
