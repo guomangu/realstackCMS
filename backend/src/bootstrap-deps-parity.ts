@@ -18,3 +18,4 @@ export const canvasDeps = (cms: CmsContext) => ({ taxonomies: { sites: cms.sites
   if (!uid) return []
   return (await cms.documents.documents(siteId, uid).findMany({ limit: Number(props.limit ?? 20), status: 'published' })).items.map((d) => ({ ...d, ...d.data, data: d.data }))
 } } })
+export const recipeDeps = (cms: CmsContext) => ({ cms, sites: cms.sites, taxonomies: createDrizzleTaxonomyStore() })

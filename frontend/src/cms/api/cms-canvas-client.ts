@@ -1,7 +1,9 @@
 import { cmsGet, cmsSend } from './client-base';
-import type { CanvasNode, CanvasPattern, ComponentContract, GlobalRegion } from '../types-canvas';
+import type { CanvasNode, CanvasPattern, ComponentContract, GlobalRegion, RecipeSummary } from '../types-canvas';
 const base = (slug: string) => `/api/v1/admin/sites/${slug}`;
 export const cmsCanvas = {
+  recipes: (signal?: AbortSignal) => cmsGet<{ items: RecipeSummary[] }>('/api/v1/admin/recipes', signal),
+  applyRecipe: (slug: string, recipeId: string) => cmsSend<{ applied: boolean; recipeId: string; homePageId?: string }>('POST', `${base(slug)}/recipes/${recipeId}/apply`, {}),
   components: (slug: string, signal?: AbortSignal) => cmsGet<{ items: ComponentContract[] }>(`${base(slug)}/canvas-components`, signal),
   saveComponent: (slug: string, body: Record<string, unknown>) => cmsSend('POST', `${base(slug)}/canvas-components`, body),
   validate: (slug: string, tree: CanvasNode[]) => cmsSend('POST', `${base(slug)}/canvas/validate`, { tree }),

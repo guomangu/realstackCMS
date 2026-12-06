@@ -8,6 +8,7 @@ import { CanvasRenderer } from '../src/cms/renderer/canvas-renderer';
 import { ViewBuilderOptions } from '../src/cms/studio/view-builder-options';
 import { VisualQueryControls } from '../src/cms/studio/canvas/visual-query-controls';
 import type { CanvasNode } from '../src/cms/types-canvas';
+import { cmsCanvas } from '../src/cms/api/cms-canvas-client';
 afterEach(() => cleanup());
 const node: CanvasNode = { id: 'grid', type: 'Grid', slots: { items: [] } };
 describe('visual Canvas and Views', () => {
@@ -28,6 +29,19 @@ describe('visual Canvas and Views', () => {
   it('provides AND/OR and contextual filters for visual query nodes', () => {
     render(<VisualQueryControls node={{ id: 'list', type: 'VisualQueryList' }} entities={['article']} fields={['title']} onChange={vi.fn()} />);
     expect(screen.getAllByText('ET').length).toBeGreaterThan(0); expect(screen.getByText('OU')).toBeTruthy(); expect(screen.getByText('Même taxonomie')).toBeTruthy();
+  });
+  it('paginates backend-resolved query cards and filters exposed taxonomy pills', () => {
+    const tree: CanvasNode[] = [{ id: 'carousel', type: 'HorizontalCarousel', props: { columns: 1 }, slots: { items: [{ id: 'query', type: 'VisualQueryList', loopItems: [{ id: 'p', category: 'Places' }, { id: 'a', category: 'Articles' }], slots: { items: [{ id: 'p-card', type: 'ContentCard', resolvedProps: { title: 'Place bound', summary: 'Résumé lieu' } }, { id: 'a-card', type: 'ContentCard', resolvedProps: { title: 'Article bound', summary: 'Résumé article' } }] } }] } }];
+    render(<CanvasRenderer nodes={tree} />);
+    expect(screen.getByText('Place bound')).toBeTruthy(); expect(screen.getByText('Résumé lieu')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Suivant' })); expect(screen.getByText('Article bound')).toBeTruthy();
+    fireEvent.click(screen.getByText('Places')); expect(screen.getByText('Place bound')).toBeTruthy(); expect(screen.queryByText('Article bound')).toBeNull();
+  });
+  it('calls the recipe apply endpoint', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ applied: true, recipeId: 'blog-carousel', homePageId: 'home' }) });
+    vi.stubGlobal('fetch', fetchMock);
+    await expect(cmsCanvas.applyRecipe('demo', 'blog-carousel')).resolves.toMatchObject({ applied: true, homePageId: 'home' });
+    expect(fetchMock.mock.calls[0][0]).toContain('/api/v1/admin/sites/demo/recipes/blog-carousel/apply'); vi.unstubAllGlobals();
   });
   it('renders carousel navigation and visual query loop items', () => {
     const tree: CanvasNode[] = [{ id: 'carousel', type: 'HorizontalCarousel', props: { columns: 2 }, slots: { items: [{ id: 'query', type: 'VisualQueryList', slots: { itemTemplate: [{ id: 'card', type: 'ContentCard' }] } }] } }];
