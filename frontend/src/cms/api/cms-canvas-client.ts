@@ -9,6 +9,8 @@ export const cmsCanvas = {
   validate: (slug: string, tree: CanvasNode[]) => cmsSend('POST', `${base(slug)}/canvas/validate`, { tree }),
   preview: (slug: string, tree: CanvasNode[]) => cmsSend<{ tree: CanvasNode[] }>('POST', `${base(slug)}/canvas/preview`, { tree }),
   queryPreview: (siteSlug: string, body: Record<string, unknown>) => cmsSend('POST', `${base(siteSlug)}/canvas/query-preview`, body),
+  previewComponent: (siteSlug: string, uid: string, props: Record<string, unknown> = {}) => cmsSend<{ uid: string; html: string; css: string }>('POST', `/api/v1/admin/sites/${siteSlug}/canvas-components/${encodeURIComponent(uid)}/preview`, { props }),
+  deleteComponent: (siteSlug: string, uid: string) => cmsSend<{ deleted: boolean }>('DELETE', `/api/v1/admin/sites/${siteSlug}/canvas-components/${encodeURIComponent(uid)}`),
   regions: (slug: string, signal?: AbortSignal) => cmsGet<{ items: GlobalRegion[] }>(`${base(slug)}/regions`, signal),
   createRegion: (slug: string, body: Record<string, unknown>) => cmsSend('POST', `${base(slug)}/regions`, body),
   saveRegion: (slug: string, id: string, tree: CanvasNode[]) => cmsSend('PUT', `${base(slug)}/regions/${id}`, { tree }),

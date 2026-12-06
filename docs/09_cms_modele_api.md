@@ -46,7 +46,7 @@ cms.documents(siteId, uid).publish(id) / .rollback(revisionId)
 | `GET/POST` | `/api/v1/admin/sites`, `GET/PATCH /api/v1/admin/sites/:slug` | CRUD sites |
 | `* /entity-types*`, `*/fields` | `/api/v1/admin/sites/:slug/entity-types…` | Schéma vivant (Zod v4 double validation) |
 | `* /card-templates`, `*/views`, `*/pages`, `*/presentation`, `*/design-tokens` | `/api/v1/admin/sites/:slug/…` | Présentation (cartes, vues v2, pages `tree`) |
-| `* /canvas-components`, `*/canvas/*`, `*/regions*`, `*/patterns*` | `/api/v1/admin/sites/:slug/…` | Drupal Canvas (composants code, `validate`/`preview`/`query-preview`, régions globales, patterns) |
+| `* /canvas-components`, `*/canvas/*`, `*/regions*`, `*/patterns*` | `/api/v1/admin/sites/:slug/…` | Drupal Canvas (composants code + `.../preview`, `validate`/`preview`/`query-preview`, régions globales, patterns) |
 | `* /taxonomies*`, `GET /recipes`, `POST .../recipes/:id/apply` | `/api/v1/admin/sites/:slug/taxonomies…`, `/api/v1/admin/recipes…` | Taxonomies hiérarchiques & Recettes 1-clic (`blog-carousel`, `directory-geo`, `catalog-vitrine`) |
 | `GET/POST/PATCH/DELETE` | `/api/v1/cms/:site/:entity*`, `POST /query` | API contenu Strapi-like (filtres/populate/publish/révisions/rollback) |
 | `GET` | `/api/v1/render/:siteSlug/resolve?path=…`, `/s/:siteSlug/*`, `/sitemap.xml` | Résolution page Canvas/blocs (`exposedFilters`, `sort`), SSR HTML (`<img>` + `<a>` sécurisés) & sitemap Pathauto dynamique (`sitemap-entities.ts`) |

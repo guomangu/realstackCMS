@@ -43,8 +43,8 @@
 - [x] **[core-engine]** Commande CLI `realstack recipe check` (`recipes.mjs`, `bin/realstack.mjs`, `usage.mjs`, `16/16`) & helpers `extractExposedFilterValues`/`filterLoopItems` dans `packages/expo-sdui/src/canvas-widgets.ts` (`12/12`), tous fichiers `<= 100L`.
 - [x] **[tests-e2e]** Suite `e2e/specs/10-canvas-filters-media.spec.ts` (`28L`, `14` tests / `10` specs) + passe Testeur-Contrôleur `gpt-6-luna` (`cx_mxcg84b3_3c7f18`), `ci:local` vert (`178` backend, `34` harvester, `88` frontend, `16` CLI, `12` SDUI), PG `2/2`, QA HTTP `:3000` & QA navigateur DOM/accessibilité (zéro image) `:8081` sans erreur.
 
-## Phase 6 — Hygiène, Code Components Live & Éditeur Sémantique (`Concepteur #2 — Vague 4`)
-- [ ] **[api-backend]** Prévisualisation Code Components enrichie & validation/export des variantes d'images DAM dans Canvas + tests `node:test`.
-- [ ] **[ui-frontend]** Inspecteur Canvas d'alignement/espacement par boutons & prévisualisation des `CodeComponents` publiés dans `/studio/[siteSlug]/code-components` + tests Vitest.
-- [ ] **[core-engine]** CLI `realstack canvas validate` & extension helpers SDUI + tests.
-- [ ] **[tests-e2e]** Extension E2E + passe Testeur-Contrôleur `gpt-6-luna` auto-correctif (`ci:local`, PG, navigateur DOM-only & `neon-prod-verify`).
+## Phase 6 — Hygiène, Code Components Live & Contrôles Layout Canvas (`Concepteur #2 — Vague 4`) `[LIVRÉ ✓]`
+- [x] **[api-backend]** Endpoint `POST /api/v1/admin/sites/:siteSlug/canvas-components/:uid/preview` (`cms-admin-canvas.ts` + OpenAPI) rendant `renderCodeTemplate` + `sanitizeScopedCss`, styles SSR sécurisés (`padding`, `gap`, `align-items`) + `<style>` scoped assaini dans `ssr-canvas-html.ts` + tests `cms-canvas-v4.test.ts` (Hono `%2F`).
+- [x] **[ui-frontend]** Contrôles no-code `Espacement (px)` (`8/16/24`) & `Alignement` (`Début/Centré/Étiré`) dans `props-inspector.tsx` / `canvas-renderer.tsx`, liste/sélection/prévisualisation serveur/suppression des Code Components publiés dans `/studio/[siteSlug]/code-components` + `cms-canvas-client.ts` + tests `canvas-v4.test.tsx` (`91/91`).
+- [x] **[core-engine]** CLI `realstack canvas validate` (`packages/cli/src/commands/canvas.mjs`, `bin/realstack.mjs`, `usage.mjs`, `18/18`) & `resolveContainerStyle` dans `packages/expo-sdui/src/canvas-widgets.ts` (`13/13`), tous fichiers `<= 100L`.
+- [x] **[tests-e2e]** Spec `e2e/specs/11-canvas-layout-code-lab.spec.ts` (`26L`, `16` tests / `11` specs) + passe Testeur-Contrôleur `gpt-6-luna` (`cx_mxcgkesn_263bd0`, 4 auto-corrections directes sur place), `ci:local` vert (`179` backend, `34` harvester, `91` frontend, `18` CLI, `13` SDUI), PG `2/2`, QA HTTP `:3000` & QA navigateur DOM-only `:8081` sans erreur.

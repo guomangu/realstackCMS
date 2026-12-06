@@ -5,13 +5,18 @@ const tags: Record<string, string> = { 'ui.horizontal_carousel': 'div', Horizont
 export function renderCanvasNodes(nodes: ResolvedCanvasNode[] = [], siteSlug?: string): string {
   return nodes.map((n) => {
     const component = n.component ?? n.type ?? 'div', props = n.resolvedProps ?? n.props ?? {}, child = renderCanvasNodes(n.children ?? [], siteSlug), text = props.text ?? props.title ?? props.label ?? ''
-    if (props.codeTemplate && props.isPublished === true) return `<div data-canvas-code>${props.cssTemplate ? `<style>${sanitizeScopedCss(String(props.cssTemplate))}</style>` : ''}${renderCodeTemplate(String(props.codeTemplate), props)}</div>`
+    if (props.codeTemplate && props.isPublished === true) return `<div data-canvas-code>${props.scopedCss || props.cssTemplate ? `<style>${sanitizeScopedCss(String(props.scopedCss ?? props.cssTemplate))}</style>` : ''}${renderCodeTemplate(String(props.codeTemplate), props)}</div>`
     if (component === 'core.visual_query' || component === 'VisualQueryList') return `<div class="visual-query">${renderCanvasNodes(n.slots.items ?? [], siteSlug)}</div>`
     const tag = tags[component] ?? 'div', image = props.image ?? props.mediaUrl, safeImage = typeof image === 'string' && image.trim() && /^(https?:\/\/|\/)/i.test(image) ? `<img src="${esc(image)}" alt="${esc(props.alt ?? props.title ?? '')}" loading="lazy"/>` : ''
-    const body = safeImage + (child || esc(text))
+    const spacing = (v: unknown) => typeof v === 'number' && Number.isFinite(v) ? `${Math.max(0, Math.min(64, v))}px` : undefined
+    const align = props.align ?? props.alignItems
+    const container = ['Grid','ui.grid_container','Stack','ui.stack_container','Slot','HorizontalCarousel','ui.horizontal_carousel'].includes(component)
+    const style = container ? [spacing(props.padding) && `padding:${spacing(props.padding)}`, spacing(props.gap) && `gap:${spacing(props.gap)}`, ['flex-start','center','flex-end','stretch'].includes(String(align)) && `align-items:${align}`].filter(Boolean).join(';') : ''
+    const scoped = props.scopedCss ? `<style>${sanitizeScopedCss(String(props.scopedCss))}</style>` : ''
+    const body = scoped + safeImage + (child || esc(text))
     if ((component === 'ContentCard' || component === 'ui.content_card') && typeof props.href === 'string' && props.href.startsWith('/')) return `<${tag} data-component="${esc(component)}"><a href="${esc(siteSlug ? `/s/${siteSlug}${props.href}` : props.href)}">${body}</a></${tag}>`
     const href = typeof props.href === 'string' && /^(https?:|\/|#)/.test(props.href) ? ` href="${esc(props.href)}"` : ''
-    return `<${tag}${href} data-component="${esc(component)}">${body}</${tag}>`
+    return `<${tag}${href}${style ? ` style="${esc(style)}"` : ''} data-component="${esc(component)}">${body}</${tag}>`
   }).join('')
 }
 export function renderGlobalRegions(regions?: { header: ResolvedCanvasNode[][]; footer: ResolvedCanvasNode[][]; announcement: ResolvedCanvasNode[][]; sidebar: ResolvedCanvasNode[][] }, siteSlug?: string): string {

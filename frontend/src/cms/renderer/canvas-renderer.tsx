@@ -1,11 +1,16 @@
 import { useState } from 'react';
-import { View } from 'react-native';
+import { View, type ViewStyle } from 'react-native';
 import { StudioBtn } from '@/cms/studio/studio-btn';
 import { ChoiceRow } from '@/cms/studio/choice-row';
 import { ThemedText } from '@/components/themed-text';
 import { renderCanvasWidget } from './canvas-widgets';
 import type { CanvasNode } from '../types-canvas';
 type Row = Record<string, unknown>;
+function layoutStyle(props: Record<string, unknown>): ViewStyle {
+  const clamped = (value: unknown) => Math.min(128, Math.max(0, Number(value) || 0));
+  const align = ['flex-start', 'center', 'stretch'].includes(String(props.align)) ? props.align as ViewStyle['alignItems'] : undefined;
+  return { ...(props.gap != null ? { gap: clamped(props.gap) } : {}), ...(props.padding != null ? { padding: clamped(props.padding) } : {}), ...(align ? { alignItems: align } : {}) };
+}
 export function CanvasRenderer({ nodes, data = [], siteSlug }: { nodes: CanvasNode[]; data?: Row[]; siteSlug?: string }) {
   return <View style={{ gap: 12 }}>{nodes.map((node, i) => <CanvasBlock key={node.id ?? `${node.type}-${i}`} node={node} data={data} siteSlug={siteSlug} />)}</View>;
 }
@@ -27,10 +32,10 @@ function CanvasBlock({ node, data, siteSlug }: { node: CanvasNode; data: Row[]; 
   }
   if (node.type === 'HorizontalCarousel' || node.type === 'ui.horizontal_carousel') {
     const columns = Number(props.columns ?? 3);
-    return <View style={{ gap: 8 }}><View style={{ flexDirection: 'row', gap: 8 }}><StudioBtn accessibilityLabel="Précédent" onPress={() => setOffset(Math.max(0, offset - 1))}><ThemedText>‹</ThemedText></StudioBtn><StudioBtn accessibilityLabel="Suivant" onPress={() => setOffset(offset + 1)}><ThemedText>›</ThemedText></StudioBtn></View><View style={{ flexDirection: 'row', gap: Number(props.gap ?? 12) }}>{children.map((child, i) => <CanvasBlock key={child.id ?? i} node={child.type === 'VisualQueryList' || child.type === 'core.visual_query' ? { ...child, resolvedProps: { ...(child.resolvedProps ?? child.props ?? {}), offset, columns } } : child} data={data} siteSlug={siteSlug} />)}</View></View>;
+    return <View style={{ gap: 8, ...layoutStyle(props) }}><View style={{ flexDirection: 'row', gap: 8 }}><StudioBtn accessibilityLabel="Précédent" onPress={() => setOffset(Math.max(0, offset - 1))}><ThemedText>‹</ThemedText></StudioBtn><StudioBtn accessibilityLabel="Suivant" onPress={() => setOffset(offset + 1)}><ThemedText>›</ThemedText></StudioBtn></View><View style={{ flexDirection: 'row', gap: Number(props.gap ?? 12) }}>{children.map((child, i) => <CanvasBlock key={child.id ?? i} node={child.type === 'VisualQueryList' || child.type === 'core.visual_query' ? { ...child, resolvedProps: { ...(child.resolvedProps ?? child.props ?? {}), offset, columns } } : child} data={data} siteSlug={siteSlug} />)}</View></View>;
   }
   const widget = renderCanvasWidget({ node, data, siteSlug });
   if (widget) return widget;
   const direction = ['Grid', 'ui.grid_container'].includes(node.type) ? 'row' : 'column';
-  return <View style={{ flexDirection: direction, flexWrap: direction === 'row' ? 'wrap' : undefined, gap: 12 }}>{children.map((x, i) => <CanvasBlock key={x.id ?? i} node={x} data={data} siteSlug={siteSlug} />)}{!children.length ? <ThemedText>{String(props.text ?? node.type)}</ThemedText> : null}</View>;
+  return <View style={{ flexDirection: direction, flexWrap: direction === 'row' ? 'wrap' : undefined, gap: 12, ...layoutStyle(props) }}>{children.map((x, i) => <CanvasBlock key={x.id ?? i} node={x} data={data} siteSlug={siteSlug} />)}{!children.length ? <ThemedText>{String(props.text ?? node.type)}</ThemedText> : null}</View>;
 }

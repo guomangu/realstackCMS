@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { normalizeCanvasResult } from '../src/client.js'
-import { resolveCanvasHref, extractCardSummary, extractExposedFilterValues, filterLoopItems } from '../src/canvas-widgets.js'
+import { resolveCanvasHref, extractCardSummary, extractExposedFilterValues, filterLoopItems, resolveContainerStyle } from '../src/canvas-widgets.js'
 import { DEFAULT_COMPONENTS } from '../src/registry.js'
 test('Canvas resolvedTree and globalRegions normalize to SDUI nodes', () => {
   const tree = normalizeCanvasResult({ resolvedTree: { component: 'Screen', children: [{ component: 'ui.content_card', resolvedProps: { title: 'Canvas' } }] }, globalRegions: { header: [[{ component: 'ui.horizontal_carousel', props: {} }], [{ component: 'core.visual_query', props: {} }]] } })
@@ -22,6 +22,11 @@ test('VisualQuery exposed filters extract unique values and filter category or c
   assert.deepEqual(filterLoopItems(rows, 'category', 'News'), rows.slice(0, 2))
   assert.deepEqual(filterLoopItems(rows, 'city', 'Paris'), [rows[0], rows[2]])
   assert.deepEqual(filterLoopItems(rows, 'category', 'Tous'), rows)
+})
+test('container styles clamp dimensions and validate alignment', () => {
+  assert.deepEqual(resolveContainerStyle({ gap: 100, padding: -2, alignItems: 'center' }), { gap: 64, padding: 0, alignItems: 'center' })
+  assert.deepEqual(resolveContainerStyle({ gap: 12, padding: 8, align: 'flex-start' }), { gap: 12, padding: 8, alignItems: 'flex-start' })
+  assert.deepEqual(resolveContainerStyle({ gap: 12, padding: 8, alignItems: 'baseline' }), { gap: 12, padding: 8 })
 })
 test('Canvas slots.items become children and builtin aliases normalize', () => {
   const tree = normalizeCanvasResult({ resolvedTree: { component: 'ui.stack_container', slots: { items: [{ component: 'ui.heading_text' }, { component: 'ui.cta_button' }] }, loopItems: [{ id: 1 }] } })

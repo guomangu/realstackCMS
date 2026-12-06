@@ -25,3 +25,12 @@ export function extractExposedFilterValues(rows: Record<string, unknown>[], fiel
 export function filterLoopItems<T extends Record<string, unknown>>(rows: T[], field: string, selected?: string): T[] {
   return selected === 'Tous' || !selected ? rows : rows.filter((row) => String(row[field] ?? '') === selected)
 }
+
+export function resolveContainerStyle(props: Record<string, unknown>): Record<string, unknown> {
+  const clamp = (value: unknown) => typeof value === 'number' && Number.isFinite(value) ? Math.min(64, Math.max(0, value)) : undefined
+  const gap = clamp(props.gap)
+  const padding = clamp(props.padding)
+  const align = props.align ?? props.alignItems
+  const alignItems = ['flex-start', 'center', 'flex-end', 'stretch'].includes(String(align)) ? align : undefined
+  return { ...(gap === undefined ? {} : { gap }), ...(padding === undefined ? {} : { padding }), ...(alignItems === undefined ? {} : { alignItems }) }
+}
