@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { NodeTree } from '../src/cms/studio/canvas/node-tree';
 import { PropsInspector } from '../src/cms/studio/canvas/props-inspector';
+import { CanvasEditor } from '../src/cms/studio/canvas/canvas-editor';
 import { CANVAS_COMPONENTS } from '../src/cms/studio/canvas/catalog';
 import { CanvasRenderer } from '../src/cms/renderer/canvas-renderer';
 import { ViewBuilderOptions } from '../src/cms/studio/view-builder-options';
@@ -12,7 +13,7 @@ import { VisualQueryControls } from '../src/cms/studio/canvas/visual-query-contr
 import type { CanvasNode } from '../src/cms/types-canvas';
 import { cmsCanvas } from '../src/cms/api/cms-canvas-client';
 vi.hoisted(() => { Object.assign(globalThis, { __DEV__: false }); });
-vi.mock('../src/cms/studio/media-picker-modal', () => ({ MediaPickerModal: () => null }));
+vi.mock('../src/cms/studio/media-picker-modal', () => ({ MediaPickerModal: ({ visible }: { visible: boolean }) => visible ? <div>DAM modal opened</div> : null }));
 vi.mock('../src/cms/studio/relation-doc-picker', () => ({ RelationDocPicker: () => null }));
 vi.mock('../src/cms/studio/richtext-editor', () => ({ RichtextEditor: () => null }));
 vi.mock('../src/cms/studio/blocks-editor', () => ({ BlocksEditor: () => null }));
@@ -39,12 +40,33 @@ describe('visual Canvas and Views', () => {
     render(<VisualQueryControls node={{ id: 'list', type: 'VisualQueryList' }} entities={['article']} fields={['title']} onChange={vi.fn()} />);
     expect(screen.getAllByText('ET').length).toBeGreaterThan(0); expect(screen.getByText('OU')).toBeTruthy(); expect(screen.getByText('Même taxonomie')).toBeTruthy();
   });
+  it('toggles exposed visitor filter fields', () => {
+    const onChange = vi.fn();
+    render(<VisualQueryControls node={{ id: 'list', type: 'VisualQueryList', props: { exposedFilters: [] } }} entities={['article']} fields={['title']} onChange={onChange} />);
+    expect(screen.getByText('Filtres exposés au visiteur')).toBeTruthy();
+    fireEvent.click(screen.getAllByRole('button', { name: 'title' })[0]);
+    expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ props: expect.objectContaining({ exposedFilters: ['title'] }) }));
+  });
   it('paginates backend-resolved query cards and filters exposed taxonomy pills', () => {
     const tree: CanvasNode[] = [{ id: 'carousel', type: 'HorizontalCarousel', props: { columns: 1 }, slots: { items: [{ id: 'query', type: 'VisualQueryList', loopItems: [{ id: 'p', category: 'Places' }, { id: 'a', category: 'Articles' }], slots: { items: [{ id: 'p-card', type: 'ContentCard', resolvedProps: { title: 'Place bound', summary: 'Résumé lieu' } }, { id: 'a-card', type: 'ContentCard', resolvedProps: { title: 'Article bound', summary: 'Résumé article' } }] } }] } }];
     render(<CanvasRenderer nodes={tree} />);
     expect(screen.getByText('Place bound')).toBeTruthy(); expect(screen.getByText('Résumé lieu')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Suivant' })); expect(screen.getByText('Article bound')).toBeTruthy();
     fireEvent.click(screen.getByText('Places')); expect(screen.getByText('Place bound')).toBeTruthy(); expect(screen.queryByText('Article bound')).toBeNull();
+  });
+  it('filters resolved query cards by configured exposedFilters field', () => {
+    const query: CanvasNode = { id: 'list', type: 'VisualQueryList', props: { exposedFilters: ['topic'] }, loopItems: [{ topic: 'Guides' }, { topic: 'News' }], slots: { items: [{ id: 'g', type: 'ContentCard', resolvedProps: { title: 'Guide card' } }, { id: 'n', type: 'ContentCard', resolvedProps: { title: 'News card' } }] } };
+    render(<CanvasRenderer nodes={[query]} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Guides' }));
+    expect(screen.getByText('Guide card')).toBeTruthy(); expect(screen.queryByText('News card')).toBeNull();
+  });
+  it('toggles mobile preview and opens the DAM picker from a ContentCard', () => {
+    render(<CanvasEditor siteSlug="demo" initial={[{ id: 'card', type: 'ContentCard', props: { title: 'Preview card' } }]} contracts={[]} fields={[]} onSave={vi.fn(async () => {})} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Mobile' }));
+    expect(screen.getByText('Preview card').closest('[style*="max-width"]')?.getAttribute('style')).toContain('390px');
+    fireEvent.click(screen.getByRole('button', { name: 'ContentCard' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Choisir une image (DAM)' }));
+    expect(screen.getByText('DAM modal opened')).toBeTruthy();
   });
   it('calls the recipe apply endpoint', async () => {
     const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ applied: true, recipeId: 'blog-carousel', homePageId: 'home' }) });

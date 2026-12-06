@@ -1,5 +1,5 @@
 import { Link } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { StudioBtn } from '@/cms/studio/studio-btn';
 import type { CanvasNode } from '../types-canvas';
@@ -27,7 +27,7 @@ export function renderCanvasWidget({ node, data, siteSlug }: { node: CanvasNode;
     return siteSlug && target ? <Link href={target as never} asChild><Pressable accessibilityRole="link" style={StyleSheet.flatten([{ minHeight: 44, paddingHorizontal: 16, borderRadius: 4, borderWidth: 1, justifyContent: 'center', alignItems: 'center', alignSelf: 'flex-start', backgroundColor: '#eaeaef', borderColor: '#dcdce4' }])}><ThemedText>{label}</ThemedText></Pressable></Link> : button;
   }
   if (['RichText', 'ui.rich_text'].includes(node.type)) return <ThemedText>{String(read(props, 'text', data) ?? read(props, 'content', data) ?? '')}</ThemedText>;
-  if (['MediaBanner', 'ui.media_banner'].includes(node.type)) return <View style={{ minHeight: 120, justifyContent: 'center', padding: 16, backgroundColor: String(read(props, 'color', data) ?? '#eaeaef') }}><ThemedText>{String(read(props, 'alt', data) ?? title)}</ThemedText></View>;
+  if (['MediaBanner', 'ui.media_banner'].includes(node.type)) { const image = read(props, 'image', data), alt = String(read(props, 'alt', data) ?? title); return <View style={{ minHeight: 120, justifyContent: 'center', padding: 16, backgroundColor: String(read(props, 'color', data) ?? '#eaeaef') }}>{typeof image === 'string' && image ? <Image source={{ uri: image }} accessibilityLabel={alt} style={{ width: '100%', height: 140, borderRadius: 8 }} /> : null}<ThemedText>{alt}</ThemedText>{typeof image === 'string' && image ? <ThemedText>{image}</ThemedText> : null}</View>; }
   if (['BadgeChip', 'ui.badge_chip'].includes(node.type)) return <View style={{ alignSelf: 'flex-start', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5, backgroundColor: '#e9e8ff' }}><ThemedText>{String(read(props, 'label', data) ?? read(props, 'text', data) ?? title)}</ThemedText></View>;
   if (['HeroBanner', 'ui.hero_banner'].includes(node.type)) return <View style={{ padding: 20, backgroundColor: String(read(props, 'color', data) ?? '#302b63') }}><ThemedText type="title" style={{ color: 'white' }}>{String(title)}</ThemedText></View>;
   return null;

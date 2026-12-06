@@ -34,13 +34,14 @@ describe('Canvas public widgets', () => {
       { id: 'heading', type: 'HeadingText', props: { title: 'Section title' } },
       { id: 'cta', type: 'CtaButton', props: { label: 'Read more', href: '/articles/article-1' } },
       { id: 'badge', type: 'BadgeChip', props: { text: 'Guides' } },
-      { id: 'media', type: 'MediaBanner', props: { alt: 'Cover image' } },
+      { id: 'media', type: 'MediaBanner', props: { alt: 'Cover image', image: 'https://cdn.example/cover.png' } },
       { id: 'rich', type: 'RichText', props: { text: 'Rich copy' } },
     ];
     render(<CanvasRenderer nodes={nodes} siteSlug="demo" data={[{ title: 'Article One', excerpt: 'Article summary', href: '/articles/article-1' }]} />);
     expect(screen.getByRole('link', { name: /Article One/ }).getAttribute('href')).toBe('/s/demo/articles/article-1');
     expect(screen.getByText('Article summary')).toBeTruthy();
     for (const text of ['Section title', 'Guides', 'Cover image', 'Rich copy']) expect(screen.getByText(text)).toBeTruthy();
+    expect(screen.getByRole('img', { name: 'Cover image' }).getAttribute('src')).toBe('https://cdn.example/cover.png');
     const cta = screen.getByRole('link', { name: 'Read more' });
     expect(cta.getAttribute('href')).toBe('/s/demo/articles/article-1');
     expect((cta as HTMLElement).style.minHeight).toBe('44px');

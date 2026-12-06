@@ -7,7 +7,7 @@ import { mcpConfigureCommand } from '../src/commands/mcp.mjs'
 import { auditCommand } from '../src/commands/audit.mjs'
 import { typesGenerateCommand } from '../src/commands/types.mjs'
 import { exportCommand, importCommand, parseTransferArgs, transferCommand } from '../src/commands/transfer.mjs'
-import { recipeApplyCommand, recipeListCommand } from '../src/commands/recipes.mjs'
+import { recipeApplyCommand, recipeCheckCommand, recipeListCommand } from '../src/commands/recipes.mjs'
 import { USAGE } from '../src/usage.mjs'
 
 function argValue(args, flag) {
@@ -43,7 +43,7 @@ async function main() {
     return
   }
   if (cmd === 'recipe') {
-    const result = sub === 'list' ? await recipeListCommand({ client }) : sub === 'apply' ? await recipeApplyCommand({ client, config, site: argValue(args, '--site'), recipeId: rest[0] }) : (() => { throw new Error(`Sous-commande inconnue: recipe ${sub ?? ''}\n${USAGE}`) })()
+    const result = sub === 'list' ? await recipeListCommand({ client }) : sub === 'check' ? await recipeCheckCommand({ client, config, site: argValue(args, '--site') }) : sub === 'apply' ? await recipeApplyCommand({ client, config, site: argValue(args, '--site'), recipeId: rest[0] }) : (() => { throw new Error(`Sous-commande inconnue: recipe ${sub ?? ''}\n${USAGE}`) })()
     console.log(JSON.stringify(result, null, 2))
     return
   }

@@ -14,7 +14,7 @@ export async function renderPageCanvas(input: { store: CanvasStore; siteId: stri
   const query = async (props: Record<string, unknown>, ctx: Record<string, unknown>) => {
     const viewUid = String(props.viewUid ?? props.view ?? ''), uid = String(props.entityUid ?? props.entity ?? '')
     if (viewUid) { const view = await input.views.findByUid(input.siteId, viewUid); if (view) return enrich(view.entityUid, (await executeView(view, { limit: Number(props.limit ?? 20), currentDocId: String(ctx.currentDocId ?? '') || undefined, routeEntity: input.entity ?? undefined }, input.docs(view.entityUid))).items) }
-    return uid ? enrich(uid, (await input.docs(uid).findMany({ limit: Number(props.limit ?? 20), status: 'published' })).items) : []
+    return uid ? enrich(uid, (await input.docs(uid).findMany({ sort: typeof props.sort === 'string' && props.sort ? props.sort : undefined, filters: props.filters && typeof props.filters === 'object' ? props.filters as never : undefined, limit: Number(props.limit ?? 20), status: 'published' })).items) : []
   }
   const context: CanvasContext = { routeEntity: input.entity ?? undefined, currentDocId: String(input.entity?.documentId ?? input.entity?.id ?? '') || undefined, routeParams: input.routeParams, query: async (p, c) => (await query(p, c as unknown as Record<string, unknown>)).map((d) => ({ ...d, ...d.data, data: d.data })) }
   const resolvedTree = await evaluateCanvasTree(input.tree ?? [], context), groups = { header: [] as ResolvedCanvasNode[][], footer: [] as ResolvedCanvasNode[][], announcement: [] as ResolvedCanvasNode[][], sidebar: [] as ResolvedCanvasNode[][], all: [] as ResolvedCanvasNode[][] }

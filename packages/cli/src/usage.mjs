@@ -3,7 +3,7 @@ export const USAGE = `realstack CLI — Config-as-Code & outils IA
 Usage:
   realstack init [--force]
   realstack blueprint diff|plan|apply [--dry-run]
-  realstack recipe list|apply <recipeId> [--site <slug>]
+  realstack recipe list|check|apply <recipeId> [--site <slug>]
   realstack sdk generate [--out <dir>]
   realstack mcp configure
   realstack audit | export | import | transfer

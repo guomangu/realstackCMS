@@ -17,3 +17,11 @@ export function extractCardSummary(props: Record<string, unknown>): { title?: st
     ...(typeof href === 'string' ? { href } : {}),
   }
 }
+
+export function extractExposedFilterValues(rows: Record<string, unknown>[], field = 'category'): string[] {
+  return [...new Set(rows.map((row) => row[field]).filter((value): value is string => typeof value === 'string' && value.trim().length > 0))]
+}
+
+export function filterLoopItems<T extends Record<string, unknown>>(rows: T[], field: string, selected?: string): T[] {
+  return selected === 'Tous' || !selected ? rows : rows.filter((row) => String(row[field] ?? '') === selected)
+}

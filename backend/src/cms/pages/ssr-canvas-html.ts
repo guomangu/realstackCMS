@@ -7,7 +7,8 @@ export function renderCanvasNodes(nodes: ResolvedCanvasNode[] = [], siteSlug?: s
     const component = n.component ?? n.type ?? 'div', props = n.resolvedProps ?? n.props ?? {}, child = renderCanvasNodes(n.children ?? [], siteSlug), text = props.text ?? props.title ?? props.label ?? ''
     if (props.codeTemplate && props.isPublished === true) return `<div data-canvas-code>${props.cssTemplate ? `<style>${sanitizeScopedCss(String(props.cssTemplate))}</style>` : ''}${renderCodeTemplate(String(props.codeTemplate), props)}</div>`
     if (component === 'core.visual_query' || component === 'VisualQueryList') return `<div class="visual-query">${renderCanvasNodes(n.slots.items ?? [], siteSlug)}</div>`
-    const tag = tags[component] ?? 'div', body = child || esc(text)
+    const tag = tags[component] ?? 'div', image = props.image ?? props.mediaUrl, safeImage = typeof image === 'string' && image.trim() && /^(https?:\/\/|\/)/i.test(image) ? `<img src="${esc(image)}" alt="${esc(props.alt ?? props.title ?? '')}" loading="lazy"/>` : ''
+    const body = safeImage + (child || esc(text))
     if ((component === 'ContentCard' || component === 'ui.content_card') && typeof props.href === 'string' && props.href.startsWith('/')) return `<${tag} data-component="${esc(component)}"><a href="${esc(siteSlug ? `/s/${siteSlug}${props.href}` : props.href)}">${body}</a></${tag}>`
     const href = typeof props.href === 'string' && /^(https?:|\/|#)/.test(props.href) ? ` href="${esc(props.href)}"` : ''
     return `<${tag}${href} data-component="${esc(component)}">${body}</${tag}>`

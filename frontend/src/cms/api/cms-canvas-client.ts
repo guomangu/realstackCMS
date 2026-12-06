@@ -8,6 +8,7 @@ export const cmsCanvas = {
   saveComponent: (slug: string, body: Record<string, unknown>) => cmsSend('POST', `${base(slug)}/canvas-components`, body),
   validate: (slug: string, tree: CanvasNode[]) => cmsSend('POST', `${base(slug)}/canvas/validate`, { tree }),
   preview: (slug: string, tree: CanvasNode[]) => cmsSend<{ tree: CanvasNode[] }>('POST', `${base(slug)}/canvas/preview`, { tree }),
+  queryPreview: (siteSlug: string, body: Record<string, unknown>) => cmsSend('POST', `${base(siteSlug)}/canvas/query-preview`, body),
   regions: (slug: string, signal?: AbortSignal) => cmsGet<{ items: GlobalRegion[] }>(`${base(slug)}/regions`, signal),
   createRegion: (slug: string, body: Record<string, unknown>) => cmsSend('POST', `${base(slug)}/regions`, body),
   saveRegion: (slug: string, id: string, tree: CanvasNode[]) => cmsSend('PUT', `${base(slug)}/regions/${id}`, { tree }),
