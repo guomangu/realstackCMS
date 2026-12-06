@@ -1,0 +1,8 @@
+export interface Taxon { id: string; siteId: string; uid: string; name: string; description?: string | null; deletedAt?: Date | null }
+export interface Term { id: string; siteId: string; taxonomyId: string; parentId?: string | null; slug: string; name: string; position: number; deletedAt?: Date | null }
+export interface TaxonomyStore { list(site: string): Promise<Taxon[]>; listTerms(site: string, id: string): Promise<Term[]>; create(site: string, value: Partial<Taxon>): Promise<Taxon>; remove(site: string, id: string): Promise<boolean>; addTerm(site: string, id: string, value: Partial<Term>): Promise<Term>; removeTerm(site: string, id: string): Promise<boolean> }
+export function createMemoryTaxonomyStore(): TaxonomyStore {
+  const taxa: Taxon[] = [], terms: Term[] = []
+  return { list: async (s) => taxa.filter((x) => x.siteId === s && !x.deletedAt), listTerms: async (s, id) => terms.filter((x) => x.siteId === s && x.taxonomyId === id && !x.deletedAt), create: async (s, v) => { const x = { id: randomUUID(), siteId: s, uid: v.uid!, name: v.name!, description: v.description }; taxa.push(x); return x }, remove: async (s, id) => { const x = taxa.find((t) => t.siteId === s && t.id === id); if (!x) return false; x.deletedAt = new Date(); return true }, addTerm: async (s, id, v) => { const x = { id: randomUUID(), siteId: s, taxonomyId: id, slug: v.slug!, name: v.name!, position: v.position ?? 0, parentId: v.parentId }; terms.push(x); return x }, removeTerm: async (s, id) => { const x = terms.find((t) => t.siteId === s && t.id === id); if (!x) return false; x.deletedAt = new Date(); return true } }
+}
+import { randomUUID } from 'node:crypto'

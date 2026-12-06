@@ -22,6 +22,7 @@ import { createDrizzleMediaDamStore } from './media/media-dam-store.drizzle.js'
 import { createDrizzleWorkflowStore } from './collaboration/workflow-store.drizzle.js'
 import { createDrizzleRoleStore } from './auth/role-store.drizzle.js'
 import { createDrizzleEndUserStore } from './auth/end-user-store.drizzle.js'
+import { createDrizzleCanvasStore } from './canvas/canvas-store.drizzle.js'
 
 /** Stores Drizzle/Postgres par défaut du contexte CMS (une seule source de vérité). */
 export function createDefaultStores() {
@@ -49,5 +50,6 @@ export function createDefaultStores() {
     workflows: createDrizzleWorkflowStore(),
     roles: createDrizzleRoleStore(),
     endUsers: createDrizzleEndUserStore(),
+    canvas: createDrizzleCanvasStore(),
   }
 }

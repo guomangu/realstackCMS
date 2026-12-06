@@ -28,6 +28,7 @@ import type { MediaDamStore } from './media/media-dam-store.js'
 import type { WorkflowStore } from './collaboration/workflow-store.js'
 import type { RoleStore } from './auth/role-store.js'
 import type { EndUserStore } from './auth/end-user-store.js'
+import type { CanvasStore } from './canvas/canvas-store.js'
 export interface CmsContext {
   sites: SiteStore; entities: EntityStore
   fields: FieldStore; registry: SchemaRegistry
@@ -46,6 +47,7 @@ export interface CmsContext {
   components: ComponentStore; entityGroups: EntityGroupStore
   mediaFolders: MediaFolderStore; mediaDam: MediaDamStore
   workflows: WorkflowStore; roles: RoleStore
+  canvas: CanvasStore
 }
 /** Construit le contexte CMS par d\u00e9faut (Drizzle/Postgres) avec surcharges de test possibles. */
 export function createCmsContext(overrides: Partial<CmsContext> = {}): CmsContext {
@@ -65,36 +67,16 @@ export function createCmsContext(overrides: Partial<CmsContext> = {}): CmsContex
   const workflows = overrides.workflows ?? d.workflows
   const roles = overrides.roles ?? d.roles
   const endUsers = overrides.endUsers ?? d.endUsers
+  const canvas = overrides.canvas ?? d.canvas
   const documentDeps: DocumentServiceDeps = { store: docStore, registry, tagCache, aliases: d.aliases, events, components }
   return {
-    sites,
-    entities,
-    fields,
-    registry,
-    schemaService,
-    docStore,
-    documents: overrides.documents ?? createDocumentService(documentDeps),
-    tagCache,
+    sites, entities, fields, registry, schemaService, docStore,
+    documents: overrides.documents ?? createDocumentService(documentDeps), tagCache,
     authorizer: overrides.authorizer ?? allowAllAuthorizer,
-    cards: overrides.cards ?? d.cards,
-    views: overrides.views ?? d.views,
-    pages: overrides.pages ?? d.pages,
-    aliases: overrides.aliases ?? d.aliases,
-    tokens: overrides.tokens ?? d.tokens,
-    snapshots: overrides.snapshots ?? d.snapshots,
-    audit: overrides.audit ?? d.audit,
-    media: overrides.media ?? d.media,
-    domains: overrides.domains ?? d.domains,
-    events,
-    webhooks: overrides.webhooks ?? d.webhooks,
-    expo: overrides.expo ?? d.expo,
-    users: overrides.users ?? d.users,
-    components,
-    entityGroups,
-    mediaFolders,
-    mediaDam,
-    workflows,
-    roles,
-    endUsers,
+    cards: overrides.cards ?? d.cards, views: overrides.views ?? d.views, pages: overrides.pages ?? d.pages,
+    aliases: overrides.aliases ?? d.aliases, tokens: overrides.tokens ?? d.tokens, snapshots: overrides.snapshots ?? d.snapshots,
+    audit: overrides.audit ?? d.audit, media: overrides.media ?? d.media, domains: overrides.domains ?? d.domains, events,
+    webhooks: overrides.webhooks ?? d.webhooks, expo: overrides.expo ?? d.expo, users: overrides.users ?? d.users,
+    components, entityGroups, mediaFolders, mediaDam, workflows, roles, endUsers, canvas,
   }
 }

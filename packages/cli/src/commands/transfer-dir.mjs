@@ -2,6 +2,7 @@ import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 export async function writeDirectoryBundle(bundle, dir) {
   await mkdir(join(dir, 'entities'), { recursive: true })
+  for (const key of ['taxonomies', 'patterns', 'regions']) await writeResource(dir, key, bundle[key] ?? bundle[key[0].toUpperCase() + key.slice(1)])
   await writeFile(join(dir, 'schemas.json'), JSON.stringify(bundle.schemas ?? [], null, 2))
   const entities = {}
   if (Array.isArray(bundle.entities)) {
@@ -12,7 +13,7 @@ export async function writeDirectoryBundle(bundle, dir) {
     const lines = (Array.isArray(rows) ? rows : [rows]).map((row) => JSON.stringify(row)).join('\n')
     await writeFile(join(dir, 'entities', `${safe}.jsonl`), lines ? `${lines}\n` : '')
   }
-  const { schemas, entities: _entities, ...meta } = bundle
+  const { schemas, entities: _entities, taxonomies, patterns, regions, Taxonomies, Patterns, Regions, ...meta } = bundle
   await writeFile(join(dir, 'meta.json'), JSON.stringify(meta, null, 2))
   return dir
 }
@@ -25,5 +26,17 @@ export async function readDirectoryBundle(dir) {
     const data = await readFile(join(dir, 'entities', file), 'utf8')
     entities[decodeURIComponent(file.slice(0, -6))] = data.split('\n').filter(Boolean).map((line) => JSON.parse(line))
   }
-  return { ...meta, schemas, entities }
+  const resources = {}
+  for (const key of ['taxonomies', 'patterns', 'regions']) resources[key] = await readResource(dir, key)
+  return { ...meta, schemas, entities, ...resources }
+}
+async function writeResource(dir, name, records) {
+  const folder = join(dir, name)
+  await mkdir(folder, { recursive: true })
+  const rows = Array.isArray(records) ? records : records ? [records] : []
+  await writeFile(join(folder, `${name}.jsonl`), rows.map((row) => JSON.stringify(row)).join('\n') + (rows.length ? '\n' : ''))
+}
+async function readResource(dir, name) {
+  const text = await readFile(join(dir, name, `${name}.jsonl`), 'utf8')
+  return text.split('\n').filter(Boolean).map((line) => JSON.parse(line))
 }

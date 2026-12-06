@@ -1,4 +1,7 @@
 import type { CmsContext } from './cms/cms-context.js'
+import { createDrizzleTaxonomyStore } from './cms/canvas/taxonomy-store.drizzle.js'
+import { createDrizzleCanvasStore } from './cms/canvas/canvas-store.drizzle.js'
+import { executeView } from './cms/views/view-executor.js'
 export function transferDeps(cms: CmsContext) {
   return { sites: cms.sites, entities: cms.entities, schemaService: cms.schemaService, docs: cms.docStore, media: cms.media,
     documentDeps: { store: cms.docStore, registry: cms.registry, tagCache: cms.tagCache, components: cms.components, events: cms.events } }
@@ -9,3 +12,9 @@ export const schemaSlugTaken = (cms: CmsContext) => async (siteId: string, uid: 
   const result = await cms.docStore.queryDocuments({ siteId, entityUid: uid, status: 'all', ast: { kind: 'cmp', field: 'slug', op: '$eq', value: slug }, sort: [], limit: 1, offset: 0, fieldByName: new Map(entity.fields.map((field) => [field.name, field])) })
   return result.total > 0
 }
+export const canvasDeps = (cms: CmsContext) => ({ taxonomies: { sites: cms.sites, store: createDrizzleTaxonomyStore() }, canvas: { sites: cms.sites, store: cms.canvas, preview: async (siteId: string, props: Record<string, unknown>, context: Record<string, unknown>) => {
+  const uid = String(props.entityUid ?? props.entity ?? ''), viewUid = String(props.viewUid ?? props.view ?? '')
+  if (viewUid) { const view = await cms.views.findByUid(siteId, viewUid); if (view) return (await executeView(view, { limit: Number(props.limit ?? 20), currentDocId: String(context.currentDocId ?? '') || undefined, routeEntity: context.routeEntity as Record<string, unknown> }, cms.documents.documents(siteId, view.entityUid))).items.map((d) => ({ ...d, ...d.data, data: d.data })) }
+  if (!uid) return []
+  return (await cms.documents.documents(siteId, uid).findMany({ limit: Number(props.limit ?? 20), status: 'published' })).items.map((d) => ({ ...d, ...d.data, data: d.data }))
+} } })

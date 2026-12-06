@@ -38,7 +38,7 @@ test('types and audit commands use injected client', async () => {
 test('directory export writes schemas, entity JSONL and metadata', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'rs-cli-dir-'))
   try {
-    const client = { post: async () => ({ schemas: [{ uid: 'x' }], entities: { article: [{ id: 1 }] }, version: 1 }) }
+    const client = { post: async () => ({ schemas: [{ uid: 'x' }], entities: { article: [{ id: 1 }] }, taxonomies: [{ id: 't' }], patterns: [{ id: 'p' }], regions: [{ id: 'r' }], version: 1 }) }
     await exportCommand({ client, site: 'x', out: dir, format: 'dir' })
     assert.deepEqual(JSON.parse(await readFile(join(dir, 'schemas.json'), 'utf8')), [{ uid: 'x' }])
     assert.match(await readFile(join(dir, 'entities', 'article.jsonl'), 'utf8'), /"id":1/)
@@ -47,5 +47,8 @@ test('directory export writes schemas, entity JSONL and metadata', async () => {
     await importCommand({ client: { post: async (_url, body) => { imported = body.bundle; return {} } }, site: 'x', file: dir, format: 'dir' })
     assert.deepEqual(imported.schemas, [{ uid: 'x' }])
     assert.deepEqual(imported.entities.article, [{ id: 1 }])
+    assert.deepEqual(imported.taxonomies, [{ id: 't' }])
+    assert.deepEqual(imported.patterns, [{ id: 'p' }])
+    assert.deepEqual(imported.regions, [{ id: 'r' }])
   } finally { await rm(dir, { recursive: true, force: true }) }
 })

@@ -11,6 +11,8 @@ import type { AdminSitesDeps } from './routes/cms-admin-sites.js'
 import type { AdminSchemaDeps } from './routes/cms-admin-schema.js'
 import type { CmsDocumentsDeps } from './routes/cms-documents.js'
 import type { PresentationDeps } from './routes/cms-admin-presentation.js'
+import type { TaxonomyStore } from './cms/canvas/taxonomy-store.js'
+import type { CanvasStore } from './cms/canvas/canvas-store.js'
 import type { RenderRouterDeps } from './routes/cms-render.js'
 import type { SsrRouterDeps } from './routes/cms-ssr.js'
 import type { CmsAiDeps } from './routes/cms-ai.js'
@@ -63,6 +65,8 @@ export interface AppDeps {
   endUsers?: { sites: AdminSitesDeps['sites']; users: EndUserStore; hasher: PasswordHasher; secret: string }
   email?: EmailService
   transfer?: TransferDeps & { sites: AdminSitesDeps['sites'] }
+  taxonomies?: { sites: AdminSitesDeps['sites']; store: TaxonomyStore }
+  canvas?: { sites: AdminSitesDeps['sites']; store: CanvasStore; preview?: (siteId: string, props: Record<string, unknown>, context: Record<string, unknown>) => Promise<Record<string, unknown>[]> }
 }
 
 /** App Hono : sécurité, résolution de domaine (Host), CORS dynamique, routes cœur CMS, plugins. */

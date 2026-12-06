@@ -35,12 +35,16 @@ import { createReleasesRouter } from './routes/cms-releases.js'
 import { createSearchRouter } from './routes/cms-search.js'
 import { registerPluginRoutes } from './cms/plugins/plugin-registry.js'
 import { createPluginsRouter } from './routes/cms-plugins.js'
+import { createAdminTaxonomiesRouter } from './routes/cms-admin-taxonomies.js'
+import { createAdminCanvasRouter } from './routes/cms-admin-canvas.js'
 
 /** Monte l'ensemble des routeurs CMS, RBAC et plugins selon les dépendances injectées. */
 export function registerCmsAppRoutes(app: Hono, deps: AppDeps): void {
   const authorizer = deps.authorizer ?? deps.cms?.authorizer
   if (deps.adminSites) app.route('/', createAdminSitesRouter({ authorizer, ...deps.adminSites }))
   if (deps.adminSites && deps.cms) app.route('/', createAdminAuditRouter({ sites: deps.adminSites.sites, audit: deps.cms.audit, authorizer }))
+  if (deps.taxonomies) app.route('/', createAdminTaxonomiesRouter({ sites: deps.taxonomies.sites, taxonomies: deps.taxonomies.store, authorizer }))
+  if (deps.canvas) app.route('/', createAdminCanvasRouter({ sites: deps.canvas.sites, canvas: deps.canvas.store, authorizer, preview: deps.canvas.preview }))
   if (deps.adminSchema) app.route('/', createAdminSchemaRouter({ authorizer, ...deps.adminSchema }))
   if (deps.adminSchema) app.route('/', createAdminSchemaExtraRouter({ authorizer, ...deps.adminSchema }))
   if (deps.entityGroups) app.route('/', createAdminSchemaGroupsRouter({ authorizer, ...deps.entityGroups }))

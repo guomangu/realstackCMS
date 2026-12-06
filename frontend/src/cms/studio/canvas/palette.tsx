@@ -1,0 +1,17 @@
+import { useState } from 'react';
+import { View } from 'react-native';
+import { StudioBtn } from '@/cms/studio/studio-btn';
+import { ChoiceRow } from '@/cms/studio/choice-row';
+import { ThemedText } from '@/components/themed-text';
+import { CANVAS_COMPONENTS, newNode } from './catalog';
+import type { CanvasNode, CanvasPattern, ComponentContract } from '@/cms/types-canvas';
+const COVERED = new Set(['ui.hero_banner', 'ui.grid_container', 'ui.stack_container', 'ui.horizontal_carousel', 'core.visual_query', 'ui.content_card']);
+export function CanvasPalette({ add, saved = [], patterns = [], allowed = [] }: { add: (node: CanvasNode) => void; saved?: ComponentContract[]; patterns?: CanvasPattern[]; allowed?: string[] }) {
+  const [category, setCategory] = useState('Tout');
+  const normalized = saved.filter((item) => !COVERED.has(item.type)).map((item) => ({ ...item, props: item.props ?? Object.fromEntries(Object.entries(item.propsSchema ?? {}).map(([k, t]) => [k, { type: String(t) }])) }));
+  const catalog = [...CANVAS_COMPONENTS, ...normalized];
+  const visible = catalog.filter((item) => (!allowed.length || allowed.includes(item.type)) && (category === 'Tout' || item.category === category));
+  return <View style={{ gap: 8 }}><ChoiceRow options={['Tout', ...new Set(catalog.map((item) => item.category))]} selected={category} onSelect={setCategory} />
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{patterns.map((pattern) => <StudioBtn key={pattern.id} onPress={() => add({ id: `pattern-${Date.now()}`, type: 'Pattern', slots: { items: pattern.tree } })}><ThemedText>+ Pattern : {pattern.name}</ThemedText></StudioBtn>)}{visible.map((item) => <StudioBtn key={item.type} onPress={() => add(newNode(item.type))}><ThemedText>+ {item.label}</ThemedText></StudioBtn>)}</View>
+  </View>;
+}

@@ -1,0 +1,5 @@
+export type PropBinding = { type: 'static' | 'route_entity' | 'loop_item' | 'route_param'; value?: unknown; field?: string; name?: string; path?: string } | { source: 'fixed' | 'static' | 'data' | 'route_entity' | 'loop_item' | 'route_param'; value?: unknown; path?: string; param?: string }
+export type CanvasValue = unknown | PropBinding
+export interface CanvasNode { id?: string; uuid?: string; component?: string; componentId?: string; type?: string; props?: Record<string, CanvasValue>; slots?: Record<string, CanvasNode[]> }
+export interface ResolvedCanvasNode { id?: string; uuid?: string; type: string; component: string; componentId: string; props: Record<string, unknown>; resolvedProps: Record<string, unknown>; slots: Record<string, ResolvedCanvasNode[]>; children: ResolvedCanvasNode[]; loopItems?: Record<string, unknown>[] }
+export interface ComponentContract { uid: string; type?: string; name: string; label?: string; description: string; usageHints: string[]; examples: unknown[]; propsSchema: Record<string, string>; slotsSchema: Record<string, { allowedComponents?: string[] }>; slots?: Record<string, { allowedComponents?: string[] }> }

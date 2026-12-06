@@ -1,0 +1,20 @@
+import type { ComponentContract } from './canvas.types.js'
+const make = (uid: string, props: Record<string, string> = {}, slots: ComponentContract['slotsSchema'] = {}): ComponentContract => ({ uid, name: uid.split('.').pop()!, description: `Render ${uid}`, usageHints: [], examples: [], propsSchema: props, slotsSchema: slots })
+const cardSlots = { actions: { allowedComponents: ['*'] } }, itemSlots = { items: { allowedComponents: ['*'] } }, queryProps = { view: 'string', viewUid: 'string', entityUid: 'string', entity: 'string', filterLogic: 'string', contextualFilters: 'any', sort: 'string', viewMode: 'string', limit: 'number' }
+export const BUILTIN_COMPONENTS: ComponentContract[] = [
+  make('ui.horizontal_carousel', { columns: 'number', gap: 'number' }, { items: { allowedComponents: ['core.visual_query', 'VisualQueryList'] } }),
+  make('core.visual_query', queryProps, { itemTemplate: { allowedComponents: ['*'] } }),
+  make('ui.content_card', { title: 'string', image: 'string', href: 'string', slug: 'string', summary: 'string' }, cardSlots),
+  make('ui.hero_banner', { title: 'string', subtitle: 'string', image: 'string', color: 'string' }, { actions: { allowedComponents: ['*'] }, ...itemSlots }),
+  make('ui.grid_container', { columns: 'number', gap: 'number' }, itemSlots),
+  make('ui.stack_container', { gap: 'number' }, itemSlots),
+  make('ui.heading_text', { text: 'string', title: 'string', level: 'number' }),
+  make('ui.cta_button', { label: 'string', text: 'string', href: 'string' }),
+  make('ui.rich_text', { content: 'string', text: 'string' }),
+  make('ui.media_banner', { image: 'string', title: 'string', alt: 'string' }),
+  make('ui.badge_chip', { label: 'string', text: 'string' }),
+]
+const aliases: [string, string][] = [['HorizontalCarousel', 'ui.horizontal_carousel'], ['VisualQueryList', 'core.visual_query'], ['ContentCard', 'ui.content_card'], ['HeroBanner', 'ui.hero_banner'], ['Grid', 'ui.grid_container'], ['Stack', 'ui.stack_container']]
+const extras = [make('Slot', { allowedComponents: 'any' }, itemSlots), make('Pattern', {}, itemSlots)]
+const byUid = new Map(BUILTIN_COMPONENTS.map((c) => [c.uid, c]))
+export const builtinMap = new Map<string, ComponentContract>([...byUid, ...extras.map((c) => [c.uid, c] as const), ...aliases.map(([a, u]) => [a, byUid.get(u)!] as const)])
