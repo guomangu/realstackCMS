@@ -1,0 +1,44 @@
+import { Link } from 'expo-router';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { ThemedText } from '@/components/themed-text';
+import { StudioBtn } from '@/cms/studio/studio-btn';
+import type { CanvasNode } from '../types-canvas';
+type Row = Record<string, unknown>;
+export function resolvePublicHref(siteSlug: string | undefined, raw: unknown): unknown {
+  if (typeof raw !== 'string') return raw;
+  if (raw.startsWith('http')) return raw;
+  return siteSlug && raw ? `/s/${siteSlug}${raw.startsWith('/') ? raw : `/${raw}`}` : raw;
+}
+function read(props: Record<string, unknown>, key: string, data: Row[]): unknown {
+  const v = props[key]; if (!v || typeof v !== 'object') return v;
+  const b = v as { source?: string; type?: string; value?: unknown; path?: string; field?: string };
+  const src = b.source ?? b.type; if (src === 'static' || src === 'fixed') return b.value;
+  const path = (b.path ?? b.field ?? '').replace(/^(loop_item\.|fields\.)/, '');
+  return path ? path.split('.').reduce<unknown>((a, k) => (a as Row | undefined)?.[k], data[0]) : data[0] ?? b.value;
+}
+export function renderCanvasWidget({ node, data, siteSlug }: { node: CanvasNode; data: Row[]; siteSlug?: string }) {
+  const props = node.resolvedProps ?? node.props ?? {};
+  const title = read(props, 'title', data) ?? data[0]?.title ?? data[0]?.name ?? node.type;
+  if (['ContentCard', 'ui.content_card'].includes(node.type)) return <CanvasCardWidget node={node} data={data} siteSlug={siteSlug} />;
+  if (['HeadingText', 'ui.heading_text'].includes(node.type)) return <ThemedText type="subtitle">{String(title)}</ThemedText>;
+  if (['CtaButton', 'ui.cta_button'].includes(node.type)) {
+    const label = String(read(props, 'label', data) ?? title), target = resolvePublicHref(siteSlug, read(props, 'href', data));
+    const button = <StudioBtn accessibilityRole="button"><ThemedText>{label}</ThemedText></StudioBtn>;
+    return siteSlug && target ? <Link href={target as never} asChild><Pressable accessibilityRole="link" style={StyleSheet.flatten([{ minHeight: 44, paddingHorizontal: 16, borderRadius: 4, borderWidth: 1, justifyContent: 'center', alignItems: 'center', alignSelf: 'flex-start', backgroundColor: '#eaeaef', borderColor: '#dcdce4' }])}><ThemedText>{label}</ThemedText></Pressable></Link> : button;
+  }
+  if (['RichText', 'ui.rich_text'].includes(node.type)) return <ThemedText>{String(read(props, 'text', data) ?? read(props, 'content', data) ?? '')}</ThemedText>;
+  if (['MediaBanner', 'ui.media_banner'].includes(node.type)) return <View style={{ minHeight: 120, justifyContent: 'center', padding: 16, backgroundColor: String(read(props, 'color', data) ?? '#eaeaef') }}><ThemedText>{String(read(props, 'alt', data) ?? title)}</ThemedText></View>;
+  if (['BadgeChip', 'ui.badge_chip'].includes(node.type)) return <View style={{ alignSelf: 'flex-start', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5, backgroundColor: '#e9e8ff' }}><ThemedText>{String(read(props, 'label', data) ?? read(props, 'text', data) ?? title)}</ThemedText></View>;
+  if (['HeroBanner', 'ui.hero_banner'].includes(node.type)) return <View style={{ padding: 20, backgroundColor: String(read(props, 'color', data) ?? '#302b63') }}><ThemedText type="title" style={{ color: 'white' }}>{String(title)}</ThemedText></View>;
+  return null;
+}
+
+export function CanvasCardWidget({ node, data, siteSlug }: { node: CanvasNode; data: Row[]; siteSlug?: string }) {
+  const props = node.resolvedProps ?? node.props ?? {};
+  const title = read(props, 'title', data) ?? data[0]?.title ?? data[0]?.name ?? node.type;
+  const summary = read(props, 'summary', data), raw = read(props, 'href', data) ?? read(props, 'slug', data) ?? data[0]?.slug;
+  const path = typeof raw === 'string' && !raw.startsWith('/') && !raw.startsWith('http') ? `/articles/${raw}` : raw;
+  const href = resolvePublicHref(siteSlug, path);
+  const content = <View style={{ padding: 12, borderWidth: 1, gap: 6 }}><ThemedText type="smallBold">{String(title)}</ThemedText>{summary ? <ThemedText>{String(summary)}</ThemedText> : null}</View>;
+  return siteSlug && href ? <Link href={href as never} asChild><Pressable accessibilityRole="link" style={StyleSheet.flatten([{ alignSelf: 'stretch' }])}>{content}</Pressable></Link> : content;
+}

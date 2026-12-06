@@ -5,7 +5,7 @@ export type ComponentContract = { type: string; label: string; category: string;
 export type GlobalRegionsMap = { header?: CanvasNode[][]; footer?: CanvasNode[][]; announcement?: CanvasNode[][]; sidebar?: CanvasNode[][]; all?: CanvasNode[][] };
 export type GlobalRegion = { id: string; name: string; tree: CanvasNode[] };
 export type CanvasPattern = { id: string; name: string; tree: CanvasNode[] };
-export type TaxonomyVocabulary = { id: string; name: string; slug: string };
+export type TaxonomyVocabulary = { id: string; uid?: string; name: string; slug: string };
 export type TaxonomyTerm = { id: string; vocabularyId: string; name: string; slug: string; parentId?: string | null };
 
 export type RecipeSummary = { id: string; name: string; description: string; tags: string[]; entityUids: string[]; taxonomyUids: string[] };

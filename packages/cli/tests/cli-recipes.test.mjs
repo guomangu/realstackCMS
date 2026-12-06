@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { recipeApplyCommand, recipeListCommand } from '../src/commands/recipes.mjs'
+import { diffBlueprints } from '../src/diff.mjs'
 
 describe('recipe commands', () => {
   it('lists recipes from the admin endpoint', async () => {
@@ -15,5 +16,10 @@ describe('recipe commands', () => {
     assert.deepEqual(posted.body, {})
     await recipeApplyCommand({ client, config: {}, site: 'explicit', recipeId: 'x' })
     assert.equal(posted.path, '/api/v1/admin/sites/explicit/recipes/x/apply')
+  })
+  it('diffs taxonomy and global region creates, updates, and deletes', () => {
+    const diff = diffBlueprints({ taxonomies: [{ uid: 'new' }, { uid: 'changed', value: 2 }], globalRegions: [{ slug: 'new-region' }, { slug: 'changed-region', value: 2 }] }, { taxonomies: [{ uid: 'changed', value: 1 }, { uid: 'removed' }], globalRegions: [{ slug: 'changed-region', value: 1 }, { uid: 'removed-region' }] })
+    assert.deepEqual(diff.summary, { create: 2, update: 2, delete: 2, unchanged: 0 })
+    assert.ok(diff.entries.some((entry) => entry.section === 'globalRegions' && entry.uid === 'removed-region' && entry.action === 'delete'))
   })
 })

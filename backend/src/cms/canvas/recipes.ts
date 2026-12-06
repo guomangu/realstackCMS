@@ -20,7 +20,8 @@ export async function applyRecipe(deps: CmsContext & { taxonomies: TaxonomyStore
  const api:any=deps.documents.documents(site.id,recipe.entityUid)
  for(const sample of recipe.samples){const doc=await api.findOne(String(sample.slug),{status:'all'}).catch(()=>null);if(!doc){const createdDoc=await api.create({data:sample,slug:String(sample.slug),status:'published',locale:site.defaultLocale},actor);await api.publish(createdDoc.id,{},actor);created.documents++}}
  const field=recipe.entityUid==='article'?'title':'name', summary=recipe.entityUid==='article'?'excerpt':recipe.entityUid==='place'?'city':'description'
- const tree:any[]=[{type:'HorizontalCarousel',slots:{items:[{type:'VisualQueryList',props:{entityUid:recipe.entityUid,limit:6,viewMode:'Carte'},slots:{itemTemplate:[{type:'ContentCard',props:{title:{source:'loop_item',path:field},summary:{source:'loop_item',path:summary},href:{source:'loop_item',path:'slug'}}}]}}]}}]
+ const tree:any[]=[{type:'HorizontalCarousel',slots:{items:[{type:'VisualQueryList',props:{entityUid:recipe.entityUid,limit:6,viewMode:'Carte'},slots:{itemTemplate:[{type:'ContentCard',props:{title:{source:'loop_item',path:field},summary:{source:'loop_item',path:summary},href:{source:'loop_item',path:'url'}}}]}}]}}]
+ if (!site.navigation?.length) await deps.sites.update(site.id,{navigation:[{label:'Accueil',path:'/'}]})
  const pages=await deps.pages.listBySite(site.id), existingHome=pages.find(p=>p.path==='/'), existingDetail=pages.find(p=>p.path===recipe.path)
  const home=await deps.pages.upsert(site.id,existingHome?.id??null,{slug:'home',path:'/',title:recipe.title,status:'published',locale:site.defaultLocale,tree}); if(!existingHome)created.pages++
  await deps.pages.upsert(site.id,existingDetail?.id??null,{slug:recipe.entityUid,title:recipe.title,path:recipe.path,pageKind:'entity_detail',boundEntityUid:recipe.entityUid,status:'published',locale:site.defaultLocale,tree:[]}); if(!existingDetail)created.pages++

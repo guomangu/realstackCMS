@@ -73,8 +73,8 @@ export const SITE_TEMPLATES: SiteTemplate[] = [
     ],
     samples: {
       article: [
-        { title: 'Bienvenue sur mon blog', slug: 'bienvenue', excerpt: 'Premier article de démonstration.', publishedAt: '2026-12-01' },
-        { title: 'Deuxième article', slug: 'deuxieme-article', excerpt: 'Un autre contenu exemple.', publishedAt: '2026-12-02' },
+        { title: 'Bienvenue sur mon blog', slug: 'bienvenue', excerpt: 'Premier article de démonstration.', 'published-on': '2026-12-01' },
+        { title: 'Deuxième article', slug: 'deuxieme-article', excerpt: 'Un autre contenu exemple.', 'published-on': '2026-12-02' },
       ],
     },
   },

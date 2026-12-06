@@ -14,8 +14,9 @@ export const schemaSlugTaken = (cms: CmsContext) => async (siteId: string, uid: 
 }
 export const canvasDeps = (cms: CmsContext) => ({ taxonomies: { sites: cms.sites, store: createDrizzleTaxonomyStore() }, canvas: { sites: cms.sites, store: cms.canvas, preview: async (siteId: string, props: Record<string, unknown>, context: Record<string, unknown>) => {
   const uid = String(props.entityUid ?? props.entity ?? ''), viewUid = String(props.viewUid ?? props.view ?? '')
-  if (viewUid) { const view = await cms.views.findByUid(siteId, viewUid); if (view) return (await executeView(view, { limit: Number(props.limit ?? 20), currentDocId: String(context.currentDocId ?? '') || undefined, routeEntity: context.routeEntity as Record<string, unknown> }, cms.documents.documents(siteId, view.entityUid))).items.map((d) => ({ ...d, ...d.data, data: d.data })) }
+  if (viewUid) { const view = await cms.views.findByUid(siteId, viewUid); if (view) { const entity = await cms.entities.findByUid(siteId, view.entityUid); return (await executeView(view, { limit: Number(props.limit ?? 20), currentDocId: String(context.currentDocId ?? '') || undefined, routeEntity: context.routeEntity as Record<string, unknown> }, cms.documents.documents(siteId, view.entityUid))).items.map((d) => ({ ...d, ...d.data, data: d.data, url: (entity?.pathPattern ? entity.pathPattern.replace(':slug', String(d.slug ?? d.id)) : null) ?? `/${view.entityUid}/${d.slug}` })) } }
   if (!uid) return []
-  return (await cms.documents.documents(siteId, uid).findMany({ limit: Number(props.limit ?? 20), status: 'published' })).items.map((d) => ({ ...d, ...d.data, data: d.data }))
+  const entity = await cms.entities.findByUid(siteId, uid)
+  return (await cms.documents.documents(siteId, uid).findMany({ limit: Number(props.limit ?? 20), status: 'published' })).items.map((d) => ({ ...d, ...d.data, data: d.data, url: (entity?.pathPattern ? entity.pathPattern.replace(':slug', String(d.slug ?? d.id)) : null) ?? `/${uid}/${d.slug}` }))
 } } })
 export const recipeDeps = (cms: CmsContext) => ({ cms, sites: cms.sites, taxonomies: createDrizzleTaxonomyStore() })

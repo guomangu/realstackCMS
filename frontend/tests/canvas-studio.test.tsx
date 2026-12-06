@@ -1,4 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import React from 'react';
+vi.mock('expo-router', () => ({ Link: ({ href, children }: { href: string; children: React.ReactElement }) => React.cloneElement(children as React.ReactElement<Record<string, unknown>>, { href }), useLocalSearchParams: () => ({}) }));
 import { useState } from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { NodeTree } from '../src/cms/studio/canvas/node-tree';
@@ -9,6 +11,13 @@ import { ViewBuilderOptions } from '../src/cms/studio/view-builder-options';
 import { VisualQueryControls } from '../src/cms/studio/canvas/visual-query-controls';
 import type { CanvasNode } from '../src/cms/types-canvas';
 import { cmsCanvas } from '../src/cms/api/cms-canvas-client';
+vi.hoisted(() => { Object.assign(globalThis, { __DEV__: false }); });
+vi.mock('../src/cms/studio/media-picker-modal', () => ({ MediaPickerModal: () => null }));
+vi.mock('../src/cms/studio/relation-doc-picker', () => ({ RelationDocPicker: () => null }));
+vi.mock('../src/cms/studio/richtext-editor', () => ({ RichtextEditor: () => null }));
+vi.mock('../src/cms/studio/blocks-editor', () => ({ BlocksEditor: () => null }));
+import { DocFieldInput } from '../src/cms/studio/doc-field-input';
+import { waitFor } from '@testing-library/react';
 afterEach(() => cleanup());
 const node: CanvasNode = { id: 'grid', type: 'Grid', slots: { items: [] } };
 describe('visual Canvas and Views', () => {
@@ -42,6 +51,13 @@ describe('visual Canvas and Views', () => {
     vi.stubGlobal('fetch', fetchMock);
     await expect(cmsCanvas.applyRecipe('demo', 'blog-carousel')).resolves.toMatchObject({ applied: true, homePageId: 'home' });
     expect(fetchMock.mock.calls[0][0]).toContain('/api/v1/admin/sites/demo/recipes/blog-carousel/apply'); vi.unstubAllGlobals();
+  });
+  it('selects terms from the vocabulary matching taxonomyUid', async () => {
+    const fetchMock = vi.fn(async (url: string) => ({ ok: true, json: async () => url.includes('/vocabularies') || url.endsWith('/taxonomies') ? { items: [{ id: 'first', uid: 'other', name: 'Other' }, { id: 'chosen', uid: 'wanted', name: 'Wanted' }] } : { items: [{ id: 'term-id', slug: 'chosen-term', name: 'Chosen term' }] } }));
+    vi.stubGlobal('fetch', fetchMock); const changed = vi.fn();
+    render(<DocFieldInput siteSlug="tax-test" field={{ name: 'topics', label: 'Topics', fieldType: 'taxonomy', required: false, uiHints: { taxonomyUid: 'wanted' } }} value={[]} onChange={changed} />);
+    fireEvent.click(await screen.findByText('Chosen term')); expect(fetchMock.mock.calls.some(([url]) => url.includes('/taxonomies/chosen/terms'))).toBe(true);
+    await waitFor(() => expect(changed).toHaveBeenCalledWith(['chosen-term'])); vi.unstubAllGlobals();
   });
   it('renders carousel navigation and visual query loop items', () => {
     const tree: CanvasNode[] = [{ id: 'carousel', type: 'HorizontalCarousel', props: { columns: 2 }, slots: { items: [{ id: 'query', type: 'VisualQueryList', slots: { itemTemplate: [{ id: 'card', type: 'ContentCard' }] } }] } }];

@@ -3,7 +3,7 @@ import type { SduiNode } from './types.js'
 
 export type SduiComponent = ComponentType<Record<string, unknown>>
 
-const DEFAULT_COMPONENTS: Record<string, string> = {
+export const DEFAULT_COMPONENTS: Record<string, string> = {
   Screen: 'Screen',
   ListView: 'ListView',
   MapView: 'MapView',

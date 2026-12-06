@@ -1,0 +1,48 @@
+import { cleanup, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import React from 'react';
+vi.hoisted(() => { Object.assign(globalThis, { __DEV__: false }); });
+vi.mock('expo-image', () => ({ Image: ({ children }: { children?: React.ReactNode }) => <>{children}</> }));
+vi.mock('expo-router', () => ({ Link: ({ href, children }: { href: string; children: React.ReactElement }) => React.cloneElement(children as React.ReactElement<Record<string, unknown>>, { href }), useLocalSearchParams: () => ({}) }));
+import { CanvasRenderer } from '../src/cms/renderer/canvas-renderer';
+import type { CanvasNode } from '../src/cms/types-canvas';
+import { PageRenderer } from '../src/cms/renderer/page-renderer';
+import type { RenderedPage } from '../src/cms/types-render';
+afterEach(() => cleanup());
+describe('Canvas public widgets', () => {
+
+  it('flattens styles on public navigation and resolved content links', () => {
+    const rendered: RenderedPage = {
+      site: { id: 's1', slug: 'demo', name: 'Demo', domain: null, defaultLocale: 'fr', locales: ['fr'], localeFallback: {}, themeTokens: {}, navigation: [{ label: 'Accueil', path: '/' }], seoDefaults: {}, status: 'published' },
+      path: '/', page: null, entity: null, routeParams: {}, views: [], viewsData: {}, cardTemplates: [], seo: {}, etag: 'etag', globalRegions: [],
+      resolvedTree: [{ id: 'card', type: 'ContentCard', resolvedProps: { title: 'Article', href: '/articles/article-1' } }],
+    };
+    render(<PageRenderer rendered={rendered} />);
+    const links = screen.getAllByRole('link');
+    expect(links.some(link => link.getAttribute('href') === '/s/demo')).toBe(true);
+    expect(links.some(link => link.getAttribute('href') === '/s/demo/articles/article-1')).toBe(true);
+    for (const link of links) {
+      const inlineStyle = link.getAttribute('style') ?? '';
+      expect(inlineStyle).not.toMatch(/(?:^|;)\s*0\s*:/);
+      expect(inlineStyle.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('links content cards and renders builtin widget labels', () => {
+    const nodes: CanvasNode[] = [
+      { id: 'card', type: 'ContentCard', props: { title: { source: 'data', path: 'loop_item.title' }, summary: { source: 'data', path: 'loop_item.excerpt' }, href: { source: 'data', path: 'loop_item.href' } } },
+      { id: 'heading', type: 'HeadingText', props: { title: 'Section title' } },
+      { id: 'cta', type: 'CtaButton', props: { label: 'Read more', href: '/articles/article-1' } },
+      { id: 'badge', type: 'BadgeChip', props: { text: 'Guides' } },
+      { id: 'media', type: 'MediaBanner', props: { alt: 'Cover image' } },
+      { id: 'rich', type: 'RichText', props: { text: 'Rich copy' } },
+    ];
+    render(<CanvasRenderer nodes={nodes} siteSlug="demo" data={[{ title: 'Article One', excerpt: 'Article summary', href: '/articles/article-1' }]} />);
+    expect(screen.getByRole('link', { name: /Article One/ }).getAttribute('href')).toBe('/s/demo/articles/article-1');
+    expect(screen.getByText('Article summary')).toBeTruthy();
+    for (const text of ['Section title', 'Guides', 'Cover image', 'Rich copy']) expect(screen.getByText(text)).toBeTruthy();
+    const cta = screen.getByRole('link', { name: 'Read more' });
+    expect(cta.getAttribute('href')).toBe('/s/demo/articles/article-1');
+    expect((cta as HTMLElement).style.minHeight).toBe('44px');
+  });
+});
