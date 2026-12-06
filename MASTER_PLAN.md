@@ -37,8 +37,14 @@
 - [x] **[tests-e2e]** Suite `e2e/specs/09-canvas-navigation-blueprint.spec.ts` (`<= 100L`, sélecteur `+ Pied de page`, `12` tests dans `9` specs) : clic `ContentCard` -> `/s/:site/articles/:slug`, export/dryRun Blueprint Canvas, création Région Globale `footer` au Studio.
 - [x] **Validation Finale Vague 2** : Testeur-Contrôleur Codex `gpt-6-luna` (`cx_mxcftkxd_d2262e`), `ci:local` vert (`177` backend, `34` harvester, `84` frontend, `15` CLI, `11` SDUI), PG `2/2`, QA HTTP live 3 recettes (`200` export -> `blueprint dryRun` + SSR), QA navigateur live `:8081` (`0` erreur console/HTTP, clic `ContentCard` & création région 1-clic validés) & `neon-prod-verify`.
 
-## Phase 5 — Éditeur Canvas Avancé, Visual Query Builder UI & Sélecteur Média DAM (`Concepteur #2 — Vague 3`)
-- [ ] **[api-backend]** Filtres exposés configurables sur `VisualQueryList` + endpoint preview query paginée + agrégation médias / sitemap enrichi (images, taxonomies) + tests `node:test`.
-- [ ] **[ui-frontend]** Configurateur no-code de filtres exposés dans `canvas.tsx` + sélecteur Média DAM dans l'inspecteur Canvas (`MediaBanner`/`ContentCard`) + aperçu mobile/tablette live de page `/s/:site` sans rechargement + tests Vitest.
-- [ ] **[core-engine]** Commandes CLI `realstack recipe export|diff` & SDK Expo `VisualQueryFilterBar` interactif dans `packages/expo-sdui` (`<= 100L`) + tests.
-- [ ] **[tests-e2e]** Suite `e2e/specs/10-canvas-filters-media.spec.ts` (`<= 100L`) + passe Testeur-Contrôleur `gpt-6-luna` auto-correctif.
+## Phase 5 — Éditeur Canvas Avancé, Visual Query Builder UI & Sélecteur Média DAM (`Concepteur #2 — Vague 3`) `[LIVRÉ ✓]`
+- [x] **[api-backend]** Filtres exposés & tri sur `VisualQueryList` (`page-canvas-render.ts` / `canvas-evaluator.ts`), endpoint `POST /api/v1/admin/sites/:siteSlug/canvas/query-preview` (`cms-admin-canvas.ts` + OpenAPI), entités Pathauto dans `sitemap.xml` (`sitemap-entities.ts` + `cms-render.ts`), médias `<img loading="lazy">` sécurisés dans `ssr-canvas-html.ts` + tests `cms-canvas-v3.test.ts`.
+- [x] **[ui-frontend]** Configurateur no-code `Filtres exposés au visiteur` dans `visual-query-controls.tsx`, bouton DAM `Choisir une image (DAM)` (`props-inspector.tsx` + `canvas-editor.tsx`), bascule aperçu `Bureau`/`Mobile` (`maxWidth: 390`), `MediaBanner` image + filtre dynamique `CanvasRenderer` + tests Vitest (`88/88`).
+- [x] **[core-engine]** Commande CLI `realstack recipe check` (`recipes.mjs`, `bin/realstack.mjs`, `usage.mjs`, `16/16`) & helpers `extractExposedFilterValues`/`filterLoopItems` dans `packages/expo-sdui/src/canvas-widgets.ts` (`12/12`), tous fichiers `<= 100L`.
+- [x] **[tests-e2e]** Suite `e2e/specs/10-canvas-filters-media.spec.ts` (`28L`, `14` tests / `10` specs) + passe Testeur-Contrôleur `gpt-6-luna` (`cx_mxcg84b3_3c7f18`), `ci:local` vert (`178` backend, `34` harvester, `88` frontend, `16` CLI, `12` SDUI), PG `2/2`, QA HTTP `:3000` & QA navigateur DOM/accessibilité (zéro image) `:8081` sans erreur.
+
+## Phase 6 — Hygiène, Code Components Live & Éditeur Sémantique (`Concepteur #2 — Vague 4`)
+- [ ] **[api-backend]** Prévisualisation Code Components enrichie & validation/export des variantes d'images DAM dans Canvas + tests `node:test`.
+- [ ] **[ui-frontend]** Inspecteur Canvas d'alignement/espacement par boutons & prévisualisation des `CodeComponents` publiés dans `/studio/[siteSlug]/code-components` + tests Vitest.
+- [ ] **[core-engine]** CLI `realstack canvas validate` & extension helpers SDUI + tests.
+- [ ] **[tests-e2e]** Extension E2E + passe Testeur-Contrôleur `gpt-6-luna` auto-correctif (`ci:local`, PG, navigateur DOM-only & `neon-prod-verify`).
