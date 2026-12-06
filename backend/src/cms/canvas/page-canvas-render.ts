@@ -24,6 +24,8 @@ export async function renderPageCanvas(input: { store: CanvasStore; siteId: stri
     const tree = await evaluateCanvasTree((row.tree ?? []) as CanvasNode[], context), region = String(row.region) as keyof typeof groups
     if (region in groups) groups[region].push(tree); groups.all.push(tree)
   }
-  const segments = input.path.split('/').filter(Boolean), breadcrumbs = segments.map((part, i) => ({ label: part, path: `/${segments.slice(0, i + 1).join('/')}` }))
+  const segments = input.path.split('/').filter(Boolean), breadcrumbs = segments.map((part, i) => ({ label: decodeLabel(part), path: `/${segments.slice(0, i + 1).join('/')}` }))
+  if (segments.length) breadcrumbs.unshift({ label: 'Accueil', path: '/' })
   return { resolvedTree, globalRegions: groups, breadcrumbs }
 }
+const decodeLabel = (part: string) => { try { return decodeURIComponent(part) } catch { return part } }

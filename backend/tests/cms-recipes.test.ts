@@ -35,6 +35,7 @@ it('lists and applies recipes idempotently; renders blog canvas and exposes MCP'
  const response=await app.request(`/api/v1/admin/sites/${site.slug}/recipes/blog-carousel/apply`,{method:'POST'}); assert.equal(response.status,200); const first:any=await response.json()
  const blueprint=await exportBlueprint({...cms,snapshots:ai.snapshots,taxonomies},site.id); BlueprintRequestSchema.parse({dryRun:true,blueprint})
  const second=await applyRecipe({...cms,taxonomies},site.slug,'blog-carousel')
+ const articleCard=await pres.cards.findByUid(site.id,'card-article'); assert.ok(articleCard?.slots.header?.length); assert.ok(articleCard?.slots.body?.length)
  assert.equal(first.created.terms,3); assert.equal(first.created.documents,4); assert.equal(second.created.terms+second.created.documents+second.created.pages+second.created.regions,0)
  const missing=await app.request(`/api/v1/admin/sites/${site.slug}/recipes/nope/apply`,{method:'POST'}); assert.equal(missing.status,404)
  const result=await resolvePath({sites:stores.sites,pages:pres.pages,aliases:pres.aliases,views:pres.views,cards:pres.cards,registry,documents:(s,u)=>documents.documents(s,u),canvas},site.slug,'/')

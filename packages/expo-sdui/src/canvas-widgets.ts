@@ -3,6 +3,7 @@ export function resolveCanvasHref(siteSlug: string, raw: unknown): string | unde
   const href = raw.trim()
   if (/^https?:\/\//i.test(href)) return href
   const path = href.startsWith('/') ? href : `/${href}`
+  if (path === '/') return `/s/${siteSlug}`
   if (path === `/s/${siteSlug}` || path.startsWith(`/s/${siteSlug}/`)) return path
   return `/s/${siteSlug}${path}`
 }
@@ -33,4 +34,8 @@ export function resolveContainerStyle(props: Record<string, unknown>): Record<st
   const align = props.align ?? props.alignItems
   const alignItems = ['flex-start', 'center', 'flex-end', 'stretch'].includes(String(align)) ? align : undefined
   return { ...(gap === undefined ? {} : { gap }), ...(padding === undefined ? {} : { padding }), ...(alignItems === undefined ? {} : { alignItems }) }
+}
+
+export function normalizeBreadcrumbs(siteSlug: string, items: { label: string; path: string }[]): { label: string; path: string; href: string | undefined }[] {
+  return items.map(({ label, path }) => ({ label, path, href: resolveCanvasHref(siteSlug, path) }))
 }

@@ -19,7 +19,7 @@ export function renderCanvasNodes(nodes: ResolvedCanvasNode[] = [], siteSlug?: s
     return `<${tag}${href}${style ? ` style="${esc(style)}"` : ''} data-component="${esc(component)}">${body}</${tag}>`
   }).join('')
 }
-export function renderGlobalRegions(regions?: { header: ResolvedCanvasNode[][]; footer: ResolvedCanvasNode[][]; announcement: ResolvedCanvasNode[][]; sidebar: ResolvedCanvasNode[][] }, siteSlug?: string): string {
+export function renderGlobalRegions(regions?: { header: ResolvedCanvasNode[][]; footer: ResolvedCanvasNode[][]; announcement: ResolvedCanvasNode[][]; sidebar: ResolvedCanvasNode[][] }, siteSlug?: string, filter?: ('header'|'announcement'|'sidebar'|'footer')[]): string {
   if (!regions) return ''
-  return (['announcement', 'header', 'sidebar', 'footer'] as const).map((region) => `<div data-region="${region}">${regions[region].map((nodes) => renderCanvasNodes(nodes, siteSlug)).join('')}</div>`).join('')
+  return (filter ?? ['announcement', 'header', 'sidebar', 'footer']).map((region) => `<div data-region="${region}">${regions[region].map((nodes) => renderCanvasNodes(nodes, siteSlug)).join('')}</div>`).join('')
 }

@@ -3,6 +3,13 @@ import { RECIPE_CATALOG } from './recipe-catalog.js'
 import type { CmsContext } from '../cms-context.js'
 import type { TaxonomyStore } from './taxonomy-store.js'
 const actor = { type: 'system' as const, id: 'recipe', scopes: ['*'] }
+const recipeCardSlots = (fields: Record<string, unknown>[]) => {
+ const field = (item: Record<string, unknown>, widget: 'title' | 'paragraph' | 'tag_status') => ({ id: `recipe-${String(item.name)}`, kind: 'field' as const, path: String(item.name), widget })
+ const header = fields.find((item) => item.fieldType === 'string' && typeof item.name === 'string')
+ const body = fields.find((item) => item.fieldType === 'text' && typeof item.name === 'string') ?? fields.find((item) => item !== header && ['string', 'number'].includes(String(item.fieldType)) && typeof item.name === 'string')
+ const tags = fields.filter((item) => ['taxonomy', 'boolean', 'date'].includes(String(item.fieldType)) && typeof item.name === 'string')
+ return { ...(header ? { header: [field(header, 'title')] } : {}), ...(body ? { body: [field(body, 'paragraph')] } : {}), ...(tags.length ? { tags: tags.map((item) => field(item, 'tag_status')) } : {}) }
+}
 export async function applyRecipe(deps: CmsContext & { taxonomies: TaxonomyStore }, siteSlug: string, recipeId: string) {
  const recipe=RECIPE_CATALOG.find(x=>x.id===recipeId); if(!recipe) throw new ApiError(404,'RECIPE_NOT_FOUND','Recipe not found')
  const site=await deps.sites.findBySlug(siteSlug); if(!site) throw new ApiError(404,'SITE_NOT_FOUND','Site not found')
@@ -14,7 +21,7 @@ export async function applyRecipe(deps: CmsContext & { taxonomies: TaxonomyStore
  let entity=await deps.entities.findByUid(site.id,recipe.entityUid)
  if(!entity){entity=await deps.schemaService.createEntity(site.id,{uid:recipe.entityUid,displayName:recipe.title,singularName:recipe.title,pluralName:recipe.title,slugField:'slug',draftAndPublish:true,pathPattern:recipe.path},recipe.fields as any);created.entities++}
  const cardExists=await deps.cards.findByUid(site.id,recipe.card)
- await deps.cards.upsert(site.id,{uid:recipe.card,name:recipe.title,entityUid:recipe.entityUid}); if(!cardExists) created.cards++
+ await deps.cards.upsert(site.id,{uid:recipe.card,name:recipe.title,entityUid:recipe.entityUid,slots:recipeCardSlots(recipe.fields)}); if(!cardExists) created.cards++
  const viewUid=`view-${recipe.entityUid}`, viewExists=await deps.views.findByUid(site.id,viewUid)
  await deps.views.upsert(site.id,{uid:viewUid,name:recipe.title,entityUid:recipe.entityUid,cardTemplateUid:recipe.card,displayMode:'carousel',filterLogic:'AND',viewMode:'card',paginationConfig:{mode:'limit',limit:6}}); if(!viewExists) created.views++
  const api:any=deps.documents.documents(site.id,recipe.entityUid)

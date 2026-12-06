@@ -61,7 +61,8 @@ test('render resolve and SSR HTML include evaluated page trees and matching regi
   const render = { sites: stores.sites, pages, aliases: presentation.aliases, views: presentation.views, cards: presentation.cards, registry: {}, documents: docs, service: {}, canvas } as never
   const app = createApp({ render, ssr: { ...render, cacheTtlSec: 0 } as never })
   const resolved = await app.request('/api/v1/render/render-canvas/resolve?path=/canvas'), payload = await resolved.json() as { resolvedTree: unknown[]; globalRegions: { header: unknown[][] }; breadcrumbs: unknown[] }
-  assert.equal(payload.resolvedTree.length, 1); assert.equal(payload.globalRegions.header.length, 1); assert.equal(payload.breadcrumbs.length, 1)
+  assert.equal(payload.resolvedTree.length, 1); assert.equal(payload.globalRegions.header.length, 1); assert.equal(payload.breadcrumbs.length, 2)
+  assert.deepEqual(payload.breadcrumbs[0], { label: 'Accueil', path: '/' })
   const html = await app.request('/s/render-canvas/canvas'), body = await html.text(); assert.match(body, /Resolved heading/); assert.match(body, /Notice/); assert.equal(html.status, 200); void page
   const mcp = createApp({ ai: { plugins: [] } as never }), listed = await mcp.request('/api/v1/mcp', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }) }), mcpBody = await listed.json() as { result: { tools: { name: string }[] } }
   assert.ok(mcpBody.result.tools.some((tool) => tool.name === 'cms_list_canvas_components'))
