@@ -1,10 +1,12 @@
 import { useCallback, useState } from 'react';
 import { useStudioSiteSlug } from '@/cms/studio/use-studio-site-slug';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { StudioBtn } from '@/cms/studio/studio-btn';
 import { AsyncSection } from '@/components/async-section';
 import { GlassSurface } from '@/components/glass-surface';
+import { ComponentBuilder } from '@/cms/studio/component-builder';
 import { ThemedText } from '@/components/themed-text';
-import { Radius, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useCmsQuery } from '@/cms/hooks/use-cms-query';
 import { cmsAdmin } from '@/cms/api/cms-admin-client';
@@ -16,40 +18,31 @@ export default function ComponentsScreen() {
   const theme = useTheme();
   const slug = useStudioSiteSlug();
   const components = useCmsQuery(useCallback((s: AbortSignal) => cmsAdmin.listComponents(slug, s), [slug]), `components:${slug}`);
-  const [uid, setUid] = useState('');
-  const [name, setName] = useState('');
-  const [fieldsJson, setFieldsJson] = useState('[{"name":"titre","label":"Titre","fieldType":"string","required":true,"validationRules":{},"uiHints":{},"position":0}]');
+  const [editing, setEditing] = useState<CmsComponent | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const create = async () => {
+  const create = async (component: { uid: string; displayName: string; category: string; fields: { name: string; label: string; fieldType: string; required: boolean }[] }) => {
     setError(null);
     try {
-      const fields = JSON.parse(fieldsJson) as unknown[];
-      await cmsAdmin.createComponent(slug, { uid: uid.trim(), displayName: name.trim(), fields });
-      setUid('');
-      setName('');
+      const fields = component.fields.map((field, position) => ({ ...field, position, validationRules: {}, uiHints: {} }));
+      if (editing) await cmsAdmin.patchComponent(slug, editing.uid, { ...component, fields });
+      else await cmsAdmin.createComponent(slug, { ...component, fields });
+      setEditing(null);
       components.reload();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'JSON invalide.');
-    }
+    } catch (err) { setError(err instanceof Error ? err.message : 'Création impossible.'); }
   };
 
   const remove = async (c: CmsComponent) => {
-    await cmsAdmin.deleteComponent(slug, c.uid);
-    components.reload();
+    try { await cmsAdmin.deleteComponent(slug, c.uid); components.reload(); setError(null); }
+    catch (err) { setError(err instanceof Error ? err.message : 'Suppression impossible.'); }
   };
 
   return (
     <ScreenShell title={`Composants — ${slug}`}>
       <GlassSurface depth={2}>
         <ThemedText type="smallBold">Nouveau composant</ThemedText>
-        <TextInput value={uid} onChangeText={setUid} placeholder="uid (ex. hero)" placeholderTextColor={theme.textSecondary} style={[{ minHeight: 44, borderWidth: 1, borderColor: theme.glassBorder, borderRadius: Radius.input, paddingHorizontal: Spacing.three, color: theme.text }, styles.mb]} />
-        <TextInput value={name} onChangeText={setName} placeholder="Nom affiché" placeholderTextColor={theme.textSecondary} style={[{ minHeight: 44, borderWidth: 1, borderColor: theme.glassBorder, borderRadius: Radius.input, paddingHorizontal: Spacing.three, color: theme.text }, styles.mb]} />
-        <TextInput value={fieldsJson} onChangeText={setFieldsJson} placeholder="Champs (JSON)" placeholderTextColor={theme.textSecondary} multiline style={[{ minHeight: 90, borderWidth: 1, borderColor: theme.glassBorder, borderRadius: Radius.input, paddingHorizontal: Spacing.three, color: theme.text }, styles.mb]} />
+        <ComponentBuilder key={editing?.uid ?? 'new-component'} initial={editing ? { uid: editing.uid, displayName: editing.displayName, category: editing.category, fields: editing.fields } : undefined} onSave={(component) => void create(component)} />
         {error ? <ThemedText style={{ color: theme.danger }}>{error}</ThemedText> : null}
-        <Pressable accessibilityRole="button" onPress={() => void create()} style={[styles.btn, { backgroundColor: theme.accent, borderRadius: Radius.pill }]}>
-          <ThemedText style={styles.btnText}>Créer</ThemedText>
-        </Pressable>
       </GlassSurface>
       <AsyncSection loading={components.loading} error={components.error} isEmpty={!components.data || components.data.items.length === 0} emptyTitle="Aucun composant" emptyDescription="Créez-en un ci-dessus." onRetry={components.reload}>
         <View style={{ gap: Spacing.two }}>
@@ -59,10 +52,11 @@ export default function ComponentsScreen() {
                 <View>
                   <ThemedText type="smallBold">{c.displayName} ({c.uid})</ThemedText>
                   <ThemedText style={{ color: theme.textSecondary }}>{c.fields.map((f) => `${f.name}:${f.fieldType}`).join(', ') || 'aucun champ'}</ThemedText>
+                  <StudioBtn onPress={() => setEditing(c)}><ThemedText>Modifier</ThemedText></StudioBtn>
                 </View>
-                <Pressable accessibilityRole="button" onPress={() => void remove(c)} style={[styles.btn, { backgroundColor: theme.backgroundElement, borderRadius: Radius.pill }]}>
+                <StudioBtn variant="danger" onPress={() => void remove(c)}>
                   <ThemedText style={{ color: theme.text }}>Supprimer</ThemedText>
-                </Pressable>
+                </StudioBtn>
               </View>
             </GlassSurface>
           ))}
@@ -73,8 +67,5 @@ export default function ComponentsScreen() {
 }
 
 const styles = StyleSheet.create({
-  mb: { marginBottom: Spacing.two },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.two },
-  btn: { minHeight: 44, paddingHorizontal: Spacing.three, justifyContent: 'center' },
-  btnText: { color: '#ffffff', fontWeight: '600' },
 });

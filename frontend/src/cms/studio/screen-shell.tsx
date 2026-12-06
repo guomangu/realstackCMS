@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import Head from 'expo-router/head';
-import { Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
@@ -20,12 +20,13 @@ export function ScreenShell({ title, headTitle, headerRight, breadcrumb, childre
       ]}>
       <View role={'main' as never} style={styles.inner}>
         <Head><title>{headTitle ?? `${title} — RealStackCMS`}</title></Head>
-        {breadcrumb}
+        {breadcrumb ? <View>{breadcrumb}</View> : null}
         <View style={styles.header}>
           <ThemedText accessibilityRole="header" aria-level={1} type="subtitle" style={[styles.heading, { color: theme.text }]}>{title}</ThemedText>
           {headerRight}
         </View>
-        {children}
+        <Pressable accessibilityRole="link" onPress={() => { if (typeof window !== 'undefined') window.location.assign('/studio'); }}><ThemedText style={{ color: theme.accent }}>← Hub Studio</ThemedText></Pressable>
+        <View>{children}</View>
       </View>
     </ScrollView>
   );

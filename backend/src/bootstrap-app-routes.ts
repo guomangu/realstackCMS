@@ -2,7 +2,19 @@ import type { Hono } from 'hono'
 import type { AppDeps } from './app.js'
 import { createAdminSitesRouter } from './routes/cms-admin-sites.js'
 import { createAdminSchemaRouter } from './routes/cms-admin-schema.js'
+import { createAdminSchemaExtraRouter } from './routes/cms-admin-schema-extra.js'
+import { createAdminAuditRouter } from './routes/cms-admin-audit.js'
+import { createAdminSchemaGroupsRouter } from './routes/cms-admin-schema-groups.js'
+import { createMediaFoldersRouter } from './routes/cms-media-folders.js'
+import { createMediaDamRouter } from './routes/cms-media-dam.js'
+import { createAdminWorkflowsRouter } from './routes/cms-admin-workflows.js'
+import { createAdminRolesRouter } from './routes/cms-admin-roles.js'
+import { createEndUsersRouter } from './routes/cms-end-users.js'
+import { createAdminEmailRouter } from './routes/cms-admin-email.js'
+import { createAdminTransferRouter } from './routes/cms-admin-transfer.js'
 import { createCmsDocumentsRouter } from './routes/cms-documents.js'
+import { createCmsDocumentsExtraRouter } from './routes/cms-documents-extra.js'
+import { createCmsDocumentsBulkRouter } from './routes/cms-documents-bulk.js'
 import { createAdminPresentationRouter } from './routes/cms-admin-presentation.js'
 import { createRenderRouter } from './routes/cms-render.js'
 import { createSsrRouter } from './routes/cms-ssr.js'
@@ -28,9 +40,21 @@ import { createPluginsRouter } from './routes/cms-plugins.js'
 export function registerCmsAppRoutes(app: Hono, deps: AppDeps): void {
   const authorizer = deps.authorizer ?? deps.cms?.authorizer
   if (deps.adminSites) app.route('/', createAdminSitesRouter({ authorizer, ...deps.adminSites }))
+  if (deps.adminSites && deps.cms) app.route('/', createAdminAuditRouter({ sites: deps.adminSites.sites, audit: deps.cms.audit, authorizer }))
   if (deps.adminSchema) app.route('/', createAdminSchemaRouter({ authorizer, ...deps.adminSchema }))
+  if (deps.adminSchema) app.route('/', createAdminSchemaExtraRouter({ authorizer, ...deps.adminSchema }))
+  if (deps.entityGroups) app.route('/', createAdminSchemaGroupsRouter({ authorizer, ...deps.entityGroups }))
   // AVANT le routeur documents : sinon `/api/v1/cms/:siteSlug/:entityUid` capture `/media` (404).
+  if (deps.mediaDam) app.route('/', createMediaDamRouter({ authorizer, ...deps.mediaDam }))
   if (deps.media) app.route('/', createCmsMediaRouter({ authorizer, ...deps.media }))
+  if (deps.mediaFolders) app.route('/', createMediaFoldersRouter({ authorizer, ...deps.mediaFolders }))
+  if (deps.workflows) app.route('/', createAdminWorkflowsRouter({ authorizer, ...deps.workflows }))
+  if (deps.roles) app.route('/', createAdminRolesRouter({ authorizer, roles: deps.roles }))
+  if (deps.endUsers) app.route('/', createEndUsersRouter({ authorizer, ...deps.endUsers }))
+  if (deps.email) app.route('/', createAdminEmailRouter({ authorizer, email: deps.email }))
+  if (deps.transfer) app.route('/', createAdminTransferRouter({ authorizer, ...deps.transfer }))
+  if (deps.documents) app.route('/', createCmsDocumentsBulkRouter({ authorizer, ...deps.documents }))
+  if (deps.documents) app.route('/', createCmsDocumentsExtraRouter({ authorizer, ...deps.documents }))
   if (deps.documents) app.route('/', createCmsDocumentsRouter({ authorizer, ...deps.documents }))
   if (deps.presentation) app.route('/', createAdminPresentationRouter({ authorizer, ...deps.presentation }))
   if (deps.render) app.route('/', createRenderRouter({ authorizer, ...deps.render }))

@@ -10,7 +10,9 @@ import { findByIdOrSlugWithFallback } from '../i18n/document-locale-fallback.js'
 import type { RedirectStore } from '../seo/redirect-store.js'
 import type { ComponentStore } from '../registry/component-store.js'
 import type { ReleaseStore } from '../releases/release-store.js'
+import type { WorkflowStore } from '../collaboration/workflow-store.js'
 import { makeFindOne } from './document-find.js'
+import { projectDocumentData } from './document-projection.js'
 import type { DocumentStore } from './document-store.types.js'
 import { createDocumentMutations, type DocumentMutations } from './document-mutations.js'
 import type { DocumentEnvelope, DocumentPage, DocumentQuery } from './document.types.js'
@@ -33,9 +35,11 @@ export interface DocumentServiceDeps {
   redirects?: RedirectStore
   components?: ComponentStore
   releases?: ReleaseStore
+  workflows?: WorkflowStore
 }
 
 export interface DocumentServiceApi extends DocumentMutations {
+  kind: () => Promise<'collection' | 'single'>
   findMany: (query?: DocumentQuery) => Promise<DocumentPage>
   findOne: (idOrSlug: string, opts?: Pick<DocumentQuery, 'fields' | 'populate' | 'locale' | 'status' | 'releaseId'>) => Promise<DocumentEnvelope | null>
 }
@@ -53,6 +57,7 @@ export interface DocumentServiceApi extends DocumentMutations {
     const mutations = createDocumentMutations(deps, siteId, entityUid, common)
     return {
       ...mutations,
+      kind: async () => (await common(siteId, entityUid)).entity.kind,
       findMany: async (query = {}) => {
         const { entity, byUid } = await common(siteId, entityUid)
         const allowed = new Set([...SYSTEM_FIELDS, ...entity.fields.map((f) => f.name)])
@@ -63,7 +68,7 @@ export interface DocumentServiceApi extends DocumentMutations {
         const offset = query.cursor ? decodeCursor(query.cursor) : clampOffset(query.offset)
         const status = query.status ?? 'published'
         const q = query.q?.trim().slice(0, 200)
-        const cacheKey = hashKey('findMany', siteId, entityUid, { ast, sort, limit, offset, status, locale: query.locale, q, near: query.near })
+        const cacheKey = hashKey('findMany', siteId, entityUid, { ast, sort, limit, offset, status, locale: query.locale, q, near: query.near, fields: query.fields })
         const cached = tagCache ? await tagCache.get<DocumentPage>(cacheKey) : null
         if (cached) return cached
         const { items, total } = await deps.store.queryDocuments({
@@ -80,7 +85,7 @@ export interface DocumentServiceApi extends DocumentMutations {
           fieldByName: new Map(entity.fields.map((f) => [f.name, f])),
         })
         const populated = await populateDocuments(items, query.populate, popCtx(entity, byUid, deps.store))
-        const page: DocumentPage = { items: items.map((row) => toEnvelope(row, populated.get(row.id) ?? {})), total, limit, offset }
+        const page: DocumentPage = { items: items.map((row) => ({ ...toEnvelope(row, populated.get(row.id) ?? {}), data: projectDocumentData(row.data, query.fields) })), total, limit, offset }
         if (tagCache) {
           await tagCache.set(cacheKey, page, { ttlSec: 60, tags: [`site:${siteId}`, `entity:${siteId}:${entityUid}`] })
         }

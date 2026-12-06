@@ -13,6 +13,8 @@ export async function publishDocument(
 ): Promise<DocumentEnvelope> {
   const { deps, invalidate, mustRow, writeRevision, envelopeFor } = ctx
   const row = await mustRow(id)
+  const workflow = await deps.workflows?.findForEntity(ctx.siteId, ctx.entityUid)
+  if (workflow?.requiredStageId && row.workflowStageId !== workflow.requiredStageId) throw new ApiError(409, 'WORKFLOW_STAGE_REQUIRED', 'Le document doit être à l’étape requise avant publication.')
   const scheduledAt = opts.scheduledAt ? new Date(opts.scheduledAt) : null
   const now = new Date()
   const isScheduled = scheduledAt !== null && scheduledAt > now
@@ -20,7 +22,7 @@ export async function publishDocument(
   const willUnpublishLater = unpublishAt !== null && unpublishAt > now
   const patch = isScheduled
     ? { status: 'scheduled', scheduledAt, version: row.version, ...(willUnpublishLater ? { scheduledUnpublishAt: unpublishAt } : {}) }
-    : { status: 'published', publishedAt: now, scheduledAt: null, ...(willUnpublishLater ? { scheduledUnpublishAt: unpublishAt } : { scheduledUnpublishAt: null }), version: row.version + 1 }
+    : { status: 'published', publishedAt: now, ...(row.firstPublishedAt ? {} : { firstPublishedAt: now }), scheduledAt: null, ...(willUnpublishLater ? { scheduledUnpublishAt: unpublishAt } : { scheduledUnpublishAt: null }), version: row.version + 1 }
   const updated = (await deps.store.updateDocument(row.id, patch)) ?? row
   if (isScheduled && scheduledAt && deps.enqueueScheduledPublish) {
     await deps.enqueueScheduledPublish(row.id, scheduledAt)

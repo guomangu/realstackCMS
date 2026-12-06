@@ -17,6 +17,7 @@ export function createMemoryAiStores() {
         actorKind: input.actorKind ?? 'ai', scopes: input.scopes,
         allowedSiteIds: input.allowedSiteIds ?? null, rateLimitRpm: input.rateLimitRpm ?? 120,
         expiresAt: input.expiresAt ?? null, revokedAt: null,
+        kind: input.kind ?? 'api', description: input.description ?? '',
       }
       tokens.set(record.id, record)
       return record
@@ -27,6 +28,8 @@ export function createMemoryAiStores() {
       if (t) t.revokedAt = new Date()
     },
     touchLastUsed: async () => {},
+    update: async (id, patch) => { const record = tokens.get(id); if (record) Object.assign(record, patch) },
+    regenerate: async (id, prefix, hash) => { const record = tokens.get(id); if (record) Object.assign(record, { prefix, hash, revokedAt: null }) },
   }
 
   const snapshotStore: SnapshotStore = {
@@ -53,6 +56,10 @@ export function createMemoryAiStores() {
       auditLog.push(entry)
     },
     listRecent: async (siteId, limit) => auditLog.filter((a) => a.siteId === siteId).slice(0, limit),
+    query: async (siteId, filters) => {
+      const selected = auditLog.filter((a) => a.siteId === siteId && (!filters.action || a.action === filters.action) && (!filters.actorId || a.actorId === filters.actorId) && (!filters.resourceType || a.resourceType === filters.resourceType))
+      return { total: selected.length, items: selected.slice(filters.offset ?? 0, (filters.offset ?? 0) + (filters.limit ?? 100)) }
+    },
   }
 
   return { tokens: tokenStore, snapshots: snapshotStore, audit: auditStore, auditLog }

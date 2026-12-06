@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { useStudioSiteSlug } from '@/cms/studio/use-studio-site-slug';
-import { Pressable, TextInput, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { AsyncSection } from '@/components/async-section';
 import { GlassSurface } from '@/components/glass-surface';
@@ -13,6 +13,9 @@ import { ChoiceRow } from '@/cms/studio/choice-row';
 import { MemberForm } from '@/cms/studio/member-form';
 import { ROLE_SLUGS } from '@/cms/studio/member-rules';
 import { ScreenShell } from '@/cms/studio/screen-shell';
+import { FormField } from '@/cms/studio/form-field';
+import { TokenListPanel } from '@/cms/studio/token-list-panel';
+import { AdminRolePanel } from '@/cms/studio/admin-role-panel';
 import { TokenCreatePanel } from '@/cms/studio/token-create-panel';
 import { styles } from '@/cms/studio/styles/team-styles';
 
@@ -67,14 +70,7 @@ export default function TeamScreen() {
       ) : null}
       <GlassSurface depth={2} style={styles.panel}>
         <ThemedText type="smallBold">Invitation</ThemedText>
-        <TextInput
-          style={[styles.input, { backgroundColor: theme.glass, color: theme.text, borderColor: theme.glassBorder }]}
-          value={inviteEmail}
-          onChangeText={setInviteEmail}
-          placeholder="email@exemple.com"
-          placeholderTextColor={theme.textSecondary}
-          keyboardType="email-address"
-        />
+        <FormField label="Adresse e-mail" value={inviteEmail} onChangeText={setInviteEmail} placeholder="email@exemple.com" keyboardType="email-address" />
         <ChoiceRow options={[...ROLE_SLUGS]} selected={inviteRole} onSelect={setInviteRole} />
         <Pressable accessibilityRole="button" disabled={!inviteEmail.trim()} onPress={() => void invite()} style={[styles.button, { backgroundColor: theme.accent }]}>
           <ThemedText style={styles.buttonText}>Envoyer l’invitation</ThemedText>
@@ -83,8 +79,10 @@ export default function TeamScreen() {
       </GlassSurface>
       <GlassSurface depth={2} style={styles.panel}>
         <ThemedText type="smallBold">Tokens API ({tokens.data?.items?.length ?? 0})</ThemedText>
-        <TokenCreatePanel onError={setMsg} />
+        <TokenCreatePanel onError={setMsg} onCreated={tokens.reload} />
+        <TokenListPanel items={tokens.data?.items ?? []} onChanged={tokens.reload} />
       </GlassSurface>
+      <AdminRolePanel />
     </ScreenShell>
   );
 }

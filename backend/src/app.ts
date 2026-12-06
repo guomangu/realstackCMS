@@ -28,6 +28,16 @@ import type { SeoDeps } from './routes/cms-seo.js'
 import type { AdminComponentsDeps } from './routes/cms-admin-components.js'
 import type { SearchDeps } from './routes/cms-search.js'
 import type { ReleasesDeps } from './routes/cms-releases-helpers.js'
+import type { EntityGroupStore } from './cms/admin/entity-group-store.js'
+import type { MediaFolderStore } from './cms/media/media-folder-store.js'
+import type { MediaDamStore } from './cms/media/media-dam-store.js'
+import type { WorkflowStore } from './cms/collaboration/workflow-store.js'
+import type { DocumentStore } from './cms/documents/document-store.types.js'
+import type { RoleStore } from './cms/auth/role-store.js'
+import type { EndUserStore } from './cms/auth/end-user-store.js'
+import type { PasswordHasher } from './cms/auth/password-hasher.js'
+import type { EmailService } from './cms/email/email-service.js'
+import type { TransferDeps } from './cms/transfer/transfer-service.js'
 import type { CmsContext } from './cms/cms-context.js'
 import type { Authorizer } from './cms/auth/authorizer.js'
 import type { CmsPlugin } from './cms/plugins/plugin.types.js'
@@ -45,6 +55,14 @@ export interface AppDeps {
   documents?: CmsDocumentsDeps; presentation?: PresentationDeps
   render?: RenderRouterDeps; ssr?: SsrRouterDeps; ai?: CmsAiDeps
   tokens?: AdminTokensDeps; media?: CmsMediaDeps; authorizer?: Authorizer
+  entityGroups?: { sites: AdminSitesDeps['sites']; groups: EntityGroupStore }
+  mediaFolders?: { sites: AdminSitesDeps['sites']; folders: MediaFolderStore }
+  mediaDam?: { sites: AdminSitesDeps['sites']; media: CmsMediaDeps['media']; dam: MediaDamStore; storage: NonNullable<CmsMediaDeps['storage']> }
+  workflows?: { sites: AdminSitesDeps['sites']; workflows: WorkflowStore; docs: DocumentStore; authorizer?: Authorizer }
+  roles?: RoleStore
+  endUsers?: { sites: AdminSitesDeps['sites']; users: EndUserStore; hasher: PasswordHasher; secret: string }
+  email?: EmailService
+  transfer?: TransferDeps & { sites: AdminSitesDeps['sites'] }
 }
 
 /** App Hono : sécurité, résolution de domaine (Host), CORS dynamique, routes cœur CMS, plugins. */

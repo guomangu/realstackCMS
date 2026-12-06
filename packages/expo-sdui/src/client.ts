@@ -37,7 +37,7 @@ export function createSduiClient(opts: SduiClientOptions) {
     },
     async queryCollection(siteSlug: string, entityUid: string, query: Record<string, string> = {}): Promise<unknown> {
       const params = new URLSearchParams(query)
-      return request(`${base}/api/v1/cms/${encodeURIComponent(siteSlug)}/collection/${encodeURIComponent(entityUid)}?${params}`)
+      return request(`${base}/api/v1/cms/${encodeURIComponent(siteSlug)}/${encodeURIComponent(entityUid)}?${params}`)
     },
   }
   async function request(url: string): Promise<unknown> {

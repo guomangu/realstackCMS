@@ -5,6 +5,7 @@ import { View } from 'react-native';
 import { useTheme } from '@/hooks/use-theme';
 import { cmsAuth } from '@/cms/api/cms-auth-client';
 import { StudioSiteSlugProvider, useStudioSiteSlugSource } from '@/cms/studio/use-studio-site-slug';
+import { StudioTabIcon } from '@/cms/studio/tab-icons';
 
 /**
  * Menu du bas du Studio, ordonné selon la ligne temporelle du projet (docs/14 §4) :
@@ -52,12 +53,12 @@ export default function StudioSiteLayout() {
           tabBarStyle: { backgroundColor: theme.surface, borderTopColor: theme.border },
           headerShown: false,
         }}>
-        <Tabs.Screen name="entities" options={{ title: 'Entités' }} />
-        <Tabs.Screen name="views" options={{ title: 'Vues' }} />
-        <Tabs.Screen name="cards" options={{ title: 'Cartes' }} />
-        <Tabs.Screen name="pages" options={{ title: 'Pages' }} />
-        <Tabs.Screen name="media" options={{ title: 'Médias' }} />
-        <Tabs.Screen name="plus" options={{ title: 'Plus' }} />
+        <Tabs.Screen name="entities" options={{ title: 'Entités', tabBarIcon: ({ color }) => <StudioTabIcon name="entities" color={color} /> }} />
+        <Tabs.Screen name="views" options={{ title: 'Vues', tabBarIcon: ({ color }) => <StudioTabIcon name="views" color={color} /> }} />
+        <Tabs.Screen name="cards" options={{ title: 'Cartes', tabBarIcon: ({ color }) => <StudioTabIcon name="cards" color={color} /> }} />
+        <Tabs.Screen name="pages" options={{ title: 'Pages', tabBarIcon: ({ color }) => <StudioTabIcon name="pages" color={color} /> }} />
+        <Tabs.Screen name="media" options={{ title: 'Médias', tabBarIcon: ({ color }) => <StudioTabIcon name="media" color={color} /> }} />
+        <Tabs.Screen name="plus" options={{ title: 'Plus', tabBarIcon: ({ color }) => <StudioTabIcon name="plus" color={color} /> }} />
         <Tabs.Screen name="content/[entityUid]" options={{ title: 'Contenus', href: null }} />
         <Tabs.Screen name="components" options={{ title: 'Composants', href: null }} />
         <Tabs.Screen name="releases" options={{ title: 'Releases', href: null }} />

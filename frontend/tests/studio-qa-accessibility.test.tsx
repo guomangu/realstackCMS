@@ -11,6 +11,8 @@ vi.mock('../src/cms/api/cms-content-client', () => ({ cmsContent: { create: vi.f
 vi.mock('../src/cms/api/cms-auth-client', () => ({ cmsAuth: { login: vi.fn(), register: vi.fn() } }));
 vi.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 vi.mock('expo-router/head', () => ({ default: ({ children }: { children: React.ReactNode }) => children }));
+vi.mock('expo-router', () => ({ useRouter: () => ({ push: vi.fn(), back: vi.fn() }) }));
+vi.mock('../src/cms/studio/use-studio-site-slug', () => ({ useStudioSiteSlug: () => 'demo' }));
 afterEach(cleanup);
 
 const entity = { uid: 'article', displayName: 'Article', fields: [
@@ -26,7 +28,7 @@ describe('Studio QA accessibility', () => {
     expect(screen.getByLabelText('Email')).toBeTruthy();
   });
   it('renders ScreenShell title as h1', () => {
-    render(<ScreenShell title="Studio">Contenu</ScreenShell>);
+    render(<ScreenShell title="Studio"><span>Contenu</span></ScreenShell>);
     expect(screen.getByRole('heading', { level: 1, name: 'Studio' })).toBeTruthy();
     expect(screen.getByRole('main')).toBeTruthy();
   });

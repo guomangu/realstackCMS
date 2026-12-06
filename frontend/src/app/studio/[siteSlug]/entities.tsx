@@ -1,25 +1,26 @@
 import { useCallback, useState } from 'react';
 import { useStudioSiteSlug } from '@/cms/studio/use-studio-site-slug';
-import { Alert, Platform, ScrollView, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Alert, Platform, View } from 'react-native';
 import { AsyncSection } from '@/components/async-section';
-import { ThemedText } from '@/components/themed-text';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
+import { ScreenShell } from '@/cms/studio/screen-shell';
 import { useCmsQuery } from '@/cms/hooks/use-cms-query';
 import { cmsAdmin } from '@/cms/api/cms-admin-client';
 import { confirmAction } from '@/cms/studio/confirm-action';
 import { EntityCardEditor } from '@/cms/studio/entity-card-editor';
 import { EntityCreateBubble } from '@/cms/studio/entity-create-bubble';
 import { FieldAddBubble } from '@/cms/studio/field-add-bubble';
-import type { CmsEntityType } from '@/cms/types';
+import { FieldConfigPanel } from '@/cms/studio/field-config-panel';
+import { EntitySettingsBubble } from '@/cms/studio/entity-settings-bubble';
+import { EntityFoldersPanel } from '@/cms/studio/entity-folders-panel';
+import type { CmsEntityType, CmsField } from '@/cms/types';
 
 /** Atelier 1 — Entités, champs & liens (cartes L2 + bulles progressives, <= 95 lignes). */
 export default function EntitiesScreen() {
-  const theme = useTheme();
-  const insets = useSafeAreaInsets();
   const slug = useStudioSiteSlug();
   const [addingFor, setAddingFor] = useState<string | null>(null);
+  const [editingField, setEditingField] = useState<{ entity: CmsEntityType; field: CmsField } | null>(null);
+  const [settingsFor, setSettingsFor] = useState<CmsEntityType | null>(null);
+  const [filter, setFilter] = useState({ query: '', group: 'Tous' });
   const { data, loading, error, reload } = useCmsQuery(useCallback((s: AbortSignal) => cmsAdmin.listEntityTypes(slug, s), [slug]), `admin:${slug}:entities`);
 
   const renameEntity = (entity: CmsEntityType) => {
@@ -45,29 +46,17 @@ export default function EntitiesScreen() {
       void cmsAdmin.deleteField(slug, entity.uid, fieldName).then(reload);
     });
 
-  return (
-    <ScrollView style={[styles.screen, { backgroundColor: theme.background }]} contentContainerStyle={[styles.container, { paddingTop: Platform.OS === 'web' ? 24 : insets.top + Spacing.two, paddingBottom: insets.bottom + BottomTabInset + Spacing.four }]}>
-      <View style={styles.inner}>
-        <ThemedText type="subtitle" style={styles.heading}>Types de fiches de /{slug}</ThemedText>
-        <AsyncSection loading={loading} error={error} isEmpty={!data || data.items.length === 0} loadingLabel="Chargement des types de fiches…" emptyTitle="Aucun type de fiche" emptyDescription="Créez votre premier type de fiche ci-dessous." onRetry={reload}>
-          {(data?.items ?? []).map((entity: CmsEntityType) => (
-            <View key={entity.uid}>
-              <EntityCardEditor siteSlug={slug} entity={entity} onAddField={() => setAddingFor(entity.uid)} onRename={renameEntity} onDelete={removeEntity} onDeleteField={(fieldName) => removeField(entity, fieldName)} />
-              {addingFor === entity.uid ? (
-                <FieldAddBubble siteSlug={slug} entity={entity} entities={data?.items ?? []} onDone={reload} onClose={() => setAddingFor(null)} />
-              ) : null}
-            </View>
-          ))}
-        </AsyncSection>
-        <EntityCreateBubble siteSlug={slug} onCreated={reload} />
-      </View>
-    </ScrollView>
-  );
+  return <ScreenShell title={`Types de fiches de /${slug}`}>
+    <EntityFoldersPanel siteSlug={slug} entities={data?.items ?? []} onFilter={(query, group) => setFilter({ query, group })} onChanged={reload} />
+    <AsyncSection loading={loading} error={error} isEmpty={!data || data.items.length === 0} loadingLabel="Chargement des types de fiches…" emptyTitle="Aucun type de fiche" emptyDescription="Créez votre premier type de fiche ci-dessous." onRetry={reload}>
+      {(data?.items ?? []).filter((entity) => entity.displayName.toLowerCase().includes(filter.query.toLowerCase()) && (filter.group === 'Tous' || entity.groupId === filter.group)).map((entity: CmsEntityType) => <View key={entity.uid}>
+        <EntityCardEditor siteSlug={slug} entity={entity} onAddField={() => setAddingFor(entity.uid)} onRename={renameEntity} onDelete={removeEntity} onDeleteField={(fieldName) => removeField(entity, fieldName)} onEditField={(field) => setEditingField({ entity, field })} onSettings={() => setSettingsFor(entity)} onMoveField={(fieldName, offset) => { const index = entity.fields.findIndex((field) => field.name === fieldName); const next = index + offset; if (next >= 0 && next < entity.fields.length) void Promise.all([cmsAdmin.patchField(slug, entity.uid, entity.fields[index].name, { position: next }), cmsAdmin.patchField(slug, entity.uid, entity.fields[next].name, { position: index })]).then(reload); }} />
+        {addingFor === entity.uid ? <FieldAddBubble siteSlug={slug} entity={entity} entities={data?.items ?? []} onDone={reload} onClose={() => setAddingFor(null)} /> : null}
+        {editingField?.entity.uid === entity.uid ? <FieldConfigPanel field={editingField.field} fields={entity.fields.map((field) => field.name)} onCancel={() => setEditingField(null)} onSave={async (field) => { await cmsAdmin.patchField(slug, entity.uid, field.name, field as unknown as Record<string, unknown>); setEditingField(null); reload(); }} /> : null}
+        {settingsFor?.uid === entity.uid ? <EntitySettingsBubble siteSlug={slug} entity={entity} onClose={() => setSettingsFor(null)} onSave={async (body) => { await cmsAdmin.patchEntityType(slug, entity.uid, body); setSettingsFor(null); reload(); }} /> : null}
+      </View>)}
+    </AsyncSection>
+    <EntityCreateBubble siteSlug={slug} onCreated={reload} />
+  </ScreenShell>;
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1 },
-  container: { alignItems: 'center', paddingHorizontal: Spacing.three },
-  inner: { width: '100%', maxWidth: MaxContentWidth, gap: Spacing.three },
-  heading: { fontSize: 24, lineHeight: 32 },
-});

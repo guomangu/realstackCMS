@@ -21,6 +21,9 @@ export interface DocumentRow {
   externalId: string | null
   authorId: string | null
   publishedAt: Date | string | null
+  firstPublishedAt?: Date | string | null
+  workflowStageId?: string | null
+  assigneeId?: string | null
   scheduledAt: Date | string | null
   scheduledUnpublishAt: Date | string | null
   version: number

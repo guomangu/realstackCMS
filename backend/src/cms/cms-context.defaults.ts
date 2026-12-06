@@ -16,6 +16,12 @@ import { createDrizzleExpoStore } from './expo/expo-store.drizzle.js'
 import { createDrizzleUserStore } from './auth/user-store.drizzle.js'
 import { createDrizzleMemberStore } from './auth/member-store.drizzle.js'
 import { createDrizzleComponentStore } from './registry/component-store.drizzle.js'
+import { createDrizzleEntityGroupStore } from './admin/entity-group-store.drizzle.js'
+import { createDrizzleMediaFolderStore } from './media/media-folder-store.drizzle.js'
+import { createDrizzleMediaDamStore } from './media/media-dam-store.drizzle.js'
+import { createDrizzleWorkflowStore } from './collaboration/workflow-store.drizzle.js'
+import { createDrizzleRoleStore } from './auth/role-store.drizzle.js'
+import { createDrizzleEndUserStore } from './auth/end-user-store.drizzle.js'
 
 /** Stores Drizzle/Postgres par défaut du contexte CMS (une seule source de vérité). */
 export function createDefaultStores() {
@@ -37,5 +43,11 @@ export function createDefaultStores() {
     expo: createDrizzleExpoStore(),
     users: { ...createDrizzleUserStore(), ...createDrizzleMemberStore() },
     components: createDrizzleComponentStore(),
+    entityGroups: createDrizzleEntityGroupStore(),
+    mediaFolders: createDrizzleMediaFolderStore(),
+    mediaDam: createDrizzleMediaDamStore(),
+    workflows: createDrizzleWorkflowStore(),
+    roles: createDrizzleRoleStore(),
+    endUsers: createDrizzleEndUserStore(),
   }
 }

@@ -6,6 +6,7 @@ import type { DocumentQuery, DocumentEnvelope } from './document.types.js'
 import type { DocumentRow } from './document-store.types.js'
 import type { DocumentServiceDeps } from './document-service.js'
 import type { EntityTypeDef } from '../registry/registry.types.js'
+import { projectDocumentData } from './document-projection.js'
 
 type Common = (siteId: string, entityUid: string) => Promise<{ entity: EntityTypeDef; byUid: Map<string, EntityTypeDef> }>
 
@@ -13,7 +14,7 @@ type Common = (siteId: string, entityUid: string) => Promise<{ entity: EntityTyp
 export function makeFindOne(deps: DocumentServiceDeps, common: Common, siteId: string, entityUid: string) {
   return async (idOrSlug: string, opts: Pick<DocumentQuery, 'fields' | 'populate' | 'locale' | 'status' | 'releaseId'> = {}): Promise<DocumentEnvelope | null> => {
     const { entity, byUid } = await common(siteId, entityUid)
-    let row: DocumentRow | null = await findByIdOrSlugWithFallback(deps.store, deps.siteResolver, siteId, entityUid, idOrSlug, opts.locale)
+    let row: DocumentRow | null = await findByIdOrSlugWithFallback(deps.store, deps.siteResolver, siteId, entityUid, idOrSlug, opts.locale === '*' ? undefined : opts.locale)
     if (!row) return null
     if (opts.releaseId && deps.releases) {
       const item = await releaseOverride(deps.releases, opts.releaseId, row.id)
@@ -25,6 +26,6 @@ export function makeFindOne(deps: DocumentServiceDeps, common: Common, siteId: s
     const wanted = opts.status ?? 'published'
     if (wanted !== 'all' && row.status !== wanted) return null
     const populated = await populateDocuments([row], opts.populate, popCtx(entity, byUid, deps.store))
-    return toEnvelope(row, populated.get(row.id) ?? {})
+    return { ...toEnvelope(row, populated.get(row.id) ?? {}), data: projectDocumentData(row.data, opts.fields) }
   }
 }

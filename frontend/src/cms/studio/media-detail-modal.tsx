@@ -1,0 +1,18 @@
+import { useState } from 'react';
+import { Modal, View } from 'react-native';
+import { StudioBtn } from './studio-btn';
+import { FormField } from './form-field';
+import { ThemedText } from '@/components/themed-text';
+import { CmsMediaItem, cmsMedia } from '../api/cms-media-client';
+export function MediaDetailModal({ siteSlug, item, onClose, onSaved }: { siteSlug: string; item: CmsMediaItem | null; onClose: () => void; onSaved: () => void }) {
+  const [filename, setFilename] = useState(item?.filename ?? ''); const [altText, setAlt] = useState(item?.altText ?? ''); const [caption, setCaption] = useState(item?.caption ?? ''); const [focalX, setFocalX] = useState(String(item?.focalX ?? .5)); const [focalY, setFocalY] = useState(String(item?.focalY ?? .5)); const [error, setError] = useState('');
+  if (!item) return null;
+  const run = async (task: () => Promise<unknown>) => { try { await task(); setError(''); onSaved(); return true; } catch (reason) { setError(reason instanceof Error ? reason.message : 'Mise à jour impossible.'); return false; } };
+  const save = async () => { const saved = await run(async () => { await cmsMedia.patch(siteSlug, item.id, { filename, altText, caption }); await cmsMedia.setFocal(siteSlug, item.id, Number(focalX), Number(focalY)); }); if (saved) onClose(); };
+  const copy = async () => { try { if (!navigator.clipboard) throw new Error('Presse-papiers indisponible.'); await navigator.clipboard.writeText(item.url); setError('URL copiée.'); } catch { setError('Copie de l’URL impossible.'); } };
+  const replace = () => { if (typeof document === 'undefined') return; const input = document.createElement('input'); input.type = 'file'; input.onchange = () => { const file = input.files?.[0]; if (file) void run(() => cmsMedia.replace(siteSlug, item.id, file)); }; input.click(); };
+  return <Modal visible transparent animationType="slide" onRequestClose={onClose}><View style={{ flex: 1, justifyContent: 'center', padding: 18, backgroundColor: '#0008' }}><View style={{ backgroundColor: 'white', padding: 20, gap: 10 }}>
+    <ThemedText type="smallBold">Détails du média</ThemedText><FormField label="Nom du fichier" value={filename} onChangeText={setFilename} /><FormField label="Texte alternatif" value={altText} onChangeText={setAlt} /><FormField label="Légende" value={caption} onChangeText={setCaption} /><FormField label="Point focal X" value={focalX} onChangeText={setFocalX} keyboardType="numeric" /><FormField label="Point focal Y" value={focalY} onChangeText={setFocalY} keyboardType="numeric" />
+    {error ? <ThemedText accessibilityRole="alert">{error}</ThemedText> : null}<View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}><StudioBtn onPress={replace}><ThemedText>Remplacer le fichier</ThemedText></StudioBtn><StudioBtn onPress={() => void copy()}><ThemedText>Copier l’URL</ThemedText></StudioBtn><StudioBtn variant="primary" onPress={() => void save()}><ThemedText style={{ color: '#fff' }}>Enregistrer</ThemedText></StudioBtn><StudioBtn onPress={onClose}><ThemedText>Fermer</ThemedText></StudioBtn></View>
+  </View></View></Modal>;
+}

@@ -15,6 +15,8 @@ export interface CmsMediaItem {
   focalY: number;
   blurhash: string | null;
   altText: string;
+  caption?: string;
+  folderId?: string | null;
   variants: Record<string, unknown>;
 }
 
@@ -52,4 +54,12 @@ export const cmsMedia = {
   },
   setFocal: (siteSlug: string, mediaId: string, focalX: number, focalY: number, signal?: AbortSignal) =>
     cmsSend('PATCH', `/api/v1/cms/${siteSlug}/media/${mediaId}/focal`, { focalX, focalY }, signal),
+  folders: (site: string, signal?: AbortSignal) => cmsGet<{ items: { id: string; name: string; parentId?: string | null }[] }>(`/api/v1/cms/${site}/media-folders`, signal),
+  createFolder: (site: string, name: string, parentId?: string | null) => cmsSend('POST', `/api/v1/cms/${site}/media-folders`, { name, parentId }),
+  patchFolder: (site: string, id: string, body: Record<string, unknown>) => cmsSend('PATCH', `/api/v1/cms/${site}/media-folders/${id}`, body),
+  deleteFolder: (site: string, id: string) => cmsSend('DELETE', `/api/v1/cms/${site}/media-folders/${id}`, undefined),
+  patch: (site: string, id: string, body: Record<string, unknown>) => cmsSend('PATCH', `/api/v1/cms/${site}/media/${id}`, body),
+  replace: (site: string, id: string, file: Blob) => { const form = new FormData(); form.append('file', file); return requestJsonAuth<CmsMediaItem>(`/api/v1/cms/${site}/media/${id}/replace`, { method: 'POST', body: form }); },
+  bulkMove: (site: string, ids: string[], folderId: string | null) => cmsSend('POST', `/api/v1/cms/${site}/media-folders/bulk-move`, { ids, folderId }),
+  bulkDelete: (site: string, ids: string[]) => cmsSend('POST', `/api/v1/cms/${site}/media/bulk-delete`, { ids }),
 };

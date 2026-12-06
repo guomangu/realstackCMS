@@ -3,16 +3,16 @@ import { Text, View } from 'react-native'
 import type { SduiNode } from './types.js'
 import { toViewModel, type ViewModel } from './view-model.js'
 import type { createSduiRegistry } from './registry.js'
+import { blockNodes, richTextLeaves, safeWidgetProps } from './strapi-widgets.js'
 
 type Registry = ReturnType<typeof createSduiRegistry>
 
 function renderNode(node: ViewModel, registry: Registry, key: string): ReactNode {
-  const props = { ...node.props }
-  if (node.type.toLowerCase() === 'password' || node.type.toLowerCase() === 'passwordfield') props.value = '••••••••'
-  const focal = props.focalPoint as { x?: number; y?: number } | undefined
-  if (typeof props.url === 'string' && focal) props.url += `?focal=${focal.x ?? 0.5},${focal.y ?? 0.5}`
+  const props = safeWidgetProps(node.type, node.props)
   const Component = registry.resolve({ type: node.type, props: node.props })
   const children = node.children.map((child, i) => renderNode(child, registry, `${key}.${i}`))
+  if (node.type.toLowerCase() === 'richtext') return createElement(Text, { key }, ...richTextLeaves(props.value).map((leaf, i) => createElement(Text, { key: `${key}.leaf.${i}`, style: { fontWeight: leaf.bold ? 'bold' : 'normal', fontStyle: leaf.italic ? 'italic' : 'normal', fontFamily: leaf.code ? 'monospace' : undefined }, accessibilityRole: leaf.url ? 'link' : undefined, href: leaf.url }, leaf.text)))
+  if (node.type.toLowerCase() === 'blocks') children.push(...blockNodes(props.blocks).map((block, i) => renderNode({ ...block, source: null, children: [] }, registry, `${key}.block.${i}`)))
   if (!Component) {
     return createElement(
       View,
