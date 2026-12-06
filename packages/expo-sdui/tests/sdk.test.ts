@@ -73,4 +73,16 @@ describe('expo-sdui — client SDUI', () => {
     const client = createSduiClient({ baseUrl: 'http://api.test', fetchImpl: (async () => new Response('nope', { status: 401 })) as typeof fetch })
     await assert.rejects(client.getPage('demo', '/'), (err: Error & { status?: number }) => err.status === 401)
   })
+
+  it('getSingle et queryCollection ciblent les routes CMS', async () => {
+    const urls: string[] = []
+    const client = createSduiClient({ baseUrl: 'http://api.test', fetchImpl: (async (url: string | URL) => {
+      urls.push(String(url))
+      return new Response(JSON.stringify({ data: [] }), { status: 200 })
+    }) as typeof fetch })
+    await client.getSingle('demo', 'api::page.page')
+    await client.queryCollection('demo', 'api::page.page', { limit: '2' })
+    assert.ok(urls[0]?.includes('/single/api%3A%3Apage.page'))
+    assert.ok(urls[1]?.includes('/collection/api%3A%3Apage.page?limit=2'))
+  })
 })

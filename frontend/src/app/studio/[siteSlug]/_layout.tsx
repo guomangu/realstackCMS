@@ -1,8 +1,9 @@
 import { Tabs, useRouter } from 'expo-router';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
 import { useTheme } from '@/hooks/use-theme';
+import { cmsAuth } from '@/cms/api/cms-auth-client';
 import { StudioSiteSlugProvider, useStudioSiteSlugSource } from '@/cms/studio/use-studio-site-slug';
 
 /**
@@ -19,6 +20,18 @@ export default function StudioSiteLayout() {
   const theme = useTheme();
   const router = useRouter();
   const siteSlug = useStudioSiteSlugSource();
+  const [sessionSlug, setSessionSlug] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!siteSlug) return;
+    let active = true;
+    cmsAuth.session().then((session) => {
+      if (!active) return;
+      if (!session.authenticated) router.replace('/login');
+      else setSessionSlug(siteSlug);
+    }).catch(() => { if (active) router.replace('/login'); });
+    return () => { active = false; };
+  }, [siteSlug, router]);
 
   useEffect(() => {
     if (siteSlug) return;
@@ -26,7 +39,7 @@ export default function StudioSiteLayout() {
     return () => clearTimeout(timer);
   }, [siteSlug, router]);
 
-  if (!siteSlug) return <View style={{ flex: 1, backgroundColor: theme.background }} />;
+  if (!siteSlug || sessionSlug !== siteSlug) return <View style={{ flex: 1, backgroundColor: theme.background }} />;
 
   return (
     <StudioSiteSlugProvider slug={siteSlug}>
@@ -55,6 +68,11 @@ export default function StudioSiteLayout() {
         <Tabs.Screen name="ai" options={{ title: 'IA', href: null }} />
         <Tabs.Screen name="plugins" options={{ title: 'Extensions', href: null }} />
         <Tabs.Screen name="plugin/[name]" options={{ href: null }} />
+        <Tabs.Screen name="workflows" options={{ href: null }} />
+        <Tabs.Screen name="audit-logs" options={{ href: null }} />
+        <Tabs.Screen name="transfer" options={{ href: null }} />
+        <Tabs.Screen name="end-users" options={{ href: null }} />
+        <Tabs.Screen name="settings" options={{ href: null }} />
       </Tabs>
     </StudioSiteSlugProvider>
   );

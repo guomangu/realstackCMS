@@ -3,7 +3,7 @@
 > **Objectif :** Atteindre une parité fonctionnelle complète et cohérente avec Strapi v5 (`strapi/strapi/develop/docs`) tout en préservant l'ADN RealStack (`≤ 100` lignes/fichier, Full-TypeScript, PostgreSQL/PostGIS/pgvector + Hono + Expo Web/RN, UX TDAH-friendly zéro friction, zéro bloat GraphQL/multi-SGBD).
 > **Budget & Cadence (.env) :** 1h (60 min) · contrôle toutes les 10 min (`600s`) · 6 cycles max · modèle `gpt-6-luna` (`medium`, `max_commands: 500`, `timeout_sec: 1800`)
 > **URL QA live :** `http://localhost:8081/studio/sitegu/entities` (et `/studio`, `/s/:site`, `/login`)
-> **Dernier point de contrôle :** 2026-12-06 21:34
+> **Dernier point de contrôle :** 2026-12-06 21:48 (Cycle 1/6)
 
 ## Architecture, Contrats & Conventions Obligatoires
 1. **Règle absolue `≤ 100` lignes/fichier** sur tout fichier créé ou modifié (`docs/02_regles_ia_pieges.md`). Découper en modules SRP (`*-helpers.ts`, `*-routes.ts`, `*-styles.ts`, sous-composants).
@@ -50,3 +50,4 @@
 
 ## Journal des Contrôles (Cycle 10 min / Budget 1h)
 - **2026-12-06 21:34 (Init Strapi-Parity)** — Inspection live `http://localhost:8081/studio/sitegu/entities` (détection 401 déconnecté, absence `<h1>`/`<title>`/`FormField`, icônes `▼`), audit complet `strapi/strapi/develop/docs`, `ci:local` vert, plan massif 3 lanes prêt.
+- **2026-12-06 21:48 (Cycle 1/6)** — `core-engine` quasi complet (`cron-scheduler`, `retention`, `webhook-dedup`, `release-publish` unpublish, CLI `export/import/transfer/audit/types`, `expo-sdui` widgets ; fix URL `queryCollection` à prévoir). `api-backend` a posé la migration `0017_cms_strapi_parity.sql`, schémas Drizzle, `FIELD_TYPES` (24 types), fix `enum`, filtres `$between`/`$notContains*` (sans encore câbler les routes/services). `ui-frontend` a posé le guard session `_layout.tsx` (0 erreur `401` déconnecté vérifié en navigateur), `ScreenShell` (`<Head>`/`<h1>`), 23 types en 3 strates (`field-types.ts`), clients API & squelettes `workflows`/`audit-logs`/`transfer`/`end-users`/`settings`. Tests 100 % verts (`backend` 30 suites, `harvester` 32, `frontend` 68 + lint 0, `cli` 11, `sdui` 6), export statique `28` routes, migration `0017` appliquée en PG. Relance `codex_resume` massive sur les 3 lanes pour livrer l'implémentation complète de bout en bout.

@@ -7,6 +7,10 @@ import type { createSduiRegistry } from './registry.js'
 type Registry = ReturnType<typeof createSduiRegistry>
 
 function renderNode(node: ViewModel, registry: Registry, key: string): ReactNode {
+  const props = { ...node.props }
+  if (node.type.toLowerCase() === 'password' || node.type.toLowerCase() === 'passwordfield') props.value = '••••••••'
+  const focal = props.focalPoint as { x?: number; y?: number } | undefined
+  if (typeof props.url === 'string' && focal) props.url += `?focal=${focal.x ?? 0.5},${focal.y ?? 0.5}`
   const Component = registry.resolve({ type: node.type, props: node.props })
   const children = node.children.map((child, i) => renderNode(child, registry, `${key}.${i}`))
   if (!Component) {
@@ -17,7 +21,7 @@ function renderNode(node: ViewModel, registry: Registry, key: string): ReactNode
       ...children
     )
   }
-  return createElement(Component as never, { key, node, ...node.props }, ...children)
+  return createElement(Component as never, { key, node, ...props }, ...children)
 }
 
 /** Rend un arbre SDUI (Screen) via le registre de composants, avec fallback texte. */

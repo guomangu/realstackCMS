@@ -5,12 +5,12 @@ import { ScreenShell } from '../src/cms/studio/screen-shell';
 import { LoginForm } from '../src/cms/studio/login-form';
 import { FirstAdminForm } from '../src/cms/studio/first-admin-form';
 import { DocCreateBubble } from '../src/cms/studio/doc-create-bubble';
-import { TemplatePicker } from '../src/cms/studio/template-picker';
+import { TemplateOptions } from '../src/cms/studio/template-options';
 
 vi.mock('../src/cms/api/cms-content-client', () => ({ cmsContent: { create: vi.fn() } }));
 vi.mock('../src/cms/api/cms-auth-client', () => ({ cmsAuth: { login: vi.fn(), register: vi.fn() } }));
-vi.mock('expo-router', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
+vi.mock('expo-router/head', () => ({ default: ({ children }: { children: React.ReactNode }) => children }));
 afterEach(cleanup);
 
 const entity = { uid: 'article', displayName: 'Article', fields: [
@@ -31,7 +31,7 @@ describe('Studio QA accessibility', () => {
     expect(screen.getByRole('main')).toBeTruthy();
   });
   it('renders numbered template badges and text without raw emoji', () => {
-    const { container } = render(<TemplatePicker onCreated={vi.fn()} />);
+    const { container } = render(<TemplateOptions templates={[{ id: 'a', name: 'Blog', hint: '' }, { id: 'b', name: 'Vitrine', hint: '' }, { id: 'c', name: 'Annuaire', hint: '' }]} disabled={false} busyId={null} onSelect={vi.fn()} />);
     for (const [number, name] of [['1', 'Blog'], ['2', 'Vitrine'], ['3', 'Annuaire']]) {
       expect(screen.getByText(number)).toBeTruthy();
       expect(screen.getByText(name)).toBeTruthy();
