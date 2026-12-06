@@ -1,0 +1,57 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { FormField } from '../src/cms/studio/form-field';
+import { ScreenShell } from '../src/cms/studio/screen-shell';
+import { LoginForm } from '../src/cms/studio/login-form';
+import { FirstAdminForm } from '../src/cms/studio/first-admin-form';
+import { DocCreateBubble } from '../src/cms/studio/doc-create-bubble';
+import { TemplatePicker } from '../src/cms/studio/template-picker';
+
+vi.mock('../src/cms/api/cms-content-client', () => ({ cmsContent: { create: vi.fn() } }));
+vi.mock('../src/cms/api/cms-auth-client', () => ({ cmsAuth: { login: vi.fn(), register: vi.fn() } }));
+vi.mock('expo-router', () => ({ useRouter: () => ({ push: vi.fn() }) }));
+vi.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
+afterEach(cleanup);
+
+const entity = { uid: 'article', displayName: 'Article', fields: [
+  { name: 'state', label: 'État', fieldType: 'enum', required: false, validationRules: { enumValues: ['draft', 'live'] } },
+  { name: 'count', label: 'Compte', fieldType: 'integer', required: false },
+  { name: 'contact', label: 'Contact', fieldType: 'email', required: false },
+] } as never;
+
+describe('Studio QA accessibility', () => {
+  it('associates a visible label and input', () => {
+    render(<FormField label="Email" value="" onChangeText={() => {}} />);
+    expect(screen.getByText('Email').tagName.toLowerCase()).toBe('label');
+    expect(screen.getByLabelText('Email')).toBeTruthy();
+  });
+  it('renders ScreenShell title as h1', () => {
+    render(<ScreenShell title="Studio">Contenu</ScreenShell>);
+    expect(screen.getByRole('heading', { level: 1, name: 'Studio' })).toBeTruthy();
+    expect(screen.getByRole('main')).toBeTruthy();
+  });
+  it('renders numbered template badges and text without raw emoji', () => {
+    const { container } = render(<TemplatePicker onCreated={vi.fn()} />);
+    for (const [number, name] of [['1', 'Blog'], ['2', 'Vitrine'], ['3', 'Annuaire']]) {
+      expect(screen.getByText(number)).toBeTruthy();
+      expect(screen.getByText(name)).toBeTruthy();
+    }
+    expect(container.textContent).not.toMatch(/[📝🏪📍]/u);
+  });
+  it('exposes permanent login and registration labels', () => {
+    const { unmount } = render(<LoginForm oidcEnabled={false} onLoggedIn={() => {}} />);
+    expect(screen.getByLabelText('Email')).toBeTruthy();
+    expect(screen.getByLabelText('Mot de passe')).toBeTruthy();
+    unmount();
+    render(<FirstAdminForm onCreated={() => {}} />);
+    expect(screen.getByLabelText('Nom affiché')).toBeTruthy();
+    expect(screen.getByLabelText('Email')).toBeTruthy();
+  });
+  it('renders enum choices and integer/email fields', () => {
+    render(<DocCreateBubble siteSlug="demo" entity={entity} onCreated={vi.fn()} onClose={vi.fn()} />);
+    expect(screen.getByRole('button', { name: 'draft' })).toBeTruthy();
+    expect(screen.getByLabelText('Compte')).toBeTruthy();
+    expect(screen.getByLabelText('Contact')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'live' }));
+  });
+});
