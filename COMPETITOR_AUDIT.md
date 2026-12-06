@@ -78,3 +78,16 @@
 
 ### 3. Rejets Volontaires Anti-Bloat (« Pas de copie bête de Drupal », $A < 5$)
 * **Rejetés :** système de hooks PHP/events legacy, Paragraphs redondants (remplacés par `Canvas AST` unifié + `blocks`), Render Arrays & Form API Drupal à 20 sous-tableaux de jointures, CKEditor monobloc, gestion multi-SGBD ou Drush. RealStack garde son noyau Hono + Drizzle/PG + Expo Web/RN `< 100` lignes/fichier et ses listes de boutons visuelles.
+
+---
+
+## Extension Concurrentielle Phase 8 — RealStack × Payload CMS & Puck Editor (`MIT`)
+
+> **Sources récoltées (`neon-github-harvester`, `MIT`):** `payloadcms/payload` + `puckeditor/puck` (`2026-12-07`) — concepts réécrits 100 % en TypeScript strict (`<= 100L/fichier`), sans bloat Next.js/GraphQL.
+
+| Priorité | Capacité Payload / Puck retenue | $I$ | $A$ | $E$ | Score ($S$) | Approche « Faire Mieux » (RealStack) |
+| :---: | :--- | :---: | :---: | :---: | :---: | :--- |
+| 1 | **Puck AI Canvas Generator + Section Presets + Clone bloc** | 10 | 10 | 3 | **33.3** | Générateur Canvas lié aux vraies entités/taxonomies du site (`POST .../canvas/generate` + MCP `cms_generate_canvas_tree`), bouton **Dupliquer** dans `NodeTree` et sections prêtes (`Hero CTA`, `Grille Articles`) |
+| 2 | **Flux publics RSS 2.0 & JSON Feed v1.1 + auto-discovery SSR** | 9 | 9 | 3 | **27.0** | Routes publiques `/render/:siteSlug/feed.xml` & `feed.json` avec Pathauto `url` + `<link rel="alternate">` dans `ssr-html.ts` |
+| 3 | **Undo/Redo Canvas + Règles visibilité Régions par boutons + Tablet 768px** | 9 | 9 | 3 | **27.0** | Historique Undo/Redo local en mémoire + boutons règles `includePaths`/`excludePaths` dans Studio Canvas |
+| 4 | **Vérificateur de liens morts (`docRef` / CTA / Redirects) + Preview Split** | 8 | 9 | 3 | **24.0** | Audit statique & runtime des liens cassés avant publication |

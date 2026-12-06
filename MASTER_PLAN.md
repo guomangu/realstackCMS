@@ -1,7 +1,7 @@
 # MASTER_PLAN — realstackCMS (Parité Strapi v5 × Puissance Visuelle Drupal CMS & Canvas)
 
 > **Objectif :** Faire de `realstackCMS` le CMS le plus flexible et complet : parité Strapi v5 complète (livrée ✓) + moteur modulaire & visuel inspiré de **Drupal CMS & Drupal Canvas** (données structurées, *Visual Query / Views* contextuel, *Components à Props & Slots récursifs*, *Data Binding* par boutons, *Régions Globales*, *Patterns* et *Labo Code Components* sandboxé), tout en préservant l'ADN RealStack (`≤ 100` lignes/fichier, UX TDAH-friendly 100 % visuelle par boutons & listes de boutons, zéro bloat, zéro `ON DELETE CASCADE`).
-> **Paradigme (.env) :** Développement autonome continu piloté par achèvement d'objectifs (`neon-wait-jobs`, zéro timer aveugle) · `gpt-6-luna` (`medium`, `max_commands: 500`, `timeout_sec: 1800`) pour **Développeurs-Workers (`>= 3`)** et **Testeur-Contrôleur** (`lane: "testeur-controleur"`, auto-correction directe sur place pour l'économie de tokens).
+> **Paradigme (.env) :** Développement autonome continu piloté par achèvement d'objectifs (`neon-wait-jobs`, zéro timer aveugle · `NEON_CHECK_INTERVAL_MINUTES` supprimé) · `NEON_DEV_HOURS=12`, `gpt-6-luna` (`medium`, `max_commands: 500`, `timeout_sec: 1800`) pour **Développeurs-Workers (`>= 3`)** et **Testeur-Contrôleur** (`lane: "testeur-controleur"`, auto-correction directe sur place pour l'économie de tokens).
 > **URL QA live :** `http://localhost:8081/studio/sitegu/entities` (et `/studio/sitegu/canvas`, `/views`, `/pages`, `/s/:site`)
 
 ## Phase 1 — Parité Strapi v5 `[LIVRÉ ✓]`
@@ -54,3 +54,9 @@
 - [x] **[ui-frontend]** Composant `page-breadcrumbs.tsx` (Piège #28 clean), rendu `RecursiveCard` sur routes `entity_detail` dans `page-renderer.tsx` + fallback automatique des champs scalaires dans `recursive-card.tsx` quand `template.slots` est vide + tests `canvas-v5.test.tsx` (`92/92`).
 - [x] **[core-engine]** `normalizeBreadcrumbs` dans `packages/expo-sdui/src/canvas-widgets.ts` (`14/14`) & audit hygiène `<= 100L` (`18/18` CLI).
 - [x] **[tests-e2e]** Spec `e2e/specs/12-canvas-breadcrumbs-ssr.spec.ts` (`17` tests / `12` specs) + 2 passes Testeur-Contrôleur `gpt-6-luna` (`cx_mxcgv4u0_f428d1` & `cx_mxch220u_089fed` auto-correctif cartes détail/recettes), `ci:local` vert (`180` backend, `34` harvester, `92` frontend, `18` CLI, `14` SDUI), PG `2/2`, QA navigateur DOM-only & `neon-prod-verify`.
+
+## Phase 8 — Canvas AI Section Generator, Duplication Blocs & Flux RSS/JSON Feed (`Concepteur #2 — Vague 6`, Payload × Puck Parity)
+- [ ] **[api-backend]** Générateur `POST /api/v1/admin/sites/:siteSlug/canvas/generate` (`canvas-generator.ts` lié aux entités/taxonomies réelles, validé par `validateCanvasTree`), outil MCP `cms_generate_canvas_tree`, flux publics `/api/v1/render/:siteSlug/feed.xml` (RSS 2.0) & `feed.json` (JSON Feed 1.1), balises `<link rel="alternate">` dans `ssr-html.ts` + tests `node:test`.
+- [ ] **[ui-frontend]** Bouton **Dupliquer** sur chaque nœud dans `node-tree.tsx`, presets 1-clic de sections (`Hero + CTA`, `Grille + Liste`) dans `palette.tsx`, générateur assistant sans-code dans `canvas.tsx` (`cms-canvas-client.ts`) + tests Vitest.
+- [ ] **[core-engine]** CLI `realstack canvas generate` (`packages/cli/src/commands/canvas.mjs`) & helper `cloneCanvasSubtree` dans `packages/expo-sdui/src/canvas-widgets.ts` (`<= 100L`) + tests.
+- [ ] **[tests-e2e]** Spec `e2e/specs/13-canvas-ai-feeds.spec.ts` (`<= 100L`) + passe Testeur-Contrôleur `gpt-6-luna` auto-correctif (`ci:local`, PG, QA DOM-only & `neon-prod-verify`).
