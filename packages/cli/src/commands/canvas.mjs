@@ -8,3 +8,11 @@ export async function canvasValidateCommand({ client, config, site, filePath, re
   if (!Array.isArray(tree)) throw new Error('Canvas file must contain a tree array')
   return client.post(`/api/v1/admin/sites/${encodeURIComponent(slug)}/canvas/validate`, { tree })
 }
+
+export function canvasGenerateCommand({ client, config, site, prompt, entityUid }) {
+  const slug = site ?? config?.siteSlug ?? 'mon-site'
+  return client.post(`/api/v1/admin/sites/${encodeURIComponent(slug)}/canvas/generate`, {
+    prompt,
+    ...(entityUid ? { entityUid } : {}),
+  })
+}

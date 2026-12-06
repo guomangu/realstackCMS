@@ -38,5 +38,8 @@ export const OPENAPI_SYSTEM_PATHS: Record<string, unknown> = {
   '/api/v1/admin/sites/{siteSlug}/recipes/{recipeId}/apply': { post: { summary: 'Apply a starter recipe' } },
   '/api/v1/admin/sites/{siteSlug}/canvas/query-preview': { post: { summary: 'Preview Canvas query results' } },
   '/api/v1/admin/sites/{siteSlug}/canvas-components/{uid}/preview': { post: { summary: 'Preview a code component' } },
+  '/api/v1/admin/sites/{siteSlug}/canvas/generate': { post: { summary: 'Generate a Canvas tree' } },
+  '/api/v1/render/{siteSlug}/feed.xml': { get: { summary: 'RSS 2.0 feed' } },
+  '/api/v1/render/{siteSlug}/feed.json': { get: { summary: 'JSON Feed 1.1' } },
   '/api/v1/admin/sites/{siteSlug}/canvas-components/{uid}': { delete: { summary: 'Delete a custom Canvas component' } },
 };

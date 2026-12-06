@@ -12,7 +12,7 @@ export const schemaSlugTaken = (cms: CmsContext) => async (siteId: string, uid: 
   const result = await cms.docStore.queryDocuments({ siteId, entityUid: uid, status: 'all', ast: { kind: 'cmp', field: 'slug', op: '$eq', value: slug }, sort: [], limit: 1, offset: 0, fieldByName: new Map(entity.fields.map((field) => [field.name, field])) })
   return result.total > 0
 }
-export const canvasDeps = (cms: CmsContext) => ({ taxonomies: { sites: cms.sites, store: createDrizzleTaxonomyStore() }, canvas: { sites: cms.sites, store: cms.canvas, preview: async (siteId: string, props: Record<string, unknown>, context: Record<string, unknown>) => {
+export const canvasDeps = (cms: CmsContext) => ({ taxonomies: { sites: cms.sites, store: createDrizzleTaxonomyStore() }, canvas: { sites: cms.sites, store: cms.canvas, entities: cms.entities, preview: async (siteId: string, props: Record<string, unknown>, context: Record<string, unknown>) => {
   const uid = String(props.entityUid ?? props.entity ?? ''), viewUid = String(props.viewUid ?? props.view ?? '')
   if (viewUid) { const view = await cms.views.findByUid(siteId, viewUid); if (view) { const entity = await cms.entities.findByUid(siteId, view.entityUid); return (await executeView(view, { limit: Number(props.limit ?? 20), sort: typeof props.sort === 'string' ? props.sort : undefined, filters: props.filters as never, currentDocId: String(context.currentDocId ?? '') || undefined, routeEntity: context.routeEntity as Record<string, unknown> }, cms.documents.documents(siteId, view.entityUid))).items.map((d) => ({ ...d, ...d.data, data: d.data, url: (entity?.pathPattern ? entity.pathPattern.replace(':slug', String(d.slug ?? d.id)) : null) ?? `/${view.entityUid}/${d.slug}` })) } }
   if (!uid) return []

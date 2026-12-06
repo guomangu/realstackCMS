@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { canvasValidateCommand } from '../src/commands/canvas.mjs'
+import { canvasGenerateCommand, canvasValidateCommand } from '../src/commands/canvas.mjs'
 
 describe('canvas validate', () => {
   it('posts a top-level tree array using the configured site', async () => {
@@ -16,5 +16,11 @@ describe('canvas validate', () => {
     await canvasValidateCommand({ client, config: {}, site: 'stage', filePath: 'tree.json', readFile: async () => '{"tree":[]}' })
     assert.deepEqual(posted, { path: '/api/v1/admin/sites/stage/canvas/validate', body: { tree: [] } })
     await assert.rejects(canvasValidateCommand({ client, config: {}, filePath: 'bad.json', readFile: async () => '{"items":[]}' }), /tree array/)
+  })
+  it('generates a canvas with prompt and optional entity UID', async () => {
+    let request
+    const client = { post: async (path, body) => { request = { path, body }; return { tree: [] } } }
+    await canvasGenerateCommand({ client, config: {}, site: 'demo/site', prompt: 'A landing page', entityUid: 'article' })
+    assert.deepEqual(request, { path: '/api/v1/admin/sites/demo%2Fsite/canvas/generate', body: { prompt: 'A landing page', entityUid: 'article' } })
   })
 })

@@ -5,6 +5,7 @@ Usage:
   realstack blueprint diff|plan|apply [--dry-run]
   realstack recipe list|check|apply <recipeId> [--site <slug>]
   realstack canvas validate <file> [--site <slug>]
+  realstack canvas generate <prompt> [--entity <uid>] [--site <slug>]
   realstack sdk generate [--out <dir>]
   realstack mcp configure
   realstack audit | export | import | transfer

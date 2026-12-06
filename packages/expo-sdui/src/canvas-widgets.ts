@@ -39,3 +39,15 @@ export function resolveContainerStyle(props: Record<string, unknown>): Record<st
 export function normalizeBreadcrumbs(siteSlug: string, items: { label: string; path: string }[]): { label: string; path: string; href: string | undefined }[] {
   return items.map(({ label, path }) => ({ label, path, href: resolveCanvasHref(siteSlug, path) }))
 }
+
+export function cloneCanvasSubtree<T extends Record<string, unknown>>(node: T, suffix: string): T {
+  const clone: Record<string, unknown> = { ...node }
+  const identifier = typeof node.id === 'string' ? node.id : typeof node.uid === 'string' ? node.uid : 'node'
+  if ('id' in node || !('uid' in node)) clone.id = `${identifier}-${suffix}`
+  if ('uid' in node) clone.uid = `${identifier}-${suffix}`
+  if (Array.isArray(node.children)) clone.children = node.children.map((child, index) =>
+    child && typeof child === 'object' ? cloneCanvasSubtree(child as Record<string, unknown>, `${suffix}-${index + 1}`) : child)
+  if (node.slots && typeof node.slots === 'object') clone.slots = Object.fromEntries(Object.entries(node.slots as Record<string, unknown>).map(([slot, children]) =>
+    [slot, Array.isArray(children) ? children.map((child, index) => child && typeof child === 'object' ? cloneCanvasSubtree(child as Record<string, unknown>, `${suffix}-${slot}-${index + 1}`) : child) : children]))
+  return clone as T
+}
