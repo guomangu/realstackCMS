@@ -47,5 +47,34 @@
 | 5 | RBAC/Tokens (`api`/`admin`/`transfer`, régénération, rôles custom), Profil/Sessions/Reset MDP, End-Users & Permissions, Audit Logs UI/CSV, Email | `admin` + `users-permissions` + `audit-logs` + `email` | 100 % Drizzle/Hono léger sans dépendance lourde, garde SSRF/Argon2id/timing-safe | 9 | 9 | 4 | **20.3** |
 | 6 | Data Transfer Engine (Export/Import UI + CLI `export/import/transfer/types:generate`) + MCP étendu + Expo SDUI | `data-transfer` + `mcp-server` | Bundle portable JSON + dry-run transactionnel + typage TS généré | 8 | 9 | 3 | **24.0** |
 
-### 4. Prochaine Action Immédiate
-Réinitialiser la boucle à 6 cycles × 10 min (`1h`, `.env`), verrouiller `MASTER_PLAN.md`, puis lancer en parallèle les **3 lanes Codex `gpt-6-luna` asynchrones** (`api-backend`, `ui-frontend`, `core-engine`) avec périmètres strictement disjoints et `max_commands: 500`, `timeout_sec: 1800`, contrôlées toutes les 10 minutes via `neon-loop-checkpoint --tick`, `npm run ci:local`, migration/build et inspection navigateur live de `http://localhost:8081/studio/sitegu/entities`.
+---
+
+## Extension Architecturale Phase 2 — RealStack × Drupal CMS & Drupal Canvas (`drupal/cms` + `drupal/canvas`)
+
+> **Licence Drupal :** `GPL-2.0-or-later` — **strictement aucune copie de code ; uniquement les concepts architecturaux réécrits 100 % de zéro en TypeScript MIT (`≤ 100` lignes/fichier, Hono + Drizzle/PG + Expo Web/RN).**
+> **Objectif ADN :** Fusionner la rigueur métier Strapi v5 déjà acquise avec le découplage **3 couches** de Drupal (Données Structurées -> *Views / Visual Query Builder* -> *Canvas Composants à Props typées & Slots récursifs*) dans une interface **100 % visuelle par boutons et listes de boutons sans coder** (« style TDAH zéro friction »).
+
+### 1. Écarts identifiés vs Drupal CMS & Drupal Canvas
+1. **Pages linéaires vs Arbre de Composants à Slots Récursifs (`Canvas AST`) :**
+   * `cms_pages.blocks` est actuellement limité à une liste plate de 4 types (`hero`, `view`, `entity_detail`, `richtext`). Impossible d'imbriquer visuellement un `HorizontalCarousel` -> `VisualQueryList` (slot `items`) -> `ContentCard` (slot `itemTemplate`) ni d'éditer l'arbre des calques ou des Patterns réutilisables.
+2. **Data Binding Dynamique manquant :**
+   * Les props de composants UI ne savent pas basculer visuellement entre valeur `static`, champ d'entité de route (`route_entity`) ou élément courant d'une boucle (`loop_item`).
+3. **Views / Requêtes Visuelles sans filtres contextuels ni View Modes complets :**
+   * `ViewBuilder` manque de logique `AND`/`OR`, de **filtres contextuels** (`excludeCurrent`, `matchRouteField`, paramètre d'URL), de **View Modes** sélectionnables visuellement (`card`, `teaser`, `mini_card`, `row`, `slot_template`) et de pagination avancée.
+4. **Régions Globales & Labo Code Components absents :**
+   * Pas de régions transverses (`header`, `footer`, `announcement`, `sidebar`) avec règles de visibilité ni de studio in-browser sandboxé pour créer un composant custom avec Props/Slots visuels et l'injecter dans la palette Canvas.
+5. **Taxonomies Hiérarchiques, Pathauto & Filtres Exposés Interactifs absents :**
+   * Manquent : vocabulaires de taxonomies arborescentes (`parent -> enfant`) réutilisables entre entités + type de champ `taxonomy`, motifs d'URL automatiques par entité (`pathPattern` ex. `/articles/:slug`), et filtres exposés cliquables sur `/s/:site`.
+
+### 2. Tableau Priorisé « Copier et Faire Mieux » (Drupal CMS + Canvas)
+| Priorité | Domaine Drupal / Canvas retenu | Pourquoi rejet ou adoption ($A \ge 5$) | Approche « Faire Mieux » (ADN RealStack, No-Code par Boutons) | $I$ | $A$ | $E$ | Score ($S$) |
+| :---: | :--- | :--- | :--- | :---: | :---: | :---: | :---: |
+| 1 | **Contrat SDC (`Props + Slots`) + AST Canvas Récursif + Validateur** | Adopter ($A=10$) : cœur réutilisable anti-duplication | Migration `0018_drupal_canvas_engine.sql`, catalogue natif (`HorizontalCarousel`, `VisualQueryList`, `ContentCard`, `Hero`, `Grid`, `RichText`, `CTA`, `Banner`) + évaluateur récursif backend/SSR/SDUI | 10 | 10 | 4 | **25.0** |
+| 2 | **Data Binding Dynamique (`static` / `route_entity` / `loop_item` / `route_param`)** | Adopter ($A=10$) : supprime le copier-coller | Sélecteur visuel 100 % par boutons de champs (jamais de JSON/code brut) | 10 | 10 | 3 | **33.3** |
+| 3 | **Visual Query Builder v2 (`Drupal Views`) + Filtres Exposés Visiteurs** | Adopter ($A=10$) : zéro SQL | Logique `AND`/`OR`, filtres contextuels (`excludeCurrent`, même catégorie/tag), pagination, filtres exposés cliquables en public & View Modes (`card`/`teaser`/`mini_card`/`row`/`slot_template`) | 10 | 10 | 3 | **33.3** |
+| 4 | **Éditeur Visuel Canvas + Arbre des Calques + Patterns + Régions Globales** | Adopter ($A=10$) : composition totale | Éditeur TDAH par boutons (`+ Ajouter dans slot`, `↑`/`↓`, sauvegarder Pattern, régions `header`/`footer`/`sidebar`) + style sombre `GlassSurface` | 10 | 10 | 4 | **25.0** |
+| 5 | **Taxonomies Hiérarchiques & Pathauto** | Adopter ($A=9$) : classement multi-entités & URLs propres | Vocabulaires + termes parent/enfant (`taxonomy` field + puces boutons) + `pathPattern` auto sur entités + fil d'Ariane | 9 | 9 | 3 | **27.0** |
+| 6 | **In-Browser Code Components Lab (Sandboxé)** | Adopter ($A=9$) : extensibilité pro | Déclaration visuelle des Props/Slots par boutons, prévisualisation `<iframe sandbox>` live, publication 1-clic palette, rendu SSR HTML strictement échappé sans `eval` serveur | 8 | 9 | 3 | **24.0** |
+
+### 3. Rejets Volontaires Anti-Bloat (« Pas de copie bête de Drupal », $A < 5$)
+* **Rejetés :** système de hooks PHP/events legacy, Paragraphs redondants (remplacés par `Canvas AST` unifié + `blocks`), Render Arrays & Form API Drupal à 20 sous-tableaux de jointures, CKEditor monobloc, gestion multi-SGBD ou Drush. RealStack garde son noyau Hono + Drizzle/PG + Expo Web/RN `< 100` lignes/fichier et ses listes de boutons visuelles.
