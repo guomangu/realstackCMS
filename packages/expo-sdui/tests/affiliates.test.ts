@@ -1,0 +1,1 @@
+import assert from'node:assert/strict';import{test}from'node:test';import{buildReferralPayload,normalizeAffiliatePortalNode}from'../src/affiliates.mjs';test('affiliate helpers',()=>{assert.equal(normalizeAffiliatePortalNode().type,'ui.affiliate_portal');assert.equal(buildReferralPayload('x','o',10).amountCents,10)})

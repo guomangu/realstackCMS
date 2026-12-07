@@ -1,0 +1,1 @@
+import assert from'node:assert/strict';import{test}from'node:test';import{buildJobApplicationPayload,normalizeJobBoardNode}from'../src/jobs.mjs';test('job helpers',()=>{assert.equal(normalizeJobBoardNode().type,'ui.job_board');assert.equal(buildJobApplicationPayload('A',' A@B ').applicantEmail,'a@b')})

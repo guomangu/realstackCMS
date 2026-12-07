@@ -1,0 +1,1 @@
+import{test}from'node:test';import assert from'node:assert/strict';import{apikeysCommand}from'../src/commands/apikeys.mjs';test('api keys list',async()=>{let u;await apikeysCommand({client:{get:async x=>(u=x)},sub:'list',args:['s']});assert.equal(u,'/api-keys/s')})

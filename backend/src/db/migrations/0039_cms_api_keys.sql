@@ -1,0 +1,3 @@
+CREATE TABLE cms_api_keys(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),site_id uuid NOT NULL,name text NOT NULL,key_prefix text NOT NULL,key_hash text NOT NULL,scopes jsonb NOT NULL DEFAULT '[]',revoked boolean NOT NULL DEFAULT false,created_at timestamptz NOT NULL DEFAULT now());
+CREATE UNIQUE INDEX cms_api_keys_hash_uq ON cms_api_keys(key_hash);
+CREATE TABLE cms_usage_records(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),site_id uuid NOT NULL,metric text NOT NULL,amount integer NOT NULL DEFAULT 0,period_month text NOT NULL,updated_at timestamptz NOT NULL DEFAULT now(),UNIQUE(site_id,metric,period_month));

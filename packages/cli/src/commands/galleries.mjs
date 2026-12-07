@@ -1,0 +1,1 @@
+export async function galleriesCommand({client,sub,args=[]}){const site=args[0];if(!site)throw Error('siteSlug required');if(sub==='list')return client.get(`/galleries/${site}`);if(sub==='items')return client.get(`/galleries/${site}/${args[1]}/items`);throw Error(`Unknown galleries command: ${sub}`)}

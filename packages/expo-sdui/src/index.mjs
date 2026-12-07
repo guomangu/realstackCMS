@@ -32,3 +32,8 @@ export { normalizeCourseCatalogNode, normalizeCourseProgress } from './courses.m
 export { buildTicketPayload, normalizeTicketStatus } from './tickets.mjs'
 export { normalizeLivePollNode, buildRsvpPayload } from './events.mjs'
 export { normalizeFlagResults, buildGdprRequestPayload } from './flags.mjs'
+export { normalizeAffiliatePortalNode, buildReferralPayload } from './affiliates.mjs'
+export { normalizePublicRoadmapNode, normalizeRoadmapStatus } from './roadmap.mjs'
+export { normalizeJobBoardNode, buildJobApplicationPayload } from './jobs.mjs'
+export { normalizeMediaGalleryNode, normalizeGalleryItems } from './galleries.mjs'
+export { normalizeApiKey, normalizeUsageSummary } from './apikeys.mjs'

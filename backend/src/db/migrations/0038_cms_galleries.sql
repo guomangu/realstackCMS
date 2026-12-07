@@ -1,0 +1,3 @@
+CREATE TABLE cms_galleries(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),site_id uuid NOT NULL,slug text NOT NULL,title text NOT NULL,description text,status text NOT NULL DEFAULT 'draft' CHECK(status IN('draft','published')),created_at timestamptz NOT NULL DEFAULT now(),UNIQUE(site_id,slug));
+CREATE TABLE cms_gallery_items(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),site_id uuid NOT NULL,gallery_id uuid NOT NULL,media_url text NOT NULL,caption text,sort_order integer NOT NULL DEFAULT 0,created_at timestamptz NOT NULL DEFAULT now());
+CREATE INDEX cms_gallery_items_sort_idx ON cms_gallery_items(gallery_id,sort_order);

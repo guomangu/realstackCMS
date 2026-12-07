@@ -1,0 +1,1 @@
+import assert from'node:assert/strict';import{test}from'node:test';import{normalizeGalleryItems,normalizeMediaGalleryNode}from'../src/galleries.mjs';test('gallery helpers',()=>{assert.equal(normalizeMediaGalleryNode().type,'ui.media_gallery');assert.equal(normalizeGalleryItems([{mediaUrl:' x '}])[0].mediaUrl,'x')})

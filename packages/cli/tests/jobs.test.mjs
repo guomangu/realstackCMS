@@ -1,0 +1,1 @@
+import{test}from'node:test';import assert from'node:assert/strict';import{jobsCommand}from'../src/commands/jobs.mjs';test('jobs list',async()=>{let u;await jobsCommand({client:{get:async x=>(u=x)},sub:'list',args:['s']});assert.equal(u,'/jobs/s')})

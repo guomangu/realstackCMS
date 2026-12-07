@@ -1,0 +1,1 @@
+import assert from'node:assert/strict';import{test}from'node:test';import{normalizePublicRoadmapNode,normalizeRoadmapStatus}from'../src/roadmap.mjs';test('roadmap helpers',()=>{assert.equal(normalizePublicRoadmapNode().props.limit,20);assert.equal(normalizeRoadmapStatus('bad'),'planned')})

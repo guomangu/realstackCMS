@@ -47,6 +47,11 @@ export const BUILTIN_COMPONENTS: ComponentContract[] = [
   make('ui.support_portal', { title: 'string', submitLabel: 'string' }),
   make('ui.live_poll', { pollSlug: 'string', title: 'string' }),
   make('ui.event_rsvp', { eventSlug: 'string', title: 'string' }),
+  make('ui.affiliate_portal', { title: 'string' }),
+  make('ui.public_roadmap', { title: 'string', limit: 'number' }),
+  make('ui.changelog_feed', { title: 'string', limit: 'number' }),
+  make('ui.job_board', { title: 'string', limit: 'number' }),
+  make('ui.media_gallery', { gallerySlug: 'string', title: 'string' }),
 ]
 const aliases: [string, string][] = [['HorizontalCarousel', 'ui.horizontal_carousel'], ['VisualQueryList', 'core.visual_query'], ['ContentCard', 'ui.content_card'], ['HeroBanner', 'ui.hero_banner'], ['Grid', 'ui.grid_container'], ['Stack', 'ui.stack_container']]
 const extras = [make('Slot', { allowedComponents: 'any' }, itemSlots), make('Pattern', {}, itemSlots)]

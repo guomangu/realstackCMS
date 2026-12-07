@@ -1,0 +1,1 @@
+export async function roadmapCommand({client,sub,args=[]}){const site=args[0];if(!site)throw Error('siteSlug required');if(sub==='list')return client.get(`/roadmap/${site}`);if(sub==='vote')return client.post(`/roadmap/${site}/${args[1]}/vote`,{});if(sub==='changelog')return client.get(`/roadmap/${site}/changelog`);throw Error(`Unknown roadmap command: ${sub}`)}

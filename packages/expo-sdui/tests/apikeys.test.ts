@@ -1,0 +1,1 @@
+import assert from'node:assert/strict';import{test}from'node:test';import{normalizeApiKey,normalizeUsageSummary}from'../src/apikeys.mjs';test('key helpers hide hashes and normalize usage',()=>{assert.equal('keyHash'in normalizeApiKey({keyHash:'secret',name:'k'}),false);assert.equal(normalizeUsageSummary({a:-2}).a,0)})

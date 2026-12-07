@@ -1,0 +1,1 @@
+import{test}from'node:test';import assert from'node:assert/strict';import{galleriesCommand}from'../src/commands/galleries.mjs';test('gallery list',async()=>{let u;await galleriesCommand({client:{get:async x=>(u=x)},sub:'list',args:['s']});assert.equal(u,'/galleries/s')})
