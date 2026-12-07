@@ -9,6 +9,8 @@ Usage:
   realstack sdk generate [--out <dir>]
   realstack mcp configure
   realstack audit [links] | export | import | transfer
+  realstack audit dlq [--site <slug>] [--status failed|replayed] [--replay-all]
+  realstack snapshot diff <snapshotId> [--json]
 
 Config: REALSTACK_API_URL, REALSTACK_API_TOKEN, REALSTACK_SITE_SLUG
         ou realstack.config.json { "baseUrl", "token", "siteSlug" }

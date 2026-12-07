@@ -63,3 +63,18 @@ export function matchesRegionVisibility(path: string, visibilityRules: { include
   const excludes = visibilityRules.excludePaths ?? []
   return !excludes.some(matches) && (!includes.length || includes.some(matches))
 }
+
+export function buildMediaTransformUrl(baseUrl: string, opts: { preset?: string; width?: number; height?: number; format?: string } = {}): string {
+  const hashIndex = baseUrl.indexOf('#')
+  const withoutHash = hashIndex < 0 ? baseUrl : baseUrl.slice(0, hashIndex)
+  const hash = hashIndex < 0 ? '' : baseUrl.slice(hashIndex)
+  const queryIndex = withoutHash.indexOf('?')
+  const path = queryIndex < 0 ? withoutHash : withoutHash.slice(0, queryIndex)
+  const params = new URLSearchParams(queryIndex < 0 ? '' : withoutHash.slice(queryIndex + 1))
+  if (opts.preset?.trim()) params.set('preset', opts.preset)
+  if (opts.width !== undefined) params.set('w', String(opts.width))
+  if (opts.height !== undefined) params.set('h', String(opts.height))
+  if (opts.format?.trim()) params.set('format', opts.format)
+  const query = params.toString()
+  return `${path}${query ? `?${query}` : ''}${hash}`
+}

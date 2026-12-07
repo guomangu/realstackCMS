@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { normalizeCanvasResult } from '../src/client.js'
-import { resolveCanvasHref, extractCardSummary, extractExposedFilterValues, filterLoopItems, resolveContainerStyle, normalizeBreadcrumbs, cloneCanvasSubtree, matchesRegionVisibility } from '../src/canvas-widgets.js'
+import { resolveCanvasHref, extractCardSummary, extractExposedFilterValues, filterLoopItems, resolveContainerStyle, normalizeBreadcrumbs, cloneCanvasSubtree, matchesRegionVisibility, buildMediaTransformUrl } from '../src/canvas-widgets.js'
 import { DEFAULT_COMPONENTS } from '../src/registry.js'
 test('Canvas resolvedTree and globalRegions normalize to SDUI nodes', () => {
   const tree = normalizeCanvasResult({ resolvedTree: { component: 'Screen', children: [{ component: 'ui.content_card', resolvedProps: { title: 'Canvas' } }] }, globalRegions: { header: [[{ component: 'ui.horizontal_carousel', props: {} }], [{ component: 'core.visual_query', props: {} }]] } })
@@ -53,6 +53,10 @@ test('region visibility honors include and exclude paths', () => {
   assert.equal(matchesRegionVisibility('/private', { includePaths: ['/articles/a'] }), false)
   assert.equal(matchesRegionVisibility('/articles/a', { excludePaths: ['/articles/a'] }), false)
   assert.equal(matchesRegionVisibility('/articles/a', { includePaths: ['/articles/a'], excludePaths: ['/articles/a'] }), false)
+})
+test('media transform params preserve existing query, relative path, and hash', () => {
+  assert.equal(buildMediaTransformUrl('/media/image.jpg?token=a#preview', { preset: 'card', width: 320, height: 180, format: 'webp' }), '/media/image.jpg?token=a&preset=card&w=320&h=180&format=webp#preview')
+  assert.equal(buildMediaTransformUrl('image.jpg', { preset: '  ', format: 'avif' }), 'image.jpg?format=avif')
 })
 test('Canvas slots.items become children and builtin aliases normalize', () => {
   const tree = normalizeCanvasResult({ resolvedTree: { component: 'ui.stack_container', slots: { items: [{ component: 'ui.heading_text' }, { component: 'ui.cta_button' }] }, loopItems: [{ id: 1 }] } })
