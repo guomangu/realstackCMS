@@ -50,7 +50,8 @@ Audit complet du dépôt (18 défauts `D01`–`D18`, 7 domaines), score de prior
 | 37 | Profil Visiteur & Bouton Favori | **Phase 39 (`Vague #37`)** — `PATCH /auth/me` visiteur & widget Canvas `ui.bookmark_button` | 70.0 | ✅ terminé (`243` BE + `174` FE + `60` CLI + `61` SDUI + `44` E2E, `978` fichiers `<= 100L`) |
 | 38 | Export Markdown & Hygiène | **Phase 40 (`Vague #38`)** — Export Markdown public `.md` (`/markdown`) & widget `ui.markdown_export` | 72.0 | ✅ terminé (`245` BE + `175` FE + `62` CLI + `62` SDUI + `45` E2E, `986` fichiers `<= 100L`) |
 | 39 | Partage Social/Wiki & Parité Builtins | **Phase 41 (`Vague #39`)** — Widget `ui.share_bar` (`/share-meta`) & audit parité `BUILTIN_COMPONENTS` | 74.0 | ✅ terminé (`247` BE + `177` FE + `63` CLI + `64` SDUI + `46` E2E, `993` fichiers `<= 100L`) |
-| 40 | Portail Soumissions Visiteur | **Phase 42 (`Vague #40`)** — `GET /public/:siteSlug/my-submissions` & section `/compte` | 76.0 | 🚧 planifié (prêt pour Vague #40) |
+| 40 | Navigation & Presets Thème | **Phase 42 (`Vague #40`)** — Widget `ui.site_nav` (`/navigation`) & export/import presets thème | 76.0 | ✅ terminé (`249` BE + `179` FE + `64` CLI + `66` SDUI + `47` E2E, `1 000` fichiers `<= 100L`) |
+| 41 | Lecture & Sécurité Visiteur | **Phase 43 (`Vague #41`)** — Widget `ui.reading_stats` (`/doc-stats`) & `POST /auth/password` visiteur | 78.0 | 🚧 planifié (prêt pour Vague #41) |
 
 ## 3. Jalons de validation par phase
 

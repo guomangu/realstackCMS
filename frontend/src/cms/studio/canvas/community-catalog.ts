@@ -19,7 +19,8 @@ export const BREADCRUMBS_WIDGET = { type: 'ui.breadcrumbs_bar', label: 'Fil d’
 export const BOOKMARK_WIDGET = { type: 'ui.bookmark_button', label: 'Bouton Favori', category: 'Communauté', slots: [], props: { entityUid: { type: 'string' }, docId: { type: 'string' }, slug: { type: 'string' }, docTitle: { type: 'string' }, label: { type: 'string' } } } as const;
 export const MARKDOWN_EXPORT_WIDGET = { type: 'ui.markdown_export', label: 'Export Markdown (.md)', category: 'Communauté', slots: [], props: { entityUid: { type: 'string' }, slug: { type: 'string' }, label: { type: 'string' } } } as const;
 export const SHARE_BAR_WIDGET = { type: 'ui.share_bar', label: 'Barre de partage', category: 'Communauté', slots: [], props: { path: { type: 'string' }, title: { type: 'string' }, label: { type: 'string' } } } as const;
-export const COMMUNITY_WIDGET_CATALOG = [...COMMUNITY_WIDGETS, BREADCRUMBS_WIDGET, BOOKMARK_WIDGET, MARKDOWN_EXPORT_WIDGET, SHARE_BAR_WIDGET] as const;
+export const SITE_NAV_WIDGET = { type: 'ui.site_nav', label: 'Menu navigation site', category: 'Communauté', slots: [], props: { title: { type: 'string' }, orientation: { type: 'string' } } } as const;
+export const COMMUNITY_WIDGET_CATALOG = [...COMMUNITY_WIDGETS, BREADCRUMBS_WIDGET, BOOKMARK_WIDGET, MARKDOWN_EXPORT_WIDGET, SHARE_BAR_WIDGET, SITE_NAV_WIDGET] as const;
 export function explicitPropsForType(type: string): string[] {
   const widget = COMMUNITY_WIDGET_CATALOG.find(item => item.type === type);
   return widget ? Object.keys(widget.props) : [];

@@ -36,6 +36,8 @@ Usage:
   realstack forms stats <siteSlug> <uid>
   realstack forms pending <siteSlug> [--status pending|draft|published|rejected] [--q <text>] [--form <uid>]
   realstack theme get|set [--site <slug>] [--mode dark|dim|light] [--bg <color>] [--var key=value]
+  realstack theme export <siteSlug>
+  realstack theme import <siteSlug> <file.json>
   realstack theme mode <siteSlug> <dark|dim|light>
   realstack content react <entity> <docId> [--site <slug>] [--type like|upvote|bookmark]
   realstack docs rollback <siteSlug> <entityUid> <docId> <version>
