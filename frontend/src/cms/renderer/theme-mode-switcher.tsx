@@ -18,7 +18,12 @@ export function writeStoredVisitorMode(siteSlug: string, mode: ThemeMode): void 
  try { if (typeof localStorage !== 'undefined') localStorage.setItem(storageKey(siteSlug), mode); } catch { /* Stockage privé : le mode reste actif en mémoire. */ }
 }
 export function resolveEffectiveThemeColors(mode: ThemeMode, siteTheme?: Partial<SiteThemeConfig>) {
- return { ...THEME_MODES[mode], ...(siteTheme?.colors?.accent ? { accent: siteTheme.colors.accent } : {}) };
+ const colors=siteTheme?.colors,overrides=mode===(siteTheme?.mode??'dark')?colors:colors?.accent?{accent:colors.accent}:{};
+ return { ...THEME_MODES[mode], ...overrides };
+}
+export function syncDocumentThemeVars(colors: { background: string; surface: string; text: string; border: string; accent: string }): void {
+ if(typeof document==='undefined'||!document.documentElement)return;
+ const style=document.documentElement.style;style.setProperty('--rs-bg',colors.background);style.setProperty('--rs-surface',colors.surface);style.setProperty('--rs-text',colors.text);style.setProperty('--rs-border',colors.border);style.setProperty('--rs-accent',colors.accent);
 }
 export function ThemeModeSwitcher({ mode: controlledMode, onChange, title = 'Apparence' }: { mode?: ThemeMode; onChange?: (mode: ThemeMode) => void; title?: string }) {
  const context = useContext(ThemeModeContext), [localMode, setLocalMode] = useState<ThemeMode>('dark'), mode = controlledMode ?? context?.mode ?? localMode;

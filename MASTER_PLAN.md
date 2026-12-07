@@ -175,8 +175,14 @@
 - [x] **[core-engine]** CLI `realstack forms pending <siteSlug>` (`packages/cli`, **46/46** tests) & helper SDUI `interpolateCanvasTreeVars` (`packages/expo-sdui`, **44/44** tests).
 - [x] **[tests-e2e]** Spec `e2e/specs/32-live-vars-global-moderation.spec.ts` (`<= 100L`) + `Testeur-Contrôleur` (`gpt-6-luna`) + `audit hygiene` (**904** fichiers `<= 100L`, `0` violation) + PG (`2/2`) + QA DOM-only `:8081` (`0` erreurs) & `neon-prod-verify` (`6/6`).
 
-## Phase 28 — Réordonnancement Repeater Webform & Audit Complet Routes Studio (`Concepteur #2 — Vague 26`)
-- [ ] **[api-backend]** Test d'intégration complet des routes montées avec `ENABLED_PLUGINS=""` (`routes-mount-parity.test.ts`) + endpoint tri/réordonnancement champs `PATCH /api/v1/admin/sites/:siteSlug/forms/:uid/reorder` & validation ordre étapes (`<= 100L`).
-- [ ] **[ui-frontend]** Boutons `↑` / `↓` de réordonnancement de lignes dans `<Repeater>` (`<FormEmbedWidget>`) et de champs/étapes dans `<FormBuilder>`, plus injection des tokens `--rs-bg`/`--rs-text` dans `<PageRenderer>` Web (`<= 100L`).
-- [ ] **[core-engine]** CLI `realstack audit routes` (`packages/cli`) + helper SDUI `reorderItems` (`packages/expo-sdui`, `<= 100L`) + tests `.test.ts`.
-- [ ] **[tests-e2e]** Spec `e2e/specs/33-studio-routes-repeater-reorder.spec.ts` (`<= 100L`) + passe `Testeur-Contrôleur` `gpt-6-luna` (`ci:local`, audit `<= 100L`, PG, QA DOM-only & `neon-prod-verify`).
+## Phase 28 — Réordonnancement Repeater Webform & Audit Complet Routes Studio (`Concepteur #2 — Vague 26`) [LIVRÉ ✓]
+- [x] **[api-backend]** Réordonnancement champs/étapes `PATCH /api/v1/admin/sites/:siteSlug/forms/:uid/reorder` (`forms-reorder-routes.ts`) & suite de parité montage app avec `ENABLED_PLUGINS=""` (`routes-mount-parity.test.ts`) (**224/224**).
+- [x] **[ui-frontend]** Boutons `↑`/`↓` (`Monter la ligne`/`Descendre la ligne`) dans `<Repeater>` (`form-embed-widget.tsx`), réordonnancement étapes dans `<FormBuilder>`, respect fidèle des couleurs personnalisées & synchronisation `--rs-bg`/`--rs-surface`/`--rs-text`/`--rs-border`/`--rs-accent` sur `<html>` (`theme-mode-switcher.tsx` & `page-renderer.tsx`) + `repeater-reorder-routes.test.tsx` (**152/152**, 45 fichiers).
+- [x] **[core-engine]** CLI `realstack audit routes` (`packages/cli`, **47/47** tests) & helpers SDUI `reorderItems`/`resolveThemePaletteWithCustom` (`packages/expo-sdui`, **46/46** tests).
+- [x] **[tests-e2e]** Spec `e2e/specs/33-studio-routes-repeater-reorder.spec.ts` (`<= 100L`) + `Testeur-Contrôleur` (`gpt-6-luna`) + `audit hygiene` (**912** fichiers `<= 100L`, `0` violation) + PG (`2/2`) + QA DOM-only `:8081` (`0` erreurs) & `neon-prod-verify` (`6/6`).
+
+## Phase 29 — Manifeste Public App `manifest.json` & Aperçu Live Thème/Variables Studio (`Concepteur #2 — Vague 27`)
+- [ ] **[api-backend]** Endpoint public `GET /api/v1/render/:siteSlug/manifest.json` (cache `ETag`, thème normalisé, `customVars`, navigation, routes/pages publiées & entités disponibles sans fuite secrète/brouillon) + tests (`<= 100L`).
+- [ ] **[ui-frontend]** Carte `<ThemeLivePreviewCard>` intégrée dans `/studio/[siteSlug]/theme` (aperçu temps réel fond/surface/texte/border, mode sombre/mi-sombre/clair, backdrop & valeurs `{{var.*}}`) + tests Vitest (`<= 100L`).
+- [ ] **[core-engine]** CLI `realstack manifest <siteSlug>` (`packages/cli`) & helper SDUI `normalizePublicManifest` (`packages/expo-sdui`, `<= 100L`) + tests `.test.ts`.
+- [ ] **[tests-e2e]** Spec `e2e/specs/34-theme-preview-manifest.spec.ts` (`<= 100L`) + passe `Testeur-Contrôleur` `gpt-6-luna` (`ci:local`, audit `<= 100L`, PG, QA DOM-only & `neon-prod-verify`).

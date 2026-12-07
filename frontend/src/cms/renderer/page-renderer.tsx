@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'expo-router';
 import { Platform, Pressable, ScrollView, StyleSheet, View, type ViewStyle } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
@@ -12,7 +12,7 @@ import { PageBreadcrumbs } from './page-breadcrumbs';
 import { SiteBackdrop } from './site-backdrop';
 import type { SiteThemeConfig } from '../types-base';
 import { ThemeOverrideContext } from '@/hooks/theme-override-context';
-import { readStoredVisitorMode, resolveEffectiveThemeColors, ThemeModeContext, ThemeModeSwitcher, writeStoredVisitorMode, type ThemeMode } from './theme-mode-switcher';
+import { readStoredVisitorMode, resolveEffectiveThemeColors, syncDocumentThemeVars, ThemeModeContext, ThemeModeSwitcher, writeStoredVisitorMode, type ThemeMode } from './theme-mode-switcher';
 import { SiteVarsContext } from './site-vars-context';
 const pickRegions = (regions: RenderedPage['globalRegions'], keys: ('header' | 'announcement' | 'sidebar' | 'footer')[]): CanvasNode[][] => !regions ? [] : Array.isArray(regions) ? regions.filter((r) => keys.some((k) => r.name.toLowerCase() === k)).map((r) => r.tree) : keys.flatMap((k) => (regions as GlobalRegionsMap)[k] ?? []);
 
@@ -21,7 +21,7 @@ export function PageRenderer({ rendered }: { rendered: RenderedPage }) {
   const { site, page, entity, views, viewsData, cardTemplates } = rendered;
   const siteTheme = (rendered.siteTheme ?? site.themeTokens) as unknown as Partial<SiteThemeConfig>;
   const [mode, setMode] = useState<ThemeMode>(() => readStoredVisitorMode(site.slug) ?? siteTheme.mode ?? 'dark');
-  const colors = resolveEffectiveThemeColors(mode, siteTheme);
+  const colors = useMemo(() => resolveEffectiveThemeColors(mode, siteTheme), [mode, siteTheme]);
   const templatesByUid = new Map<string, CmsCardTemplate>(cardTemplates.map((t) => [t.uid, t]));
   const canvasNodes = rendered.resolvedTree ?? rendered.canvasTree ?? (page as { tree?: CanvasNode[] } | null)?.tree ?? [];
   const canvasData = [...(entity ? [{ ...entity.data, id: entity.id, entityUid: entity.entityUid, route_entity: { ...entity, ...entity.data, id: entity.id, entityUid: entity.entityUid } }] : []), ...Object.values(viewsData).flatMap((pageData) => pageData.items.map((item) => item.data))];
@@ -36,6 +36,7 @@ export function PageRenderer({ rendered }: { rendered: RenderedPage }) {
     }
   }, [rendered.seo, page?.title, site.name]);
   useEffect(() => { writeStoredVisitorMode(site.slug, mode); }, [site.slug, mode]);
+  useEffect(() => { syncDocumentThemeVars(colors); }, [colors]);
   const sections: BreadcrumbSection[] = (page?.blocks ?? []).map((block, index) => ({ id: `section-${index}`, label: block.title ?? block.type }));
   return (
     <SiteVarsContext.Provider value={{ ...site.siteVariables, ...siteTheme.variables?.customVars }}><ThemeModeContext.Provider value={{ mode, onChange: setMode }}><ThemeOverrideContext.Provider value={{ background: colors.background, backgroundElement: colors.surface, surface: colors.surface, text: colors.text, textSecondary: colors.text, border: colors.border, accent: colors.accent }}>

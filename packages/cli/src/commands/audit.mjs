@@ -1,5 +1,6 @@
 import { auditDlqCommand } from './dlq.mjs'
 import { auditHygieneCommand } from './audit-hygiene.mjs'
+import { auditRoutesCommand } from './audit-routes.mjs'
 
 export async function auditCommand({ client, site, limit = 100, action, format = 'table' }) {
   const query = new URLSearchParams({ limit: String(limit) })
@@ -27,6 +28,7 @@ export async function runAuditCommand({ client, config, sub, args, argValue, cwd
     if (!report.ok) process.exitCode = 1
     return
   }
+  if (sub === 'routes') return console.log(JSON.stringify(await auditRoutesCommand({ client, siteSlug: args.find((item, index) => !item.startsWith('--') && args[index - 1] !== '--site') }), null, 2))
   if (sub === 'wiki-history') {
     const slug = args.find((item, index) => !item.startsWith('--') && args[index - 1] !== '--site')
     return console.log(JSON.stringify(await auditWikiHistoryCommand({ client, config, site, slug }), null, 2))

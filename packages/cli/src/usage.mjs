@@ -8,7 +8,8 @@ Usage:
   realstack canvas generate <prompt> [--entity <uid>] [--site <slug>]
   realstack sdk generate [--out <dir>]
   realstack mcp configure
-  realstack audit [links|dlq|hygiene|wiki-history] | export | import | transfer
+  realstack audit [links|dlq|hygiene|wiki-history|routes] | export | import | transfer
+  realstack audit routes [siteSlug]
   realstack audit dlq [--site <slug>] [--status failed|replayed] [--replay-all]
   realstack audit hygiene [--dir path] [--max 100]
   realstack audit wiki-history <slug> [--site <slug>]

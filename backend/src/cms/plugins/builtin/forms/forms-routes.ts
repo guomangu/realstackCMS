@@ -11,7 +11,7 @@ import type { EndUserStore } from '../../../auth/end-user-store.js'
 import { resolveFormCaller } from './forms-caller.js'
 import { registerFormsPublicRoutes } from './forms-public-routes.js'
 import { registerFormsExportRoute } from './forms-export-routes.js'; import { registerFormsSchemaIo } from './forms-schema-io.js'
-import { registerFormsStatsRoute } from './forms-stats-routes.js'; import { registerGlobalSubmissionsRoute } from './forms-global-submissions.js'
+import { registerFormsStatsRoute } from './forms-stats-routes.js'; import { registerGlobalSubmissionsRoute } from './forms-global-submissions.js'; import { registerFormsReorderRoute } from './forms-reorder-routes.js'
 const FormInputSchema = z.object({
   uid: z.string().trim().min(2).max(80),
   name: z.string().trim().min(1).max(120),
@@ -88,7 +88,7 @@ export function createFormsRouter(deps: FormsRouterDeps): Hono {
     const moderationStatus = c.req.query('moderationStatus')
     return c.json({ items: moderationStatus ? items.filter((item) => item.moderationStatus === moderationStatus) : items })
   })
-  registerFormsExportRoute(router, deps, auth, siteOf); registerFormsStatsRoute(router, deps, auth, siteOf); registerGlobalSubmissionsRoute(router, deps, auth, siteOf)
+  registerFormsExportRoute(router, deps, auth, siteOf); registerFormsStatsRoute(router, deps, auth, siteOf); registerGlobalSubmissionsRoute(router, deps, auth, siteOf); registerFormsReorderRoute(router, deps, auth, siteOf)
   router.delete('/api/v1/admin/sites/:siteSlug/submissions/:id', async (c) => {
     await auth.authorize(c, 'site:write')
     const site = await siteOf(c)

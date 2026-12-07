@@ -1,0 +1,27 @@
+import { test, expect } from '@playwright/test'
+import { API, apiFetch, registerFirstUser, trackPageErrors } from '../helpers'
+
+let temporarySite = ''
+test.afterEach(async () => { if (temporarySite) await apiFetch(`/api/v1/admin/sites/${temporarySite}`, { method: 'DELETE' }); temporarySite = '' })
+test('Plugins route, repeater field reorder persistence and custom theme CSS variables', async ({ request, page }) => {
+  await registerFirstUser(); temporarySite = `reorder-${Date.now().toString(36)}`
+  expect((await apiFetch('/api/v1/admin/sites', { method: 'POST', body: JSON.stringify({ slug: temporarySite, name: 'Repeater Reorder E2E' }) })).status()).toBe(201)
+  const plugins = await request.get(`${API}/api/v1/plugins`); expect(plugins.status()).toBe(200)
+  await apiFetch(`/api/v1/admin/sites/${temporarySite}/theme`, { method: 'PATCH', body: JSON.stringify({ colors: { background: '#112233', text: '#ddeeff', border: '#445566' } }) })
+  const uid = 'ordered-form'
+  expect((await apiFetch(`/api/v1/admin/sites/${temporarySite}/forms`, { method: 'POST', body: JSON.stringify({ uid, name: 'Ordered form', isPublished: true, steps: [{ id: 'one', title: 'One' }], fields: [{ name: 'items', type: 'repeater', maxItems: 3, step: 'one', fields: [{ name: 'first', type: 'text', label: 'Alpha' }, { name: 'second', type: 'text', label: 'Beta' }] }] }) })).ok).toBeTruthy()
+  await apiFetch(`/api/v1/admin/sites/${temporarySite}/pages`, { method: 'POST', body: JSON.stringify({ slug: 'home', path: '/', title: 'Home', status: 'published', tree: [{ type: 'ui.form_embed', props: { formUid: uid } }] }) })
+  const errors = trackPageErrors(page), consoleErrors: string[] = [], failures: string[] = []
+  page.on('console', m => { if (m.type() === 'error') consoleErrors.push(m.text()) }); page.on('response', r => { if (r.status() >= 400) failures.push(`${r.status()} ${r.url()}`) })
+  await page.goto('/login'); await page.getByPlaceholder('vous@exemple.com').fill('e2e@realstack.test'); await page.getByPlaceholder('••••••••').fill('E2e-Secret-123')
+  await page.getByRole('button', { name: 'Se connecter' }).click(); await expect(page).toHaveURL(/\/studio/); await page.goto(`/studio/${temporarySite}/plugins`)
+  await expect(page.locator('main')).toBeVisible(); await expect(page.getByText(/404/)).toHaveCount(0)
+  await page.goto(`/s/${temporarySite}/`)
+  const vars = await page.locator('body').evaluate(el => { const s = getComputedStyle(el); return [s.getPropertyValue('--rs-bg'), s.getPropertyValue('--rs-text'), s.getPropertyValue('--rs-border')] })
+  expect(vars).toEqual(['#112233', '#ddeeff', '#445566'])
+  const up = page.getByRole('button', { name: 'Monter la ligne' }).first(), down = page.getByRole('button', { name: 'Descendre la ligne' }).first()
+  await expect(up).toBeVisible(); await expect(down).toBeVisible(); await down.click(); await up.click()
+  const reordered = await apiFetch(`/api/v1/admin/sites/${temporarySite}/forms/${uid}/reorder`, { method: 'PATCH', body: JSON.stringify({ fields: ['second', 'first'], steps: ['one'] }) })
+  expect(reordered.ok).toBeTruthy(); expect(JSON.stringify(await reordered.json())).toMatch(/second.*first/)
+  expect(failures).toEqual([]); expect(errors).toEqual([]); expect(consoleErrors).toEqual([])
+})
