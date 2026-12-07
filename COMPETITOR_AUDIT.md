@@ -328,3 +328,19 @@
 
 ### Rejets Anti-Bloat ($A < 5$)
 - **Broker Kafka/RabbitMQ complet (`svix`) & runtime VM isolé (`trigger.dev`) :** rejetés ($A=2$), hors ADN CMS léger.
+
+
+---
+
+## Extension Concurrentielle Phases 106–111 — Fusion Conceptuelle Drupal & Directus (`Concepteur #3 — Vague 60`)
+
+> **Architecture de Référence :** Fusion **Directus** (schéma SQL transparent, mapping visuel JSON, éditeur nodal de *Flows* & déclencheurs manuels contextuels sur les fiches) × **Drupal** (entités typées de premier ordre, résolution intelligente de relations *Feeds/Entity Reference* avec *Auto-create* et *Upsert* non destructif, *External Entities* unifiées dans les *Views*, moteur *ECA* `Event-Condition-Action`, et *Webforms* multi-étapes conditionnels avec enrichissement API + liaison multi-entités).
+
+| Phase / Famille | Capacités retenues ($A \ge 9$) | $I$ | $A$ | $E$ | Score ($S$) | Approche « Faire Mieux » (RealStack, `<= 100L`) |
+| :---: | :--- | :---: | :---: | :---: | :---: | :--- |
+| **106 · Visual JSON & API Mapper** | Exploration arborescence JSON, mapping visuel champs → colonnes/entités, dry-run preview, Studio `/api-mapper` | 10 | 10 | 3 | **33.3** | Intégré au schéma Drizzle & Document Engine sans boîte noire |
+| **107 · Smart Entity Resolution & Upsert** | Résolution automatique relations, `autoCreate` à la volée, `upsert` non destructif `(external_source, external_id)` | 10 | 10 | 3 | **33.3** | Préserve commentaires/notes/liens locaux lors des resyncs |
+| **108 · External Entities Unifiées** | Entités distantes/hydratées indexées & requêtables dans `cms_views`, `VisualQueryList`, `SiteSearchBar`, `ui.external_entity_list` | 9 | 9 | 3 | **27.0** | Même contrat SDUI/Views que les documents natifs |
+| **109 · Visual Flows & Boutons Contextuels** | Graphe nodal (`trigger\|http_request\|transform\|condition\|write_entity`), exécution trace, boutons manuels dans `DocEditForm`/`ContentTableView`, Studio `/flows` | 10 | 10 | 4 | **25.0** | Retour immédiat + rafraîchissement fiche sans quitter l'écran |
+| **110 · ECA Hooks & Webform Wizards** | Hooks cycle de vie (`before_form_save`, `on_publish`, `on_entity_update`) + Webforms multi-étapes conditionnels avec enrichissement API & création multi-entités | 10 | 9 | 4 | **22.5** | Unification native Webforms + Flows + Document Service |
+| **111 · OpenAPI/MCP, E2E & Live QA** | Sync OpenAPI/MCP, specs E2E `105`–`109`, `ci:local` vert, `0` fichier `> 100L`, QA BrowserOS Neo DOM-only | 10 | 10 | 2 | **50.0** | Boucle fermée `Testeur-Contrôleur <-> Workers` |
