@@ -1,0 +1,3 @@
+CREATE TABLE cms_questions(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),site_id uuid NOT NULL,title text NOT NULL,body text NOT NULL,author_email text NOT NULL,accepted_answer_id uuid,created_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE cms_answers(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),site_id uuid NOT NULL,question_id uuid NOT NULL,body text NOT NULL,author_email text NOT NULL,votes_count integer NOT NULL DEFAULT 0,created_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE cms_qa_votes(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),site_id uuid NOT NULL,answer_id uuid NOT NULL,voter_hash text NOT NULL,delta integer NOT NULL,created_at timestamptz NOT NULL DEFAULT now(),UNIQUE(answer_id,voter_hash));

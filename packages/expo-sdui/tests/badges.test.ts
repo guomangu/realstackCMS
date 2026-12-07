@@ -1,0 +1,1 @@
+import assert from'node:assert/strict';import{test}from'node:test';import{normalizeLeaderboardNode,normalizeLeaderboard}from'../src/badges.mjs';test('badge helpers',()=>{assert.equal(normalizeLeaderboardNode().props.limit,10);assert.equal(normalizeLeaderboard([{points:-2}])[0].points,0)})

@@ -1,0 +1,1 @@
+import assert from'node:assert/strict';import{test}from'node:test';import{buildQaVotePayload,normalizeQaForumNode}from'../src/qa.mjs';test('QA helpers',()=>{assert.equal(normalizeQaForumNode().type,'ui.qa_forum');assert.equal(buildQaVotePayload(-2).delta,-1)})

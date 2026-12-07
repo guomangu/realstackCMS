@@ -1,0 +1,2 @@
+CREATE TABLE cms_scheduled_posts(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),site_id uuid NOT NULL,title text NOT NULL,channel text NOT NULL CHECK(channel IN('web','newsletter','social')),payload jsonb NOT NULL DEFAULT '{}',scheduled_for timestamptz NOT NULL,status text NOT NULL DEFAULT 'queued' CHECK(status IN('queued','published','cancelled')),created_at timestamptz NOT NULL DEFAULT now());
+CREATE INDEX cms_scheduled_posts_due_idx ON cms_scheduled_posts(status,scheduled_for);

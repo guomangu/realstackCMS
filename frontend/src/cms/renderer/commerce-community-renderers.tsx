@@ -14,6 +14,10 @@ import { GlossaryIndexWidget } from './glossary-index-widget';
 import { FaqAccordionWidget } from './faq-accordion-widget';
 import { DirectoryGridWidget } from './directory-grid-widget';
 import { ShortlinkQrWidget } from './shortlink-qr-widget';
+import { LeaderboardWidget } from './leaderboard-widget';
+import { QaForumWidget } from './qa-forum-widget';
+import { FundraiserCardWidget } from './fundraiser-card-widget';
+import { LiveChatWidget } from './live-chat-widget';
 type Props=Record<string,unknown>;type Render=(p:Props,s?:string)=>ReactNode;
 export const COMMERCE_COMMUNITY_RENDERERS:Record<string,Render>={
  'ui.pricing_table':(_p,s)=>s?<PricingTableWidget siteSlug={s}/>:null,
@@ -31,4 +35,8 @@ export const COMMERCE_COMMUNITY_RENDERERS:Record<string,Render>={
  'ui.faq_accordion':(_p,s)=>s?<FaqAccordionWidget siteSlug={s}/>:null,
  'ui.directory_grid':(_p,s)=>s?<DirectoryGridWidget siteSlug={s}/>:null,
  'ui.shortlink_qr':(_p,s)=>s?<ShortlinkQrWidget siteSlug={s}/>:null,
+ 'ui.leaderboard':(_p,s)=>s?<LeaderboardWidget siteSlug={s}/>:null,
+ 'ui.qa_forum':(_p,s)=>s?<QaForumWidget siteSlug={s}/>:null,
+ 'ui.fundraiser_card':(_p,s)=>s?<FundraiserCardWidget siteSlug={s}/>:null,
+ 'ui.live_chat':(_p,s)=>s?<LiveChatWidget siteSlug={s}/>:null,
 };

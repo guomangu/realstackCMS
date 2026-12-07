@@ -1,0 +1,1 @@
+import{test}from'node:test';import assert from'node:assert/strict';import{qaCommand}from'../src/commands/qa.mjs';test('QA listing',async()=>{let u;await qaCommand({client:{get:async x=>(u=x)},sub:'list',args:['s']});assert.equal(u,'/qa/s/questions')})

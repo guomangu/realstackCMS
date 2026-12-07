@@ -1,0 +1,3 @@
+import{pgTable,text,integer,timestamp,uuid,jsonb}from'drizzle-orm/pg-core'
+export const cmsBadges=pgTable('cms_badges',{id:uuid('id').defaultRandom().primaryKey(),siteId:uuid('site_id').notNull(),slug:text('slug').notNull(),name:text('name').notNull(),points:integer('points').notNull(),criteria:jsonb('criteria').notNull().default({}),createdAt:timestamp('created_at',{withTimezone:true}).notNull().defaultNow()})
+export const cmsUserBadges=pgTable('cms_user_badges',{id:uuid('id').defaultRandom().primaryKey(),siteId:uuid('site_id').notNull(),badgeId:uuid('badge_id').notNull(),userEmail:text('user_email').notNull(),displayName:text('display_name').notNull(),awardedAt:timestamp('awarded_at',{withTimezone:true}).notNull().defaultNow()})

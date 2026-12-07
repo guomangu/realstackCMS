@@ -1,0 +1,1 @@
+import assert from'node:assert/strict';import{test}from'node:test';import{buildChatMessagePayload,normalizeLiveChatNode}from'../src/chat.mjs';test('chat helpers',()=>{assert.equal(normalizeLiveChatNode().type,'ui.live_chat');assert.equal(buildChatMessagePayload('A',' hi ').body,'hi')})

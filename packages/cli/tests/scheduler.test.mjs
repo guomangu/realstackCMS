@@ -1,0 +1,1 @@
+import{test}from'node:test';import assert from'node:assert/strict';import{schedulerCommand}from'../src/commands/scheduler.mjs';test('scheduled post listing',async()=>{let u;await schedulerCommand({client:{get:async x=>(u=x)},sub:'list',args:['s']});assert.equal(u,'/scheduler/s')})

@@ -1,0 +1,3 @@
+import{pgTable,text,timestamp,uuid}from'drizzle-orm/pg-core'
+export const cmsChatRooms=pgTable('cms_chat_rooms',{id:uuid('id').defaultRandom().primaryKey(),siteId:uuid('site_id').notNull(),slug:text('slug').notNull(),title:text('title').notNull(),status:text('status').notNull().default('open'),createdAt:timestamp('created_at',{withTimezone:true}).notNull().defaultNow()})
+export const cmsChatMessages=pgTable('cms_chat_messages',{id:uuid('id').defaultRandom().primaryKey(),siteId:uuid('site_id').notNull(),roomId:uuid('room_id').notNull(),senderName:text('sender_name').notNull(),body:text('body').notNull(),createdAt:timestamp('created_at',{withTimezone:true}).notNull().defaultNow()})

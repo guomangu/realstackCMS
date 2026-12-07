@@ -1,0 +1,8 @@
+import{eq,and,sql}from'drizzle-orm';import{cmsFundraisers,cmsPledges}from'../../db/schema-fundraisers.js';import type{FundraiserStore,Fundraiser,Pledge}from'./fundraiser-store.js'
+export class PgFundraiserStore implements FundraiserStore{
+ constructor(private db:any){}
+ async listFundraisers(s:string):Promise<Fundraiser[]>{return this.db.select().from(cmsFundraisers).where(eq(cmsFundraisers.siteId,s))}
+ async upsertFundraiser(f:Fundraiser):Promise<Fundraiser>{const x=await this.db.select().from(cmsFundraisers).where(and(eq(cmsFundraisers.siteId,f.siteId),eq(cmsFundraisers.slug,f.slug)));if(x[0])return(await this.db.update(cmsFundraisers).set(f).where(eq(cmsFundraisers.id,x[0].id)).returning())[0];return(await this.db.insert(cmsFundraisers).values(f).returning())[0]}
+ async createPledge(p:Pledge):Promise<Pledge>{if(p.amountCents<=0)throw Error('Pledge amount must be positive');return this.db.transaction(async(tx:any)=>{const f=(await tx.select().from(cmsFundraisers).where(and(eq(cmsFundraisers.siteId,p.siteId),eq(cmsFundraisers.id,p.fundraiserId),eq(cmsFundraisers.status,'active'))).for('update'))[0];if(!f)throw Error('Fundraiser unavailable');const raised=f.raisedCents+p.amountCents;await tx.update(cmsFundraisers).set({raisedCents:raised,status:raised>=f.goalCents?'completed':'active'}).where(eq(cmsFundraisers.id,f.id));return(await tx.insert(cmsPledges).values({...p,supporterEmail:p.supporterEmail.trim().toLowerCase()}).returning())[0]})}
+ async listPledges(s:string,id:string):Promise<Pledge[]>{return this.db.select().from(cmsPledges).where(and(eq(cmsPledges.siteId,s),eq(cmsPledges.fundraiserId,id)))}
+}

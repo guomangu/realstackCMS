@@ -1,0 +1,1 @@
+import assert from'node:assert/strict';import{test}from'node:test';import{buildScheduledPostPayload,normalizeScheduledStatus}from'../src/scheduler.mjs';test('scheduler helpers',()=>{assert.equal(buildScheduledPostPayload('x','invalid','tomorrow').channel,'web');assert.equal(normalizeScheduledStatus('bad'),'queued')})

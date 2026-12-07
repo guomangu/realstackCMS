@@ -1,0 +1,1 @@
+import assert from'node:assert/strict';import{test}from'node:test';import{buildPledgePayload,normalizeFundraiserCardNode}from'../src/fundraisers.mjs';test('fundraiser helpers',()=>{assert.equal(normalizeFundraiserCardNode().type,'ui.fundraiser_card');assert.equal(buildPledgePayload('a',' A@B ',0).supporterEmail,'a@b')})

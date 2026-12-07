@@ -1,0 +1,1 @@
+import{test}from'node:test';import assert from'node:assert/strict';import{chatCommand}from'../src/commands/chat.mjs';test('chat room listing',async()=>{let u;await chatCommand({client:{get:async x=>(u=x)},sub:'rooms',args:['s']});assert.equal(u,'/chat/s/rooms')})

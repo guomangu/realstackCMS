@@ -1,0 +1,2 @@
+import{pgTable,text,timestamp,uuid,jsonb}from'drizzle-orm/pg-core'
+export const cmsScheduledPosts=pgTable('cms_scheduled_posts',{id:uuid('id').defaultRandom().primaryKey(),siteId:uuid('site_id').notNull(),title:text('title').notNull(),channel:text('channel').notNull(),payload:jsonb('payload').notNull().default({}),scheduledFor:timestamp('scheduled_for',{withTimezone:true}).notNull(),status:text('status').notNull().default('queued'),createdAt:timestamp('created_at',{withTimezone:true}).notNull().defaultNow()})

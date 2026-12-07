@@ -1,0 +1,1 @@
+import{test}from'node:test';import assert from'node:assert/strict';import{fundraisersCommand}from'../src/commands/fundraisers.mjs';test('fundraiser listing',async()=>{let u;await fundraisersCommand({client:{get:async x=>(u=x)},sub:'list',args:['s']});assert.equal(u,'/fundraisers/s')})

@@ -1,0 +1,1 @@
+import{test}from'node:test';import assert from'node:assert/strict';import{badgesCommand}from'../src/commands/badges.mjs';test('badge listing',async()=>{let u;await badgesCommand({client:{get:async x=>(u=x)},sub:'list',args:['s']});assert.equal(u,'/gamification/s/badges')})
