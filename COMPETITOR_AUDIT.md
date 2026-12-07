@@ -165,3 +165,16 @@
 
 ### Rejets Anti-Bloat ($A < 5$)
 * **Rejetés :** moteur SMTP maison, éditeur drag-and-drop HTML tables legacy, séquences multi-branches complexes. RealStack réutilise `EmailService` + Markdown sûr.
+
+
+---
+
+## Extension Concurrentielle Phases 52–54 — Méga-Lot Multi-Familles (Booking SaaS · Fédération/Connecteurs · Automatisations Event-Driven)
+
+> **Sources récoltées (`neon-github-harvester`):** `activepieces/activepieces` (`25.9k★`, `2026-12-07`), `calcom/cal.com` (concepts uniquement), `medusajs/medusa`. Implémentation 100 % originale en TypeScript MIT (`<= 100L/fichier`).
+
+| Phase / Famille | Capacités retenues ($A \ge 8$) | $I$ | $A$ | $E$ | Score ($S$) | Approche « Faire Mieux » (RealStack, `<= 100L`) |
+| :---: | :--- | :---: | :---: | :---: | :---: | :--- |
+| **52 · Portail SaaS & Booking** | Services réservables, disponibilités temps réel sans double-réservation, jeton d'annulation, widget `ui.booking_calendar`, Studio `/bookings` | 10 | 10 | 3 | **33.3** | Anti-conflit créneau atomique PG/mémoire, 0 bloat calendrier externe, CLI `realstack bookings` & SDUI |
+| **53 · Fédération & Connecteurs** | Connecteurs `rss`/`json_feed`/`markdown_url`, garde SSRF stricte, déduplication `externalId`, runs d'import, widget `ui.federated_feed` | 10 | 9 | 3 | **30.0** | Zéro IP privée/loopback autorisée, historique `cms_import_runs`, Studio `/connectors`, CLI & SDUI |
+| **54 · Automatisations Event-Driven** | Règles `Si événement → Alors action` (`webhook`, `email`, `crm_tag`, `analytics_event`), garde anti-boucle, logs d'exécution | 10 | 10 | 3 | **33.3** | Évaluation pure sans `eval`, `maxDepth: 3`, Studio `/automations`, CLI `realstack automations` & SDUI |
