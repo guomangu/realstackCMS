@@ -33,6 +33,7 @@ export const BUILTIN_COMPONENTS: ComponentContract[] = [
   make('ui.markdown_export', { entityUid: 'string', slug: 'string', label: 'string' }),
   make('ui.share_bar', { path: 'string', title: 'string', label: 'string' }),
   make('ui.site_nav', { title: 'string', orientation: 'string' }),
+  make('ui.reading_stats', { entityUid: 'string', slug: 'string', title: 'string' }),
 ]
 const aliases: [string, string][] = [['HorizontalCarousel', 'ui.horizontal_carousel'], ['VisualQueryList', 'core.visual_query'], ['ContentCard', 'ui.content_card'], ['HeroBanner', 'ui.hero_banner'], ['Grid', 'ui.grid_container'], ['Stack', 'ui.stack_container']]
 const extras = [make('Slot', { allowedComponents: 'any' }, itemSlots), make('Pattern', {}, itemSlots)]

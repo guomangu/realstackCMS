@@ -3,6 +3,7 @@ type Diff = { changedFields: string[]; preview: Record<string, { before?: string
 type Revision = { id?: string; version?: number; createdAt?: string; publishedAt?: string; summary?: string; data?: Record<string, unknown>; diff?: Diff };
 type SearchItem = { id?: string; title?: string; name?: string; slug?: string; path?: string; url?: string; excerpt?: string; entityUid?: string; hashtags?: string[] };
 export const cmsCommunity = {
+ docStats: (siteSlug: string, entityUid: string, slug: string) => cmsGet<{ readingMinutes?: number; wordCount?: number; likes?: number; commentsCount?: number }>(`/api/v1/render/${encodeURIComponent(siteSlug)}/doc-stats/${encodeURIComponent(entityUid)}/${encodeURIComponent(slug)}`),
  navigation: (siteSlug: string) => cmsGet<{ items?: { label: string; href: string }[] }>(`/api/v1/render/${encodeURIComponent(siteSlug)}/navigation`),
  shareMeta: (siteSlug: string, path?: string, title?: string) => {
   const params = new URLSearchParams(); if (path) params.set('path', path); if (title) params.set('title', title);
