@@ -3,6 +3,7 @@ type Diff = { changedFields: string[]; preview: Record<string, { before?: string
 type Revision = { id?: string; version?: number; createdAt?: string; publishedAt?: string; summary?: string; data?: Record<string, unknown>; diff?: Diff };
 type SearchItem = { id?: string; title?: string; name?: string; slug?: string; path?: string; url?: string; excerpt?: string; entityUid?: string; hashtags?: string[] };
 export const cmsCommunity = {
+ manifest: (siteSlug: string) => cmsGet<{ version: number; site: { slug: string; name: string }; theme: unknown; pages: unknown[]; entities: unknown[] }>(`/api/v1/render/${encodeURIComponent(siteSlug)}/manifest.json`),
  wikiBacklinks: (siteSlug: string, slug: string, entityUid?: string) => {
   const query = entityUid ? `?entity=${encodeURIComponent(entityUid)}` : '';
   return cmsGet<{ total?: number; items?: { id: string; title: string; url: string; excerpt?: string }[] }>(`/api/v1/render/${encodeURIComponent(siteSlug)}/wiki-backlinks/${encodeURIComponent(slug)}${query}`);

@@ -16,6 +16,7 @@ Usage:
   realstack sites clone <sourceSlug> <targetSlug> [--name <name>] [--no-content]
   realstack users role <siteSlug> <userId> <roleSlug>
   realstack authors show <siteSlug> <handle>
+  realstack manifest <siteSlug>
   realstack notifications list <siteSlug> [--handle <h>] [--unread]
   realstack notifications read <siteSlug> [--handle <h>] [--id <id>]
   realstack snapshot diff <snapshotId> [--json]

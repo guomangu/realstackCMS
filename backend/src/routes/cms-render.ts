@@ -19,9 +19,8 @@ import type { RedirectStore } from '../cms/seo/redirect-store.js'
 import { sitemapEntityPaths } from '../cms/pages/sitemap-entities.js'
 import { interpolateSiteVars, normalizeSiteTheme } from '../cms/pages/site-theme.js'
 import { createWikiTocRouter } from './cms-wiki-toc.js'; import { createWikiHistoryRouter } from './cms-wiki-history.js'
-import type { TaxonomyStore } from '../cms/canvas/taxonomy-store.js'
 import { createCmsRenderSearchRouter } from './cms-render-search.js'
-import { createCmsAuthorsRouter } from './cms-authors.js'; import { createWikiBacklinksRouter } from './cms-wiki-backlinks.js'
+import type { TaxonomyStore } from '../cms/canvas/taxonomy-store.js'; import { createCmsAuthorsRouter } from './cms-authors.js'; import { createWikiBacklinksRouter } from './cms-wiki-backlinks.js'; import { createCmsManifestRouter } from './cms-manifest.js'
 export interface RenderRouterDeps extends RenderDeps { service: ReturnType<typeof createDocumentService>; redirects?: RedirectStore; previewToken?: string; authorizer?: Authorizer; taxonomies?: TaxonomyStore }
 const ExecuteBodySchema = z.object({
   filters: z.record(z.string(), z.unknown()).optional(),
@@ -39,6 +38,7 @@ export function createRenderRouter(deps: RenderRouterDeps): Hono {
   router.route('/', createWikiHistoryRouter(deps))
   router.route('/', createWikiBacklinksRouter(deps))
   router.route('/', createCmsAuthorsRouter(deps))
+  router.route('/', createCmsManifestRouter(deps))
   router.get('/api/v1/render/:siteSlug/resolve', async (c) => {
     const site = await deps.sites.findBySlug(c.req.param('siteSlug'))
     if (!site) throw new ApiError(404, 'SITE_NOT_FOUND', 'Site introuvable.')

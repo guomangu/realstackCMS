@@ -181,8 +181,14 @@
 - [x] **[core-engine]** CLI `realstack audit routes` (`packages/cli`, **47/47** tests) & helpers SDUI `reorderItems`/`resolveThemePaletteWithCustom` (`packages/expo-sdui`, **46/46** tests).
 - [x] **[tests-e2e]** Spec `e2e/specs/33-studio-routes-repeater-reorder.spec.ts` (`<= 100L`) + `Testeur-Contrôleur` (`gpt-6-luna`) + `audit hygiene` (**912** fichiers `<= 100L`, `0` violation) + PG (`2/2`) + QA DOM-only `:8081` (`0` erreurs) & `neon-prod-verify` (`6/6`).
 
-## Phase 29 — Manifeste Public App `manifest.json` & Aperçu Live Thème/Variables Studio (`Concepteur #2 — Vague 27`)
-- [ ] **[api-backend]** Endpoint public `GET /api/v1/render/:siteSlug/manifest.json` (cache `ETag`, thème normalisé, `customVars`, navigation, routes/pages publiées & entités disponibles sans fuite secrète/brouillon) + tests (`<= 100L`).
-- [ ] **[ui-frontend]** Carte `<ThemeLivePreviewCard>` intégrée dans `/studio/[siteSlug]/theme` (aperçu temps réel fond/surface/texte/border, mode sombre/mi-sombre/clair, backdrop & valeurs `{{var.*}}`) + tests Vitest (`<= 100L`).
-- [ ] **[core-engine]** CLI `realstack manifest <siteSlug>` (`packages/cli`) & helper SDUI `normalizePublicManifest` (`packages/expo-sdui`, `<= 100L`) + tests `.test.ts`.
-- [ ] **[tests-e2e]** Spec `e2e/specs/34-theme-preview-manifest.spec.ts` (`<= 100L`) + passe `Testeur-Contrôleur` `gpt-6-luna` (`ci:local`, audit `<= 100L`, PG, QA DOM-only & `neon-prod-verify`).
+## Phase 29 — Manifeste Public App `manifest.json` & Aperçu Live Thème/Variables Studio (`Concepteur #2 — Vague 27`) [LIVRÉ ✓]
+- [x] **[api-backend]** Endpoint public `GET /api/v1/render/:siteSlug/manifest.json` (`cms-manifest.ts`, `ETag`/304, thème, `customVars`, pages publiées sans fuite brouillon/secret) + normalisation URLs vides `""` dans `cms-admin-site-theme.ts` (`PATCH .../theme` 200 sans erreur 400) + `theme-preview-manifest.test.ts` (**225/225**).
+- [x] **[ui-frontend]** Carte `<ThemeLivePreviewCard>` (`[data-testid="theme-live-preview"]`), toggle `Autoriser les visiteurs à changer de mode` & gestion d'erreur save dans `site-theme-editor.tsx` (`theme.tsx`, clés uniques `preview-*`) + `theme-preview-manifest.test.tsx` (**154/154**, 46 fichiers).
+- [x] **[core-engine]** CLI `realstack manifest <siteSlug>` (`packages/cli`, **48/48** tests) & helper SDUI `normalizePublicManifest` (`packages/expo-sdui`, **48/48** tests).
+- [x] **[tests-e2e]** Spec `e2e/specs/34-theme-preview-manifest.spec.ts` (`<= 100L`) + `Testeur-Contrôleur` (`gpt-6-luna`) + `audit hygiene` (**921** fichiers `<= 100L`, `0` violation) + PG (`2/2`) + QA DOM-only `:8081` (`0` erreurs) & `neon-prod-verify` (`6/6`).
+
+## Phase 30 — Télémétrie Communauté Public `ui.community_stats` & Durcissement Final (`Concepteur #2 — Vague 28`)
+- [ ] **[api-backend]** Endpoint public `GET /api/v1/render/:siteSlug/community-stats` (`cms-community-stats.ts` : compteurs `publishedPosts`, `publishedWikiPages`, `publishedComments`, `totalLikes`, `contributorsCount` sur documents publiés uniquement) + tests régression URLs vides `PATCH .../theme` (`<= 100L`).
+- [ ] **[ui-frontend]** Builtin `ui.community_stats` & widget `<CommunityStatsWidget>` (Canvas Palette/Inspector/Widgets) + capture propre d'erreur sauvegarde dans `site-variables-editor.tsx` & lien rapide `manifest.json` dans `/studio/[siteSlug]/theme` + tests Vitest (`<= 100L`).
+- [ ] **[core-engine]** Builtin `ui.community_stats` (`builtin-components.ts`, `ssr-canvas-html.ts`), CLI `realstack community stats <siteSlug>` + helper SDUI `normalizeCommunityStats` (`packages/expo-sdui`, `<= 100L`) + tests `.test.ts`.
+- [ ] **[tests-e2e]** Spec `e2e/specs/35-community-stats-manifest-link.spec.ts` (`<= 100L`) + passe `Testeur-Contrôleur` `gpt-6-luna` (`ci:local`, audit `<= 100L`, PG, QA DOM-only & `neon-prod-verify`).
