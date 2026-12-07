@@ -18,6 +18,7 @@ export const recipeDetailTree = (entityUid: string, formUid: string, formTitle =
  { id: 'detail-reactions', type: 'ui.reaction_bar', props: { entityUid: { source: 'static', value: entityUid }, docId: { source: 'route_entity', path: 'id' }, likes: { source: 'route_entity', path: 'likes' } } },
  ...(entityUid === 'post' ? [{ id: 'detail-comments', type: 'ui.comment_list', props: { entityUid: 'comment', postSlug: { source: 'route_entity', path: 'slug' }, title: 'Commentaires' } }] : []),
  ...(entityUid === 'wiki-page' ? [{ id: 'detail-wiki-toc', type: 'ui.wiki_toc', props: { title: 'Sommaire du Wiki' } }] : []),
+ ...(entityUid === 'wiki-page' ? [{ id: 'wiki-history', type: 'ui.wiki_history', props: { entityUid: { source: 'static', value: 'wiki-page' }, slug: { source: 'route_entity', path: 'slug' }, title: { source: 'static', value: 'Historique du Wiki' } } }] : []),
  { id: 'detail-form', type: 'ui.form_embed', props: { formUid: { source: 'static', value: formUid }, title: { source: 'static', value: formTitle } } },
 ]
 export async function applyRecipe(deps: CmsContext & { taxonomies: TaxonomyStore; forms?: FormStore }, siteSlug: string, recipeId: string) {

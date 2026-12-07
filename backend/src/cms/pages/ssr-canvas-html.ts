@@ -11,6 +11,7 @@ export function renderCanvasNodes(nodes: ResolvedCanvasNode[] = [], siteSlug?: s
     if (component === 'ui.reaction_bar') return `<div class="rs-reactions" data-entity="${esc(props.entityUid)}" data-document="${esc(props.docId)}"><span class="rs-reaction-count">${esc(props.likes ?? 0)} réactions</span></div>`
     if (component === 'ui.wiki_toc') return `<section class="rs-wiki-toc"><h2>${esc(props.title ?? 'Sommaire')}</h2></section>`
     if (component === 'ui.comment_list') return `<section data-comment-list="${esc(props.postSlug)}" data-entity="${esc(props.entityUid)}"><h2>${esc(props.title ?? 'Commentaires')}</h2></section>`
+    if (component === 'ui.wiki_history') return `<section data-wiki-history="${esc(props.slug)}" data-entity="${esc(props.entityUid)}"><h2>${esc(props.title ?? 'Historique')}</h2></section>`
     const tag = tags[component] ?? 'div', image = props.image ?? props.mediaUrl, safeImage = typeof image === 'string' && image.trim() && /^(https?:\/\/|\/)/i.test(image) ? `<img src="${esc(image)}" alt="${esc(props.alt ?? props.title ?? '')}" loading="lazy"/>` : ''
     const spacing = (v: unknown) => typeof v === 'number' && Number.isFinite(v) ? `${Math.max(0, Math.min(64, v))}px` : undefined
     const align = props.align ?? props.alignItems

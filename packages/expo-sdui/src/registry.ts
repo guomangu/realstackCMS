@@ -28,6 +28,7 @@ export const DEFAULT_COMPONENTS: Record<string, string> = {
   HeroBanner: 'HeroBanner', Grid: 'Grid', Stack: 'Stack', HeadingText: 'HeadingText',
   CtaButton: 'CtaButton', MediaBanner: 'MediaBanner', BadgeChip: 'BadgeChip',
   CommentList: 'CommentList',
+  WikiHistory: 'WikiHistory',
 }
 
 /** Registre de composants SDUI : surcharge par nom de type, fallback texte. */

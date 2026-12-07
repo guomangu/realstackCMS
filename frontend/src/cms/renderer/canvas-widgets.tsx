@@ -6,6 +6,7 @@ import type { CanvasNode } from '../types-canvas';
 import { ReactionBarWidget, WikiTocWidget } from './community-widgets';
 import { FormEmbedWidget } from '@/cms/studio/forms/form-embed-widget';
 import { CommentThreadWidget } from './comment-thread-widget';
+import { WikiHistoryWidget } from './wiki-history-widget';
 type Row = Record<string, unknown>;
 export function withMediaPreset(url: string, preset: unknown): string {
   if (typeof preset !== 'string' || !preset) return url;
@@ -30,6 +31,7 @@ export function renderCanvasWidget({ node, data, siteSlug }: { node: CanvasNode;
   if (node.type === 'ui.form_embed' && siteSlug) return <View style={{ gap: 8 }}>{read(props, 'title', data) ? <ThemedText type="subtitle">{String(read(props, 'title', data))}</ThemedText> : null}<FormEmbedWidget siteSlug={siteSlug} formUid={String(read(props, 'formUid', data) ?? '')} /></View>;
   if (node.type === 'ui.reaction_bar') return <ReactionBarWidget siteSlug={siteSlug} entityUid={String(read(props, 'entityUid', data) ?? data[0]?.entityUid ?? '')} docId={String(read(props, 'docId', data) ?? data[0]?.id ?? '')} count={Number(read(props, 'count', data) ?? read(props, 'likes', data) ?? data[0]?.likes ?? data[0]?.reactionCount ?? 0)} type={String(read(props, 'reactionType', data) ?? 'like')} />;
   if (node.type === 'ui.comment_list' && siteSlug) return <CommentThreadWidget siteSlug={siteSlug} entityUid={String(read(props, 'entityUid', data) ?? '') || undefined} postSlug={String(read(props, 'postSlug', data) ?? '') || undefined} title={String(read(props, 'title', data) ?? '') || undefined} />;
+  if (node.type === 'ui.wiki_history' && siteSlug) return <WikiHistoryWidget siteSlug={siteSlug} slug={String(read(props, 'slug', data) ?? '')} entityUid={String(read(props, 'entityUid', data) ?? '') || undefined} title={String(read(props, 'title', data) ?? '') || undefined} />;
   if (node.type === 'ui.wiki_toc' && siteSlug) return <WikiTocWidget siteSlug={siteSlug} />;
   if (['ContentCard', 'ui.content_card'].includes(node.type)) return <CanvasCardWidget node={node} data={data} siteSlug={siteSlug} />;
   if (['HeadingText', 'ui.heading_text'].includes(node.type)) return <ThemedText type="subtitle">{String(title)}</ThemedText>;

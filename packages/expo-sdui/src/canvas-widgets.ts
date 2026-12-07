@@ -80,7 +80,7 @@ export function buildMediaTransformUrl(baseUrl: string, opts: { preset?: string;
 }
 
 const CANVAS_COMPONENTS: Record<string, string> = {
-  'ui.form_embed': 'FormEmbed', 'ui.reaction_bar': 'ReactionBar', 'ui.wiki_toc': 'WikiToc', 'ui.comment_list': 'CommentList',
+  'ui.form_embed': 'FormEmbed', 'ui.reaction_bar': 'ReactionBar', 'ui.wiki_toc': 'WikiToc', 'ui.comment_list': 'CommentList', 'ui.wiki_history': 'WikiHistory',
   'ui.horizontal_carousel': 'HorizontalCarousel', 'core.visual_query': 'VisualQueryList', 'ui.content_card': 'ContentCard',
   'ui.hero_banner': 'HeroBanner', 'ui.grid_container': 'Grid', 'ui.stack_container': 'Stack', 'ui.heading_text': 'HeadingText',
   'ui.cta_button': 'CtaButton', 'ui.rich_text': 'RichText', 'ui.media_banner': 'MediaBanner', 'ui.badge_chip': 'BadgeChip',

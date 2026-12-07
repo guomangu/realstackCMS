@@ -1,3 +1,6 @@
+import { auditDlqCommand } from './dlq.mjs'
+import { auditHygieneCommand } from './audit-hygiene.mjs'
+
 export async function auditCommand({ client, site, limit = 100, action, format = 'table' }) {
   const query = new URLSearchParams({ limit: String(limit) })
   if (action) query.set('action', action)
@@ -11,4 +14,24 @@ export async function auditCommand({ client, site, limit = 100, action, format =
 export function auditLinksCommand({ client, config, site }) {
   const slug = site ?? config?.siteSlug ?? 'mon-site'
   return client.get(`/api/v1/admin/sites/${encodeURIComponent(slug)}/audit/links`)
+}
+export function auditWikiHistoryCommand({ client, config, site, slug }) {
+  const siteSlug = site ?? config?.siteSlug ?? 'mon-site'
+  return client.get(`/api/v1/render/${encodeURIComponent(siteSlug)}/wiki-history/${encodeURIComponent(slug)}`)
+}
+export async function runAuditCommand({ client, config, sub, args, argValue, cwd }) {
+  const site = argValue(args, '--site')
+  if (sub === 'hygiene') {
+    const report = await auditHygieneCommand({ cwd, dir: argValue(args, '--dir'), max: Number(argValue(args, '--max') ?? 100) })
+    console.log(JSON.stringify(report, null, 2))
+    if (!report.ok) process.exitCode = 1
+    return
+  }
+  if (sub === 'wiki-history') {
+    const slug = args.find((item, index) => !item.startsWith('--') && args[index - 1] !== '--site')
+    return console.log(JSON.stringify(await auditWikiHistoryCommand({ client, config, site, slug }), null, 2))
+  }
+  if (sub === 'links') return console.log(JSON.stringify(await auditLinksCommand({ client, config, site }), null, 2))
+  if (sub === 'dlq') return console.log(JSON.stringify(await auditDlqCommand({ client, config, site, status: argValue(args, '--status'), replayAll: args.includes('--replay-all') }), null, 2))
+  console.log(await auditCommand({ client, site: site ?? config?.siteSlug, limit: argValue(args, '--limit'), action: argValue(args, '--action'), format: argValue(args, '--format') }))
 }

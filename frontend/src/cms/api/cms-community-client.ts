@@ -8,4 +8,5 @@ export const cmsCommunity = {
     if (limit) params.set('limit', String(limit));
     return cmsGet<{ items?: { id?: string; title?: string; name?: string; slug?: string; path?: string; url?: string; excerpt?: string; entityUid?: string }[] }>(`/api/v1/render/${siteSlug}/search?${params.toString()}`);
   },
+  wikiHistory: (siteSlug: string, slug: string, entityUid?: string) => cmsGet<{ items?: { id?: string; version?: number; createdAt?: string; publishedAt?: string; summary?: string; data?: Record<string, unknown> }[]; revisions?: { id?: string; version?: number; createdAt?: string; publishedAt?: string; summary?: string; data?: Record<string, unknown> }[] }>(`/api/v1/render/${encodeURIComponent(siteSlug)}/wiki-history/${encodeURIComponent(slug)}${entityUid ? `?entity=${encodeURIComponent(entityUid)}` : ''}`),
 };

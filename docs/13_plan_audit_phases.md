@@ -27,7 +27,8 @@ Audit complet du dépôt (18 défauts `D01`–`D18`, 7 domaines), score de prior
 | 14 | Portail Membre & Fils Sociaux | **Phase 16 (`Vague #14`)** — Portail End-Users `/s/:site/compte`, commentaires liés & modération groupée | 30.0 | ✅ livrée (`Vague #14` vérifiée `ci:local` + PG + DOM-only) |
 | 15 | Export Webforms, Détails & Hygiène | **Phase 17 (`Vague #15`)** — Export CSV soumissions, réactions/commentaires sur pages détail & hygiène `<= 100L` | 29.0 | ✅ livrée (`Vague #15` vérifiée `ci:local` + PG + DOM-only) |
 | 16 | Commentaires Live, Transfert & Presets | **Phase 18 (`Vague #16`)** — `ui.comment_list` live, parité Data Transfer (`forms`/`siteVariables`) & présets palettes 1-clic | 29.0 | ✅ livrée (`Vague #16` vérifiée `ci:local` + PG + DOM-only) |
-| 17 | Historique Wiki, Tri & Hygiène | **Phase 19 (`Vague #17`)** — Historique révisions Wiki public (`ui.wiki_history`), tri/pagination commentaires & audit `<= 100L` | 28.0 | 🚧 planifié (prêt pour Vague #17) |
+| 17 | Historique Wiki, Tri & Hygiène | **Phase 19 (`Vague #17`)** — Historique révisions Wiki public (`ui.wiki_history`), tri/pagination commentaires & audit `<= 100L` | 30.0 | ✅ terminé (`201` BE + `129` FE + `34` CLI + `28` SDUI + `24` E2E + `635` fichiers `<= 100L`, `0` violations) |
+| 18 | Clonage Site, SSE Temps Réel & RBAC | **Phase 20 (`Vague #18`)** — Duplication 1-clic site, flux temps réel SSE (`events`) & gestion rôles visiteurs | 32.0 | 🚧 planifié (prêt pour Vague #18) |
 
 ## 3. Jalons de validation par phase
 

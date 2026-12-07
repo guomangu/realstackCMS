@@ -4,13 +4,12 @@ import { initCommand } from '../src/commands/init.mjs'
 import { blueprintApplyCommand, blueprintDiffCommand, blueprintPlanCommand } from '../src/commands/blueprint.mjs'
 import { sdkGenerateCommand } from '../src/commands/sdk.mjs'
 import { mcpConfigureCommand } from '../src/commands/mcp.mjs'
-import { auditCommand, auditLinksCommand } from '../src/commands/audit.mjs'
+import { runAuditCommand } from '../src/commands/audit.mjs'
 import { typesGenerateCommand } from '../src/commands/types.mjs'
 import { exportCommand, importCommand, parseTransferArgs, transferCommand } from '../src/commands/transfer.mjs'
 import { recipeApplyCommand, recipeCheckCommand, recipeListCommand } from '../src/commands/recipes.mjs'
 import { canvasGenerateCommand, canvasValidateCommand } from '../src/commands/canvas.mjs'
 import { USAGE } from '../src/usage.mjs'
-import { auditDlqCommand } from '../src/commands/dlq.mjs'
 import { snapshotDiffCommand } from '../src/commands/snapshot.mjs'
 import { runFormsCommand } from '../src/commands/forms.mjs'
 import { runThemeCommand } from '../src/commands/theme.mjs'
@@ -34,21 +33,7 @@ async function main() {
     console.log(`✔ ${result.out}`)
     return
   }
-  if (cmd === 'audit') {
-    if (sub === 'dlq') {
-      const result = await auditDlqCommand({ client, config, site: argValue(args, '--site'), status: argValue(args, '--status'), replayAll: args.includes('--replay-all') })
-      console.log(JSON.stringify(result, null, 2))
-      return
-    }
-    if (sub === 'links') {
-      const result = await auditLinksCommand({ client, config, site: argValue(args, '--site') })
-      console.log(JSON.stringify(result, null, 2))
-      return
-    }
-    const result = await auditCommand({ client, site: argValue(args, '--site') ?? config.siteSlug, limit: argValue(args, '--limit'), action: argValue(args, '--action'), format: argValue(args, '--format') })
-    console.log(result)
-    return
-  }
+  if (cmd === 'audit') return runAuditCommand({ client, config, sub, args, argValue, cwd })
   if (cmd === 'snapshot' && sub === 'diff') {
     console.log(await snapshotDiffCommand({ client, snapshotId: rest[0], json: args.includes('--json') }))
     return
