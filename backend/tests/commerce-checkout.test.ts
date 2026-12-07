@@ -6,7 +6,7 @@ import { InMemoryCommerceStore } from '../src/cms/commerce/commerce-store.js'
 import { createCommercePublicRouter } from '../src/routes/cms-commerce-public.js'
 import { createCommerceAdminRouter } from '../src/routes/cms-commerce-admin.js'
 const sites:any={findBySlug:async()=>({id:'s',slug:'shop'})}
-test('commerce product, cart, checkout and payment flows',async()=>{const commerce=new InMemoryCommerceStore(),app=new Hono();app.route('/',createCommercePublicRouter({commerce,sites}));app.route('/',createCommerceAdminRouter({commerce,sites}));
+test('commerce product, cart, checkout and payment flows',async()=>{process.env.COMMERCE_WEBHOOK_SECRET='dev-commerce-secret';const commerce=new InMemoryCommerceStore(),app=new Hono();app.route('/',createCommercePublicRouter({commerce,sites}));app.route('/',createCommerceAdminRouter({commerce,sites}));
  let res=await app.request('/api/v1/admin/sites/shop/commerce/products',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({slug:'book',title:'Book',priceCents:1000,stock:2,status:'published'})});assert.equal(res.status,201);const product=(await res.json() as any)
  await commerce.upsertProduct({...product,id:'draft',slug:'hidden',status:'draft'});res=await app.request('/api/v1/render/shop/products');assert.equal((await res.json() as any).items.length,1)
  await app.request('/api/v1/admin/sites/shop/commerce/coupons',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code:'SAVE',percentOff:20})})

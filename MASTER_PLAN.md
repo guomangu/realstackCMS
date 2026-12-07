@@ -455,10 +455,10 @@
 
 ---
 
-## Phases 130–136 — Audit Sécurité AppSec, Intégrité DB, Stabilité Async, Perf/a11y/SEO & Hygiène DevOps (`Concepteur #5 — Méga-Vague Audit`) `[EN COURS]`
+## Phases 130–136 — Audit Sécurité AppSec, Intégrité DB, Stabilité Async, Perf/a11y/SEO & Hygiène DevOps (`Concepteur #5 — Méga-Vague Audit`) `[LIVRÉ ✓]`
 Inspiré de `documentation_d_audit_et_de_correction_web.md` et de l'audit vérifié du code source (`backend/`, `frontend/`, `packages/`, `database/`). Contrainte stricte : `<= 100` lignes par fichier, formatage propre sans packing mono-ligne.
 
-- [ ] **[core-engine]** Durcissement AppSec, DB & Dépendances (`backend/src/db/`, `bootstrap-deps.ts`, `app.ts`, `cms/{auth,commerce,media,email,webhooks,pages,end-users}/`) :
+- [x] **[core-engine]** Durcissement AppSec, DB & Dépendances (`backend/src/db/`, `bootstrap-deps.ts`, `app.ts`, `cms/{auth,commerce,media,email,webhooks,pages,end-users}/`) :
   - `bootstrap-deps.ts` : supprimer le secret de repli `'development-end-user-secret'` (fail-fast en production si secret absent/`<32` car., `randomBytes(32)` éphémère hors prod).
   - `rbac-middleware.ts` : corriger le contournement multi-tenant via `X-Site-Slug` (prioriser `param('siteSlug')` et rejeter en `403` toute discordance).
   - `app.ts` : interdire CORS `'*'` avec `credentials: true` et ajouter les en-têtes de sécurité (`nosniff`, `DENY`, `Referrer-Policy`, `HSTS` en prod).
@@ -467,7 +467,7 @@ Inspiré de `documentation_d_audit_et_de_correction_web.md` et de l'audit vérif
   - `ssr-html.ts` : échapper `<` en `\u003c` dans `JSON.stringify(meta.jsonLd)` et assainir `</style` dans `buildSiteThemeCss`.
   - `commerce-store.ts` & `commerce-pg-store.ts` : transaction `db.transaction` dans `createOrder` avec décrément atomique de `stock` (`stock >= qty`), filtrage coupon par `siteId`, et isolation `recordPaymentWebhook(siteId, orderId, status)`.
   - `end-users` store + migration `0079_audit_fk_indexes_constraints.sql` (`findById(siteId, userId)` + index hot-path) + `npm audit fix` backend (`hono` / `@hono/node-server`).
-- [ ] **[api-backend]** Durcissement Routes, IDOR, Rate-Limiting & Tests (`backend/src/routes/`, `backend/tests/`) :
+- [x] **[api-backend]** Durcissement Routes, IDOR, Rate-Limiting & Tests (`backend/src/routes/`, `backend/tests/`) :
   - `cms-commerce-public.ts` : exiger `COMMERCE_WEBHOOK_SECRET` (aucun secret codé en dur), passer `s.id` à `recordPaymentWebhook`, décompacter proprement (`<= 100L`).
   - `cms-media.ts` : `auth.authorize(c, 'media:read')` sur `GET .../media/:mediaId`, contrôle `found.siteId === sid` sur `GET`/`DELETE`, en-têtes `Content-Security-Policy: sandbox; default-src 'none'` + `X-Content-Type-Options: nosniff` (et `attachment` pour SVG).
   - `cms-admin-webhooks.ts`, `cms-esign-routes.ts`, `cms-webhook-portal-routes.ts` : isolation `siteId` stricte et suppression de l'exposition publique des URLs/payloads webhook.
@@ -475,12 +475,12 @@ Inspiré de `documentation_d_audit_et_de_correction_web.md` et de l'audit vérif
   - `cms-auth.ts` & `cms-end-users.ts` : flag `Secure` dynamique sur les cookies de session, rate limiting sur `/auth/{register,login,password}`, utilisation de `findById`.
   - `cms-documents.ts` : parité `applyActorRules(..., actor)` sur `POST .../query`.
   - Suite de tests de non-régression `backend/tests/audit-security-regression*.test.ts` (`<= 100L/fichier`).
-- [ ] **[ui-frontend]** Résilience, SEO, XSS Iframe & Stabilité (`frontend/src/`, `frontend/tests/`) :
+- [x] **[ui-frontend]** Résilience, SEO, XSS Iframe & Stabilité (`frontend/src/`, `frontend/tests/`) :
   - `ErrorBoundary` Expo Router dans `_layout.tsx` (+ composant `ErrorBoundaryView.tsx` `<= 100L` avec bouton « Réessayer »).
   - `+html.tsx` (`<html lang="fr">`, meta description, viewport).
   - `code-preview.tsx` : échapper `</script` dans `srcDoc`.
   - `live-chat-widget.tsx` & `api-mapper.tsx` : supprimer les `catch(() => {})` silencieux, ajouter état `sending`/désactivation anti double-clic, `AbortController` et retour d'erreur explicite.
   - `enduser-portal-screen.tsx` & widgets associés : durcissement session (`credentials: 'include'`) + formatage propre `<= 100L`.
   - `npm audit fix` non-cassant frontend + tests Vitest `frontend/tests/audit-ui-hardening.test.tsx`.
-- [ ] **[tests-e2e]** E2E Playwright & Docs (`e2e/specs/121-audit-security-stability.spec.ts`, `docs/07_avancement_tests.md`) :
+- [x] **[tests-e2e]** E2E Playwright & Docs (`e2e/specs/121-audit-security-stability.spec.ts`, `docs/07_avancement_tests.md`) :
   - Vérification bout-en-bout des en-têtes de sécurité, blocage `X-Site-Slug` (`403`), échappement SSR JSON-LD, isolation média, et rendu `/studio` + `/login` (`lang="fr"`, 0 erreur console).

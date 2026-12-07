@@ -27,7 +27,8 @@ function lookup(vars: Record<string, unknown>, path: string): string {
 }
 export function buildSiteThemeCss(theme: SiteTheme): string {
   const c = theme.colors
-  return `:root{--rs-bg:${c.background};--rs-surface:${c.surface};--rs-text:${c.text};--rs-border:${c.border};--rs-accent:${c.accent}}`
+  const css = `:root{--rs-bg:${c.background};--rs-surface:${c.surface};--rs-text:${c.text};--rs-border:${c.border};--rs-accent:${c.accent}}`
+  return css.replace(/<\/style/gi, '<\\/style')
 }
 export function contrastRatio(hexA: string, hexB: string): number {
   const luminance = (hex: string): number | null => {

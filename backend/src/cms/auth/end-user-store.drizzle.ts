@@ -11,6 +11,7 @@ export function createDrizzleEndUserStore(): EndUserStore {
     updateRole: async (siteId, id, input) => { const [r] = await getDb().update(cmsEndUserRoles).set(input).where(and(eq(cmsEndUserRoles.siteId, siteId), eq(cmsEndUserRoles.id, id))).returning(); return r ? role(r) : null },
     deleteRole: async (siteId, id) => (await getDb().delete(cmsEndUserRoles).where(and(eq(cmsEndUserRoles.siteId, siteId), eq(cmsEndUserRoles.id, id))).returning()).length > 0,
     listUsers: async (siteId) => (await getDb().select().from(cmsEndUsers).where(eq(cmsEndUsers.siteId, siteId))).map(user),
+    findById: async (siteId, id) => { const [row] = await getDb().select().from(cmsEndUsers).where(and(eq(cmsEndUsers.siteId, siteId), eq(cmsEndUsers.id, id))).limit(1); return row ? user(row) : null },
     findByEmail: async (siteId, email) => { const [r] = await getDb().select().from(cmsEndUsers).where(and(eq(cmsEndUsers.siteId, siteId), eq(cmsEndUsers.email, email.toLowerCase()))); return r ? { ...user(r), passwordHash: r.passwordHash } : null },
     createUser: async (siteId, input) => { const [r] = await getDb().insert(cmsEndUsers).values({ ...input, siteId, email: input.email.toLowerCase() }).returning(); return user(r) },
     updateUser: async (siteId, id, input) => { const [r] = await getDb().update(cmsEndUsers).set(input).where(and(eq(cmsEndUsers.siteId, siteId), eq(cmsEndUsers.id, id))).returning(); return r ? user(r) : null },

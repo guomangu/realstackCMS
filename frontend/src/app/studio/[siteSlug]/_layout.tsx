@@ -5,6 +5,11 @@ import { useTheme } from '@/hooks/use-theme';
 import { cmsAuth } from '@/cms/api/cms-auth-client';
 import { StudioSiteSlugProvider, useStudioSiteSlugSource } from '@/cms/studio/use-studio-site-slug';
 import { StudioTabIcon } from '@/cms/studio/tab-icons';
+import { ErrorBoundaryView } from '@/components/ErrorBoundaryView';
+
+export function ErrorBoundary({ error, retry }: { error: Error; retry: () => void }) {
+  return <ErrorBoundaryView error={error} retry={retry} />;
+}
 import { CraftSidebar } from '@/cms/studio/craft-sidebar';
 
 /** Six primary tabs stay visible; secondary tools remain reachable from the Studio sidebar.
