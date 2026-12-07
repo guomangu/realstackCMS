@@ -1,0 +1,1 @@
+import assert from'node:assert/strict';import{test}from'node:test';import{buildCertificateVerifyPayload,normalizeCertificateVerifyNode}from'../src/certificates.mjs';test('certificate helpers',()=>{assert.equal(normalizeCertificateVerifyNode().type,'ui.certificate_verify');assert.equal(buildCertificateVerifyPayload('abc').code,'ABC')})

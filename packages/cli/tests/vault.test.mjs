@@ -1,0 +1,1 @@
+import{test}from'node:test';import assert from'node:assert/strict';import{vaultCommand}from'../src/commands/vault.mjs';test('vault listing',async()=>{let u;await vaultCommand({client:{get:async x=>(u=x)},sub:'list',args:['s']});assert.equal(u,'/vault/s')})

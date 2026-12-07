@@ -1,0 +1,3 @@
+CREATE TABLE cms_surveys(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),site_id uuid NOT NULL,slug text NOT NULL,title text NOT NULL,questions jsonb NOT NULL DEFAULT '[]',status text NOT NULL DEFAULT 'draft' CHECK(status IN('draft','published')),created_at timestamptz NOT NULL DEFAULT now(),UNIQUE(site_id,slug));
+CREATE TABLE cms_survey_responses(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),site_id uuid NOT NULL,survey_id uuid NOT NULL,nps_score integer NOT NULL CHECK(nps_score BETWEEN 0 AND 10),answers jsonb NOT NULL DEFAULT '{}',created_at timestamptz NOT NULL DEFAULT now());
+CREATE INDEX cms_survey_responses_survey_idx ON cms_survey_responses(survey_id,created_at);

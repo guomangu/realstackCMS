@@ -1,0 +1,1 @@
+import{test}from'node:test';import assert from'node:assert/strict';import{classifiedsCommand}from'../src/commands/classifieds.mjs';test('classifieds listing',async()=>{let u;await classifiedsCommand({client:{get:async x=>(u=x)},sub:'list',args:['s']});assert.equal(u,'/classifieds/s')})

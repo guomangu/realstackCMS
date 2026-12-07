@@ -1,0 +1,3 @@
+import{pgTable,text,timestamp,uuid,jsonb,integer}from'drizzle-orm/pg-core'
+export const cmsSurveys=pgTable('cms_surveys',{id:uuid('id').defaultRandom().primaryKey(),siteId:uuid('site_id').notNull(),slug:text('slug').notNull(),title:text('title').notNull(),questions:jsonb('questions').notNull().default([]),status:text('status').notNull().default('draft'),createdAt:timestamp('created_at',{withTimezone:true}).notNull().defaultNow()})
+export const cmsSurveyResponses=pgTable('cms_survey_responses',{id:uuid('id').defaultRandom().primaryKey(),siteId:uuid('site_id').notNull(),surveyId:uuid('survey_id').notNull(),npsScore:integer('nps_score').notNull(),answers:jsonb('answers').notNull().default({}),createdAt:timestamp('created_at',{withTimezone:true}).notNull().defaultNow()})

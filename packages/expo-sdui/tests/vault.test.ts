@@ -1,0 +1,1 @@
+import assert from'node:assert/strict';import{test}from'node:test';import{buildVaultAccessPayload,normalizeSecureVaultNode}from'../src/vault.mjs';test('vault helpers',()=>{assert.equal(normalizeSecureVaultNode().type,'ui.secure_vault');assert.equal(buildVaultAccessPayload('x').passcode,'x')})

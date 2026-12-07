@@ -61,6 +61,10 @@ export const BUILTIN_COMPONENTS: ComponentContract[] = [
   make('ui.qa_forum', { title: 'string', limit: 'number' }),
   make('ui.fundraiser_card', { fundraiserSlug: 'string', title: 'string' }),
   make('ui.live_chat', { roomSlug: 'string', title: 'string' }),
+  make('ui.nps_survey', { surveySlug: 'string', title: 'string' }),
+  make('ui.secure_vault', { token: 'string', title: 'string' }),
+  make('ui.classifieds_board', { category: 'string', limit: 'number', title: 'string' }),
+  make('ui.certificate_verify', { title: 'string' }),
 ]
 const aliases: [string, string][] = [['HorizontalCarousel', 'ui.horizontal_carousel'], ['VisualQueryList', 'core.visual_query'], ['ContentCard', 'ui.content_card'], ['HeroBanner', 'ui.hero_banner'], ['Grid', 'ui.grid_container'], ['Stack', 'ui.stack_container']]
 const extras = [make('Slot', { allowedComponents: 'any' }, itemSlots), make('Pattern', {}, itemSlots)]

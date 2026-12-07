@@ -1,0 +1,1 @@
+CREATE TABLE cms_certificates(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),site_id uuid NOT NULL,code text NOT NULL,recipient_name text NOT NULL,recipient_email text NOT NULL,course_or_title text NOT NULL,issued_at timestamptz NOT NULL DEFAULT now(),revoked boolean NOT NULL DEFAULT false,UNIQUE(site_id,code));

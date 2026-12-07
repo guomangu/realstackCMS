@@ -1,0 +1,1 @@
+import assert from'node:assert/strict';import{test}from'node:test';import{buildClassifiedInquiryPayload,normalizeClassifiedsBoardNode}from'../src/classifieds.mjs';test('classified helpers',()=>{assert.equal(normalizeClassifiedsBoardNode().props.limit,20);assert.equal(buildClassifiedInquiryPayload(' A@B ',' hi ').senderEmail,'a@b')})

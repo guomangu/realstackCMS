@@ -1,0 +1,1 @@
+import{test}from'node:test';import assert from'node:assert/strict';import{surveysCommand}from'../src/commands/surveys.mjs';test('survey listing',async()=>{let u;await surveysCommand({client:{get:async x=>(u=x)},sub:'list',args:['s']});assert.equal(u,'/surveys/s')})

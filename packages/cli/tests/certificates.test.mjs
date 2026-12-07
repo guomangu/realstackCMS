@@ -1,0 +1,1 @@
+import{test}from'node:test';import assert from'node:assert/strict';import{certificatesCommand}from'../src/commands/certificates.mjs';test('certificates listing',async()=>{let u;await certificatesCommand({client:{get:async x=>(u=x)},sub:'list',args:['s']});assert.equal(u,'/certificates/s')})

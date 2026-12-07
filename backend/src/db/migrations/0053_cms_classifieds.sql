@@ -1,0 +1,2 @@
+CREATE TABLE cms_classifieds(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),site_id uuid NOT NULL,slug text NOT NULL,title text NOT NULL,category text,price_cents integer NOT NULL,location text,status text NOT NULL DEFAULT 'draft' CHECK(status IN('draft','published','sold')),created_at timestamptz NOT NULL DEFAULT now(),UNIQUE(site_id,slug));
+CREATE TABLE cms_classified_inquiries(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),site_id uuid NOT NULL,classified_id uuid NOT NULL,sender_email text NOT NULL,message text NOT NULL,created_at timestamptz NOT NULL DEFAULT now());

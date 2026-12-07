@@ -1,0 +1,2 @@
+import{pgTable,text,integer,timestamp,uuid}from'drizzle-orm/pg-core'
+export const cmsVaultLinks=pgTable('cms_vault_links',{id:uuid('id').defaultRandom().primaryKey(),siteId:uuid('site_id').notNull(),token:text('token').notNull(),title:text('title').notNull(),targetUrl:text('target_url').notNull(),passcodeHash:text('passcode_hash'),maxDownloads:integer('max_downloads').notNull().default(5),downloads:integer('downloads').notNull().default(0),expiresAt:timestamp('expires_at',{withTimezone:true}),createdAt:timestamp('created_at',{withTimezone:true}).notNull().defaultNow()})

@@ -358,8 +358,8 @@
 - [x] **[tests-e2e]** 5 specs Playwright `e2e/specs/{76-gamification-badges,77-qa-forum,78-fundraisers-pledges,79-live-chat,80-editorial-scheduler}.spec.ts` (`<= 100L` chacun).
 
 
-## Phases 77–81 — Méga-Vague 5 Familles : Enquêtes NPS · Coffre Partage · Petites Annonces · Certificats · Hygiène & Docs (`Concepteur #3 — Vague 55`)
-- [ ] **[core-engine]** Migrations `0051_cms_surveys.sql`..`0054_cms_certificates.sql` + schémas Drizzle + Stores (`InMemory` & `Pg`) + 4 builtins Canvas (`ui.nps_survey`, `ui.secure_vault`, `ui.classifieds_board`, `ui.certificate_verify`) + 4 CLI + 4 SDUI & tests CLI/SDUI.
-- [ ] **[api-backend]** Routes publiques & admin pour les 4 familles (`/render/:site/surveys|vault|classifieds|verify*` et `/admin/sites/:site/...`) + câblage `AppDeps`/`bootstrap-deps.ts`/`bootstrap-app-routes.ts` & 4 tests backend.
-- [ ] **[ui-frontend]** 4 clients API, 4 écrans Studio (`/studio/[siteSlug]/{surveys,vault,classifieds,certificates}` + `_layout.tsx` & `plus-menu.ts`), 4 widgets Canvas + tests (`surveys-vault.test.tsx`, `classifieds-certificates.test.tsx`).
-- [ ] **[tests-e2e]** 4 specs Playwright `e2e/specs/{81-nps-surveys,82-secure-vault,83-classifieds-board,84-verifiable-certificates}.spec.ts` (`<= 100L` chacun).
+## Phases 77–81 — Méga-Vague 5 Familles : Enquêtes NPS · Coffre Partage · Petites Annonces · Certificats · Hygiène & Docs (`Concepteur #3 — Vague 55`) [LIVRÉ ✓]
+- [x] **[core-engine]** Migrations `0051_cms_surveys.sql`..`0054_cms_certificates.sql` + schémas Drizzle + Stores (`InMemory` & `Pg`) + 4 builtins Canvas (`ui.nps_survey`, `ui.secure_vault`, `ui.classifieds_board`, `ui.certificate_verify`) + 4 CLI + 4 SDUI & tests CLI/SDUI.
+- [x] **[api-backend]** Routes publiques & admin pour les 4 familles (`/render/:site/surveys|vault|classifieds|verify*` et `/admin/sites/:site/...`) + câblage `AppDeps`/`bootstrap-deps.ts`/`bootstrap-app-routes.ts` & 4 tests backend.
+- [x] **[ui-frontend]** 4 clients API, 4 écrans Studio (`/studio/[siteSlug]/{surveys,vault,classifieds,certificates}` + `_layout.tsx` & `plus-menu.ts`), 4 widgets Canvas + tests (`surveys-vault.test.tsx`, `classifieds-certificates.test.tsx`).
+- [x] **[tests-e2e]** 4 specs Playwright `e2e/specs/{81-nps-surveys,82-secure-vault,83-classifieds-board,84-verifiable-certificates}.spec.ts` (`<= 100L` chacun).

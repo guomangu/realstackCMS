@@ -1,0 +1,1 @@
+export async function classifiedsCommand({client,sub,args=[]}){const site=args[0];if(!site)throw Error('siteSlug required');if(sub==='list')return client.get(`/classifieds/${site}`);if(sub==='inquire')return client.post(`/classifieds/${site}/${args[1]}/inquiries`,{email:args[2],message:args[3]});throw Error(`Unknown classifieds command: ${sub}`)}

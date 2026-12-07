@@ -14,6 +14,10 @@ import { GlossaryIndexWidget } from './glossary-index-widget';
 import { FaqAccordionWidget } from './faq-accordion-widget';
 import { DirectoryGridWidget } from './directory-grid-widget';
 import { ShortlinkQrWidget } from './shortlink-qr-widget';
+import { NpsSurveyWidget } from './nps-survey-widget';
+import { SecureVaultWidget } from './secure-vault-widget';
+import { ClassifiedsBoardWidget } from './classifieds-board-widget';
+import { CertificateVerifyWidget } from './certificate-verify-widget';
 import { LeaderboardWidget } from './leaderboard-widget';
 import { QaForumWidget } from './qa-forum-widget';
 import { FundraiserCardWidget } from './fundraiser-card-widget';
@@ -39,4 +43,8 @@ export const COMMERCE_COMMUNITY_RENDERERS:Record<string,Render>={
  'ui.qa_forum':(_p,s)=>s?<QaForumWidget siteSlug={s}/>:null,
  'ui.fundraiser_card':(_p,s)=>s?<FundraiserCardWidget siteSlug={s}/>:null,
  'ui.live_chat':(_p,s)=>s?<LiveChatWidget siteSlug={s}/>:null,
+ 'ui.nps_survey':(_p,s)=>s?<NpsSurveyWidget siteSlug={s}/>:null,
+ 'ui.secure_vault':()=> <SecureVaultWidget/>,
+ 'ui.classifieds_board':(_p,s)=>s?<ClassifiedsBoardWidget siteSlug={s}/>:null,
+ 'ui.certificate_verify':(_p,s)=>s?<CertificateVerifyWidget siteSlug={s}/>:null,
 };

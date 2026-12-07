@@ -1,0 +1,1 @@
+import assert from'node:assert/strict';import{test}from'node:test';import{buildSurveyResponsePayload,normalizeNpsSurveyNode}from'../src/surveys.mjs';test('survey helpers',()=>{assert.equal(normalizeNpsSurveyNode().type,'ui.nps_survey');assert.equal(buildSurveyResponsePayload(20).npsScore,10)})

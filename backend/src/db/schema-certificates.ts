@@ -1,0 +1,2 @@
+import{pgTable,text,boolean,timestamp,uuid}from'drizzle-orm/pg-core'
+export const cmsCertificates=pgTable('cms_certificates',{id:uuid('id').defaultRandom().primaryKey(),siteId:uuid('site_id').notNull(),code:text('code').notNull(),recipientName:text('recipient_name').notNull(),recipientEmail:text('recipient_email').notNull(),courseOrTitle:text('course_or_title').notNull(),issuedAt:timestamp('issued_at',{withTimezone:true}).notNull().defaultNow(),revoked:boolean('revoked').notNull().default(false)})

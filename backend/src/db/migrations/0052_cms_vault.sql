@@ -1,0 +1,1 @@
+CREATE TABLE cms_vault_links(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),site_id uuid NOT NULL,token text NOT NULL,title text NOT NULL,target_url text NOT NULL,passcode_hash text,max_downloads integer NOT NULL DEFAULT 5,downloads integer NOT NULL DEFAULT 0,expires_at timestamptz,created_at timestamptz NOT NULL DEFAULT now(),UNIQUE(token));
