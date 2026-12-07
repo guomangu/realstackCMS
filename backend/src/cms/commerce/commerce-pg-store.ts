@@ -1,0 +1,15 @@
+import { eq, and } from 'drizzle-orm'
+import { cmsProducts, cmsCoupons, cmsCarts, cmsOrders } from '../../db/schema-commerce.js'
+import { InMemoryCommerceStore, type CommerceStore, type ProductRecord, type CouponRecord, type CartRecord, type OrderRecord } from './commerce-store.js'
+export class PgCommerceStore implements CommerceStore {
+ constructor(private db:any){}
+ async listProducts(siteId:string):Promise<ProductRecord[]>{return this.db.select().from(cmsProducts).where(eq(cmsProducts.siteId,siteId))}
+ async upsertProduct(p:ProductRecord):Promise<ProductRecord>{const old=await this.db.select().from(cmsProducts).where(and(eq(cmsProducts.siteId,p.siteId),eq(cmsProducts.slug,p.slug)));if(old[0])return (await this.db.update(cmsProducts).set(p).where(eq(cmsProducts.id,old[0].id)).returning())[0];return (await this.db.insert(cmsProducts).values(p).returning())[0]}
+ async createCoupon(c:CouponRecord):Promise<CouponRecord>{return (await this.db.insert(cmsCoupons).values(c).returning())[0]}
+ async getCart(siteId:string,token:string):Promise<CartRecord|null>{return (await this.db.select().from(cmsCarts).where(and(eq(cmsCarts.siteId,siteId),eq(cmsCarts.cartToken,token))))[0]??null}
+ async mutateCart(siteId:string,token:string,items:{productId:string;quantity:number}[],couponCode?:string):Promise<CartRecord>{const products=await this.listProducts(siteId),resolved=items.map(i=>{const p=products.find(x=>x.id===i.productId&&x.status==='published');if(!p||i.quantity<1||i.quantity>p.stock)throw Error('Invalid product quantity');return{productId:p.id,quantity:i.quantity,priceCents:p.priceCents,title:p.title}}),old=await this.getCart(siteId,token),values={items:resolved,couponCode};if(old)return (await this.db.update(cmsCarts).set(values).where(eq(cmsCarts.id,old.id)).returning())[0];return (await this.db.insert(cmsCarts).values({siteId,cartToken:token,...values}).returning())[0]}
+ async createOrder(siteId:string,token:string,email:string):Promise<OrderRecord>{const c=await this.getCart(siteId,token);if(!c)throw Error('Cart not found');const memory=new InMemoryCommerceStore();memory.coupons=await this.db.select().from(cmsCoupons);memory.carts=[c];const products=await this.listProducts(siteId);memory.products=products;const order=await memory.createOrder(siteId,token,email);await this.db.insert(cmsOrders).values(order);await this.db.update(cmsCarts).set({status:'converted'}).where(eq(cmsCarts.id,c.id));return order}
+ async listOrders(siteId:string):Promise<OrderRecord[]>{return this.db.select().from(cmsOrders).where(eq(cmsOrders.siteId,siteId))}
+ async updateOrderStatus(siteId:string,id:string,status:OrderRecord['status']):Promise<OrderRecord|null>{return (await this.db.update(cmsOrders).set({status}).where(and(eq(cmsOrders.siteId,siteId),eq(cmsOrders.id,id))).returning())[0]??null}
+ async recordPaymentWebhook(orderId:string,status:OrderRecord['paymentStatus']):Promise<void>{await this.db.update(cmsOrders).set({paymentStatus:status}).where(eq(cmsOrders.id,orderId))}
+}

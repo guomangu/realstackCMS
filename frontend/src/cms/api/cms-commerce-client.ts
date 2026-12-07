@@ -1,0 +1,12 @@
+import { cmsGet, cmsSend } from './client-base';
+const enc = encodeURIComponent;
+export type Product = { id?: string; title: string; slug: string; priceCents: number; stock: number; published: boolean };
+export type CommerceOrder = { id: string; status: string; email?: string; totalCents?: number };
+export const listPublicProducts = (siteSlug: string) => cmsGet<{ items: Product[] }>(`/api/v1/render/${enc(siteSlug)}/products`);
+export const mutatePublicCart = (siteSlug: string, body: unknown) => cmsSend<unknown>('POST', `/api/v1/render/${enc(siteSlug)}/cart`, body);
+export const checkoutPublicCart = (siteSlug: string, body: unknown) => cmsSend<unknown>('POST', `/api/v1/render/${enc(siteSlug)}/checkout`, body);
+export const listAdminProducts = (siteSlug: string) => cmsGet<{ items: Product[] }>(`/api/v1/admin/sites/${enc(siteSlug)}/commerce/products`);
+export const upsertAdminProduct = (siteSlug: string, body: Partial<Product>) => cmsSend<unknown>('POST', `/api/v1/admin/sites/${enc(siteSlug)}/commerce/products`, body);
+export const createAdminCoupon = (siteSlug: string, body: { code: string; percentOff: number }) => cmsSend<unknown>('POST', `/api/v1/admin/sites/${enc(siteSlug)}/commerce/coupons`, body);
+export const listAdminOrders = (siteSlug: string) => cmsGet<{ items: CommerceOrder[] }>(`/api/v1/admin/sites/${enc(siteSlug)}/commerce/orders`);
+export const updateAdminOrderStatus = (siteSlug: string, orderId: string, status: string) => cmsSend<unknown>('PATCH', `/api/v1/admin/sites/${enc(siteSlug)}/commerce/orders/${enc(orderId)}`, { status });

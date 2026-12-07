@@ -1,0 +1,12 @@
+CREATE TABLE cms_products (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), site_id uuid NOT NULL, slug text NOT NULL, title text NOT NULL, description text, price_cents integer NOT NULL, currency text NOT NULL DEFAULT 'EUR', stock integer NOT NULL DEFAULT 0, sku text, status text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','published')), meta jsonb NOT NULL DEFAULT '{}'::jsonb, created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now());
+CREATE UNIQUE INDEX cms_products_site_slug_uq ON cms_products(site_id, slug);
+CREATE INDEX cms_products_site_status_idx ON cms_products(site_id, status);
+CREATE TABLE cms_coupons (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), site_id uuid NOT NULL, code text NOT NULL, percent_off integer NOT NULL CHECK (percent_off BETWEEN 1 AND 100), active boolean NOT NULL DEFAULT true, created_at timestamptz NOT NULL DEFAULT now());
+CREATE UNIQUE INDEX cms_coupons_site_code_uq ON cms_coupons(site_id, code);
+CREATE TABLE cms_carts (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), site_id uuid NOT NULL, cart_token text NOT NULL, currency text NOT NULL DEFAULT 'EUR', coupon_code text, items jsonb NOT NULL DEFAULT '[]'::jsonb, status text NOT NULL DEFAULT 'active' CHECK (status IN ('active','converted')), created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now());
+CREATE UNIQUE INDEX cms_carts_site_token_uq ON cms_carts(site_id, cart_token);
+CREATE INDEX cms_carts_site_status_idx ON cms_carts(site_id, status);
+CREATE TABLE cms_orders (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), site_id uuid NOT NULL, order_number text NOT NULL, cart_id uuid, customer_email text NOT NULL, items jsonb NOT NULL DEFAULT '[]'::jsonb, subtotal_cents integer NOT NULL, discount_cents integer NOT NULL DEFAULT 0, total_cents integer NOT NULL, currency text NOT NULL DEFAULT 'EUR', payment_provider text NOT NULL DEFAULT 'manual', payment_status text NOT NULL DEFAULT 'pending' CHECK (payment_status IN ('pending','paid','refunded','failed')), status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','confirmed','fulfilled','cancelled')), created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now());
+CREATE UNIQUE INDEX cms_orders_site_number_uq ON cms_orders(site_id, order_number);
+CREATE INDEX cms_orders_site_created_idx ON cms_orders(site_id, created_at DESC);
+CREATE INDEX cms_orders_site_email_idx ON cms_orders(site_id, customer_email);

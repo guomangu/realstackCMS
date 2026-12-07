@@ -1,0 +1,10 @@
+import { useEffect, useState } from 'react';
+import { View, TextInput, Pressable } from 'react-native';
+import { ThemedText } from '@/components/themed-text';
+import { Product, checkoutPublicCart, listPublicProducts, mutatePublicCart } from '@/cms/api/cms-commerce-client';
+export function ProductCatalogWidget({siteSlug}:{siteSlug:string}) {
+ const [products,setProducts]=useState<Product[]>([]),[cart,setCart]=useState<{title:string;quantity:number}[]>([]),[coupon,setCoupon]=useState(''),[email,setEmail]=useState(''),[message,setMessage]=useState('');
+ useEffect(()=>{let active=true;listPublicProducts(siteSlug).then(r=>active&&setProducts((r.items??[]).filter(p=>p.published))).catch(()=>{});return()=>{active=false;};},[siteSlug]);
+ const add=async(p:Product)=>{try{await mutatePublicCart(siteSlug,{productId:p.id??p.slug,quantity:1});setCart(c=>{const found=c.find(x=>x.title===p.title);return found?c.map(x=>x.title===p.title?{...x,quantity:x.quantity+1}:x):[...c,{title:p.title,quantity:1}];});}catch{setMessage('Impossible d’ajouter au panier.');}};
+ return <View testID="product-catalog-widget" style={{gap:10}}><ThemedText type="subtitle">Boutique</ThemedText>{products.map(p=><View key={p.id??p.slug} style={{flexDirection:'row',justifyContent:'space-between',gap:8}}><ThemedText>{p.title} · {(p.priceCents/100).toFixed(2)} €</ThemedText><Pressable accessibilityRole="button" onPress={()=>void add(p)}><ThemedText>+ Ajouter au panier</ThemedText></Pressable></View>)}<ThemedText>Panier : {cart.reduce((n,x)=>n+x.quantity,0)} article(s){cart.map(x=>` · ${x.title} ×${x.quantity}`)}</ThemedText><TextInput value={coupon} onChangeText={setCoupon} placeholder="Code promo"/><TextInput value={email} onChangeText={setEmail} placeholder="Email de commande"/><Pressable accessibilityRole="button" onPress={()=>void checkoutPublicCart(siteSlug,{email,coupon:coupon||undefined}).then(()=>setMessage('Commande envoyée.')).catch(()=>setMessage('Échec du paiement.'))}><ThemedText>Valider la commande</ThemedText></Pressable><ThemedText>{message}</ThemedText></View>;
+}

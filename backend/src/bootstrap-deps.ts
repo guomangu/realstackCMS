@@ -16,10 +16,9 @@ import { getDb } from './db/client.js'
 import { createEmbedder } from './cms/ai/embeddings.js'
 import { wireEmbeddingIndexer } from './bootstrap-events.js'
 import { createDrizzleEmbeddingStore } from './cms/ai/embedding-store.drizzle.js'
-import { createDrizzleFormStore } from './cms/plugins/builtin/forms/forms-store.drizzle.js'
+import { createDrizzleFormStore } from './cms/plugins/builtin/forms/forms-store.drizzle.js'; import { createEmailService } from './cms/email/email-service.js'
 import { createDrizzleNotificationStore } from './cms/events/notification-store.drizzle.js'; import { createDrizzleBookmarkStore } from './cms/events/bookmark-store.drizzle.js'
-import { createEmailService } from './cms/email/email-service.js'; import { transferDeps, schemaSlugTaken, canvasDeps, recipeDeps, linkAuditDeps } from './bootstrap-deps-parity.js'
-import { InMemoryAnalyticsStore } from './cms/analytics/analytics-store.js'; import { PgAnalyticsStore } from './cms/analytics/analytics-pg-store.js'
+import { transferDeps, schemaSlugTaken, canvasDeps, recipeDeps, linkAuditDeps } from './bootstrap-deps-parity.js'; import { InMemoryAnalyticsStore } from './cms/analytics/analytics-store.js'; import { PgAnalyticsStore } from './cms/analytics/analytics-pg-store.js'; import { InMemoryCommerceStore } from './cms/commerce/commerce-store.js'; import { PgCommerceStore } from './cms/commerce/commerce-pg-store.js'
 export const SCHEDULED_QUEUE = 'cms-scheduled-publish'
 const redirects = createDrizzleRedirectStore()
 export async function buildAppDeps(cms: CmsContext): Promise<{ appDeps: AppDeps; cmsFull: CmsContext }> {
@@ -52,6 +51,7 @@ export async function buildAppDeps(cms: CmsContext): Promise<{ appDeps: AppDeps;
   const documentDeps = { sites: cms.sites, service: documents, registry: cms.registry, tagCache: cms.tagCache, events: cms.events, notifications: notificationStore }
   const appDeps: AppDeps = {
     analytics: (() => { try { return new PgAnalyticsStore(getDb()) } catch { return new InMemoryAnalyticsStore() } })(),
+    commerce: (() => { try { return new PgCommerceStore(getDb()) } catch { return new InMemoryCommerceStore() } })(),
     ...canvasDeps(cms),
     recipes: { ...recipeDeps(cmsFull), authorizer },
     auditLinks: linkAuditDeps(cmsFull, redirects),

@@ -30,6 +30,7 @@ import { CalloutBoxWidget } from './callout-box-widget';
 import { FormsDirectoryWidget } from './forms-directory-widget';
 import { FormStatsWidget } from './form-stats-widget';
 import { PopularPagesWidget } from './popular-pages-widget';
+import { ProductCatalogWidget } from './product-catalog-widget';
 type Props = Record<string, unknown>;
 const str = (p: Props, k: string, fallback = '') => String(p[k] ?? fallback);
 const opt = (p: Props, k: string) => str(p, k) || undefined;
@@ -40,6 +41,7 @@ export const COMMUNITY_WIDGET_RENDERERS: Record<string, Renderer> = {
  'ui.forms_directory': (p,s) => s?<FormsDirectoryWidget siteSlug={s} title={opt(p,'title')} limit={num(p,'limit')}/>:null,
  'ui.form_stats': (p,s) => s?<FormStatsWidget siteSlug={s} uid={opt(p,'uid')} title={opt(p,'title')}/>:null,
  'ui.popular_pages': (p,s) => s?<PopularPagesWidget siteSlug={s} limit={num(p,'limit')}/>:null,
+ 'ui.product_catalog': (_p,s) => s?<ProductCatalogWidget siteSlug={s}/>:null,
  'ui.reaction_bar': (p,s) => <ReactionBarWidget siteSlug={s} entityUid={str(p,'entityUid')} docId={str(p,'docId')} count={Number(p.count??p.likes??0)} type={str(p,'reactionType','like')}/>,
  'ui.wiki_toc': (_p,s) => s?<WikiTocWidget siteSlug={s}/>:null,
  'ui.comment_list': (p,s) => s?<CommentThreadWidget siteSlug={s} entityUid={opt(p,'entityUid')} postSlug={opt(p,'postSlug')} title={opt(p,'title')}/>:null,
