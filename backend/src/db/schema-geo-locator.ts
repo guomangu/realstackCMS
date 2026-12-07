@@ -1,0 +1,2 @@
+import{pgTable,text,integer,uuid,boolean,doublePrecision,jsonb}from'drizzle-orm/pg-core';import{cmsSites}from'./schema/sites.js'
+export const cmsGeoLocations=pgTable('cms_geo_locations',{id:uuid('id').defaultRandom().primaryKey(),siteId:uuid('site_id').notNull().references(()=>cmsSites.id,{onDelete:'restrict'}),name:text('name').notNull(),category:text('category').notNull().default('general'),address:text('address').notNull(),latitude:doublePrecision('latitude').notNull(),longitude:doublePrecision('longitude').notNull(),public:boolean('public').notNull().default(true)})

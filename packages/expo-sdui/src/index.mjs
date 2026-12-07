@@ -62,3 +62,9 @@ export { normalizeExperimentVariant, buildExperimentEventPayload } from './exper
 export { normalizeSocialFeedNode, normalizeSocialPosts } from './social.mjs'
 export { normalizeClientPortalNode, normalizeMilestoneStatus } from './portal.mjs'
 export { normalizeInvoiceViewerNode, formatInvoiceTotal } from './invoices.mjs'
+
+export {normalizeGeoLocations} from './geo-locator.mjs'
+export {normalizeConsentConfig} from './consent.mjs'
+export {normalizeFeedbackPosts} from './feedback.mjs'
+export {normalizeSmartTable} from './smart-tables.mjs'
+export {normalizeBrandKit} from './brand-kit.mjs'

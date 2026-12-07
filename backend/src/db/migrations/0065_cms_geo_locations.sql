@@ -1,0 +1,1 @@
+CREATE TABLE cms_geo_locations (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), site_id uuid NOT NULL REFERENCES cms_sites(id) ON DELETE RESTRICT, category text NOT NULL DEFAULT 'general', address text NOT NULL DEFAULT '', latitude double precision NOT NULL, longitude double precision NOT NULL, public boolean NOT NULL DEFAULT true, created_at timestamptz NOT NULL DEFAULT now());

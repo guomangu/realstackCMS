@@ -1,0 +1,2 @@
+CREATE TABLE cms_feedback_posts (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), site_id uuid NOT NULL REFERENCES cms_sites(id) ON DELETE RESTRICT, title text NOT NULL, body text NOT NULL DEFAULT '', status text NOT NULL DEFAULT 'open', votes integer NOT NULL DEFAULT 0, created_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE cms_feedback_votes (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), post_id uuid NOT NULL REFERENCES cms_feedback_posts(id) ON DELETE RESTRICT, voter text NOT NULL, UNIQUE(post_id,voter));

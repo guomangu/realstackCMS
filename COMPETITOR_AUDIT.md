@@ -309,3 +309,22 @@
 ### Rejets Anti-Bloat ($A < 5$)
 - **Moteur complet de tuiles WebGL / éditeur vectoriel (`Leaflet` plugins lourds) :** rejeté ($A=4$), on privilégie l'API géo + liste/carte légère.
 - **Éditeur spreadsheet temps réel multi-curseur & formules Excel (`nocodb`) :** rejeté ($A=3$), hors périmètre CMS.
+
+
+---
+
+## Extension Concurrentielle Phases 100–105 — Méga-Vague 6 Familles (Webhook Portal · Onboarding Tours · Task Runner · Loyalty & Gift Cards · Data Importers · OpenAPI/MCP & QA)
+
+> **Benchmarking continu (`COMPETITOR_HARVEST_WAVE59.md`, `MIT`/`Apache-2.0`/concepts uniquement, réécriture 100 % TypeScript MIT `<= 100L/fichier`):** `svix/svix-webhooks` (`MIT`, 3.5k⭐), `shipshapecode/shepherd` (13.8k⭐, concepts onboarding), `triggerdotdev/trigger.dev` (`Apache-2.0`, 16.9k⭐), `medusajs/medusa` (`MIT` core, 37.6k⭐).
+
+| Phase / Famille | Capacités retenues ($A \ge 7$) | $I$ | $A$ | $E$ | Score ($S$) | Approche « Faire Mieux » (RealStack, `<= 100L`) |
+| :---: | :--- | :---: | :---: | :---: | :---: | :--- |
+| **100 · Webhook Portal & Replay** | Catalogue topics, journal livraisons signées, replay 1-clic, `ui.webhook_status`, Studio `/webhook-portal` | 9 | 9 | 3 | **27.0** | Zéro dépendance Rust/Kafka, intégré au bus CMS, CLI & SDUI |
+| **101 · Onboarding Tours** | Parcours guidés multi-étapes, suivi complétion visiteur, `ui.onboarding_tour`, Studio `/onboarding` | 8 | 9 | 3 | **24.0** | Déclaratif JSON/SDUI multi-plateformes sans DOM hack, CLI & SDUI |
+| **102 · Background Task Runner** | Définitions cron/jobs, historique runs, retry/statut, `ui.task_status`, Studio `/task-runner` | 9 | 8 | 3 | **24.0** | Store unifié InMemory/PG sans runtime Docker externe, CLI & SDUI |
+| **103 · Loyalty & Gift Cards** | Cartes cadeaux (hash), points fidélité & ledger atomique, `ui.loyalty_wallet`, Studio `/loyalty` | 9 | 8 | 4 | **18.0** | Zéro stockage code clair, solde atomique, CLI & SDUI |
+| **104 · Data Importers (CSV/JSON)** | Pipelines mapping champs, dry-run validation, import batch, `ui.import_status`, Studio `/importers` | 9 | 9 | 3 | **27.0** | Réutilisation directe Document Engine, CLI & SDUI |
+| **105 · OpenAPI/MCP & Hygiène** | Sync OpenAPI + outils MCP Phases 100–104, 5 specs E2E `100`–`104`, `ci:local` vert, `0` fichier `> 100L` | 10 | 10 | 2 | **50.0** | Boucle fermée `Testeur-Contrôleur <-> Workers` |
+
+### Rejets Anti-Bloat ($A < 5$)
+- **Broker Kafka/RabbitMQ complet (`svix`) & runtime VM isolé (`trigger.dev`) :** rejetés ($A=2$), hors ADN CMS léger.

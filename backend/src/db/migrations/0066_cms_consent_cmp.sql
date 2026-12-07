@@ -1,0 +1,2 @@
+CREATE TABLE cms_consent_cmp (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), site_id uuid NOT NULL REFERENCES cms_sites(id) ON DELETE RESTRICT, version text NOT NULL, purposes jsonb NOT NULL DEFAULT '[]', created_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE cms_consent_records (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), site_id uuid NOT NULL REFERENCES cms_sites(id) ON DELETE RESTRICT, subject text NOT NULL, choice jsonb NOT NULL, created_at timestamptz NOT NULL DEFAULT now());

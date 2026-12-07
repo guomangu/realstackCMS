@@ -1,0 +1,2 @@
+import{pgTable,text,integer,uuid,boolean,doublePrecision,jsonb}from'drizzle-orm/pg-core';import{cmsSites}from'./schema/sites.js'
+export const cmsBrandKits=pgTable('cms_brand_kits',{id:uuid('id').defaultRandom().primaryKey(),siteId:uuid('site_id').notNull().references(()=>cmsSites.id,{onDelete:'restrict'}),name:text('name').notNull(),colors:jsonb('colors').notNull().default({}),fonts:jsonb('fonts').notNull().default({})})

@@ -1,0 +1,2 @@
+CREATE TABLE cms_smart_tables (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), site_id uuid NOT NULL REFERENCES cms_sites(id) ON DELETE RESTRICT, name text NOT NULL, columns jsonb NOT NULL DEFAULT '[]', created_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE cms_smart_table_rows (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), table_id uuid NOT NULL REFERENCES cms_smart_tables(id) ON DELETE RESTRICT, row_key text NOT NULL, data jsonb NOT NULL, UNIQUE(table_id,row_key));

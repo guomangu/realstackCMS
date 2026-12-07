@@ -1,0 +1,1 @@
+CREATE TABLE cms_brand_kits (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), site_id uuid NOT NULL REFERENCES cms_sites(id) ON DELETE RESTRICT, name text NOT NULL, colors jsonb NOT NULL DEFAULT '{}', fonts jsonb NOT NULL DEFAULT '{}', updated_at timestamptz NOT NULL DEFAULT now());

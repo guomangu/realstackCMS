@@ -73,6 +73,11 @@ export const BUILTIN_COMPONENTS: ComponentContract[] = [
   make('ui.social_feed', { limit: 'number', title: 'string' }),
   make('ui.client_portal', { accessToken: 'string', title: 'string' }),
   make('ui.invoice_viewer', { invoiceNumber: 'string', title: 'string' }),
+  make('ui.map_locator', { siteId: 'string', title: 'string' }),
+  make('ui.consent_banner', { siteId: 'string', title: 'string' }),
+  make('ui.feedback_board', { siteId: 'string', title: 'string' }),
+  make('ui.smart_table', { siteId: 'string', title: 'string' }),
+  make('ui.brand_kit', { siteId: 'string', title: 'string' }),
 ]
 const aliases: [string, string][] = [['HorizontalCarousel', 'ui.horizontal_carousel'], ['VisualQueryList', 'core.visual_query'], ['ContentCard', 'ui.content_card'], ['HeroBanner', 'ui.hero_banner'], ['Grid', 'ui.grid_container'], ['Stack', 'ui.stack_container']]
 const extras = [make('Slot', { allowedComponents: 'any' }, itemSlots), make('Pattern', {}, itemSlots)]

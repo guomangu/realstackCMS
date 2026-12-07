@@ -37,3 +37,9 @@ export const renderSocialFeedHtml = (posts:{body:string;sourceUrl?:string}[],tit
 export const renderClientPortalHtml = (token:string,title='Client portal'): string => `<section data-portal-token="${escapeHtml(token)}"><h2>${escapeHtml(title)}</h2><div data-project-milestones></div></section>`
 export const renderInvoiceViewerHtml = (invoiceHtml:string,title='Invoice'): string => `<section><h2>${escapeHtml(title)}</h2>${invoiceHtml}</section>`
 const escapeHtml = (value: string): string => value.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!))
+
+export const renderMapLocatorHtml=(items:{name:string;address:string}[],title='Locations')=>`<section><h2>${escapeHtml(title)}</h2><ul>${items.map(x=>`<li>${escapeHtml(x.name)} — ${escapeHtml(x.address)}</li>`).join('')}</ul></section>`
+export const renderConsentBannerHtml=(title='Privacy choices')=>`<aside role="region"><p>${escapeHtml(title)}</p><button type="button">Accept</button><button type="button">Reject</button></aside>`
+export const renderFeedbackBoardHtml=(posts:{title:string;votes:number}[],title='Feedback')=>`<section><h2>${escapeHtml(title)}</h2><ul>${posts.map(x=>`<li>${escapeHtml(x.title)} (${x.votes})</li>`).join('')}</ul></section>`
+export const renderSmartTableHtml=(columns:string[],rows:Record<string,unknown>[])=>`<table><thead><tr>${columns.map(x=>`<th>${escapeHtml(x)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${columns.map(c=>`<td>${escapeHtml(String(r[c]??''))}</td>`).join('')}</tr>`).join('')}</tbody></table>`
+export const renderBrandKitCss=(values:Record<string,string>)=>':root {'+Object.entries(values).filter(([k,v])=>/^[a-zA-Z0-9-]+$/.test(k)&&!/[{};<>]/.test(v)).map(([k,v])=>`--${k}: ${v};`).join('')+'}'

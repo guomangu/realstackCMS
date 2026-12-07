@@ -26,6 +26,11 @@ import { AbVariantWidget } from './ab-variant-widget';
 import { SocialFeedWidget } from './social-feed-widget';
 import { ClientPortalWidget } from './client-portal-widget';
 import { InvoiceViewerWidget } from './invoice-viewer-widget';
+import { MapLocatorWidget } from './map-locator-widget';
+import { ConsentBannerWidget } from './consent-banner-widget';
+import { FeedbackBoardWidget } from './feedback-board-widget';
+import { SmartTableWidget } from './smart-table-widget';
+import { BrandKitWidget } from './brand-kit-widget';
 import { LeaderboardWidget } from './leaderboard-widget';
 import { QaForumWidget } from './qa-forum-widget';
 import { FundraiserCardWidget } from './fundraiser-card-widget';
@@ -63,4 +68,9 @@ export const COMMERCE_COMMUNITY_RENDERERS:Record<string,Render>={
  'ui.social_feed':(p,s)=>s?<SocialFeedWidget siteSlug={s} agentProps={p.agentProps as Record<string,unknown>}/>:null,
  'ui.client_portal':(p,s)=>s?<ClientPortalWidget siteSlug={s} agentProps={p.agentProps as Record<string,unknown>}/>:null,
  'ui.invoice_viewer':(p,s)=>s?<InvoiceViewerWidget siteSlug={s} agentProps={p.agentProps as Record<string,unknown>}/>:null,
+ 'ui.map_locator':(p,s)=>s?<MapLocatorWidget siteSlug={s} agentProps={p.agentProps as Record<string,unknown>}/>:null,
+ 'ui.consent_banner':(p,s)=>s?<ConsentBannerWidget siteSlug={s} agentProps={p.agentProps as Record<string,unknown>}/>:null,
+ 'ui.feedback_board':(p,s)=>s?<FeedbackBoardWidget siteSlug={s} agentProps={p.agentProps as Record<string,unknown>}/>:null,
+ 'ui.smart_table':(p,s)=>s?<SmartTableWidget siteSlug={s} tableId={String(p.tableId??'')||undefined} agentProps={p.agentProps as Record<string,unknown>}/>:null,
+ 'ui.brand_kit':(p,s)=>s?<BrandKitWidget siteSlug={s} agentProps={p.agentProps as Record<string,unknown>}/>:null,
 };

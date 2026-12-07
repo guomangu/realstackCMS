@@ -34,6 +34,11 @@ import { InMemoryExperimentStore } from './experiments/experiment-store.js'; imp
 import { InMemorySocialStore } from './social/social-store.js'; import { PgSocialStore } from './social/social-pg-store.js'
 import { InMemoryPortalStore } from './portal/portal-store.js'; import { PgPortalStore } from './portal/portal-pg-store.js'
 import { InMemoryInvoiceStore } from './invoices/invoice-store.js'; import { PgInvoiceStore } from './invoices/invoice-pg-store.js'
+import { GeoLocatorStore } from './geo-locator/geo-locator-store.js'; import { GeoLocatorPgStore } from './geo-locator/geo-locator-pg-store.js'
+import { ConsentStore } from './consent/consent-store.js'; import { ConsentPgStore } from './consent/consent-pg-store.js'
+import { FeedbackStore } from './feedback/feedback-store.js'; import { FeedbackPgStore } from './feedback/feedback-pg-store.js'
+import { SmartTableStore } from './smart-tables/smart-table-store.js'; import { SmartTablePgStore } from './smart-tables/smart-table-pg-store.js'
+import { BrandKitStore } from './brand-kit/brand-kit-store.js'; import { BrandKitPgStore } from './brand-kit/brand-kit-pg-store.js'
 
 /** Stores Drizzle/Postgres par défaut du contexte CMS (une seule source de vérité). */
 export function createDefaultStores() {
@@ -73,5 +78,10 @@ export function createDefaultStores() {
     social: hasDb ? new PgSocialStore(getDb()) : new InMemorySocialStore(),
     portal: hasDb ? new PgPortalStore(getDb()) : new InMemoryPortalStore(),
     invoices: hasDb ? new PgInvoiceStore(getDb()) : new InMemoryInvoiceStore(),
+    geoLocator: hasDb ? new GeoLocatorPgStore(getDb()) : new GeoLocatorStore(),
+    consent: hasDb ? new ConsentPgStore(getDb()) : new ConsentStore(),
+    feedback: hasDb ? new FeedbackPgStore(getDb()) : new FeedbackStore(),
+    smartTables: hasDb ? new SmartTablePgStore(getDb()) : new SmartTableStore(),
+    brandKit: hasDb ? new BrandKitPgStore(getDb()) : new BrandKitStore(),
   }
 }

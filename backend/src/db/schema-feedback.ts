@@ -1,0 +1,2 @@
+import{pgTable,text,integer,uuid,boolean,doublePrecision,jsonb}from'drizzle-orm/pg-core';import{cmsSites}from'./schema/sites.js'
+export const cmsFeedbackPosts=pgTable('cms_feedback_posts',{id:uuid('id').defaultRandom().primaryKey(),siteId:uuid('site_id').notNull().references(()=>cmsSites.id,{onDelete:'restrict'}),title:text('title').notNull(),body:text('body').notNull().default(''),status:text('status').notNull().default('open'),votes:integer('votes').notNull().default(0)})
