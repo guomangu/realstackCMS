@@ -11,7 +11,7 @@ Usage:
   realstack audit [links] | export | import | transfer
   realstack audit dlq [--site <slug>] [--status failed|replayed] [--replay-all]
   realstack snapshot diff <snapshotId> [--json]
-  realstack forms list|export <uid>|apply <file.json> [--site <slug>] [--out file.json]
+  realstack forms list|export <uid>|apply <file.json>|submissions <uid>|moderate <submissionId> [--site <slug>] [--out file.json] [--status <status>]
 
 Config: REALSTACK_API_URL, REALSTACK_API_TOKEN, REALSTACK_SITE_SLUG
         ou realstack.config.json { "baseUrl", "token", "siteSlug" }

@@ -9,6 +9,8 @@ import { cmsForms, type FormDef, type FormFieldDef } from '@/cms/api/cms-forms-c
 import { cmsAdmin } from '@/cms/api/cms-admin-client';
 import { FormFieldEditor } from './form-field-editor';
 import { FormMappingEditor } from './form-mapping-editor';
+import { FormSecurityEditor } from './form-security-editor';
+import { FormSubmissionsPanel } from './form-submissions-panel';
 type Entity = { uid: string; displayName: string; fields: { name: string; label?: string }[] };
 export function FormBuilder({ siteSlug }: { siteSlug: string }) {
   const forms = useCmsQuery(useCallback((signal: AbortSignal) => cmsForms.list(siteSlug, signal), [siteSlug]), `forms-builder:${siteSlug}`);
@@ -25,6 +27,6 @@ export function FormBuilder({ siteSlug }: { siteSlug: string }) {
     <ThemedText type="smallBold">Nouveau formulaire</ThemedText><FormField label="Nom" value={name} onChangeText={setName}/><FormField label="Identifiant UID" value={uid} onChangeText={setUid}/><StudioBtn onPress={()=>void create()}><ThemedText>Nouveau formulaire</ThemedText></StudioBtn>
     {active?<><ThemedText type="smallBold">{active.name} — {active.uid}</ThemedText><View style={{flexDirection:'row',flexWrap:'wrap'}}><StudioBtn onPress={()=>void save()}><ThemedText>Enregistrer</ThemedText></StudioBtn><StudioBtn onPress={()=>void duplicate()}><ThemedText>Dupliquer</ThemedText></StudioBtn><StudioBtn variant="danger" onPress={()=>void remove()}><ThemedText>Supprimer</ThemedText></StudioBtn><StudioBtn onPress={()=>patch({status:active.status==='published'?'draft':'published'})}><ThemedText>{active.status==='published'?'Publié':'Brouillon'}</ThemedText></StudioBtn></View>
       <ChoiceRow options={steps.map(item=>item.label)} selected={steps[step]?.label??''} onSelect={label=>setStep(steps.findIndex(item=>item.label===label))}/><StudioBtn onPress={()=>patch({steps:[...steps,{id:`step-${steps.length+1}`,label:`Étape ${steps.length+1}`,fields:[]}]})}><ThemedText>+ Étape</ThemedText></StudioBtn>
-      <FormFieldEditor fields={active.fields??[]} onChange={fields=>patch({fields:fields as FormFieldDef[]})}/><FormMappingEditor fields={active.fields??[]} entities={entities} value={active.contentMapping} onChange={contentMapping=>patch({contentMapping})}/>
+      <FormSecurityEditor form={active} onChange={patch}/><FormFieldEditor fields={active.fields??[]} onChange={fields=>patch({fields:fields as FormFieldDef[]})}/><FormMappingEditor fields={active.fields??[]} entities={entities} value={active.contentMapping} onChange={contentMapping=>patch({contentMapping})}/><FormSubmissionsPanel siteSlug={siteSlug} formUid={active.uid}/>
     </>:null}{error?<ThemedText>{error}</ThemedText>:null}</View>;
 }

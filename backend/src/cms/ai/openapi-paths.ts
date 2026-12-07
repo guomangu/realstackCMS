@@ -15,6 +15,8 @@ export const OPENAPI_SYSTEM_PATHS: Record<string, unknown> = {
   '/api/v1/admin/sites/{siteSlug}/submissions/{id}': { delete: { summary: 'Supprimer une soumission' } },
   '/api/v1/forms/{siteSlug}/{formUid}': { get: { summary: 'Lire un formulaire public' } },
   '/api/v1/forms/{siteSlug}/{formUid}/submissions': { post: { summary: 'Soumettre un formulaire public' } },
+  '/api/v1/forms/{siteSlug}/{formUid}/submissions/{id}': { patch: { summary: 'Modifier une soumission autorisée' } },
+  '/api/v1/admin/sites/{siteSlug}/submissions/{id}/moderate': { post: { summary: 'Modérer une soumission de formulaire' } },
   '/api/v1/admin/sites/{siteSlug}/releases': { get: { summary: 'Releases atomiques', responses: { '200': { description: 'OK' } } } },
   '/api/v1/admin/sites/{siteSlug}/domains': { get: { summary: 'Domaines personnalisés & TLS', responses: { '200': { description: 'OK' } } } },
   '/api/v1/admin/sites/{siteSlug}/card-templates': { get: { summary: 'Modèles de cartes du site', responses: { '200': { description: 'OK' } } } },

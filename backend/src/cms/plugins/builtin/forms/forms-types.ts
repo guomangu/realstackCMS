@@ -81,6 +81,7 @@ export interface FormStore {
   deleteForm: (siteId: string, uid: string) => Promise<boolean>
   createSubmission: (input: SubmissionInput) => Promise<Submission>
   updateSubmission: (id: string, patch: Partial<Submission>) => Promise<Submission | null>
+  findSubmissionById: (id: string) => Promise<Submission | null>
   listSubmissions: (siteId: string, formId?: string, limit?: number) => Promise<Submission[]>
   deleteSubmission: (id: string) => Promise<boolean>
 }

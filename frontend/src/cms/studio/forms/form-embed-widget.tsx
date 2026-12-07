@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { cmsForms, type FormDef, type FormFieldDef } from '@/cms/api/cms-forms-client';
 import { ChoiceRow } from '@/cms/studio/choice-row';
@@ -8,17 +8,24 @@ import { StudioBtn } from '@/cms/studio/studio-btn';
 import { ThemedText } from '@/components/themed-text';
 import type { FieldSlotBinding } from '@/cms/types';
 import { computeFormValues, evalFormCondition } from './form-runtime-logic';
+const buttonStyle = StyleSheet.flatten([{ gap: 10 }]);
 export function FormEmbedWidget({ binding, siteSlug: explicitSlug }: { binding?: FieldSlotBinding; siteSlug?: string }) {
   const params = useLocalSearchParams<{ siteSlug?: string }>(), siteSlug = explicitSlug ?? String(params.siteSlug ?? '');
   const formUid = String((binding as unknown as { meta?: Record<string, unknown> } | undefined)?.meta?.formUid ?? '');
   const [form, setForm] = useState<FormDef | null>(null), [values, setValues] = useState<Record<string, unknown>>({}), [message, setMessage] = useState('');
+  const [step, setStep] = useState(0), [submission, setSubmission] = useState<{ id: string; editToken?: string } | null>(null);
   useEffect(() => { if (!siteSlug || !formUid) return; let live = true; cmsForms.getPublic(siteSlug, formUid).then(schema => { if (live) { setForm(schema); setValues(computeFormValues(schema.fields, {})); } }).catch(e => live && setMessage(e instanceof Error ? e.message : 'Formulaire indisponible.')); return () => { live = false; }; }, [siteSlug, formUid]);
   if (!formUid) return <ThemedText>FormEmbedWidget : meta.formUid requis.</ThemedText>;
   if (!form) return <ThemedText>{message || 'Chargement du formulaire…'}</ThemedText>;
-  const update = (key: string, value: unknown) => setValues(current => computeFormValues(form.fields, { ...current, [key]: value }));
-  const submit = async () => { try { const result = await cmsForms.submitPublic(siteSlug, formUid, values); setMessage(result.targetDocumentId ? `Merci, votre contenu a été créé (${result.targetDocumentId}).` : 'Merci, votre réponse a été envoyée.'); } catch (e) { setMessage(e instanceof Error ? e.message : 'Envoi impossible.'); } };
-  const field = (item: FormFieldDef) => item.type === 'repeater' ? <Repeater key={item.name} item={item} value={values[item.name]} onChange={value => update(item.name, value)} /> : evalFormCondition(item.showIf, values) ? <FormInput key={item.name} item={item} value={values[item.name]} onChange={value => update(item.name, value)} /> : null;
-  return <View style={{ gap: 10 }}>{form.fields.filter(item => evalFormCondition(item.showIf, values)).map(field)}<StudioBtn variant="primary" onPress={() => void submit()}><ThemedText>Envoyer</ThemedText></StudioBtn>{message ? <ThemedText>{message}</ThemedText> : null}</View>;
+  const visibleSteps = (form.steps?.length ? form.steps : [{ id: 'all', label: '', fields: form.fields.map(f => f.name) }]).filter(s => evalFormCondition((s as typeof s & { condition?: import('@/cms/api/cms-forms-client').FormCondition }).condition, values));
+  const current = Math.min(step, Math.max(0, visibleSteps.length - 1));
+  const step = visibleSteps[current], configured = step?.fields ?? [];
+  const stepFields = configured.length ? new Set(configured) : new Set(form.fields.filter(f => !f.stepId || f.stepId === step?.id).map(f => f.name));
+  const activeFields = form.fields.filter(f => stepFields.has(f.name) && evalFormCondition(f.showIf, values));
+  const update = (key: string, value: unknown) => setValues(v => computeFormValues(form.fields, { ...v, [key]: value }));
+  const submit = async (draft = false) => { try { const result = submission?.editToken && submission.id ? await cmsForms.updateSubmissionPublic(siteSlug, formUid, submission.id, { data: values, draft }, submission.editToken) : await cmsForms.submitPublic(siteSlug, formUid, values, undefined, { draft }); if (result.id) setSubmission(current => ({ id: result.id!, editToken: result.editToken ?? current?.editToken })); setMessage(result.targetDocumentId ? `Merci, votre contenu a été créé (${result.targetDocumentId}).` : draft ? 'Brouillon enregistré.' : 'Merci, votre réponse a été envoyée.'); } catch (e) { setMessage(e instanceof Error ? e.message : 'Envoi impossible.'); } };
+  const field = (item: FormFieldDef) => item.type === 'repeater' ? <Repeater key={item.name} item={item} value={values[item.name]} onChange={v => update(item.name, v)} /> : <FormInput key={item.name} item={item} value={values[item.name]} onChange={v => update(item.name, v)} />;
+  return <View style={buttonStyle}>{visibleSteps.length > 1 ? <ThemedText>Étape {current + 1} / {visibleSteps.length} — {visibleSteps[current]?.label}</ThemedText> : null}{activeFields.map(field)}{current > 0 ? <StudioBtn onPress={() => setStep(current - 1)}><ThemedText>Précédent</ThemedText></StudioBtn> : null}{current < visibleSteps.length - 1 ? <StudioBtn onPress={() => { const missing = activeFields.find(f => f.required && evalFormCondition(f.requiredIf, values) && !String(values[f.name] ?? '').trim()); if (missing) setMessage(`${missing.label} est obligatoire.`); else { setMessage(''); setStep(current + 1); } }}><ThemedText>Suivant</ThemedText></StudioBtn> : <><StudioBtn onPress={() => void submit(true)}><ThemedText>Enregistrer brouillon</ThemedText></StudioBtn><StudioBtn variant="primary" onPress={() => void submit()}><ThemedText>{submission?.editToken ? 'Modifier ma soumission' : 'Envoyer'}</ThemedText></StudioBtn></>}{message ? <ThemedText>{message}</ThemedText> : null}</View>;
 }
 function FormInput({ item, value, onChange }: { item: FormFieldDef; value: unknown; onChange: (value: unknown) => void }) {
   if (item.type === 'computed' || item.computed) return <ThemedText>{item.label} : {String(value ?? '')}</ThemedText>;

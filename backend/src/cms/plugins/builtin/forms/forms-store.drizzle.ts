@@ -53,9 +53,10 @@ export function createDrizzleFormStore(): FormStore {
       return hydrateSubmission(row)
     },
     updateSubmission: async (id, patch) => {
-      const [row] = await db().update(cmsFormSubmissions).set({ computed: patch.computed, targetDocumentId: patch.targetDocumentId, moderationStatus: patch.moderationStatus, ownerUserId: patch.ownerUserId, editTokenHash: patch.editTokenHash, updatedAt: new Date() }).where(eq(cmsFormSubmissions.id, id)).returning()
+      const [row] = await db().update(cmsFormSubmissions).set({ data: patch.data, computed: patch.computed, targetDocumentId: patch.targetDocumentId, moderationStatus: patch.moderationStatus, ownerUserId: patch.ownerUserId, editTokenHash: patch.editTokenHash, updatedAt: new Date() }).where(eq(cmsFormSubmissions.id, id)).returning()
       return row ? hydrateSubmission(row) : null
     },
+    findSubmissionById: async (id) => { const [row] = await db().select().from(cmsFormSubmissions).where(eq(cmsFormSubmissions.id, id)).limit(1); return row ? hydrateSubmission(row) : null },
     listSubmissions: async (siteId, formId, limit = 100) => {
       const rows = await db().select().from(cmsFormSubmissions).orderBy(desc(cmsFormSubmissions.createdAt)).limit(limit)
       return rows.filter((r) => r.siteId === siteId && (!formId || r.formId === formId)).map(hydrateSubmission)

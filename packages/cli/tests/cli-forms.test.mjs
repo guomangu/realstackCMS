@@ -3,7 +3,7 @@ import { describe, it } from 'node:test'
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { formsApplyCommand, formsExportCommand, formsListCommand } from '../src/commands/forms.mjs'
+import { formModerateCommand, formSubmissionsCommand, formsApplyCommand, formsExportCommand, formsListCommand } from '../src/commands/forms.mjs'
 
 describe('forms commands', () => {
   it('lists schemas and exports a form to JSON', async () => {
@@ -23,5 +23,15 @@ describe('forms commands', () => {
     const result = await formsApplyCommand({ client, site: 'stage site', file: 'form.json', read: async () => '{"uid":"signup"}' })
     assert.deepEqual(request, { path: '/api/v1/admin/sites/stage%20site/forms', body: { uid: 'signup' } })
     assert.deepEqual(result, request.body)
+  })
+  it('lists submissions with moderation status and moderates a submission', async () => {
+    const calls = []
+    const client = { get: async (path) => { calls.push(['GET', path]); return [] }, post: async (path, body) => { calls.push(['POST', path, body]); return body } }
+    await formSubmissionsCommand({ client, config: { siteSlug: 'demo site' }, uid: 'contact/form', status: 'pending' })
+    await formModerateCommand({ client, site: 'stage', submissionId: 'sub/1', status: 'published' })
+    assert.deepEqual(calls, [
+      ['GET', '/api/v1/admin/sites/demo%20site/forms/contact%2Fform/submissions?moderationStatus=pending'],
+      ['POST', '/api/v1/admin/sites/stage/submissions/sub%2F1/moderate', { status: 'published' }],
+    ])
   })
 })

@@ -6,6 +6,7 @@ import type { SiteStore } from '../../../admin/site-store.js'
 import type { EventBus } from '../../../events/event-bus.js'
 import type { FormStore } from './forms-store.js'
 import { submitForm, type FormsServiceDeps } from './forms-service.js'
+import { registerFormEditRoutes } from './forms-edit-routes.js'
 const FormInputSchema = z.object({
   uid: z.string().trim().min(2).max(80),
   name: z.string().trim().min(1).max(120),
@@ -15,11 +16,8 @@ const FormInputSchema = z.object({
   status: z.enum(['draft', 'published', 'archived']).default('published'),
   steps: z.array(z.unknown()).optional(), contentMapping: z.unknown().optional(), accessPolicy: z.unknown().optional(), moderationEnabled: z.boolean().optional(),
 })
-const SubmissionBodySchema = z.object({ data: z.record(z.string(), z.unknown()).default({}) })
-export interface FormsRouterDeps extends FormsServiceDeps {
-  sites: SiteStore
-  authorizer?: Authorizer
-}
+const SubmissionBodySchema = z.object({ data: z.record(z.string(), z.unknown()).default({}), draft: z.boolean().optional() })
+export interface FormsRouterDeps extends FormsServiceDeps { sites: SiteStore; authorizer?: Authorizer }
 /** Routes du plugin forms : soumission publique + CRUD admin formulaires/soumissions. */
 export function createFormsRouter(deps: FormsRouterDeps): Hono {
   const router = new Hono()
@@ -33,10 +31,12 @@ export function createFormsRouter(deps: FormsRouterDeps): Hono {
     const site = await siteOf(c)
     const body = SubmissionBodySchema.parse(await c.req.json().catch(() => ({})))
     const ip = (c.req.header('x-forwarded-for') ?? '').split(',')[0]?.trim() || null
-    const result = await submitForm(deps, { siteId: site.id, formUid: c.req.param('formUid'), data: body.data, ip })
+    let actor = null
+    if (c.req.header('authorization') || c.req.header('cookie')) { try { actor = await auth.authorize(c, 'site:read') } catch { actor = null } }
+    const result = await submitForm(deps, { siteId: site.id, formUid: c.req.param('formUid'), data: body.data, draft: body.draft, actor, ip })
     if (result.status === 'invalid') return c.json({ ok: false, errors: result.errors }, 400)
     const submission = result.submission
-    return c.json({ ok: true, id: submission?.id, status: result.status, moderationStatus: submission?.moderationStatus, computed: submission?.computed ?? {}, targetDocumentId: submission?.targetDocumentId ?? null }, 201)
+    return c.json({ ok: true, id: submission?.id, status: result.status, moderationStatus: submission?.moderationStatus, computed: submission?.computed ?? {}, targetDocumentId: submission?.targetDocumentId ?? null, ...(result.editToken ? { editToken: result.editToken } : {}) }, 201)
   })
   router.get('/api/v1/forms/:siteSlug/:formUid', async (c) => {
     const site = await siteOf(c), form = await deps.store.findFormByUid(site.id, c.req.param('formUid'))
@@ -85,7 +85,9 @@ export function createFormsRouter(deps: FormsRouterDeps): Hono {
     const site = await siteOf(c)
     const form = await deps.store.findFormByUid(site.id, c.req.param('uid'))
     if (!form) throw new ApiError(404, 'FORM_NOT_FOUND', 'Formulaire introuvable.')
-    return c.json({ items: await deps.store.listSubmissions(site.id, form.id, Number(c.req.query('limit') ?? 100)) })
+    const items = await deps.store.listSubmissions(site.id, form.id, Number(c.req.query('limit') ?? 100))
+    const moderationStatus = c.req.query('moderationStatus')
+    return c.json({ items: moderationStatus ? items.filter((item) => item.moderationStatus === moderationStatus) : items })
   })
   router.delete('/api/v1/admin/sites/:siteSlug/submissions/:id', async (c) => {
     await auth.authorize(c, 'site:write')
@@ -93,5 +95,6 @@ export function createFormsRouter(deps: FormsRouterDeps): Hono {
     if (!(await deps.store.deleteSubmission(c.req.param('id')))) throw new ApiError(404, 'SUBMISSION_NOT_FOUND', 'Soumission introuvable.')
     return c.json({ deleted: true, siteId: site.id })
   })
+  registerFormEditRoutes(router, deps, auth)
   return router
 }

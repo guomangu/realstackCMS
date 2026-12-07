@@ -1,10 +1,10 @@
 import React from 'react';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-const api = vi.hoisted(() => ({ list: vi.fn(), create: vi.fn(), update: vi.fn(), duplicate: vi.fn(), remove: vi.fn(), getPublic: vi.fn(), submitPublic: vi.fn(), entityList: vi.fn() }));
+const api = vi.hoisted(() => ({ list: vi.fn(), create: vi.fn(), update: vi.fn(), duplicate: vi.fn(), remove: vi.fn(), getPublic: vi.fn(), submitPublic: vi.fn(), entityList: vi.fn(), submissions: vi.fn().mockResolvedValue({ items: [] }), moderateSubmission: vi.fn(), deleteSubmission: vi.fn() }));
 vi.mock('expo-router', () => ({ useLocalSearchParams: () => ({ siteSlug: 'demo' }) }));
 vi.mock('@/cms/hooks/use-cms-query', () => ({ useCmsQuery: (_fetch: unknown, key: string) => ({ data: { items: key.includes('entities') ? [{ uid: 'article', displayName: 'Article', fields: [{ name: 'title' }, { name: 'body' }] }] : [] }, loading: false, error: null, reload: vi.fn() }) }));
-vi.mock('@/cms/api/cms-forms-client', () => ({ cmsForms: { list: api.list, create: api.create, update: api.update, duplicate: api.duplicate, remove: api.remove, getPublic: api.getPublic, submitPublic: api.submitPublic } }));
+vi.mock('@/cms/api/cms-forms-client', () => ({ cmsForms: { list: api.list, create: api.create, update: api.update, duplicate: api.duplicate, remove: api.remove, getPublic: api.getPublic, submitPublic: api.submitPublic, submissions: api.submissions, moderateSubmission: api.moderateSubmission, deleteSubmission: api.deleteSubmission } }));
 vi.mock('@/cms/api/cms-admin-client', () => ({ cmsAdmin: { listEntityTypes: api.entityList } }));
 import { evalFormCondition, evalFormFormula, computeFormValues } from '../src/cms/studio/forms/form-runtime-logic';
 import { FormBuilderWorkspace } from '../src/cms/studio/forms/form-builder-workspace';

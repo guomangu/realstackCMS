@@ -1,4 +1,5 @@
 export type FormCondition = { field: string; op: string; value?: unknown }
+export type FormStep = { [key: string]: unknown; fields: Record<string, unknown>[] }
 
 export function evaluateFormCondition(cond: FormCondition, values: Record<string, unknown>): boolean {
   const actual = cond.field.split('.').reduce<unknown>((value, key) => value && typeof value === 'object' ? (value as Record<string, unknown>)[key] : undefined, values)
@@ -13,6 +14,23 @@ export function evaluateFormCondition(cond: FormCondition, values: Record<string
     case 'in': return Array.isArray(expected) && expected.includes(actual)
     default: return false
   }
+}
+
+export function normalizeFormSteps(form: Record<string, unknown>): FormStep[] {
+  const values = (form.values && typeof form.values === 'object' ? form.values : {}) as Record<string, unknown>
+  const fields = Array.isArray(form.fields) ? form.fields.filter((field): field is Record<string, unknown> => !!field && typeof field === 'object') : []
+  const visible = fields.filter((field) => !field.condition || (typeof field.condition === 'object' && evaluateFormCondition(field.condition as FormCondition, values)))
+  const steps = Array.isArray(form.steps) ? form.steps.filter((step): step is Record<string, unknown> => !!step && typeof step === 'object') : []
+  if (!steps.length) return [{ id: 'default', fields: visible }]
+  const shown = steps.filter((step) => !step.condition || (typeof step.condition === 'object' && evaluateFormCondition(step.condition as FormCondition, values)))
+  return shown.map((step, index) => {
+    const key = String(step.uid ?? step.id ?? step.slug ?? index)
+    const assigned = visible.filter((field) => String(field.stepUid ?? field.stepId ?? field.step ?? '') === key)
+    const source = Array.isArray(step.fields) ? step.fields : assigned.length ? assigned : index === 0 && !visible.some((field) => field.stepUid ?? field.stepId ?? field.step) ? visible : []
+    const grouped = source.map((item) => typeof item === 'string' ? visible.find((field) => String(field.uid ?? field.id ?? field.name) === item) : item)
+      .filter((field): field is Record<string, unknown> => !!field && typeof field === 'object' && (!field.condition || (typeof field.condition === 'object' && evaluateFormCondition(field.condition as FormCondition, values))))
+    return { ...step, fields: grouped }
+  })
 }
 
 function compare(a: unknown, b: unknown): number {

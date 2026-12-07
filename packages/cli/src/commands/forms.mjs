@@ -15,6 +15,14 @@ export async function formsApplyCommand({ client, config, site, file, read = rea
   const schema = JSON.parse(await read(file, 'utf8'))
   return client.post(endpoint(slug), schema)
 }
+export function formSubmissionsCommand({ client, config, site, uid, status }) {
+  const suffix = status ? `?moderationStatus=${encodeURIComponent(status)}` : ''
+  return client.get(`${endpoint(site ?? config?.siteSlug ?? 'mon-site')}/${encodeURIComponent(uid)}/submissions${suffix}`)
+}
+export function formModerateCommand({ client, config, site, submissionId, status }) {
+  const slug = site ?? config?.siteSlug ?? 'mon-site'
+  return client.post(`/api/v1/admin/sites/${encodeURIComponent(slug)}/submissions/${encodeURIComponent(submissionId)}/moderate`, { status })
+}
 
 export async function runFormsCommand({ client, config, sub, args, argValue }) {
   const site = argValue(args, '--site')
@@ -23,6 +31,8 @@ export async function runFormsCommand({ client, config, sub, args, argValue }) {
   if (sub === 'list') result = await formsListCommand({ client, config, site })
   else if (sub === 'export') result = await formsExportCommand({ client, config, site, uid: file, out: argValue(args, '--out') })
   else if (sub === 'apply') result = await formsApplyCommand({ client, config, site, file })
+  else if (sub === 'submissions') result = await formSubmissionsCommand({ client, config, site, uid: file, status: argValue(args, '--status') })
+  else if (sub === 'moderate') result = await formModerateCommand({ client, config, site, submissionId: file, status: argValue(args, '--status') })
   else throw new Error(`Unknown forms command: ${sub ?? ''}`)
   console.log(JSON.stringify(result, null, 2))
 }
