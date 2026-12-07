@@ -3,7 +3,7 @@ import { describe, it } from 'node:test'
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { formModerateCommand, formSubmissionsCommand, formsApplyCommand, formsExportCommand, formsListCommand } from '../src/commands/forms.mjs'
+import { formModerateCommand, formsBulkModerateCommand, formSubmissionsCommand, formsApplyCommand, formsExportCommand, formsListCommand } from '../src/commands/forms.mjs'
 
 describe('forms commands', () => {
   it('lists schemas and exports a form to JSON', async () => {
@@ -33,5 +33,12 @@ describe('forms commands', () => {
       ['GET', '/api/v1/admin/sites/demo%20site/forms/contact%2Fform/submissions?moderationStatus=pending'],
       ['POST', '/api/v1/admin/sites/stage/submissions/sub%2F1/moderate', { status: 'published' }],
     ])
+  })
+  it('bulk moderates comma-separated submission IDs', async () => {
+    let request
+    const client = { post: async (path, body) => { request = { path, body }; return body } }
+    const result = await formsBulkModerateCommand({ client, config: { siteSlug: 'demo' }, idsCsv: 'a, b,,c ', status: 'rejected' })
+    assert.deepEqual(request, { path: '/api/v1/admin/sites/demo/submissions/bulk-moderate', body: { ids: ['a', 'b', 'c'], status: 'rejected' } })
+    assert.deepEqual(result, request.body)
   })
 })

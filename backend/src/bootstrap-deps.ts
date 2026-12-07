@@ -55,7 +55,7 @@ export async function buildAppDeps(cms: CmsContext): Promise<{ appDeps: AppDeps;
     cms: cmsFull,
     entityGroups: { sites: cms.sites, groups: cms.entityGroups }, mediaFolders: { sites: cms.sites, folders: cms.mediaFolders }, mediaDam: { sites: cms.sites, media: cms.media, dam: cms.mediaDam, storage: createStorageDriver() }, workflows: { sites: cms.sites, workflows: cms.workflows, docs: cms.docStore },
     plugins, roles: cms.roles, email, transfer: transferDeps(cms), endUsers: { sites: cms.sites, users: cms.endUsers, hasher: authDeps.hasher, secret: process.env.END_USER_JWT_SECRET || process.env.AUTH_SECRET || 'development-end-user-secret' },
-    forms: { store: formStore, documents: { documents: (siteId: string, entityUid: string) => documents.documents(siteId, entityUid) }, enqueue: enqueueCmsJob },
+    forms: { store: formStore, documents: { documents: (siteId: string, entityUid: string) => documents.documents(siteId, entityUid) }, enqueue: enqueueCmsJob, endUserSecret: process.env.END_USER_JWT_SECRET || process.env.AUTH_SECRET || 'development-end-user-secret', endUsers: cms.endUsers },
     authorizer,
     tokens: { tokens: cms.tokens },
     media: {

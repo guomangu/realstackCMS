@@ -41,3 +41,18 @@ export function normalizePublicSearchResults(payload: unknown): Record<string, u
     return item._source && typeof item._source === 'object' ? { ...item._source as Record<string, unknown>, id: item.id ?? (item._source as Record<string, unknown>).id } : item
   })
 }
+
+export type NormalizedComment = { id: string; author: string; body: string; likes: number; createdAt: string }
+export function normalizeCommentThread(postSlug: string, comments: Record<string, unknown>[]): NormalizedComment[] {
+  return comments.filter((comment) => String(comment.postSlug ?? (comment.post as Record<string, unknown> | undefined)?.slug ?? '') === postSlug)
+    .map((comment) => {
+      const author = comment.author && typeof comment.author === 'object' ? comment.author as Record<string, unknown> : {}
+      return {
+        id: String(comment.id ?? comment._id ?? ''),
+        author: String(author.name ?? author.username ?? comment.authorName ?? comment.author ?? 'Unknown'),
+        body: String(comment.body ?? comment.content ?? ''),
+        likes: Math.max(0, Number(comment.likes ?? comment.reactions ?? 0) || 0),
+        createdAt: String(comment.createdAt ?? ''),
+      }
+    }).sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id))
+}

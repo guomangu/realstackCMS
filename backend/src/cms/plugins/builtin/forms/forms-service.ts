@@ -56,10 +56,10 @@ export interface SubmitResult {
 }
 
 /** Soumission publique : honeypot anti-spam, rate-limit IP, validation, événement + job notify. */
-export async function submitForm(deps: FormsServiceDeps, input: { siteId: string; formUid: string; data: Record<string, unknown>; ip?: string | null; draft?: boolean; actor?: ActorContext | null }, limiter = createIpRateLimiter()): Promise<SubmitResult> {
+export async function submitForm(deps: FormsServiceDeps, input: { siteId: string; formUid: string; data: Record<string, unknown>; ip?: string | null; draft?: boolean; actor?: ActorContext | null; ownerUserId?: string | null; callerRole?: string }, limiter = createIpRateLimiter()): Promise<SubmitResult> {
   const form = await deps.store.findFormByUid(input.siteId, input.formUid)
   if (!form || form.status !== 'published') throw new ApiError(404, 'FORM_NOT_FOUND', 'Formulaire introuvable.')
-  assertSubmitAccess(form, input.actor ?? null)
+  assertSubmitAccess(form, input.actor ?? null, input.callerRole)
   if (form.honeypot && input.data[form.honeypot]) {
     const submission = await deps.store.createSubmission({ siteId: input.siteId, formId: form.id, data: {}, ip: input.ip, status: 'spam' })
     return { ok: true, status: 'spam', submission }
@@ -70,7 +70,7 @@ export async function submitForm(deps: FormsServiceDeps, input: { siteId: string
   if (errors.length > 0) return { ok: false, status: 'invalid', errors }
   const moderationStatus = input.draft ? 'draft' : form.moderationEnabled ? 'pending' : 'published'
   const token = (form.accessPolicy as { editOwn?: boolean } | undefined)?.editOwn ? editToken() : undefined
-  let submission = await deps.store.createSubmission({ siteId: input.siteId, formId: form.id, data: input.data, ip: input.ip, computed, moderationStatus, ownerUserId: input.actor?.type === 'user' ? input.actor.id : null, editTokenHash: token?.hash })
+  let submission = await deps.store.createSubmission({ siteId: input.siteId, formId: form.id, data: input.data, ip: input.ip, computed, moderationStatus, ownerUserId: input.ownerUserId ?? (input.actor?.type === 'user' ? input.actor.id : null), editTokenHash: token?.hash })
   if (form.contentMapping && moderationStatus === 'published' && deps.documents) {
     const targetDocumentId = await createMappedContent(deps.documents, form, submission)
     if (targetDocumentId) submission = await deps.store.updateSubmission(submission.id, { targetDocumentId, computed, moderationStatus }) ?? submission

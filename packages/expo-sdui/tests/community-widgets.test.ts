@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { applyOptimisticReaction, buildWikiTree, normalizePublicSearchResults } from '../src/community-widgets.js'
+import { applyOptimisticReaction, buildWikiTree, normalizePublicSearchResults, normalizeCommentThread } from '../src/community-widgets.js'
 import { normalizeCanvasComponentType } from '../src/canvas-widgets.js'
 
 test('wiki docs form hierarchical taxonomy sections with a general fallback', () => {
@@ -30,4 +30,14 @@ test('public search payload wrappers and Canvas aliases normalize', () => {
   assert.equal(normalizeCanvasComponentType('ui.form_embed'), 'FormEmbed')
   assert.equal(normalizeCanvasComponentType('ui.reaction_bar'), 'ReactionBar')
   assert.equal(normalizeCanvasComponentType('ui.wiki_toc'), 'WikiToc')
+})
+test('comments are filtered by post and normalized in chronological order', () => {
+  assert.deepEqual(normalizeCommentThread('guide', [
+    { id: 'b', postSlug: 'guide', author: { name: 'Bea' }, body: 'Later', likes: 3, createdAt: '2024-02-01' },
+    { id: 'x', postSlug: 'other', body: 'Ignore' },
+    { id: 'a', post: { slug: 'guide' }, authorName: 'Ada', content: 'First', likes: -1, createdAt: '2024-01-01' },
+  ]), [
+    { id: 'a', author: 'Ada', body: 'First', likes: 0, createdAt: '2024-01-01' },
+    { id: 'b', author: 'Bea', body: 'Later', likes: 3, createdAt: '2024-02-01' },
+  ])
 })

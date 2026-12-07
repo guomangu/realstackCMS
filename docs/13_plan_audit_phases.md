@@ -24,7 +24,8 @@ Audit complet du dépôt (18 défauts `D01`–`D18`, 7 domaines), score de prior
 | 11 | Drupal Webform + Content Creator | **Phases 11–12 (`Vagues #9–#10`)** — CRUD Formulaires no-code, Wizards multi-étapes, Répétiteurs infinis, Calculs temps réel, Mapping Entités, Édition propriétaire & Modération | 31.0 | ✅ livrées (`Vagues #9–#10` vérifiées `ci:local` + PG + DOM-only) |
 | 12 | Thème Multi-Modes, Variables Site & Apps | **Phases 13–14 (`Vagues #11–#12`)** — Modes Sombre/Mi-sombre/Clair + couleurs, Variables Site (image/vidéo fond), Recettes Réseau Social & Wiki (`social-community` / `wiki-knowledge` + `/react` + `wiki-toc`) | 32.0 | ✅ livrées (`Vagues #11–#12` vérifiées `ci:local` + PG + DOM-only) |
 | 13 | Embarquement Canvas, Recherche & Hygiène | **Phase 15 (`Vague #13`)** — Bloc Canvas `ui.form_embed` + `<FormWizardRenderer>`, recherche publique multi-entités & audit modularité `<= 100L` | 30.0 | ✅ livrée (`Vague #13` vérifiée `ci:local` + PG + DOM-only) |
-| 14 | Portail Membre & Fils Sociaux | **Phase 16 (`Vague #14`)** — Portail End-Users `/s/:site/compte`, commentaires liés & modération groupée | 30.0 | 🚧 planifié (prêt pour Vague #14) |
+| 14 | Portail Membre & Fils Sociaux | **Phase 16 (`Vague #14`)** — Portail End-Users `/s/:site/compte`, commentaires liés & modération groupée | 30.0 | ✅ livrée (`Vague #14` vérifiée `ci:local` + PG + DOM-only) |
+| 15 | Export Webforms, Détails & Hygiène | **Phase 17 (`Vague #15`)** — Export CSV soumissions, réactions/commentaires sur pages détail & hygiène `<= 100L` | 29.0 | 🚧 planifié (prêt pour Vague #15) |
 
 ## 3. Jalons de validation par phase
 

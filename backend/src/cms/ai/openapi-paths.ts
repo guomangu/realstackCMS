@@ -22,6 +22,8 @@ export const OPENAPI_SYSTEM_PATHS: Record<string, unknown> = {
   '/api/v1/admin/sites/{siteSlug}/submissions/{id}/moderate': {
     post: { summary: 'Modérer une soumission de formulaire', requestBody: { content: { 'application/json': { schema: { type: 'object', required: ['status'], properties: { status: { type: 'string', enum: ['draft', 'pending', 'published', 'rejected'] }, note: { type: 'string' } } } } } } },
   },
+  '/api/v1/admin/sites/{siteSlug}/submissions/bulk-moderate': { post: { summary: 'Modérer plusieurs soumissions', requestBody: { content: { 'application/json': { schema: { type: 'object', required: ['ids','status'], properties: { ids: { type: 'array', maxItems: 100, items: { type: 'string', format: 'uuid' } }, status: { type: 'string', enum: ['draft','pending','published','rejected'] }, note: { type: 'string' } } } } } } } },
+  '/api/v1/public/{siteSlug}/submissions': { get: { summary: 'Lister les soumissions du visiteur authentifié', security: [{ bearerAuth: [] }] } },
   '/api/v1/admin/sites/{siteSlug}/releases': { get: { summary: 'Releases atomiques', responses: { '200': { description: 'OK' } } } },
   '/api/v1/admin/sites/{siteSlug}/domains': { get: { summary: 'Domaines personnalisés & TLS', responses: { '200': { description: 'OK' } } } },
   '/api/v1/admin/sites/{siteSlug}/card-templates': { get: { summary: 'Modèles de cartes du site', responses: { '200': { description: 'OK' } } } },

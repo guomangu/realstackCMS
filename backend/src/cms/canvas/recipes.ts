@@ -15,7 +15,6 @@ const recipeFormFields = (fields: Record<string, unknown>[], terms: string[]) =>
 export async function applyRecipe(deps: CmsContext & { taxonomies: TaxonomyStore; forms?: FormStore }, siteSlug: string, recipeId: string) {
  const recipe=RECIPE_CATALOG.find(x=>x.id===recipeId); if(!recipe) throw new ApiError(404,'RECIPE_NOT_FOUND','Recipe not found')
  const site=await deps.sites.findBySlug(siteSlug); if(!site) throw new ApiError(404,'SITE_NOT_FOUND','Site not found')
- if (recipe.form && !deps.forms) throw new ApiError(501,'FORMS_DISABLED','The recipe requires the forms store')
  const created={taxonomies:0,terms:0,entities:0,views:0,cards:0,pages:0,regions:0,documents:0,forms:0}
  let taxonomy=(await deps.taxonomies.list(site.id)).find(x=>x.uid===recipe.taxonomy)
  if(!taxonomy){taxonomy=await deps.taxonomies.create(site.id,{uid:recipe.taxonomy,name:recipe.taxonomy});created.taxonomies++}
@@ -30,6 +29,13 @@ export async function applyRecipe(deps: CmsContext & { taxonomies: TaxonomyStore
  const api:any=deps.documents.documents(site.id,recipe.entityUid)
  for(const sample of recipe.samples){const doc=await api.findOne(String(sample.slug),{status:'all'}).catch(()=>null);if(!doc){const createdDoc=await api.create({data:sample,slug:String(sample.slug),status:'published',locale:site.defaultLocale},actor);await api.publish(createdDoc.id,{},actor);created.documents++}}
  if (recipe.form && deps.forms) { const prior=await deps.forms.findFormByUid(site.id,String(recipe.form.uid)); await deps.forms.upsertForm({ ...recipe.form, siteId:site.id, status:'published', fields:recipeFormFields(recipe.fields,recipe.terms) } as never); if(!prior)created.forms++ }
+ if (recipe.secondary) {
+  const sec=recipe.secondary, secEntity=await deps.entities.findByUid(site.id,sec.entityUid)
+  if(!secEntity){await deps.schemaService.createEntity(site.id,{uid:sec.entityUid,displayName:sec.title,singularName:sec.title,pluralName:sec.title,slugField:'slug',draftAndPublish:true,pathPattern:sec.path},sec.fields as any);created.entities++}
+  const secApi:any=deps.documents.documents(site.id,sec.entityUid)
+  for(const sample of sec.samples){const doc=await secApi.findOne(String(sample.slug),{status:'all'}).catch(()=>null);if(!doc){const createdDoc=await secApi.create({data:sample,slug:String(sample.slug),status:'published',locale:site.defaultLocale},actor);await secApi.publish(createdDoc.id,{},actor);created.documents++}}
+  if(deps.forms){const prior=await deps.forms.findFormByUid(site.id,String(sec.form.uid));await deps.forms.upsertForm({...sec.form,siteId:site.id,fields:recipeFormFields(sec.fields,recipe.terms)} as never);if(!prior)created.forms++}
+ }
  const field=recipe.titleField??(recipe.fields.some(f=>f.name==='name')?'name':'title'), summary=recipe.summaryField??String(recipe.fields.find(f=>f.fieldType==='text')?.name??'description')
  const embeds:any[]=recipe.form?[{id:'community-form',type:'ui.form_embed',props:{formUid:{source:'static',value:recipe.form.uid},title:{source:'static',value:recipe.form.name}}}]:[]
  if(recipe.id==='wiki-knowledge') embeds.push({id:'wiki-toc-nav',type:'ui.wiki_toc',props:{title:{source:'static',value:'Sommaire du Wiki'}}})

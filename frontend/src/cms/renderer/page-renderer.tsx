@@ -51,11 +51,12 @@ export function PageRenderer({ rendered }: { rendered: RenderedPage }) {
           <View style={[styles.nav, { borderColor: colors.border }]}>
             {navItems.map((item) => (
               <Link key={item.path} href={`/s/${site.slug}${item.path === '/' ? '' : item.path}` as never} asChild>
-                <Pressable accessibilityRole="link" style={{ ...styles.navItem, backgroundColor: colors.surface }}>
+                <Pressable accessibilityRole="link" style={StyleSheet.flatten([styles.navItem, { backgroundColor: colors.surface }])}>
                   <ThemedText style={{ color: colors.accent, fontWeight: '600' }}>{item.label}</ThemedText>
                 </Pressable>
               </Link>
             ))}
+            <Link href={`/s/${site.slug}/compte` as never} asChild><Pressable accessibilityRole="link" style={StyleSheet.flatten([styles.navItem, { backgroundColor: colors.surface }])}><ThemedText style={{ color: colors.accent, fontWeight: '600' }}>Mon compte</ThemedText></Pressable></Link>
           </View>
         ) : null}
         {page?.title ? (
