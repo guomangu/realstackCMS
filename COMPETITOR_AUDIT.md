@@ -344,3 +344,23 @@
 | **109 · Visual Flows & Boutons Contextuels** | Graphe nodal (`trigger\|http_request\|transform\|condition\|write_entity`), exécution trace, boutons manuels dans `DocEditForm`/`ContentTableView`, Studio `/flows` | 10 | 10 | 4 | **25.0** | Retour immédiat + rafraîchissement fiche sans quitter l'écran |
 | **110 · ECA Hooks & Webform Wizards** | Hooks cycle de vie (`before_form_save`, `on_publish`, `on_entity_update`) + Webforms multi-étapes conditionnels avec enrichissement API & création multi-entités | 10 | 9 | 4 | **22.5** | Unification native Webforms + Flows + Document Service |
 | **111 · OpenAPI/MCP, E2E & Live QA** | Sync OpenAPI/MCP, specs E2E `105`–`109`, `ci:local` vert, `0` fichier `> 100L`, QA BrowserOS Neo DOM-only | 10 | 10 | 2 | **50.0** | Boucle fermée `Testeur-Contrôleur <-> Workers` |
+
+
+---
+
+## Extension Concurrentielle Phases 112–118 — Refonte Interface d'Administration « Craft CMS Edition » (`Concepteur #4 — Vague 61`)
+
+> **Référentiel UX :** *Anatomie d'une Interface sans Friction : L'Expérience Craft CMS* + `COMPETITOR_HARVEST_CRAFT_ADMIN.md` (`craftcms/cms`, `payloadcms/payload` MIT, `directus/directus`). Réécriture 100 % originale TypeScript/Expo/Drizzle (`<= 100L/fichier`, zéro copie de code non permissif).
+
+| Phase / Famille | Capacités retenues ($A \ge 9$) | $I$ | $A$ | $E$ | Score ($S$) | Approche « Faire Mieux » (RealStack, `<= 100L`) |
+| :---: | :--- | :---: | :---: | :---: | :---: | :--- |
+| **112 · Editorial Shell, Sidebar Invariante & Vocabulaire Métier** | Palette éditoriale neutre, barre latérale gauche fixe (*Entrées*, *Catégories*, *Assets*, *Utilisateurs*, *Modélisation*, *Paramètres*) + lanceur rapide `Cmd/Ctrl+K`, adaptation dynamique du vocabulaire métier sans jargon | 10 | 10 | 3 | **33.3** | Rétrocompatible avec les 50+ ateliers existants via lanceur unifié & tiroir mobile |
+| **113 · Split-Screen Live Preview Temps Réel & Multi-Cibles** | Écran scindé gauche/droite (`Cmd/Ctrl+P`), push temps réel `rs:live-draft-patch` à chaque frappe, défilement synchronisé vers le champ édité, switch *Desktop/Tablette/Mobile* + cibles (*Page*, *Carte*, *Social OG*) | 10 | 10 | 3 | **33.3** | Réactivité milliseconde sans rechargement ni perte de focus |
+| **114 · Champ Modulaire *Matrix* & Éditeurs *Slide-out*** | Type `matrix` typé (*Titre+Texte*, *Galerie*, *Citation*, *Chiffres clés*, *CTA*, *Embed*), drag-and-drop, replier/déplier tout, dupliquer/désactiver/insérer, panneaux latéraux *Slide-out* superposés | 10 | 10 | 4 | **25.0** | Liberté éditoriale structurée sans casser le design system |
+| **115 · *Field Layout Designer* Visuel** | Grille glisser-déposer par onglets (*Contenu*, *SEO*, *API*), largeurs `25%`/`50%`/`75%`/`100%`, règles conditionnelles visuelles, bibliothèque de champs réutilisables avec surcharge libellé/aide | 10 | 10 | 4 | **25.0** | Formulaires compacts côte-à-côte + conditions évaluées live dans `DocEditForm` |
+| **116 · Relations Contextuelles & Gestionnaire *Assets* Moderne** | Modale de recherche instantanée + cartes compactes réorganisables, *Create on the fly* (`+ Nouvel élément` en *Slide-out*), remplacement de fichier à la volée, éditeur d'image (recadrage, rotation, **point focal** visuel) | 10 | 9 | 3 | **30.0** | Zéro rupture de contexte lors de la création d'entités liées |
+| **117 · *Element Indexes*, Pastilles d'État & Brouillons Nommés** | Colonnes personnalisables, tri, vues filtrées sauvegardées en sidebar, pastilles (*Publié* vert, *Programmé* orange, *Désactivé* gris, *Expiré* rouge), auto-save isolé, brouillons nommés, historique/diff 1-clic, présence live | 10 | 10 | 4 | **25.0** | Droit à l'erreur absolu sans écraser la production |
+| **118 · Parité CLI/SDUI, E2E & QA Live BrowserOS Neo** | Sync OpenAPI/MCP, helpers CLI/SDUI, 5 specs E2E `110`–`114` (`<= 100L`), `ci:local` vert, `0` fichier `> 100L`, QA DOM-only BrowserOS Neo `:8083` | 10 | 10 | 2 | **50.0** | Boucle fermée `Testeur-Contrôleur <-> Workers` |
+
+### Rejets Anti-Bloat ($A < 5$)
+- **Page-builders CSS libres multi-colonnes arbitraires :** rejetés ($A=2$), remplacés par les blocs *Matrix* typés et le *Field Layout Designer* `25/50/75/100%`.
