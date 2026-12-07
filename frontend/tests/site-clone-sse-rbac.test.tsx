@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, describe, expect, it, vi } from 'vitest';
 const api=vi.hoisted(()=>({clone:vi.fn(),assignRole:vi.fn(),patch:vi.fn(),remove:vi.fn(),list:vi.fn(),cmsGet:vi.fn()}));
 vi.mock('@/cms/api/cms-transfer-client',()=>({cmsTransfer:{clone:api.clone}}));
+vi.mock('expo-router',()=>({Link:({children,href}: {children:React.ReactNode;href:string})=><a href={href}>{children}</a>}));
 vi.mock('@/cms/api/cms-end-users-client',()=>({cmsEndUsers:{list:api.list,assignRole:api.assignRole,patch:api.patch,delete:api.remove,listRoles:vi.fn(),saveRole:vi.fn()}}));
 vi.mock('@/cms/api/cms-admin-client',()=>({cmsAdmin:{listEntityTypes:vi.fn(),deleteRole:vi.fn()}}));
 vi.mock('@/cms/hooks/use-cms-query',()=>({useCmsQuery:(_fetch:unknown,key:string)=>({data:{items:key.includes('end-users:')?[{id:'u1',email:'a@example.test',roleSlug:'member'}]:[]},loading:false,error:null,reload:api.list})}));

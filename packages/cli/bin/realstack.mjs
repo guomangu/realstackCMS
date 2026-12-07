@@ -17,6 +17,7 @@ import { runContentCommand, runDocsCommand } from '../src/commands/content.mjs'
 import { runSearchCommand } from '../src/commands/search.mjs'
 import { runSitesUsersCommand } from '../src/commands/sites-users.mjs'
 import { notificationsListCommand, notificationsReadCommand } from '../src/commands/notifications.mjs'
+import { runAuthorsCommand } from '../src/commands/authors.mjs'
 const argValue = (args, flag) => args.indexOf(flag) >= 0 ? args[args.indexOf(flag) + 1] : undefined
 async function main() {
   const [cmd, sub, ...rest] = process.argv.slice(2)
@@ -50,6 +51,7 @@ async function main() {
     return
   }
   if (cmd === 'forms') return runFormsCommand({ client, config, sub, args, argValue })
+  if (cmd === 'authors') return runAuthorsCommand({ client, sub, args })
   if (cmd === 'theme') return runThemeCommand({ client, config, sub, args, argValue })
   if (cmd === 'content') return runContentCommand({ client, config, sub, args, argValue })
   if (cmd === 'docs') return console.log(JSON.stringify(await runDocsCommand({ client, sub, args: rest }), null, 2))

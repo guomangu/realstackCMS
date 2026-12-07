@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 const api=vi.hoisted(()=>({cmsGet:vi.fn(),wikiHistory:vi.fn()}));
 vi.mock('@/cms/api/client-base',()=>({cmsGet:api.cmsGet}));
+vi.mock('expo-router',()=>({Link:({children,href}: {children:React.ReactNode;href:string})=><a href={href}>{children}</a>}));
 vi.mock('@/cms/api/cms-community-client',()=>({cmsCommunity:{wikiHistory:api.wikiHistory}}));
 vi.mock('@/hooks/use-theme',()=>({useTheme:()=>({text:'#111',textSecondary:'#777',glass:'#fff',glassBorder:'#ddd',danger:'#f00'})}));
 import { CommentThreadWidget } from '../src/cms/renderer/comment-thread-widget';

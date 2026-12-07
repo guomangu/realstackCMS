@@ -3,3 +3,4 @@ export { extractMentions, normalizeNotificationBellNode } from './notifications.
 export { extractHashtags, summarizeRevisionDiff } from './wiki-tags.mjs'
 export { resolveVisitorThemeMode, normalizeThemeSwitcherNode } from './visitor-theme.mjs'
 export { normalizeBookmarkList } from './bookmarks.mjs'
+export { normalizeAuthorProfile } from './authors.mjs'
