@@ -117,3 +117,19 @@
 | 1 | **Thème Multi-Modes (`dark`/`dim`/`light`) + Couleurs & Variables Site** | 10 | 10 | 3 | **33.3** | Palette personnalisable (`background`/`surface`/`text`/`border`/`accent`) + variables site (`backgroundImageUrl`, `backgroundVideoUrl`, `logoUrl`, `customVars` `{{var.*}}`) via `/studio/:site/theme`, SSR CSS vars & SDUI |
 | 2 | **Recette `social-community` + Compteurs/Réactions atomiques** | 9 | 9 | 3 | **27.0** | Posts, commentaires, profils end-users, réactions atomiques & Webform de publication modéré (zéro bloat) |
 | 3 | **Recette `wiki-knowledge` + Révisions & Édition Propriétaire** | 9 | 9 | 3 | **27.0** | Hiérarchie par taxonomies, contribution par Webform (`edit-own` + workflow `pending -> published`), liens internes & recherche hybride |
+
+
+---
+
+## Extension Concurrentielle Phase 49 — RealStack × Umami (`MIT`) — Analytics Privacy-First & Télémétrie Conversions
+
+> **Source récoltée (`neon-github-harvester`, `MIT`):** `umami-software/umami` (`40.6k★`, `2026-12-07`, `MIT` — PERMISSIVE_OK) — architecture réécrite 100 % en TypeScript strict (`<= 100L/fichier`) sur PostgreSQL/Drizzle.
+
+| Priorité | Capacité Umami retenue | $I$ | $A$ | $E$ | Score ($S$) | Approche « Faire Mieux » (RealStack, Zéro Cookie, `<= 100L`) |
+| :---: | :--- | :---: | :---: | :---: | :---: | :--- |
+| 1 | **Collecte Privacy-First sans cookie (`POST /render/:site/collect`)** | 10 | 10 | 3 | **33.3** | `sessionHash` quotidien non-réversible (zéro IP brute, zéro cookie), pageviews + événements de conversion + UTM (`utmSource`, `utmMedium`, `utmCampaign`) + `deviceType` |
+| 2 | **Tableau de Bord Analytics Studio (`/studio/:site/analytics`)** | 10 | 10 | 3 | **33.3** | KPIs (Vues, Visiteurs uniques, Événements), filtres `24h`/`7j`/`30j` par boutons, graphique barres SVG sans dépendance, Top Pages, Référents, Campagnes UTM & Export CSV |
+| 3 | **Widget Canvas `ui.popular_pages` + CLI & SDUI** | 9 | 10 | 3 | **30.0** | Top pages publiques anonymisées (`GET /render/:site/popular-pages`), bloc Canvas `ui.popular_pages` (Web + SSR + SDUI) & CLI `realstack analytics` |
+
+### Rejets Anti-Bloat ($A < 5$)
+* **Rejetés :** cluster ClickHouse dédié, enregistrement vidéo de session (*session replay*), trackers tiers ou librairies lourdes (`chart.js`). RealStack unifie stockage PG (`0024_cms_analytics.sql`) + barres SVG natives légères.
