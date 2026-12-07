@@ -240,3 +240,16 @@
 | **74 · Chat Live & Salles** | Salles par site, messages persistés, modération, `ui.live_chat`, Studio `/chat` | 9 | 9 | 3 | **27.0** | Modération 1-clic, CLI & SDUI |
 | **75 · Planificateur Éditorial** | Programmation datée multi-canaux (`web`/`newsletter`/`social`), Studio `/scheduler` | 10 | 10 | 3 | **33.3** | Vue calendrier/liste TDAH-friendly, CLI & SDUI |
 | **76 · OpenAPI & MCP Sync** | Exposition `/api/v1/openapi.json` & outils MCP pour toutes les nouvelles familles | 10 | 10 | 2 | **50.0** | Zéro dette documentaire, AI Control Plane complet |
+
+
+---
+
+## Extension Concurrentielle Phases 77–81 — Méga-Vague 5 Familles (Enquêtes NPS · Coffre Partage · Petites Annonces · Certificats Vérifiables · Hygiène & Docs Sync)
+
+| Phase / Famille | Capacités retenues ($A \ge 8$) | $I$ | $A$ | $E$ | Score ($S$) | Approche « Faire Mieux » (RealStack, `<= 100L`) |
+| :---: | :--- | :---: | :---: | :---: | :---: | :--- |
+| **77 · Enquêtes & NPS** | Enquêtes multi-questions, calcul NPS serveur, `ui.nps_survey`, Studio `/surveys` | 9 | 10 | 3 | **30.0** | Calcul NPS exact côté serveur, CLI & SDUI |
+| **78 · Coffre Partage Sécurisé** | Liens expirables + quota téléchargements, `ui.secure_vault`, Studio `/vault` | 10 | 9 | 3 | **30.0** | Zéro fuite chemin disque, hash SHA-256 |
+| **79 · Petites Annonces** | Annonces filtrables + demandes contact, `ui.classifieds_board`, Studio `/classifieds` | 9 | 9 | 3 | **27.0** | Modération & anti-spam intégrés |
+| **80 · Certificats Vérifiables** | Vérification publique `/verify/:code`, révocation, `ui.certificate_verify`, Studio `/certificates` | 10 | 10 | 3 | **33.3** | Code unique infalsifiable, CLI & SDUI |
+| **81 · Hygiène & Sync Docs** | Validation SQL `0024`–`0054`, sync `docs/07_avancement_tests.md`, `0` dette | 10 | 10 | 2 | **50.0** | Anti-entropie & cohérence totale |
