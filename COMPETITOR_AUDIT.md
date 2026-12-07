@@ -91,3 +91,19 @@
 | 2 | **Flux publics RSS 2.0 & JSON Feed v1.1 + auto-discovery SSR** | 9 | 9 | 3 | **27.0** | Routes publiques `/render/:siteSlug/feed.xml` & `feed.json` avec Pathauto `url` + `<link rel="alternate">` dans `ssr-html.ts` |
 | 3 | **Undo/Redo Canvas + Règles visibilité Régions par boutons + Tablet 768px** | 9 | 9 | 3 | **27.0** | Historique Undo/Redo local en mémoire + boutons règles `includePaths`/`excludePaths` dans Studio Canvas |
 | 4 | **Vérificateur de liens morts (`docRef` / CTA / Redirects) + Preview Split** | 8 | 9 | 3 | **24.0** | Audit statique & runtime des liens cassés avant publication |
+
+---
+
+## Extension Concurrentielle Phase 11 — RealStack × Drupal Webform + Webform Content Creator & Payload Form Builder
+
+> **Références étudiées :** Drupal `webform` + `webform_content_creator` (`GPL-2.0-or-later`, **zéro code copié — architecture réécrite 100 % de zéro en TypeScript MIT**) & Payload CMS Form Builder (`MIT`).
+
+| Priorité | Capacité Webform retenue | $I$ | $A$ | $E$ | Score ($S$) | Approche « Faire Mieux » (RealStack, No-Code par Boutons, `<= 100L`) |
+| :---: | :--- | :---: | :---: | :---: | :---: | :--- |
+| 1 | **Webform Content Creator (mapping champ→champ natif)** | 10 | 10 | 3 | **33.3** | Chaque soumission (ou validation modération) crée/met à jour automatiquement une fiche `cms_documents` sur n'importe quel `entityUid` via mapping visuel champ→champ |
+| 2 | **Logique conditionnelle, Wizards & Répétiteurs infinis** | 10 | 10 | 4 | **25.0** | Étapes multi-vues (`steps`), règles `showIf`/`requiredIf` par boutons, groupes `repeater` illimités et validation Zod + conditionnelle stricte côté serveur |
+| 3 | **Calculs mathématiques temps réel sécurisés (sans `eval`)** | 9 | 10 | 3 | **30.0** | Analyseur arithmétique pur TypeScript (`+ - * / () sum()`) partagé client/SDUI & recalculé impérativement côté serveur |
+| 4 | **Droits granulaires (`edit-own`) & Workflow Modération** | 10 | 10 | 3 | **33.3** | ACL par formulaire (`public` / `authenticated` / rôles), édition a posteriori par propriétaire/jeton `timingSafeEqual`, et transitions `draft → pending → published / rejected` |
+
+### Rejets Anti-Bloat ($A < 5$)
+* **Rejetés :** YAML monolithiques Drupal à ~100 clés par handler, plugins PHP mail/token custom hérités, rendu HTML table-based legacy. RealStack unifie tout dans `cms_forms`/`cms_form_submissions` + `FormsBuilder` 100 % boutons + `DocumentService`.

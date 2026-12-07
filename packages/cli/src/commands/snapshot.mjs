@@ -4,7 +4,8 @@ export function snapshotDiffCommand({ client, snapshotId, json = false }) {
 }
 
 function summarizeSnapshotDiff(diff = {}) {
-  const summary = diff.summary ?? diff
+  const report = diff.diff ?? diff
+  const summary = report.summary ?? diff.summary ?? report
   const counts = ['create', 'update', 'delete', 'unchanged']
     .filter((key) => Number.isFinite(summary[key]))
     .map((key) => `${key}: ${summary[key]}`)

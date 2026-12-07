@@ -12,8 +12,9 @@ describe('DLQ audit and snapshot diff', () => {
     assert.deepEqual(calls, [['GET', '/api/v1/admin/sites/demo%20site/dlq?status=failed'], ['POST', '/api/v1/admin/sites/demo/dlq/replay-all', {}]])
   })
   it('prints a human summary or JSON for snapshot diffs', async () => {
-    const client = { get: async (path) => { assert.equal(path, '/api/v1/ai/snapshots/id%2F1/diff'); return { summary: { create: 2, update: 1 } } } }
-    assert.equal(await snapshotDiffCommand({ client, snapshotId: 'id/1' }), 'Snapshot diff\ncreate: 2\nupdate: 1')
-    assert.equal(await snapshotDiffCommand({ client, snapshotId: 'id/1', json: true }), '{\n  "summary": {\n    "create": 2,\n    "update": 1\n  }\n}')
+    const response = { snapshotId: 'id/1', diff: { summary: { create: 2, update: 1 }, entries: [] } }
+    const client = { get: async (path) => { assert.equal(path, '/api/v1/ai/snapshots/id%2F1/diff'); return response } }
+    assert.equal(await snapshotDiffCommand({ client, snapshotId: 'id/1' }), 'Snapshot diff id/1\ncreate: 2\nupdate: 1')
+    assert.equal(await snapshotDiffCommand({ client, snapshotId: 'id/1', json: true }), JSON.stringify(response, null, 2))
   })
 })

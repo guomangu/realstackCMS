@@ -14,7 +14,7 @@ import { CanvasRenderer } from '../src/cms/renderer/canvas-renderer';
 afterEach(() => cleanup());
 describe('Canvas wave 8', () => {
   it('replays DLQ deliveries and previews snapshot diff counts', async () => {
-    api.diff.mockResolvedValue({ created: ['Article'], updated: ['Home'], deleted: [] });
+    api.diff.mockResolvedValue({ snapshotId: 'snap-1', diff: { summary: { create: 1, update: 1, delete: 0 }, entries: [{ action: 'create', section: 'Article', uid: 'a1' }] } });
     render(<><DlqPanel siteSlug="demo" /><SnapshotDiffPreview snapshotId="snap-1" /></>);
     expect(screen.getByText('News hook')).toBeTruthy(); fireEvent.click(screen.getByRole('button', { name: 'Rejouer' }));
     await waitFor(() => expect(api.replay).toHaveBeenCalledWith('demo', 'dlq-1'));
