@@ -18,8 +18,9 @@ import { createCmsCommentsThreadRouter } from './cms-comments-thread.js'
 import { createCmsSummaryRouter } from './cms-summary.js'
 import { createCmsMarkdownRouter } from './cms-markdown.js'
 import { createCmsDocStatsRouter } from './cms-doc-stats.js'
+import { createCmsPublicTypesRouter } from './cms-public-types.js'
 export function mountCommunityRenderRouters(router: Hono, deps: RenderRouterDeps): void {
   registerCmsShareRoutes(router, deps)
   router.route('/', createCmsNavigationRouter(deps)); router.route('/', createCmsRenderSearchRouter(deps))
-  for (const factory of [createWikiTocRouter, createWikiHistoryRouter, createWikiBacklinksRouter, createCmsAuthorsRouter, createCmsManifestRouter, createCmsCommunityStatsRouter, createCmsTrendingRouter, createCmsContributorsRouter, createCmsTagsRouter, createCmsNeighborsRouter, createCmsActivityRouter, createCmsCommentsThreadRouter, createCmsSummaryRouter, createCmsMarkdownRouter, createCmsDocStatsRouter]) router.route('/', factory(deps))
+  for (const factory of [createWikiTocRouter, createWikiHistoryRouter, createWikiBacklinksRouter, createCmsAuthorsRouter, createCmsManifestRouter, createCmsCommunityStatsRouter, createCmsTrendingRouter, createCmsContributorsRouter, createCmsTagsRouter, createCmsNeighborsRouter, createCmsActivityRouter, createCmsCommentsThreadRouter, createCmsSummaryRouter, createCmsMarkdownRouter, createCmsDocStatsRouter, createCmsPublicTypesRouter]) router.route('/', factory(deps))
 }

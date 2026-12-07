@@ -35,12 +35,14 @@ export const cmsCommunity = {
  authorProfile: (siteSlug: string, handle: string) => cmsGet<{ siteSlug: string; handle: string; totalDocuments: number; totalLikes: number; items: { id: string; entityUid: string; slug: string; title: string; excerpt: string; url: string; likes: number; createdAt?: string }[] }>(`/api/v1/render/${encodeURIComponent(siteSlug)}/authors/${encodeURIComponent(handle)}`),
  reactDocument: (siteSlug: string, entityUid: string, docId: string, type = 'like', delta = 1) => cmsSend<{ ok: boolean; likes: number; reactions: Record<string, number> }>('POST', `/api/v1/cms/${siteSlug}/${entityUid}/${encodeURIComponent(docId)}/react`, { type, delta }),
  wikiToc: (siteSlug: string) => cmsGet<{ sections?: { slug: string; name: string; items: { slug: string; title: string }[] }[] }>(`/api/v1/render/${siteSlug}/wiki-toc`),
- searchPublic: (siteSlug: string, query: string, entity?: string, limit?: number, tag?: string) => {
+ publicTypes: (siteSlug: string) => cmsGet<{ items?: { uid: string; displayName: string }[] }>(`/api/v1/render/${encodeURIComponent(siteSlug)}/types`),
+ searchPublic: (siteSlug: string, query: string, entityUid?: string, limit?: number, tag?: string, sort?: 'relevance' | 'recent' | 'likes') => {
   const params = new URLSearchParams({ q: query });
-  if (entity) params.set('entity', entity);
+  if (entityUid) params.set('entity', entityUid);
   if (limit) params.set('limit', String(limit));
   if (tag) params.set('tag', tag);
-  return cmsGet<{ items?: SearchItem[] }>(`/api/v1/render/${siteSlug}/search?${params.toString()}`);
+  if (sort) params.set('sort', sort);
+  return cmsGet<{ items?: SearchItem[] }>(`/api/v1/render/${encodeURIComponent(siteSlug)}/search?${params.toString()}`);
  },
  wikiHistory: (siteSlug: string, slug: string, entityUid?: string, includeDiff = true) => {
   const params = new URLSearchParams();
