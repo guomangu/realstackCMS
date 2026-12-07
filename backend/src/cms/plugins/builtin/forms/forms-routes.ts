@@ -92,9 +92,9 @@ export function createFormsRouter(deps: FormsRouterDeps): Hono {
   router.delete('/api/v1/admin/sites/:siteSlug/submissions/:id', async (c) => {
     await auth.authorize(c, 'site:write')
     const site = await siteOf(c)
-    if (!(await deps.store.deleteSubmission(c.req.param('id')))) throw new ApiError(404, 'SUBMISSION_NOT_FOUND', 'Soumission introuvable.')
-    return c.json({ deleted: true, siteId: site.id })
+    const submission = await deps.store.findSubmissionById(c.req.param('id'))
+    if (!submission || submission.siteId !== site.id) throw new ApiError(404, 'SUBMISSION_NOT_FOUND', 'Soumission introuvable.')
+    if (!(await deps.store.deleteSubmission(c.req.param('id')))) throw new ApiError(404, 'SUBMISSION_NOT_FOUND', 'Soumission introuvable.'); return c.json({ deleted: true, siteId: site.id })
   })
-  registerFormEditRoutes(router, deps, auth)
-  return router
+  registerFormEditRoutes(router, deps, auth); return router
 }

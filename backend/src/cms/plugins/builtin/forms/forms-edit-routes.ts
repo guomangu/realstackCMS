@@ -1,10 +1,12 @@
 import type { Context, Hono } from 'hono'
+import { z } from 'zod'
 import { ApiError } from '../../../../lib/errors.js'
 import type { Authorizer } from '../../../auth/authorizer.js'
 import type { FormsRouterDeps } from './forms-routes.js'
 import { computeFormValues, validateSubmissionV2 } from './forms-logic.js'
 import { createMappedContent } from './forms-content-creator.js'
 import { ownsSubmission } from './forms-moderation.js'
+const EditBody = z.object({ data: z.record(z.string(), z.unknown()).optional(), draft: z.boolean().optional() })
 
 export function registerFormEditRoutes(router: Hono, deps: FormsRouterDeps, auth: Authorizer): void {
   router.patch('/api/v1/forms/:siteSlug/:formUid/submissions/:id', async (c) => {
@@ -15,7 +17,7 @@ export function registerFormEditRoutes(router: Hono, deps: FormsRouterDeps, auth
     if (!form || !sub || sub.formId !== form.id || !(form.accessPolicy as { editOwn?: boolean } | undefined)?.editOwn) throw new ApiError(403, 'FORBIDDEN', 'Modification interdite.')
     const actor = await optionalActor(auth, c)
     if (!ownsSubmission(sub, actor, c.req.header('x-edit-token'))) throw new ApiError(actor || c.req.header('x-edit-token') ? 403 : 401, 'FORBIDDEN', 'Modification interdite.')
-    const body = await c.req.json() as { data?: Record<string, unknown>; draft?: boolean }
+    const body = EditBody.parse(await c.req.json())
     const data = body.data ?? sub.data, computed = computeFormValues(form.fields, data)
     if (!body.draft && validateSubmissionV2(form, data, computed).length) return c.json({ ok: false, errors: validateSubmissionV2(form, data, computed) }, 400)
     const moderationStatus = body.draft ? 'draft' : sub.moderationStatus === 'draft' ? form.moderationEnabled ? 'pending' : 'published' : sub.moderationStatus

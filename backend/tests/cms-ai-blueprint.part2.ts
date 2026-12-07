@@ -1,7 +1,7 @@
 import { assert, describe, it, createApp, createSchemaLoader, createSchemaService, createSchemaRegistry, createDocumentService, createMemoryTagCache, createTokenAuthorizer, generateToken, createMemoryStores, createMemoryDocStore, createMemoryPresentationStores, createMemoryAiStores, BlueprintRequest, BOOTSTRAP, blueprint, setup } from './cms-ai-blueprint.support.js'
 describe('Phase 4 — blueprint IA bout en bout', () => {
   it('dryRun n\u2019\u00e9crit rien, apply cr\u00e9e le site complet, idempotencyKey \u00e9vite les doublons, export + rollback + MCP', async () => {
-    const { app, token, pres, service, stores } = await setup()
+    const { app, token, pres, service, stores, forms } = await setup()
     const headers = { 'content-type': 'application/json', authorization: `Bearer ${token}` }
     const post = (path: string, body: unknown) => app.request(path, { method: 'POST', headers, body: JSON.stringify(body) })
 
@@ -17,6 +17,7 @@ describe('Phase 4 — blueprint IA bout en bout', () => {
     const applied = (await apply.json()) as { applied: boolean; siteSlug: string; snapshotId?: string; summary: { created: number } }
     assert.equal(applied.applied, true)
     assert.equal(applied.siteSlug, 'ia-site')
+    assert.equal((await forms.listForms((await stores.sites.findBySlug('ia-site'))!.id))[0]?.uid, 'contact')
     assert.ok(applied.summary.created >= 8)
 
     const again = await post('/api/v1/ai/blueprint', blueprint())
@@ -40,9 +41,10 @@ describe('Phase 4 — blueprint IA bout en bout', () => {
 
     const exp = await app.request('/api/v1/ai/export/ia-site', { headers: { authorization: `Bearer ${token}` } })
     assert.equal(exp.status, 200)
-    const exported = (await exp.json()) as { entityTypes: { uid: string }[]; site: { slug: string } }
+    const exported = (await exp.json()) as { entityTypes: { uid: string }[]; site: { slug: string }; forms: { uid: string; steps?: unknown[] }[] }
     assert.equal(exported.site.slug, 'ia-site')
     assert.equal(exported.entityTypes.length, 3)
+    assert.equal(exported.forms[0]?.uid, 'contact'); assert.equal(exported.forms[0]?.steps?.length, 1)
 
     const rollback = await post(`/api/v1/ai/snapshots/${applied.snapshotId}/rollback`, {})
     assert.equal(rollback.status, 200)

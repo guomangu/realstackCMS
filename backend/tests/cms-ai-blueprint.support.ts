@@ -12,6 +12,7 @@ import { createMemoryStores } from './helpers/memory-stores.js'
 import { createMemoryDocStore } from './helpers/memory-doc-store.js'
 import { createMemoryPresentationStores } from './helpers/memory-presentation-stores.js'
 import { createMemoryAiStores } from './helpers/memory-ai-stores.js'
+import { createMemoryFormStore } from '../src/cms/plugins/builtin/forms/forms-store.js'
 import type { BlueprintRequest } from '../src/cms/ai/blueprint.schema.js'
 
 const BOOTSTRAP = 'rsk_ai_bootstrap_test_token_0123456789abcdef'
@@ -54,6 +55,7 @@ function blueprint(): BlueprintRequest {
         { ref: 'aut1', entityUid: 'auteur', data: { nom: 'Alice' }, status: 'published' },
         { ref: 'art1', entityUid: 'article', data: { titre: 'Petite Venise', publie: true }, relations: { categorie: '$cat1', auteur: '$aut1' }, status: 'published' },
       ],
+      forms: [{ uid: 'contact', name: 'Contact', fields: [{ name: 'email', label: 'Email', type: 'email', required: true }], steps: [{ id: 'one', label: 'Coordonnées', fields: ['email'] }], contentMapping: { enabled: false }, accessPolicy: { submitRole: 'public' }, moderationEnabled: true }],
     },
   }
 }
@@ -62,6 +64,7 @@ async function setup() {
   const stores = createMemoryStores()
   const pres = createMemoryPresentationStores()
   const ai = createMemoryAiStores()
+  const forms = createMemoryFormStore()
   const docStore = createMemoryDocStore()
   const registry = createSchemaRegistry({ load: createSchemaLoader(stores.sites, stores.entities) })
   const schemaService = createSchemaService({ entities: stores.entities, fields: stores.fields, registry })
@@ -74,8 +77,8 @@ async function setup() {
     documents: { sites: stores.sites, service },
     presentation: { sites: stores.sites, cards: pres.cards, views: pres.views, pages: pres.pages, registry },
     render: { sites: stores.sites, pages: pres.pages, aliases: pres.aliases, views: pres.views, cards: pres.cards, registry, documents: (s, u) => service.documents(s, u), service },
-    ai: { sites: stores.sites, registry, cards: pres.cards, views: pres.views, pages: pres.pages, docStore, entities: stores.entities, fields: stores.fields, snapshots: ai.snapshots, audit: ai.audit, tagCache: createMemoryTagCache() },
+    ai: { sites: stores.sites, registry, cards: pres.cards, views: pres.views, pages: pres.pages, docStore, entities: stores.entities, fields: stores.fields, snapshots: ai.snapshots, audit: ai.audit, tagCache: createMemoryTagCache(), forms },
   })
-  return { stores, pres, ai, registry, service, app, token: generated.plaintext, schemaService }
+  return { stores, pres, ai, registry, service, app, forms, token: generated.plaintext, schemaService }
 }
 export { assert, describe, it, createApp, createSchemaLoader, createSchemaService, createSchemaRegistry, createDocumentService, createMemoryTagCache, createTokenAuthorizer, generateToken, createMemoryStores, createMemoryDocStore, createMemoryPresentationStores, createMemoryAiStores, BlueprintRequest, BOOTSTRAP, blueprint, setup }

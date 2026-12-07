@@ -7,6 +7,7 @@ vi.mock('@/cms/api/cms-forms-client', () => ({ cmsForms: api }));
 import { FormEmbedWidget } from '../src/cms/studio/forms/form-embed-widget';
 import { FormSubmissionsPanel } from '../src/cms/studio/forms/form-submissions-panel';
 import { FormSecurityEditor } from '../src/cms/studio/forms/form-security-editor';
+import { ContentTableView } from '../src/cms/studio/content-table-view';
 afterEach(cleanup);
 describe('forms wave ten', () => {
  it('navigates wizard and edits own submission by token', async () => {
@@ -16,6 +17,10 @@ describe('forms wave ten', () => {
  });
  it('offers moderation actions and security toggles', async () => {
   api.submissions.mockResolvedValue({items:[{id:'s',status:'received',moderationStatus:'pending',data:{x:1}}]}); api.moderateSubmission.mockResolvedValue({}); api.deleteSubmission.mockResolvedValue({});
-  render(<><FormSubmissionsPanel siteSlug="demo" formUid="x"/><FormSecurityEditor form={{accessPolicy:{},steps:[]} as never} onChange={vi.fn()}/></>); await screen.findByText(/modération : pending/); fireEvent.click(screen.getByText('Approuver & publier')); await waitFor(()=>expect(api.moderateSubmission).toHaveBeenCalled()); fireEvent.click(screen.getByText(/Autoriser modification propriétaire/)); fireEvent.click(screen.getByText(/Modération avant publication/)); expect(screen.getByRole('button', {name: /Public/})).toBeTruthy();
+  render(<><FormSubmissionsPanel siteSlug="demo" formUid="x"/><FormSecurityEditor form={{accessPolicy:{},steps:[]} as never} onChange={vi.fn()}/></>); await screen.findByText(/modération : pending/); fireEvent.click(screen.getByText('Approuver & publier')); await waitFor(()=>expect(api.moderateSubmission).toHaveBeenCalledWith('demo','s','published')); fireEvent.click(screen.getByText(/Autoriser modification propriétaire/)); fireEvent.click(screen.getByText(/Modération avant publication/)); expect(screen.getByRole('button', {name: /Public/})).toBeTruthy();
+ });
+ it('renders custom table cells from nested document data', () => {
+  render(<ContentTableView siteSlug="demo" entityUid="article" documents={[{id:'d1',slug:'article-valide-w10',status:'published',data:{titre:'Article Valide W10'}} as never]} fields={[{name:'titre',label:'Titre'} as never]} site={null} onOpen={vi.fn()} onReload={vi.fn()}/>);
+  expect(screen.getByText('Article Valide W10')).toBeTruthy();
  });
 });

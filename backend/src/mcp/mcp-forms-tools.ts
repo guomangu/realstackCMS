@@ -19,10 +19,11 @@ export async function callFormsMcp(deps: McpDeps, name: string, args: Record<str
     if (!['draft', 'pending', 'published', 'rejected'].includes(status)) throw new ApiError(400, 'INVALID_STATUS', 'Statut invalide.')
     let updated = await deps.forms.updateSubmission(submission.id, { moderationStatus: status })
     if (status === 'published' && form.contentMapping && updated) {
-      const targetDocumentId = await createMappedContent(deps.documents, form, updated)
+      const targetDocumentId = await createMappedContent(deps.documents, form, updated, true)
       updated = await deps.forms.updateSubmission(submission.id, { targetDocumentId }) ?? updated
     }
-    return updated
+    if (!updated) throw new ApiError(404, 'SUBMISSION_NOT_FOUND', 'Soumission introuvable.')
+    return { id: updated.id, status: updated.status, moderationStatus: updated.moderationStatus, computed: updated.computed ?? {}, targetDocumentId: updated.targetDocumentId ?? null }
   }
   throw new ApiError(400, 'UNKNOWN_TOOL', `Outil inconnu : ${name}`)
 }

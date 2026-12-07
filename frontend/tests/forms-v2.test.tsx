@@ -28,6 +28,13 @@ describe('Webform v2 runtime and builder', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Dupliquer' })); await waitFor(() => expect(api.duplicate).toHaveBeenCalledWith('demo', 'contact', { name: 'Contact (copie)' })); await screen.findByText('Contact — contact-copy');
     fireEvent.click(screen.getByRole('button', { name: 'Supprimer' })); await waitFor(() => expect(api.remove).toHaveBeenCalledWith('demo', 'contact-copy'));
   });
+  it('labels wizard step pills with title before label and id fallbacks', async () => {
+    api.create.mockResolvedValue({ id:'f2', siteId:'s1', uid:'steps', name:'Steps', entityUid:null, fields:[], steps:[{ id:'s1', title:'Titre' }], status:'draft', createdAt:'' });
+    render(<FormBuilderWorkspace siteSlug="demo" />);
+    fireEvent.change(screen.getByRole('textbox', { name:'Nom' }), { target:{ value:'Steps' } }); fireEvent.change(screen.getByRole('textbox', { name:'Identifiant UID' }), { target:{ value:'steps' } });
+    fireEvent.click(screen.getByRole('button', { name:'Nouveau formulaire' }));
+    expect(await screen.findByRole('button', { name:'Titre' })).toBeTruthy();
+  });
   it('adds and removes repeaters, computes live values and submits', async () => {
     api.getPublic.mockResolvedValue({ uid: 'order', name: 'Order', fields: [{ name: 'qty', label: 'Quantité', type: 'number' }, { name: 'price', label: 'Prix', type: 'number' }, { name: 'total', label: 'Total', type: 'computed', formula: 'qty * price' }, { name: 'note', label: 'Note', type: 'text', showIf: { field: 'qty', op: 'eq', value: 2 } }, { name: 'lines', label: 'Lignes', type: 'repeater', subFields: [{ name: 'item', label: 'Article', type: 'text' }] }] });
     api.submitPublic.mockResolvedValue({ ok: true, id: 'sub-1', status: 'received', targetDocumentId: 'doc-1' });

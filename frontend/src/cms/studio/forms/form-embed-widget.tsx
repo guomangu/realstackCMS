@@ -19,8 +19,8 @@ export function FormEmbedWidget({ binding, siteSlug: explicitSlug }: { binding?:
   if (!form) return <ThemedText>{message || 'Chargement du formulaire…'}</ThemedText>;
   const visibleSteps = (form.steps?.length ? form.steps : [{ id: 'all', label: '', fields: form.fields.map(f => f.name) }]).filter(s => evalFormCondition((s as typeof s & { condition?: import('@/cms/api/cms-forms-client').FormCondition }).condition, values));
   const current = Math.min(step, Math.max(0, visibleSteps.length - 1));
-  const step = visibleSteps[current], configured = step?.fields ?? [];
-  const stepFields = configured.length ? new Set(configured) : new Set(form.fields.filter(f => !f.stepId || f.stepId === step?.id).map(f => f.name));
+  const activeStep = visibleSteps[current], configured = activeStep?.fields ?? [];
+  const stepFields = configured.length ? new Set(configured) : new Set(form.fields.filter(f => !f.stepId || f.stepId === activeStep?.id).map(f => f.name));
   const activeFields = form.fields.filter(f => stepFields.has(f.name) && evalFormCondition(f.showIf, values));
   const update = (key: string, value: unknown) => setValues(v => computeFormValues(form.fields, { ...v, [key]: value }));
   const submit = async (draft = false) => { try { const result = submission?.editToken && submission.id ? await cmsForms.updateSubmissionPublic(siteSlug, formUid, submission.id, { data: values, draft }, submission.editToken) : await cmsForms.submitPublic(siteSlug, formUid, values, undefined, { draft }); if (result.id) setSubmission(current => ({ id: result.id!, editToken: result.editToken ?? current?.editToken })); setMessage(result.targetDocumentId ? `Merci, votre contenu a été créé (${result.targetDocumentId}).` : draft ? 'Brouillon enregistré.' : 'Merci, votre réponse a été envoyée.'); } catch (e) { setMessage(e instanceof Error ? e.message : 'Envoi impossible.'); } };
