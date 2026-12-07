@@ -48,6 +48,7 @@ export async function buildAppDeps(cms: CmsContext): Promise<{ appDeps: AppDeps;
   const authorizer = createCompositeAuthorizer([...(tokenAuth ? [tokenAuth] : []), userAuth])
   const renderBase = { sites: cms.sites, pages: cms.pages, aliases: cms.aliases, redirects, views: cms.views, cards: cms.cards, registry: cms.registry, canvas: cms.canvas, taxonomies: createDrizzleTaxonomyStore(), documents: (siteId: string, entityUid: string) => cms.documents.documents(siteId, entityUid), service: cms.documents }
   const formStore = createDrizzleFormStore()
+  const formsDeps = { store: formStore, events: cms.events, documents: { documents: (siteId: string, entityUid: string) => documents.documents(siteId, entityUid) }, enqueue: enqueueCmsJob, endUserSecret: process.env.END_USER_JWT_SECRET || process.env.AUTH_SECRET || 'development-end-user-secret', endUsers: cms.endUsers }
   const appDeps: AppDeps = {
     ...canvasDeps(cms),
     recipes: { ...recipeDeps(cmsFull), authorizer },
@@ -55,7 +56,7 @@ export async function buildAppDeps(cms: CmsContext): Promise<{ appDeps: AppDeps;
     cms: cmsFull,
     entityGroups: { sites: cms.sites, groups: cms.entityGroups }, mediaFolders: { sites: cms.sites, folders: cms.mediaFolders }, mediaDam: { sites: cms.sites, media: cms.media, dam: cms.mediaDam, storage: createStorageDriver() }, workflows: { sites: cms.sites, workflows: cms.workflows, docs: cms.docStore },
     plugins, roles: cms.roles, email, transfer: transferDeps(cms), endUsers: { sites: cms.sites, users: cms.endUsers, hasher: authDeps.hasher, secret: process.env.END_USER_JWT_SECRET || process.env.AUTH_SECRET || 'development-end-user-secret' },
-    forms: { store: formStore, documents: { documents: (siteId: string, entityUid: string) => documents.documents(siteId, entityUid) }, enqueue: enqueueCmsJob, endUserSecret: process.env.END_USER_JWT_SECRET || process.env.AUTH_SECRET || 'development-end-user-secret', endUsers: cms.endUsers },
+    forms: formsDeps,
     authorizer,
     tokens: { tokens: cms.tokens },
     media: {

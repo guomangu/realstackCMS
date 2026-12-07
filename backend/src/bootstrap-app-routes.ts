@@ -45,6 +45,7 @@ import { createFormsRouter } from './cms/plugins/builtin/forms/forms-routes.js'
 /** Monte l'ensemble des routeurs CMS, RBAC et plugins selon les dépendances injectées. */
 export function registerCmsAppRoutes(app: Hono, deps: AppDeps): void {
   const authorizer = deps.authorizer ?? deps.cms?.authorizer
+  if (deps.realtime) app.route('/', createRealtimeRouter({ authorizer, ...deps.realtime }))
   if (deps.forms && deps.cms) app.route('/', createFormsRouter({ ...deps.forms, sites: deps.cms.sites, endUsers: deps.forms.endUsers ?? deps.cms.endUsers, authorizer }))
   if (deps.adminSites) app.route('/', createAdminSitesRouter({ authorizer, ...deps.adminSites }))
   if (deps.recipes) app.route('/', createAdminRecipesRouter({ ...deps.recipes, authorizer }))
@@ -75,7 +76,6 @@ export function registerCmsAppRoutes(app: Hono, deps: AppDeps): void {
   if (deps.tokens) app.route('/', createAdminTokensRouter({ authorizer, ...deps.tokens }))
   if (deps.adminDomains) app.route('/', createAdminDomainsRouter({ authorizer, ...deps.adminDomains }))
   if (deps.adminWebhooks) app.route('/', createAdminWebhooksRouter({ authorizer, ...deps.adminWebhooks }))
-  if (deps.realtime) app.route('/', createRealtimeRouter(deps.realtime))
   if (deps.expo) app.route('/', createExpoRouter({ authorizer, ...deps.expo }))
   if (deps.auth) app.route('/', createAuthRouter(deps.auth))
   if (deps.collaboration) app.route('/', createCollaborationRouter({ authorizer, ...deps.collaboration }))

@@ -12,6 +12,8 @@ Usage:
   realstack audit dlq [--site <slug>] [--status failed|replayed] [--replay-all]
   realstack audit hygiene [--dir path] [--max 100]
   realstack audit wiki-history <slug> [--site <slug>]
+  realstack sites clone <sourceSlug> <targetSlug> [--name <name>] [--no-content]
+  realstack users role <siteSlug> <userId> <roleSlug>
   realstack snapshot diff <snapshotId> [--json]
   realstack forms list|export <uid>|apply <file.json>|submissions <uid>|moderate <submissionId>|bulk-moderate <idsCsv>|export-submissions <uid> [--site <slug>] [--format csv|json] [--out file] [--status draft|pending|published|rejected]
   realstack theme get|set [--site <slug>] [--mode dark|dim|light] [--bg <color>] [--var key=value]

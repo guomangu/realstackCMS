@@ -4,7 +4,7 @@ import { createDrizzleCanvasStore } from './cms/canvas/canvas-store.drizzle.js'
 import { executeView } from './cms/views/view-executor.js'
 import { createDrizzleFormStore } from './cms/plugins/builtin/forms/forms-store.drizzle.js'
 export function transferDeps(cms: CmsContext) {
-  return { sites: cms.sites, entities: cms.entities, schemaService: cms.schemaService, docs: cms.docStore, media: cms.media, forms: createDrizzleFormStore(),
+  return { sites: cms.sites, entities: cms.entities, schemaService: cms.schemaService, docs: cms.docStore, media: cms.media, forms: createDrizzleFormStore(), canvas: cms.canvas, pages: cms.pages, cards: cms.cards, views: cms.views,
     documentDeps: { store: cms.docStore, registry: cms.registry, tagCache: cms.tagCache, components: cms.components, events: cms.events } }
 }
 export const schemaSlugTaken = (cms: CmsContext) => async (siteId: string, uid: string, slug: string) => {

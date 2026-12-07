@@ -75,7 +75,7 @@ export async function submitForm(deps: FormsServiceDeps, input: { siteId: string
     const targetDocumentId = await createMappedContent(deps.documents, form, submission)
     if (targetDocumentId) submission = await deps.store.updateSubmission(submission.id, { targetDocumentId, computed, moderationStatus }) ?? submission
   }
-  await deps.events?.emit({ type: 'form.submitted', siteId: input.siteId, documentId: form.id, entityUid: form.entityUid ?? undefined, payload: { formUid: form.uid, submissionId: submission.id } })
+  await deps.events?.emit({ type: 'form.submitted', siteId: input.siteId, documentId: form.id, entityUid: form.entityUid ?? undefined, payload: { formUid: form.uid, submissionId: submission.id, moderationStatus: submission.moderationStatus } })
   await deps.enqueue?.(FORMS_NOTIFY_QUEUE, 'notify', { siteId: input.siteId, formUid: form.uid, submissionId: submission.id }).catch(() => undefined)
   return { ok: true, status: 'received', submission, editToken: token?.token }
 }

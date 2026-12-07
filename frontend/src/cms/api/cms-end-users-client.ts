@@ -8,5 +8,6 @@ export const cmsEndUsers = {
   list: (slug: string, signal?: AbortSignal) => cmsGet<{ items: EndUser[] }>(`${base(slug)}/end-users`, signal),
   create: (slug: string, body: Partial<EndUser>) => cmsSend('POST', `${base(slug)}/end-users`, body),
   patch: (slug: string, id: string, body: Partial<EndUser>) => cmsSend('PATCH', `${base(slug)}/end-users/${id}`, body),
+  assignRole: (slug: string, userId: string, roleSlug: string) => cmsSend<EndUser>('PATCH', `${base(slug)}/end-users/${encodeURIComponent(userId)}/role`, { roleSlug }),
   delete: (slug: string, id: string) => cmsSend('DELETE', `${base(slug)}/end-users/${id}`),
 };

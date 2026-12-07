@@ -1,0 +1,22 @@
+import React from 'react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+const api=vi.hoisted(()=>({clone:vi.fn(),assignRole:vi.fn(),patch:vi.fn(),remove:vi.fn(),list:vi.fn(),cmsGet:vi.fn()}));
+vi.mock('@/cms/api/cms-transfer-client',()=>({cmsTransfer:{clone:api.clone}}));
+vi.mock('@/cms/api/cms-end-users-client',()=>({cmsEndUsers:{list:api.list,assignRole:api.assignRole,patch:api.patch,delete:api.remove,listRoles:vi.fn(),saveRole:vi.fn()}}));
+vi.mock('@/cms/api/cms-admin-client',()=>({cmsAdmin:{listEntityTypes:vi.fn(),deleteRole:vi.fn()}}));
+vi.mock('@/cms/hooks/use-cms-query',()=>({useCmsQuery:(_fetch:unknown,key:string)=>({data:{items:key.includes('end-users:')?[{id:'u1',email:'a@example.test',roleSlug:'member'}]:[]},loading:false,error:null,reload:api.list})}));
+vi.mock('@/cms/studio/use-studio-site-slug',()=>({useStudioSiteSlug:()=> 'demo'}));
+vi.mock('@/hooks/use-theme',()=>({useTheme:()=>({text:'#111',textSecondary:'#777',glass:'#fff',glassBorder:'#ddd',danger:'#f00'})}));
+vi.mock('@/cms/api/client-base',()=>({cmsGet:api.cmsGet,API_BASE_URL:''}));
+vi.mock('@/cms/studio/screen-shell',()=>({ScreenShell:({children}: {children:React.ReactNode})=><>{children}</>}));
+vi.mock('@/components/async-section',()=>({AsyncSection:({children}: {children:React.ReactNode})=><>{children}</>}));
+import { SiteCloneCard } from '../src/cms/studio/site-clone-card';
+import EndUsersScreen from '../src/app/studio/[siteSlug]/end-users';
+import { CommentThreadWidget } from '../src/cms/renderer/comment-thread-widget';
+afterEach(()=>{cleanup();vi.clearAllMocks();vi.unstubAllGlobals();});
+describe('site clone, visitor roles and live comments',()=>{
+ it('clones a site with the chosen target details',async()=>{api.clone.mockResolvedValue({site:{id:'s2',slug:'copy',name:'Copy'}});render(<SiteCloneCard siteSlug="demo"/>);fireEvent.change(screen.getByLabelText('Identifiant du nouveau site'),{target:{value:'copy'}});fireEvent.click(screen.getByText('Inclure le contenu'));fireEvent.click(screen.getByRole('button',{name:'Dupliquer ce site'}));await screen.findByText('Site cloné : Copy (copy)');expect(api.clone).toHaveBeenCalledWith('demo',{slug:'copy',name:undefined,includeContent:true});});
+ it('assigns a quick role pill to a visitor',async()=>{api.assignRole.mockResolvedValue({});render(<EndUsersScreen/>);fireEvent.click(await screen.findByText('moderator'));expect(api.assignRole).toHaveBeenCalledWith('demo','u1','moderator');});
+ it('opens a live stream and always closes it on unmount',async()=>{api.cmsGet.mockResolvedValue({items:[{id:'c1',createdAt:'2026-01-01',data:{author:'Ada',body:'Salut'}}]});class FakeSource{static instance:FakeSource;handlers:Record<string,EventListener>={};close=vi.fn();constructor(_url:string){FakeSource.instance=this;}addEventListener(type:string,handler:EventListener){this.handlers[type]=handler;}removeEventListener(type:string){delete this.handlers[type];}emit(type:string,data:string){this.handlers[type]?.({data} as MessageEvent);}}vi.stubGlobal('EventSource',FakeSource);const view=render(<CommentThreadWidget siteSlug="demo"/>);await screen.findByText('Ada');fireEvent.click(screen.getByText('Flux temps réel'));await waitFor(()=>expect(FakeSource.instance).toBeTruthy());FakeSource.instance.emit('document.created','{"type":"document.created","entityUid":"comment"}');await waitFor(()=>expect(api.cmsGet).toHaveBeenCalledTimes(2));view.unmount();expect(FakeSource.instance.close).toHaveBeenCalledOnce();});
+});

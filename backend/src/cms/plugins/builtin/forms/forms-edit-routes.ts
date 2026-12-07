@@ -38,6 +38,7 @@ export function registerFormEditRoutes(router: Hono, deps: FormsRouterDeps, auth
     if (!['draft', 'pending', 'published', 'rejected'].includes(body.status)) throw new ApiError(400, 'INVALID_STATUS', 'Statut invalide.')
     const updated = await moderateFormSubmission(deps, site.id, c.req.param('id'), body.status, body.note)
     if (!updated) throw new ApiError(404, 'SUBMISSION_NOT_FOUND', 'Soumission introuvable.')
+    await emitModerated(deps, site.id, updated)
     return c.json({ ok: true, id: updated?.id, status: updated?.status, moderationStatus: updated?.moderationStatus, computed: updated?.computed ?? {}, targetDocumentId: updated?.targetDocumentId ?? null })
   })
   router.post('/api/v1/admin/sites/:siteSlug/submissions/bulk-moderate', async (c) => {
@@ -46,7 +47,11 @@ export function registerFormEditRoutes(router: Hono, deps: FormsRouterDeps, auth
     if (!site) throw new ApiError(404, 'SITE_NOT_FOUND', 'Site introuvable.')
     const body = z.object({ ids: z.array(z.string().uuid()).min(1).max(100), status: z.enum(['draft','pending','published','rejected']), note: z.string().optional() }).parse(await c.req.json())
     const ids: string[] = []
-    for (const id of body.ids) if (await moderateFormSubmission(deps, site.id, id, body.status, body.note)) ids.push(id)
+    for (const id of body.ids) { const updated = await moderateFormSubmission(deps, site.id, id, body.status, body.note); if (updated) { ids.push(id); await emitModerated(deps, site.id, updated) } }
     return c.json({ updatedCount: ids.length, ids, status: body.status })
   })
+}
+async function emitModerated(deps: FormsRouterDeps, siteId: string, submission: { id: string; formId: string; moderationStatus?: string }): Promise<void> {
+  const form = (await deps.store.listForms(siteId)).find((item) => item.id === submission.formId)
+  await deps.events?.emit({ type: 'form.moderated', siteId, documentId: submission.id, entityUid: form?.entityUid ?? undefined, payload: { formUid: form?.uid, submissionId: submission.id, moderationStatus: submission.moderationStatus } })
 }

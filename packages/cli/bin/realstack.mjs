@@ -15,6 +15,7 @@ import { runFormsCommand } from '../src/commands/forms.mjs'
 import { runThemeCommand } from '../src/commands/theme.mjs'
 import { runContentCommand } from '../src/commands/content.mjs'
 import { searchCommand } from '../src/commands/search.mjs'
+import { runSitesUsersCommand } from '../src/commands/sites-users.mjs'
 const argValue = (args, flag) => args.indexOf(flag) >= 0 ? args[args.indexOf(flag) + 1] : undefined
 async function main() {
   const [cmd, sub, ...rest] = process.argv.slice(2)
@@ -34,6 +35,10 @@ async function main() {
     return
   }
   if (cmd === 'audit') return runAuditCommand({ client, config, sub, args, argValue, cwd })
+  if (cmd === 'sites' || cmd === 'users') {
+    console.log(JSON.stringify(await runSitesUsersCommand({ client, command: cmd, args: [sub, ...rest].filter(Boolean) }), null, 2))
+    return
+  }
   if (cmd === 'snapshot' && sub === 'diff') {
     console.log(await snapshotDiffCommand({ client, snapshotId: rest[0], json: args.includes('--json') }))
     return

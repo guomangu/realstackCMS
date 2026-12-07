@@ -9,7 +9,10 @@ import { ScreenShell } from '@/cms/studio/screen-shell';
 import { useCmsQuery } from '@/cms/hooks/use-cms-query';
 import { cmsEmail } from '@/cms/api/cms-email-client';
 import { cmsAuth } from '@/cms/api/cms-auth-client';
+import { useStudioSiteSlug } from '@/cms/studio/use-studio-site-slug';
+import { SiteCloneCard } from '@/cms/studio/site-clone-card';
 export default function SettingsScreen() {
+const slug = useStudioSiteSlug();
 const [from, setFrom] = useState(''); const [provider, setProvider] = useState(''); const [testTo, setTestTo] = useState('');
   const [displayName, setDisplayName] = useState(''); const [locale, setLocale] = useState('fr'); const [theme, setTheme] = useState('system');
   const [currentPassword, setCurrent] = useState(''); const [newPassword, setNew] = useState(''); const [message, setMessage] = useState('');
@@ -23,6 +26,7 @@ const [from, setFrom] = useState(''); const [provider, setProvider] = useState('
   return <ScreenShell title="Réglages du studio"><GlassSurface><ThemedText type="smallBold">E-mail</ThemedText><FormField label="Fournisseur" value={provider || emailConfig?.provider || ''} onChangeText={setProvider} /><FormField label="Adresse expéditeur" value={from || emailConfig?.from || ''} onChangeText={setFrom} /><StudioBtn onPress={() => void saveEmail()}><ThemedText>Enregistrer la configuration e-mail</ThemedText></StudioBtn><FormField label="Envoyer un e-mail de test à" value={testTo} onChangeText={setTestTo} keyboardType="email-address" /><StudioBtn onPress={() => void cmsEmail.test(testTo).then(() => setMessage('E-mail de test envoyé.'))}><ThemedText>Tester l’envoi</ThemedText></StudioBtn></GlassSurface>
     <GlassSurface><ThemedText type="smallBold">Profil utilisateur</ThemedText><FormField label="Nom affiché" value={displayName || profile.data?.user?.displayName || ''} onChangeText={setDisplayName} /><FormField label="Langue préférée" value={locale} onChangeText={setLocale} /><ChoiceRow options={['system', 'light', 'dark']} selected={theme} onSelect={setTheme} /><StudioBtn onPress={() => void saveProfile()}><ThemedText>Enregistrer le profil</ThemedText></StudioBtn><FormField label="Mot de passe actuel" value={currentPassword} onChangeText={setCurrent} secureTextEntry /><FormField label="Nouveau mot de passe" value={newPassword} onChangeText={setNew} secureTextEntry /><StudioBtn onPress={() => void changePassword()}><ThemedText>Changer le mot de passe</ThemedText></StudioBtn></GlassSurface>
     <GlassSurface><ThemedText type="smallBold">Sessions actives</ThemedText>{(sessions.data?.items ?? []).map((session) => <View key={session.id}><ThemedText>{session.createdAt} · {session.current ? 'Cet appareil' : 'Autre appareil'}</ThemedText><StudioBtn onPress={() => void cmsAuth.revokeSession(session.id).then(sessions.reload)}><ThemedText>Déconnecter</ThemedText></StudioBtn></View>)}<StudioBtn onPress={() => void cmsAuth.revokeOtherSessions().then(sessions.reload)}><ThemedText>Déconnecter les autres appareils</ThemedText></StudioBtn></GlassSurface>
+    {slug ? <GlassSurface><SiteCloneCard siteSlug={slug}/></GlassSurface> : null}
     {message ? <ThemedText>{message}</ThemedText> : null}
   </ScreenShell>;
 }
