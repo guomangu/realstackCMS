@@ -3,6 +3,10 @@ type Diff = { changedFields: string[]; preview: Record<string, { before?: string
 type Revision = { id?: string; version?: number; createdAt?: string; publishedAt?: string; summary?: string; data?: Record<string, unknown>; diff?: Diff };
 type SearchItem = { id?: string; title?: string; name?: string; slug?: string; path?: string; url?: string; excerpt?: string; entityUid?: string; hashtags?: string[] };
 export const cmsCommunity = {
+ activity: (siteSlug: string, opts?: { kind?: 'post' | 'wiki' | 'comment'; limit?: number }) => {
+  const params = new URLSearchParams(); if (opts?.kind) params.set('kind', opts.kind); if (opts?.limit) params.set('limit', String(opts.limit));
+  return cmsGet<{ items?: { id?: string; kind: 'post' | 'wiki' | 'comment'; title: string; url: string; excerpt?: string; author?: string; likes?: number }[] }>(`/api/v1/render/${encodeURIComponent(siteSlug)}/activity${params.size ? `?${params}` : ''}`);
+ },
  neighbors: (siteSlug: string, entityUid: string, slug: string) => cmsGet<{ prev?: { title: string; url: string } | null; next?: { title: string; url: string } | null }>(`/api/v1/render/${encodeURIComponent(siteSlug)}/neighbors/${encodeURIComponent(entityUid)}/${encodeURIComponent(slug)}`),
  tags: (siteSlug: string, limit?: number) => cmsGet<{ items?: { tag: string; count: number }[] }>(`/api/v1/render/${encodeURIComponent(siteSlug)}/tags${limit ? `?limit=${encodeURIComponent(String(limit))}` : ''}`),
  contributors: (siteSlug: string, limit?: number) => cmsGet<{ items?: { id?: string; handle: string; displayName: string; postCount: number; wikiCount: number; totalLikes: number }[] }>(`/api/v1/render/${encodeURIComponent(siteSlug)}/contributors${limit ? `?limit=${encodeURIComponent(String(limit))}` : ''}`),

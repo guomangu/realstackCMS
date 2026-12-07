@@ -70,3 +70,14 @@ export function normalizeDocNeighbors(payload) {
     next: neighbor(source.next),
   }
 }
+
+export function normalizeActivityFeed(payload) {
+  const source = payload && typeof payload === 'object' && !Array.isArray(payload) ? payload : {}
+  const rows = Array.isArray(source.items) ? source.items : Array.isArray(source.data) ? source.data : []
+  const items = rows.filter((item) => item && typeof item === 'object' && !Array.isArray(item) && ['post', 'wiki', 'comment'].includes(item.kind)).map((item) => {
+    const result = { ...item, likes: integer(item.likes) }
+    for (const key of ['url', 'href']) if (result[key] !== undefined && !safeNeighborUrl(result[key])) delete result[key]
+    return result
+  })
+  return { siteSlug: typeof source.siteSlug === 'string' ? source.siteSlug : '', items }
+}

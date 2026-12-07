@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
-import { normalizeCommunityStats, normalizeTrendingFeed, normalizeContributorsGrid, normalizeTagCloud, normalizeDocNeighbors } from '../src/community-stats.mjs'
+import { normalizeCommunityStats, normalizeTrendingFeed, normalizeContributorsGrid, normalizeTagCloud, normalizeDocNeighbors, normalizeActivityFeed } from '../src/community-stats.mjs'
 
 describe('normalizeCommunityStats', () => {
   it('returns the stable community stats shape with non-negative integers', () => {
@@ -29,6 +29,11 @@ describe('normalizeCommunityStats', () => {
   it('normalizes neighbors and rejects unsafe URLs', () => {
     assert.deepEqual(normalizeDocNeighbors({ siteSlug: 'demo', entityUid: 'wiki', slug: 'start', prev: { title: 'Previous', url: '/wiki/prev' }, next: { title: 'Unsafe', url: 'javascript:alert(1)' } }), {
       siteSlug: 'demo', entityUid: 'wiki', slug: 'start', prev: { title: 'Previous', url: '/wiki/prev' }, next: null,
+    })
+  })
+  it('filters unsupported activity kinds and unsafe URLs', () => {
+    assert.deepEqual(normalizeActivityFeed({ siteSlug: 'demo', items: [{ kind: 'wiki', likes: '2', url: '/wiki/one' }, { kind: 'post', likes: -1, url: 'javascript:bad' }, { kind: 'other' }] }), {
+      siteSlug: 'demo', items: [{ kind: 'wiki', likes: 2, url: '/wiki/one' }, { kind: 'post', likes: 0 }],
     })
   })
 })

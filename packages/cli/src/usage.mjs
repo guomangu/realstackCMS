@@ -22,6 +22,7 @@ Usage:
   realstack community contributors <siteSlug> [--limit <n>]
   realstack community tags <siteSlug> [--limit <n>]
   realstack community neighbors <siteSlug> <entityUid> <slug>
+  realstack community activity <siteSlug> [--kind <kind>] [--limit <n>]
   realstack notifications list <siteSlug> [--handle <h>] [--unread]
   realstack notifications read <siteSlug> [--handle <h>] [--id <id>]
   realstack snapshot diff <snapshotId> [--json]
