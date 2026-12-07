@@ -13,8 +13,8 @@ import { USAGE } from '../src/usage.mjs'
 import { snapshotDiffCommand } from '../src/commands/snapshot.mjs'
 import { runFormsCommand } from '../src/commands/forms.mjs'
 import { runThemeCommand } from '../src/commands/theme.mjs'
-import { runContentCommand } from '../src/commands/content.mjs'
-import { searchCommand } from '../src/commands/search.mjs'
+import { runContentCommand, runDocsCommand } from '../src/commands/content.mjs'
+import { runSearchCommand } from '../src/commands/search.mjs'
 import { runSitesUsersCommand } from '../src/commands/sites-users.mjs'
 import { notificationsListCommand, notificationsReadCommand } from '../src/commands/notifications.mjs'
 const argValue = (args, flag) => args.indexOf(flag) >= 0 ? args[args.indexOf(flag) + 1] : undefined
@@ -52,7 +52,8 @@ async function main() {
   if (cmd === 'forms') return runFormsCommand({ client, config, sub, args, argValue })
   if (cmd === 'theme') return runThemeCommand({ client, config, sub, args, argValue })
   if (cmd === 'content') return runContentCommand({ client, config, sub, args, argValue })
-  if (cmd === 'search') return console.log(await searchCommand({ client, config, site: argValue(args, '--site'), query: rest.filter((value, index) => !value.startsWith('--') && !['--site', '--entity', '--limit'].includes(rest[index - 1])).join(' '), entity: argValue(args, '--entity'), limit: argValue(args, '--limit'), json: args.includes('--json') }))
+  if (cmd === 'docs') return console.log(JSON.stringify(await runDocsCommand({ client, sub, args: rest }), null, 2))
+  if (cmd === 'search') return console.log(await runSearchCommand({ client, config, siteArg: sub, rest, argValue }))
   if (cmd === 'init') {
     const r = await initCommand({ cwd, force: args.includes('--force') })
     console.log(`✔ ${r.blueprintPath}\n✔ ${r.configPath}`)

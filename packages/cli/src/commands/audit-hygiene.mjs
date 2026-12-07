@@ -5,7 +5,7 @@ const extensions = new Set(['.ts', '.tsx', '.mjs', '.js'])
 const inside = (root, path) => { const rel = relative(root, path); return rel === '' || (!rel.startsWith(`..${sep}`) && rel !== '..') }
 
 export async function auditHygieneCommand({ cwd = process.cwd(), dir, max = 100 }) {
-  const allowed = ['backend/src', 'backend/tests', 'frontend/src', 'frontend/tests', 'packages', 'e2e'].map((path) => resolve(cwd, path))
+  const allowed = ['backend/src', 'backend/tests', 'frontend/src', 'frontend/tests', 'packages', 'e2e/specs'].map((path) => resolve(cwd, path))
   const roots = dir ? [resolve(cwd, dir)] : allowed
   if (roots.some((path) => !allowed.some((root) => inside(root, path)))) throw new Error('Hygiene scan directory must be inside approved code folders')
   const violations = []

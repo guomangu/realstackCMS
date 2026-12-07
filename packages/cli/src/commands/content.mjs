@@ -9,3 +9,13 @@ export async function runContentCommand({ client, config, sub, args, argValue })
   const result = await contentReactCommand({ client, config, site: argValue(args, '--site'), entity: positionals[0], docId: positionals[1], type: argValue(args, '--type') ?? 'like', delta: argValue(args, '--delta') })
   console.log(JSON.stringify(result, null, 2))
 }
+
+export function docsRollbackCommand({ client, siteSlug, entityUid, docId, version }) {
+  return client.post(`/api/v1/cms/${encodeURIComponent(siteSlug)}/${encodeURIComponent(entityUid)}/${encodeURIComponent(docId)}/revisions/${encodeURIComponent(version)}/rollback`, {})
+}
+
+export function runDocsCommand({ client, sub, args }) {
+  if (sub !== 'rollback') throw new Error(`Unknown docs command: ${sub ?? ''}`)
+  const [siteSlug, entityUid, docId, version] = args
+  return docsRollbackCommand({ client, siteSlug, entityUid, docId, version })
+}

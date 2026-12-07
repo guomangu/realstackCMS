@@ -1,12 +1,21 @@
 import { cmsGet, cmsSend } from './client-base';
+type Diff = { changedFields: string[]; preview: Record<string, { before?: string; after?: string }> };
+type Revision = { id?: string; version?: number; createdAt?: string; publishedAt?: string; summary?: string; data?: Record<string, unknown>; diff?: Diff };
+type SearchItem = { id?: string; title?: string; name?: string; slug?: string; path?: string; url?: string; excerpt?: string; entityUid?: string; hashtags?: string[] };
 export const cmsCommunity = {
-  reactDocument: (siteSlug: string, entityUid: string, docId: string, type = 'like', delta = 1) => cmsSend<{ ok: boolean; likes: number; reactions: Record<string, number> }>('POST', `/api/v1/cms/${siteSlug}/${entityUid}/${encodeURIComponent(docId)}/react`, { type, delta }),
-  wikiToc: (siteSlug: string) => cmsGet<{ sections?: { slug: string; name: string; items: { slug: string; title: string }[] }[] }>(`/api/v1/render/${siteSlug}/wiki-toc`),
-  searchPublic: (siteSlug: string, query: string, entity?: string, limit?: number) => {
-    const params = new URLSearchParams({ q: query });
-    if (entity) params.set('entity', entity);
-    if (limit) params.set('limit', String(limit));
-    return cmsGet<{ items?: { id?: string; title?: string; name?: string; slug?: string; path?: string; url?: string; excerpt?: string; entityUid?: string }[] }>(`/api/v1/render/${siteSlug}/search?${params.toString()}`);
-  },
-  wikiHistory: (siteSlug: string, slug: string, entityUid?: string) => cmsGet<{ items?: { id?: string; version?: number; createdAt?: string; publishedAt?: string; summary?: string; data?: Record<string, unknown> }[]; revisions?: { id?: string; version?: number; createdAt?: string; publishedAt?: string; summary?: string; data?: Record<string, unknown> }[] }>(`/api/v1/render/${encodeURIComponent(siteSlug)}/wiki-history/${encodeURIComponent(slug)}${entityUid ? `?entity=${encodeURIComponent(entityUid)}` : ''}`),
+ reactDocument: (siteSlug: string, entityUid: string, docId: string, type = 'like', delta = 1) => cmsSend<{ ok: boolean; likes: number; reactions: Record<string, number> }>('POST', `/api/v1/cms/${siteSlug}/${entityUid}/${encodeURIComponent(docId)}/react`, { type, delta }),
+ wikiToc: (siteSlug: string) => cmsGet<{ sections?: { slug: string; name: string; items: { slug: string; title: string }[] }[] }>(`/api/v1/render/${siteSlug}/wiki-toc`),
+ searchPublic: (siteSlug: string, query: string, entity?: string, limit?: number, tag?: string) => {
+  const params = new URLSearchParams({ q: query });
+  if (entity) params.set('entity', entity);
+  if (limit) params.set('limit', String(limit));
+  if (tag) params.set('tag', tag);
+  return cmsGet<{ items?: SearchItem[] }>(`/api/v1/render/${siteSlug}/search?${params.toString()}`);
+ },
+ wikiHistory: (siteSlug: string, slug: string, entityUid?: string, includeDiff = true) => {
+  const params = new URLSearchParams();
+  if (entityUid) params.set('entity', entityUid);
+  if (includeDiff) params.set('includeDiff', '1');
+  return cmsGet<{ items?: Revision[]; revisions?: Revision[] }>(`/api/v1/render/${encodeURIComponent(siteSlug)}/wiki-history/${encodeURIComponent(slug)}${params.size ? `?${params}` : ''}`);
+ },
 };

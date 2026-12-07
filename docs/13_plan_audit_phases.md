@@ -30,7 +30,8 @@ Audit complet du dépôt (18 défauts `D01`–`D18`, 7 domaines), score de prior
 | 17 | Historique Wiki, Tri & Hygiène | **Phase 19 (`Vague #17`)** — Historique révisions Wiki public (`ui.wiki_history`), tri/pagination commentaires & audit `<= 100L` | 30.0 | ✅ terminé (`201` BE + `129` FE + `34` CLI + `28` SDUI + `24` E2E + `635` fichiers `<= 100L`, `0` violations) |
 | 18 | Clonage Site, SSE Temps Réel & RBAC | **Phase 20 (`Vague #18`)** — Duplication 1-clic site (`cards`/`views`/`canvas`), flux temps réel SSE (`events`) & gestion rôles visiteurs | 32.0 | ✅ terminé (`204` BE + `132` FE + `35` CLI + `30` SDUI + `25` E2E + `837` fichiers `<= 100L`, `0` violations) |
 | 19 | Mentions, Notifications & Responsive | **Phase 21 (`Vague #19`)** — `@mentions`, notifications temps réel (`0022`), RBAC public effectif & aperçu thème Studio | 34.0 | ✅ terminé (`208` BE + `134` FE + `36` CLI + `32` SDUI + `26` E2E, `0` violations `<= 100L`) |
-| 20 | Diffs Wiki, Restauration & Hashtags | **Phase 22 (`Vague #20`)** — Diff révisions Wiki, restauration atomique & extraction `#hashtags` communautaires | 36.0 | 🚧 planifié (prêt pour Vague #20) |
+| 20 | Diffs Wiki, Restauration & Hashtags | **Phase 22 (`Vague #20`)** — Diff révisions Wiki (`?includeDiff=1`), rollback CLI & extraction `#hashtags` (`?tag=`) | 36.0 | ✅ terminé (`211` BE + `137` FE + `38` CLI + `34` SDUI + `27` E2E, `856` fichiers `<= 100L`) |
+| 21 | Sélecteur Mode Public & Wizard UX | **Phase 23 (`Vague #21`)** — Widget public `ui.theme_switcher` & barre de progression Webform multi-étapes | 38.0 | 🚧 planifié (prêt pour Vague #21) |
 
 ## 3. Jalons de validation par phase
 
