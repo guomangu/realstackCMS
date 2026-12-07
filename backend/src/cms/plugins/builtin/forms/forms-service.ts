@@ -1,6 +1,8 @@
 import { ApiError } from '../../../../lib/errors.js'
 import type { EventBus } from '../../../events/event-bus.js'
 import type { FormDef, FormStore, Submission } from './forms-store.js'
+import { computeFormValues, validateSubmissionV2 } from './forms-logic.js'
+import { createMappedContent } from './forms-content-creator.js'
 
 export const FORMS_NOTIFY_QUEUE = 'forms-notify'
 const RATE_WINDOW_MS = 60_000
@@ -10,6 +12,7 @@ export interface FormsServiceDeps {
   store: FormStore
   events?: EventBus
   enqueue?: (queue: string, name: string, payload: unknown) => Promise<unknown>
+  documents?: Parameters<typeof createMappedContent>[0]
 }
 
 /** Rate-limit mémoire par IP (fenêtre glissante 60 s). */
@@ -58,9 +61,15 @@ export async function submitForm(deps: FormsServiceDeps, input: { siteId: string
     return { ok: true, status: 'spam', submission }
   }
   if (!limiter.check(input.ip ?? null)) throw new ApiError(429, 'RATE_LIMITED', 'Trop de soumissions, réessayez plus tard.')
-  const errors = validateSubmission(form, input.data)
+  const computed = computeFormValues(form.fields, input.data)
+  const errors = validateSubmissionV2(form, input.data, computed)
   if (errors.length > 0) return { ok: false, status: 'invalid', errors }
-  const submission = await deps.store.createSubmission({ siteId: input.siteId, formId: form.id, data: input.data, ip: input.ip })
+  const moderationStatus = form.moderationEnabled ? 'pending' : 'published'
+  let submission = await deps.store.createSubmission({ siteId: input.siteId, formId: form.id, data: input.data, ip: input.ip, computed, moderationStatus })
+  if (form.contentMapping && !form.moderationEnabled && deps.documents) {
+    const targetDocumentId = await createMappedContent(deps.documents, form, submission)
+    if (targetDocumentId) submission = await deps.store.updateSubmission(submission.id, { targetDocumentId, computed, moderationStatus }) ?? submission
+  }
   await deps.events?.emit({ type: 'form.submitted', siteId: input.siteId, documentId: form.id, entityUid: form.entityUid ?? undefined, payload: { formUid: form.uid, submissionId: submission.id } })
   await deps.enqueue?.(FORMS_NOTIFY_QUEUE, 'notify', { siteId: input.siteId, formUid: form.uid, submissionId: submission.id }).catch(() => undefined)
   return { ok: true, status: 'received', submission }

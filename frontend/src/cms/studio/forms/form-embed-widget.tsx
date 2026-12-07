@@ -1,0 +1,32 @@
+import { useEffect, useState } from 'react';
+import { View } from 'react-native';
+import { useLocalSearchParams } from 'expo-router';
+import { cmsForms, type FormDef, type FormFieldDef } from '@/cms/api/cms-forms-client';
+import { ChoiceRow } from '@/cms/studio/choice-row';
+import { FormField } from '@/cms/studio/form-field';
+import { StudioBtn } from '@/cms/studio/studio-btn';
+import { ThemedText } from '@/components/themed-text';
+import type { FieldSlotBinding } from '@/cms/types';
+import { computeFormValues, evalFormCondition } from './form-runtime-logic';
+export function FormEmbedWidget({ binding, siteSlug: explicitSlug }: { binding?: FieldSlotBinding; siteSlug?: string }) {
+  const params = useLocalSearchParams<{ siteSlug?: string }>(), siteSlug = explicitSlug ?? String(params.siteSlug ?? '');
+  const formUid = String((binding as unknown as { meta?: Record<string, unknown> } | undefined)?.meta?.formUid ?? '');
+  const [form, setForm] = useState<FormDef | null>(null), [values, setValues] = useState<Record<string, unknown>>({}), [message, setMessage] = useState('');
+  useEffect(() => { if (!siteSlug || !formUid) return; let live = true; cmsForms.getPublic(siteSlug, formUid).then(schema => { if (live) { setForm(schema); setValues(computeFormValues(schema.fields, {})); } }).catch(e => live && setMessage(e instanceof Error ? e.message : 'Formulaire indisponible.')); return () => { live = false; }; }, [siteSlug, formUid]);
+  if (!formUid) return <ThemedText>FormEmbedWidget : meta.formUid requis.</ThemedText>;
+  if (!form) return <ThemedText>{message || 'Chargement du formulaire…'}</ThemedText>;
+  const update = (key: string, value: unknown) => setValues(current => computeFormValues(form.fields, { ...current, [key]: value }));
+  const submit = async () => { try { const result = await cmsForms.submitPublic(siteSlug, formUid, values); setMessage(result.targetDocumentId ? `Merci, votre contenu a été créé (${result.targetDocumentId}).` : 'Merci, votre réponse a été envoyée.'); } catch (e) { setMessage(e instanceof Error ? e.message : 'Envoi impossible.'); } };
+  const field = (item: FormFieldDef) => item.type === 'repeater' ? <Repeater key={item.name} item={item} value={values[item.name]} onChange={value => update(item.name, value)} /> : evalFormCondition(item.showIf, values) ? <FormInput key={item.name} item={item} value={values[item.name]} onChange={value => update(item.name, value)} /> : null;
+  return <View style={{ gap: 10 }}>{form.fields.filter(item => evalFormCondition(item.showIf, values)).map(field)}<StudioBtn variant="primary" onPress={() => void submit()}><ThemedText>Envoyer</ThemedText></StudioBtn>{message ? <ThemedText>{message}</ThemedText> : null}</View>;
+}
+function FormInput({ item, value, onChange }: { item: FormFieldDef; value: unknown; onChange: (value: unknown) => void }) {
+  if (item.type === 'computed' || item.computed) return <ThemedText>{item.label} : {String(value ?? '')}</ThemedText>;
+  if (item.type === 'checkbox') return <StudioBtn onPress={() => onChange(!value)}><ThemedText>{value ? '✓ ' : ''}{item.label}</ThemedText></StudioBtn>;
+  if (item.type === 'select') return <View><ThemedText>{item.label}</ThemedText><ChoiceRow options={item.options ?? []} selected={String(value ?? '')} onSelect={onChange} /></View>;
+  return <FormField label={item.label} value={String(value ?? '')} onChangeText={text => onChange(item.type === 'number' ? Number(text) : text)} keyboardType={item.type === 'number' ? 'numeric' : item.type === 'email' ? 'email-address' : 'default'} multiline={item.type === 'textarea'} />;
+}
+function Repeater({ item, value, onChange }: { item: FormFieldDef; value: unknown; onChange: (value: unknown[]) => void }) {
+  const rows = Array.isArray(value) ? value as Record<string, unknown>[] : [];
+  return <View style={{ gap: 8 }}><ThemedText type="smallBold">{item.label}</ThemedText>{rows.map((row, i) => <View key={i}>{(item.subFields ?? []).map(sub => <FormInput key={sub.name} item={sub} value={row[sub.name]} onChange={v => onChange(rows.map((r, n) => n === i ? { ...r, [sub.name]: v } : r))} />)}<StudioBtn onPress={() => onChange(rows.filter((_, n) => n !== i))}><ThemedText>Retirer</ThemedText></StudioBtn></View>)}<StudioBtn onPress={() => onChange([...rows, {}])}><ThemedText>+ Ajouter</ThemedText></StudioBtn></View>;
+}

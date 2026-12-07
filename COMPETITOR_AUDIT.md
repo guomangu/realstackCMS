@@ -107,3 +107,13 @@
 
 ### Rejets Anti-Bloat ($A < 5$)
 * **Rejetés :** YAML monolithiques Drupal à ~100 clés par handler, plugins PHP mail/token custom hérités, rendu HTML table-based legacy. RealStack unifie tout dans `cms_forms`/`cms_form_submissions` + `FormsBuilder` 100 % boutons + `DocumentService`.
+
+---
+
+## Extension Concurrentielle Phases 13–14 — Moteur Graphique Multi-Modes, Variables Site & Recettes Réseau Social / Wiki
+
+| Priorité | Domaine retenu | $I$ | $A$ | $E$ | Score ($S$) | Approche « Faire Mieux » (RealStack, No-Code par Boutons, `<= 100L`) |
+| :---: | :--- | :---: | :---: | :---: | :---: | :--- |
+| 1 | **Thème Multi-Modes (`dark`/`dim`/`light`) + Couleurs & Variables Site** | 10 | 10 | 3 | **33.3** | Palette personnalisable (`background`/`surface`/`text`/`border`/`accent`) + variables site (`backgroundImageUrl`, `backgroundVideoUrl`, `logoUrl`, `customVars` `{{var.*}}`) via `/studio/:site/theme`, SSR CSS vars & SDUI |
+| 2 | **Recette `social-community` + Compteurs/Réactions atomiques** | 9 | 9 | 3 | **27.0** | Posts, commentaires, profils end-users, réactions atomiques & Webform de publication modéré (zéro bloat) |
+| 3 | **Recette `wiki-knowledge` + Révisions & Édition Propriétaire** | 9 | 9 | 3 | **27.0** | Hiérarchie par taxonomies, contribution par Webform (`edit-own` + workflow `pending -> published`), liens internes & recherche hybride |

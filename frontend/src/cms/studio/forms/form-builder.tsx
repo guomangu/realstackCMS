@@ -1,0 +1,30 @@
+import { useCallback, useState } from 'react';
+import { View } from 'react-native';
+import { FormField } from '@/cms/studio/form-field';
+import { ChoiceRow } from '@/cms/studio/choice-row';
+import { StudioBtn } from '@/cms/studio/studio-btn';
+import { ThemedText } from '@/components/themed-text';
+import { useCmsQuery } from '@/cms/hooks/use-cms-query';
+import { cmsForms, type FormDef, type FormFieldDef } from '@/cms/api/cms-forms-client';
+import { cmsAdmin } from '@/cms/api/cms-admin-client';
+import { FormFieldEditor } from './form-field-editor';
+import { FormMappingEditor } from './form-mapping-editor';
+type Entity = { uid: string; displayName: string; fields: { name: string; label?: string }[] };
+export function FormBuilder({ siteSlug }: { siteSlug: string }) {
+  const forms = useCmsQuery(useCallback((signal: AbortSignal) => cmsForms.list(siteSlug, signal), [siteSlug]), `forms-builder:${siteSlug}`);
+  const entitiesQuery = useCmsQuery(useCallback((signal: AbortSignal) => cmsAdmin.listEntityTypes(siteSlug, signal), [siteSlug]), `forms-entities:${siteSlug}`);
+  const [active, setActive] = useState<FormDef | null>(null), [name, setName] = useState(''), [uid, setUid] = useState(''), [step, setStep] = useState(0), [error, setError] = useState('');
+  const patch = (value: Partial<FormDef>) => active && setActive({ ...active, ...value });
+  const create = async () => { try { const form = await cmsForms.create(siteSlug, { name, uid, fields: [], steps: [{ id:'step-1', label:'Étape 1', fields:[] }], status:'draft' }); setActive(form); forms.reload(); } catch(e) { setError(e instanceof Error ? e.message : 'Création impossible.'); } };
+  const save = async () => { if (!active) return; try { const saved = await cmsForms.update(siteSlug, active.uid, active); setActive(saved); forms.reload(); setError('Formulaire enregistré.'); } catch(e) { setError(e instanceof Error ? e.message : 'Enregistrement impossible.'); } };
+  const duplicate = async () => { if (!active) return; try { setActive(await cmsForms.duplicate(siteSlug, active.uid, { name: `${active.name} (copie)` })); forms.reload(); } catch(e) { setError(e instanceof Error ? e.message : 'Duplication impossible.'); } };
+  const remove = async () => { if (!active) return; try { await cmsForms.remove(siteSlug, active.uid); setActive(null); forms.reload(); } catch(e) { setError(e instanceof Error ? e.message : 'Suppression impossible.'); } };
+  const steps = active?.steps ?? [{ id:'step-1', label:'Étape 1', fields:[] }];
+  const entities = (entitiesQuery.data?.items ?? []) as Entity[];
+  return <View style={{ gap: 10 }}><ThemedText type="subtitle">Formulaires</ThemedText><View style={{ flexDirection:'row',flexWrap:'wrap' }}>{(forms.data?.items??[]).map(form=><StudioBtn key={form.uid} onPress={()=>{setActive(form);setStep(0);}}><ThemedText>{form.name} • {form.status}</ThemedText></StudioBtn>)}</View>
+    <ThemedText type="smallBold">Nouveau formulaire</ThemedText><FormField label="Nom" value={name} onChangeText={setName}/><FormField label="Identifiant UID" value={uid} onChangeText={setUid}/><StudioBtn onPress={()=>void create()}><ThemedText>Nouveau formulaire</ThemedText></StudioBtn>
+    {active?<><ThemedText type="smallBold">{active.name} — {active.uid}</ThemedText><View style={{flexDirection:'row',flexWrap:'wrap'}}><StudioBtn onPress={()=>void save()}><ThemedText>Enregistrer</ThemedText></StudioBtn><StudioBtn onPress={()=>void duplicate()}><ThemedText>Dupliquer</ThemedText></StudioBtn><StudioBtn variant="danger" onPress={()=>void remove()}><ThemedText>Supprimer</ThemedText></StudioBtn><StudioBtn onPress={()=>patch({status:active.status==='published'?'draft':'published'})}><ThemedText>{active.status==='published'?'Publié':'Brouillon'}</ThemedText></StudioBtn></View>
+      <ChoiceRow options={steps.map(item=>item.label)} selected={steps[step]?.label??''} onSelect={label=>setStep(steps.findIndex(item=>item.label===label))}/><StudioBtn onPress={()=>patch({steps:[...steps,{id:`step-${steps.length+1}`,label:`Étape ${steps.length+1}`,fields:[]}]})}><ThemedText>+ Étape</ThemedText></StudioBtn>
+      <FormFieldEditor fields={active.fields??[]} onChange={fields=>patch({fields:fields as FormFieldDef[]})}/><FormMappingEditor fields={active.fields??[]} entities={entities} value={active.contentMapping} onChange={contentMapping=>patch({contentMapping})}/>
+    </>:null}{error?<ThemedText>{error}</ThemedText>:null}</View>;
+}
