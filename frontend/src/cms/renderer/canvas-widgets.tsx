@@ -1,5 +1,5 @@
 import { Link } from 'expo-router';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { Image, Pressable, View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { StudioBtn } from '@/cms/studio/studio-btn';
 import type { CanvasNode } from '../types-canvas';
@@ -29,7 +29,7 @@ export function renderCanvasWidget({ node, data, siteSlug }: { node: CanvasNode;
   if (['CtaButton', 'ui.cta_button'].includes(node.type)) {
     const label = String(read(props, 'label', data) ?? title), target = resolvePublicHref(siteSlug, read(props, 'href', data));
     const button = <StudioBtn accessibilityRole="button"><ThemedText>{label}</ThemedText></StudioBtn>;
-    return siteSlug && target ? <Link href={target as never} asChild><Pressable accessibilityRole="link" style={StyleSheet.flatten([{ minHeight: 44, paddingHorizontal: 16, borderRadius: 4, borderWidth: 1, justifyContent: 'center', alignItems: 'center', alignSelf: 'flex-start', backgroundColor: '#eaeaef', borderColor: '#dcdce4' }])}><ThemedText>{label}</ThemedText></Pressable></Link> : button;
+    return siteSlug && target ? <Link href={target as never} asChild><Pressable accessibilityRole="link" style={{ minHeight: 44, paddingHorizontal: 16, borderRadius: 4, borderWidth: 1, justifyContent: 'center', alignItems: 'center', alignSelf: 'flex-start', backgroundColor: '#eaeaef', borderColor: '#dcdce4' }}><ThemedText>{label}</ThemedText></Pressable></Link> : button;
   }
   if (['RichText', 'ui.rich_text'].includes(node.type)) return <ThemedText>{String(read(props, 'text', data) ?? read(props, 'content', data) ?? '')}</ThemedText>;
   if (['MediaBanner', 'ui.media_banner'].includes(node.type)) { const rawImage = read(props, 'image', data), preset = read(props, 'mediaPreset', data), image = typeof rawImage === 'string' ? withMediaPreset(rawImage, preset) : rawImage, alt = String(read(props, 'alt', data) ?? title); return <View style={{ minHeight: 120, justifyContent: 'center', padding: 16, backgroundColor: String(read(props, 'color', data) ?? '#eaeaef') }}>{typeof image === 'string' && image ? <Image source={{ uri: image }} accessibilityLabel={alt} style={{ width: '100%', height: 140, borderRadius: 8 }} /> : null}<ThemedText>{alt}</ThemedText>{typeof image === 'string' && image ? <ThemedText>{image}</ThemedText> : null}</View>; }
@@ -46,5 +46,5 @@ export function CanvasCardWidget({ node, data, siteSlug }: { node: CanvasNode; d
   const href = resolvePublicHref(siteSlug, path);
   const rawImage = read(props, 'image', data) ?? data[0]?.image; const image = typeof rawImage === 'string' ? withMediaPreset(rawImage, read(props, 'mediaPreset', data)) : '';
   const content = <View style={{ padding: 12, borderWidth: 1, gap: 6 }}>{image ? <Image source={{ uri: image }} accessibilityLabel={String(read(props, 'alt', data) ?? title)} style={{ width: '100%', height: 140, borderRadius: 8 }} /> : null}<ThemedText type="smallBold">{String(title)}</ThemedText>{summary ? <ThemedText>{String(summary)}</ThemedText> : null}</View>;
-  return siteSlug && href ? <Link href={href as never} asChild><Pressable accessibilityRole="link" style={StyleSheet.flatten([{ alignSelf: 'stretch' }])}>{content}</Pressable></Link> : content;
+  return siteSlug && href ? <Link href={href as never} asChild><Pressable accessibilityRole="link" style={{ alignSelf: 'stretch' }}>{content}</Pressable></Link> : content;
 }

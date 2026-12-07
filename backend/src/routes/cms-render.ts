@@ -17,14 +17,13 @@ import { localePrefixPath, resolveRequestLocale, splitLocalePrefix } from '../cm
 import { resolveChain } from '../cms/seo/redirect-service.js'
 import type { RedirectStore } from '../cms/seo/redirect-store.js'
 import { sitemapEntityPaths } from '../cms/pages/sitemap-entities.js'
-
+import { interpolateSiteVars, normalizeSiteTheme } from '../cms/pages/site-theme.js'
 export interface RenderRouterDeps extends RenderDeps {
   service: ReturnType<typeof createDocumentService>
   redirects?: RedirectStore
   previewToken?: string
   authorizer?: Authorizer
 }
-
 const ExecuteBodySchema = z.object({
   filters: z.record(z.string(), z.unknown()).optional(),
   sort: z.union([z.string(), z.array(z.string())]).optional(),
@@ -33,12 +32,10 @@ const ExecuteBodySchema = z.object({
   cursor: z.string().max(200).optional(),
   near: z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180), radiusKm: z.number().min(0.1).max(500) }).optional(),
 })
-
 /** API de rendu public : resolve, ex\u00e9cution de vues, sitemap (ETag/304). */
 export function createRenderRouter(deps: RenderRouterDeps): Hono {
   const router = new Hono()
   const auth = deps.authorizer ?? allowAllAuthorizer
-
   router.get('/api/v1/render/:siteSlug/resolve', async (c) => {
     const site = await deps.sites.findBySlug(c.req.param('siteSlug'))
     if (!site) throw new ApiError(404, 'SITE_NOT_FOUND', 'Site introuvable.')
@@ -56,6 +53,9 @@ export function createRenderRouter(deps: RenderRouterDeps): Hono {
       throw new ApiError(401, 'PREVIEW_TOKEN_REQUIRED', 'Token de preview requis pour releaseId.')
     }
     const result = await resolvePath(deps, c.req.param('siteSlug'), effectivePath, locale, releaseId ?? undefined)
+    const siteTheme = normalizeSiteTheme(site.themeTokens, site.siteVariables)
+    const siteVariables = site.siteVariables ?? {}
+    const resolved = interpolateSiteVars(result, { ...siteVariables, ...siteTheme.variables.customVars })
     if (c.req.query('target') === 'expo') {
       if ('redirect' in result) return c.json(result, result.redirect.httpCode as never, { Location: result.redirect.targetPath })
       const platforms = (c.req.query('platforms') ?? 'ios,android').split(',').map((p) => p.trim()).filter(Boolean)
@@ -65,7 +65,7 @@ export function createRenderRouter(deps: RenderRouterDeps): Hono {
         await assertPreviewAllowed(c, auth, deps.previewToken)
         sourceMap = true
       }
-      return c.json(toSdui(result, platforms, { sourceMap }), 200, { ETag: result.etag })
+      return c.json(interpolateSiteVars(toSdui(result, platforms, { sourceMap }), { ...siteVariables, ...siteTheme.variables.customVars }), 200, { ETag: result.etag })
     }
     if ('redirect' in result) {
       return c.json(result, result.redirect.httpCode as never, { Location: result.redirect.targetPath })
@@ -73,9 +73,8 @@ export function createRenderRouter(deps: RenderRouterDeps): Hono {
     if (c.req.header('if-none-match') === result.etag) {
       return c.body(null, 304)
     }
-    return c.json(result, 200, { ETag: result.etag })
+    return c.json({ ...resolved, siteTheme, siteVariables }, 200, { ETag: result.etag })
   })
-
   router.post('/api/v1/render/:siteSlug/views/:viewUid/execute', async (c) => {
     const site = await deps.sites.findBySlug(c.req.param('siteSlug'))
     if (!site) throw new ApiError(404, 'SITE_NOT_FOUND', 'Site introuvable.')
@@ -85,7 +84,6 @@ export function createRenderRouter(deps: RenderRouterDeps): Hono {
     const page = await executeView(view, params, deps.service.documents(site.id, view.entityUid))
     return c.json(page)
   })
-
   router.get('/api/v1/render/:siteSlug/sitemap.xml', async (c) => {
     const site = await deps.sites.findBySlug(c.req.param('siteSlug'))
     if (!site) throw new ApiError(404, 'SITE_NOT_FOUND', 'Site introuvable.')
@@ -95,6 +93,5 @@ export function createRenderRouter(deps: RenderRouterDeps): Hono {
     const xml = buildSitemap(site, pages, await sitemapEntityPaths({siteId:site.id,registry:deps.registry,service:deps.service}), (path) => locales.map((l) => ({ locale: l, href: `${base}${localePrefixPath(l, path)}` })))
     return c.body(xml, 200, { 'content-type': 'application/xml; charset=utf-8' })
   })
-
   return router
 }

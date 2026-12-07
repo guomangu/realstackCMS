@@ -43,7 +43,7 @@ cms.documents(siteId, uid).publish(id) / .rollback(revisionId)
 
 | Méthode | Route | Description |
 | :--- | :--- | :--- |
-| `GET/POST` | `/api/v1/admin/sites`, `GET/PATCH /api/v1/admin/sites/:slug` | CRUD sites |
+| `GET/POST` | `/api/v1/admin/sites`, `GET/PATCH /api/v1/admin/sites/:slug`, `GET/PATCH .../theme` | CRUD sites, mode graphique (`dark`/`dim`/`light`), palette couleurs & variables site (`{{var.*}}`, fond image/vidéo) |
 | `* /entity-types*`, `*/fields` | `/api/v1/admin/sites/:slug/entity-types…` | Schéma vivant (Zod v4 double validation) |
 | `* /card-templates`, `*/views`, `*/pages`, `*/presentation`, `*/design-tokens` | `/api/v1/admin/sites/:slug/…` | Présentation (cartes, vues v2, pages `tree`) |
 | `* /canvas-components`, `*/canvas/*`, `*/regions*`, `*/patterns*`, `*/audit/links` | `/api/v1/admin/sites/:slug/…` | Drupal Canvas (composants code + `.../preview`, `validate`/`preview`/`query-preview`/`generate`, régions globales + `visibilityRules`, patterns, audit liens) |

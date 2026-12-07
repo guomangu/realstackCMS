@@ -12,6 +12,7 @@ Usage:
   realstack audit dlq [--site <slug>] [--status failed|replayed] [--replay-all]
   realstack snapshot diff <snapshotId> [--json]
   realstack forms list|export <uid>|apply <file.json>|submissions <uid>|moderate <submissionId> [--site <slug>] [--out file.json] [--status draft|pending|published|rejected]
+  realstack theme get|set [--site <slug>] [--mode dark|dim|light] [--bg <color>] [--var key=value]
 
 Config: REALSTACK_API_URL, REALSTACK_API_TOKEN, REALSTACK_SITE_SLUG
         ou realstack.config.json { "baseUrl", "token", "siteSlug" }

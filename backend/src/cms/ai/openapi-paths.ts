@@ -9,6 +9,7 @@ export const OPENAPI_SYSTEM_PATHS: Record<string, unknown> = {
   '/api/v1/admin/sites/{siteSlug}/views': { get: { summary: 'Listes intelligentes du site', responses: { '200': { description: 'OK' } } }, post: { summary: 'Créer ou mettre à jour une liste', responses: { '201': { description: 'Créée' } } } },
   '/api/v1/admin/sites/{siteSlug}/pages': { get: { summary: 'Pages du site', responses: { '200': { description: 'OK' } } } },
   '/api/v1/admin/sites/{siteSlug}/forms': { get: { summary: 'Lister les formulaires' }, post: { summary: 'Créer ou mettre à jour un formulaire' } },
+  '/api/v1/admin/sites/{siteSlug}/theme': { get: { summary: 'Lire le thème et les variables du site' }, patch: { summary: 'Mettre à jour le thème du site' } },
   '/api/v1/admin/sites/{siteSlug}/forms/{uid}': { get: { summary: 'Lire un formulaire' }, patch: { summary: 'Modifier un formulaire' }, delete: { summary: 'Supprimer un formulaire' } },
   '/api/v1/admin/sites/{siteSlug}/forms/{uid}/duplicate': { post: { summary: 'Dupliquer un formulaire' } },
   '/api/v1/admin/sites/{siteSlug}/forms/{uid}/submissions': { get: { summary: 'Lister les soumissions', parameters: [{ name: 'moderationStatus', in: 'query', schema: { type: 'string', enum: ['draft', 'pending', 'published', 'rejected'] } }] } },

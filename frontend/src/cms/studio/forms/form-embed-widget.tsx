@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { cmsForms, type FormDef, type FormFieldDef } from '@/cms/api/cms-forms-client';
 import { ChoiceRow } from '@/cms/studio/choice-row';
@@ -8,7 +8,7 @@ import { StudioBtn } from '@/cms/studio/studio-btn';
 import { ThemedText } from '@/components/themed-text';
 import type { FieldSlotBinding } from '@/cms/types';
 import { computeFormValues, evalFormCondition } from './form-runtime-logic';
-const buttonStyle = StyleSheet.flatten([{ gap: 10 }]);
+const buttonStyle = { gap: 10 };
 export function FormEmbedWidget({ binding, siteSlug: explicitSlug }: { binding?: FieldSlotBinding; siteSlug?: string }) {
   const params = useLocalSearchParams<{ siteSlug?: string }>(), siteSlug = explicitSlug ?? String(params.siteSlug ?? '');
   const formUid = String((binding as unknown as { meta?: Record<string, unknown> } | undefined)?.meta?.formUid ?? '');

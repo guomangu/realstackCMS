@@ -10,12 +10,16 @@ import { RecursiveCard } from './recursive-card';
 import { ViewRenderer } from './view-renderer';
 import { CanvasRenderer } from './canvas-renderer';
 import { PageBreadcrumbs } from './page-breadcrumbs';
+import { SiteBackdrop } from './site-backdrop';
+import type { SiteThemeConfig } from '../types-base';
 const pickRegions = (regions: RenderedPage['globalRegions'], keys: ('header' | 'announcement' | 'sidebar' | 'footer')[]): CanvasNode[][] => !regions ? [] : Array.isArray(regions) ? regions.filter((r) => keys.some((k) => r.name.toLowerCase() === k)).map((r) => r.tree) : keys.flatMap((k) => (regions as GlobalRegionsMap)[k] ?? []);
 
 /** Assemble les blocs L1 d'une page publique + fil d'Ariane ScrollSpy + SEO (titre). */
 export function PageRenderer({ rendered }: { rendered: RenderedPage }) {
   const theme = useTheme();
   const { site, page, entity, views, viewsData, cardTemplates } = rendered;
+  const siteTheme = (rendered.siteTheme ?? site.themeTokens) as unknown as Partial<SiteThemeConfig>;
+  const colors = { background: theme.background, surface: theme.surface, text: theme.text, border: theme.border, accent: theme.accent, ...siteTheme.colors };
   const templatesByUid = new Map<string, CmsCardTemplate>(cardTemplates.map((t) => [t.uid, t]));
   const canvasNodes = rendered.resolvedTree ?? rendered.canvasTree ?? (page as { tree?: CanvasNode[] } | null)?.tree ?? [];
   const headerRegions = pickRegions(rendered.globalRegions, ['header', 'announcement']);
@@ -37,17 +41,18 @@ export function PageRenderer({ rendered }: { rendered: RenderedPage }) {
   }));
 
   return (
-    <ScrollView style={[styles.screen, { backgroundColor: theme.background }]} contentContainerStyle={styles.container}>
+    <ScrollView style={[styles.screen, { backgroundColor: colors.background }]} contentContainerStyle={styles.container}>
+      <SiteBackdrop theme={siteTheme} />
       <View style={styles.inner}>
         {headerRegions.map((nodes, index) => <CanvasRenderer key={`hdr-${index}`} nodes={nodes} siteSlug={site.slug} />)}
         <BreadcrumbScrollSpy sections={[{ id: 'section-top', label: site.name }, ...sections]} />
         <PageBreadcrumbs breadcrumbs={rendered.breadcrumbs} siteSlug={site.slug} />
         {navItems.length ? (
-          <View style={[styles.nav, { borderColor: theme.border }]}>
+          <View style={[styles.nav, { borderColor: colors.border }]}>
             {navItems.map((item) => (
               <Link key={item.path} href={`/s/${site.slug}${item.path === '/' ? '' : item.path}` as never} asChild>
-                <Pressable accessibilityRole="link" style={StyleSheet.flatten([styles.navItem, { backgroundColor: theme.backgroundElement }])}>
-                  <ThemedText style={{ color: theme.accent, fontWeight: '600' }}>{item.label}</ThemedText>
+                <Pressable accessibilityRole="link" style={[styles.navItem, { backgroundColor: colors.surface }]}>
+                  <ThemedText style={{ color: colors.accent, fontWeight: '600' }}>{item.label}</ThemedText>
                 </Pressable>
               </Link>
             ))}
@@ -55,7 +60,7 @@ export function PageRenderer({ rendered }: { rendered: RenderedPage }) {
         ) : null}
         {page?.title ? (
           <View id="section-top" style={styles.hero}>
-            <ThemedText type="title" style={styles.heroTitle}>
+            <ThemedText type="title" style={[styles.heroTitle, { color: colors.text }]}>
               {page.title}
             </ThemedText>
           </View>
@@ -67,9 +72,9 @@ export function PageRenderer({ rendered }: { rendered: RenderedPage }) {
             key={`${block.type}-${index}`}
             id={`section-${index}`}
             style={[styles.section, Platform.OS === 'web' ? ({ scrollMarginTop: 84 } as unknown as ViewStyle) : null]}>
-            {block.title ? <ThemedText type="subtitle">{block.title}</ThemedText> : null}
-            {block.type === 'hero' && block.text ? <ThemedText style={styles.body}>{block.text}</ThemedText> : null}
-            {block.type === 'richtext' ? <ThemedText style={styles.body}>{block.text ?? ''}</ThemedText> : null}
+            {block.title ? <ThemedText type="subtitle" style={{ color: colors.text }}>{block.title}</ThemedText> : null}
+            {block.type === 'hero' && block.text ? <ThemedText style={[styles.body, { color: colors.text }]}>{block.text}</ThemedText> : null}
+            {block.type === 'richtext' ? <ThemedText style={[styles.body, { color: colors.text }]}>{block.text ?? ''}</ThemedText> : null}
             {block.type === 'view' && block.viewUid && viewsData[block.viewUid] ? (
               <ViewRenderer view={views.find((v) => v.uid === block.viewUid) ?? ({ uid: block.viewUid, name: block.viewUid ?? '', entityUid: '', queryConfig: {}, exposedFilters: [], displayMode: 'grid', cardTemplateUid: cardTemplates[0]?.uid ?? '' } as CmsView)} page={viewsData[block.viewUid]} templatesByUid={templatesByUid} siteSlug={site.slug} />
             ) : null}

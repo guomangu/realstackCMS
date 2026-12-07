@@ -13,10 +13,8 @@ import { USAGE } from '../src/usage.mjs'
 import { auditDlqCommand } from '../src/commands/dlq.mjs'
 import { snapshotDiffCommand } from '../src/commands/snapshot.mjs'
 import { runFormsCommand } from '../src/commands/forms.mjs'
-function argValue(args, flag) {
-  const i = args.indexOf(flag)
-  return i >= 0 ? args[i + 1] : undefined
-}
+import { runThemeCommand } from '../src/commands/theme.mjs'
+const argValue = (args, flag) => args.indexOf(flag) >= 0 ? args[args.indexOf(flag) + 1] : undefined
 async function main() {
   const [cmd, sub, ...rest] = process.argv.slice(2)
   const args = rest
@@ -54,6 +52,7 @@ async function main() {
     return
   }
   if (cmd === 'forms') return runFormsCommand({ client, config, sub, args, argValue })
+  if (cmd === 'theme') return runThemeCommand({ client, config, sub, args, argValue })
   if (cmd === 'init') {
     const r = await initCommand({ cwd, force: args.includes('--force') })
     console.log(`✔ ${r.blueprintPath}\n✔ ${r.configPath}`)

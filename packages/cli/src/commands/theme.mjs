@@ -1,0 +1,25 @@
+const endpoint = (site) => `/api/v1/admin/sites/${encodeURIComponent(site)}/theme`
+export function themeGetCommand({ client, config, site }) {
+  return client.get(endpoint(site ?? config?.siteSlug ?? 'mon-site'))
+}
+export function themeSetCommand({ client, config, site, options }) {
+  const slug = site ?? config?.siteSlug ?? 'mon-site'
+  const { mode, bg, surface, text, border, accent, bgImage, bgVideo, variables } = options
+  const colors = Object.fromEntries(Object.entries({ background: bg, surface, text, border, accent }).filter(([, value]) => value !== undefined))
+  const siteVariables = Object.fromEntries(Object.entries({ backgroundImageUrl: bgImage, backgroundVideoUrl: bgVideo }).filter(([, value]) => value !== undefined))
+  if (variables) siteVariables.customVars = variables
+  const theme = { ...(mode ? { mode } : {}), ...(Object.keys(colors).length ? { colors } : {}), ...(Object.keys(siteVariables).length ? { variables: siteVariables } : {}) }
+  return client.patch(endpoint(slug), theme)
+}
+export async function runThemeCommand({ client, config, sub, args, argValue }) {
+  const site = argValue(args, '--site')
+  let result
+  if (sub === 'get') result = await themeGetCommand({ client, config, site })
+  else if (sub === 'set') {
+    const variables = args.flatMap((arg, index) => arg === '--var' && args[index + 1]?.includes('=') ? [args[index + 1]] : []).reduce((all, pair) => {
+      const [key, ...parts] = pair.split('='); if (key) all[key] = parts.join('='); return all
+    }, {})
+    result = await themeSetCommand({ client, config, site, options: { mode: argValue(args, '--mode'), bg: argValue(args, '--bg'), surface: argValue(args, '--surface'), text: argValue(args, '--text'), border: argValue(args, '--border'), accent: argValue(args, '--accent'), bgImage: argValue(args, '--bg-image'), bgVideo: argValue(args, '--bg-video'), variables: Object.keys(variables).length ? variables : undefined } })
+  } else throw new Error(`Unknown theme command: ${sub ?? ''}`)
+  console.log(JSON.stringify(result, null, 2))
+}
