@@ -349,3 +349,10 @@
 - [x] **[api-backend]** Routes publiques & admin pour les 6 familles (`/render/:site/quotes|knowledge|directory|r/:code|seo-audit*` et `/admin/sites/:site/quotes|knowledge|directory|shortlinks|alerts|seo-audit*`) + câblage `AppDeps`/`bootstrap-deps.ts`/`bootstrap-app-routes.ts` & 6 tests backend.
 - [x] **[ui-frontend]** 6 clients API, 6 écrans Studio (`/studio/[siteSlug]/{quotes,knowledge,directory,shortlinks,alerts,seo-audit}` + `_layout.tsx` & `plus-menu.ts`), 5 widgets Canvas + tests (`quotes-knowledge-directory.test.tsx`, `shortlinks-alerts-seo.test.tsx`).
 - [x] **[tests-e2e]** 6 specs Playwright `e2e/specs/{70-b2b-quotes,71-glossary-faq,72-directory-reviews,73-shortlinks-qr,74-alerts-monitoring,75-seo-a11y-audit}.spec.ts` (`<= 100L` chacun).
+
+
+## Phases 71–76 — Méga-Vague 6 Familles : Gamification · Forum Q&A · Crowdfunding · Chat Live · Planificateur · OpenAPI/MCP (`Concepteur #3 — Vague 54`)
+- [ ] **[core-engine]** Migrations `0046_cms_gamification.sql`..`0050_cms_scheduler.sql` + schémas Drizzle + Stores (`InMemory` & `Pg`) + 4 builtins Canvas (`ui.leaderboard`, `ui.qa_forum`, `ui.fundraiser_card`, `ui.live_chat`) + 5 CLI + 5 SDUI & tests CLI/SDUI.
+- [ ] **[api-backend]** Routes publiques & admin pour les 5 familles (`/render/:site/badges|qa|fundraisers|chat|scheduler*` et `/admin/sites/:site/...`) + OpenAPI/MCP sync (`openapi-paths-extra.ts`, outils MCP) + câblage `AppDeps`/`bootstrap-deps.ts`/`bootstrap-app-routes.ts` & 5 tests backend.
+- [ ] **[ui-frontend]** 5 clients API, 5 écrans Studio (`/studio/[siteSlug]/{gamification,qa,fundraisers,chat,scheduler}` + `_layout.tsx` & `plus-menu.ts`), 4 widgets Canvas + tests (`gamification-qa-fundraisers.test.tsx`, `chat-scheduler.test.tsx`).
+- [ ] **[tests-e2e]** 5 specs Playwright `e2e/specs/{76-gamification-badges,77-qa-forum,78-fundraisers-pledges,79-live-chat,80-editorial-scheduler}.spec.ts` (`<= 100L` chacun).

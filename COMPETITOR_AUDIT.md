@@ -224,3 +224,19 @@
 | **68 · Shortlinks UTM & QR** | Liens `/r/:code`, compteur clics anonyme, SVG QR sans lib, Studio `/shortlinks` | 10 | 10 | 3 | **33.3** | Zéro dépendance externe, redirection sûre |
 | **69 · Alertes & Monitoring** | Seuils (`error_rate`, `quota_80pct`), acquittement admin, Studio `/alerts` | 9 | 10 | 3 | **30.0** | Intégration native avec `Usage` & `Webhooks` |
 | **70 · Audit SEO & a11y** | Score 0–100 (`title`, `h1`, `alt`, liens), historique audits, Studio `/seo-audit` | 10 | 10 | 3 | **33.3** | Audit pur TypeScript sans navigateur lourd |
+
+
+---
+
+## Extension Concurrentielle Phases 71–76 — Méga-Vague 6 Familles (Gamification · Forum Q&A · Crowdfunding · Chat Live · Planificateur Éditorial · OpenAPI/MCP Sync)
+
+> **Benchmarking continu (`MIT`/`Apache-2.0` concepts uniquement, réécriture 100 % TypeScript MIT `<= 100L/fichier`):** `discourse` (Q&A/badges), `chatwoot` (live chat), `postiz` (`Apache-2.0`, scheduler).
+
+| Phase / Famille | Capacités retenues ($A \ge 8$) | $I$ | $A$ | $E$ | Score ($S$) | Approche « Faire Mieux » (RealStack, `<= 100L`) |
+| :---: | :--- | :---: | :---: | :---: | :---: | :--- |
+| **71 · Gamification & Badges** | Badges, points, attribution & classement, `ui.leaderboard`, Studio `/gamification` | 9 | 9 | 3 | **27.0** | Zéro dépendance externe, CLI & SDUI |
+| **72 · Forum Q&A & Votes** | Questions, réponses votables (`voterHash`), meilleure réponse `accepted`, `ui.qa_forum` | 10 | 10 | 3 | **33.3** | Anti-doublon atomique, Studio `/qa` |
+| **73 · Crowdfunding & Paliers** | Objectifs `goalCents`, contributions `raisedCents`, `ui.fundraiser_card`, Studio `/fundraisers` | 9 | 9 | 3 | **27.0** | Calcul entier en centimes, CLI & SDUI |
+| **74 · Chat Live & Salles** | Salles par site, messages persistés, modération, `ui.live_chat`, Studio `/chat` | 9 | 9 | 3 | **27.0** | Modération 1-clic, CLI & SDUI |
+| **75 · Planificateur Éditorial** | Programmation datée multi-canaux (`web`/`newsletter`/`social`), Studio `/scheduler` | 10 | 10 | 3 | **33.3** | Vue calendrier/liste TDAH-friendly, CLI & SDUI |
+| **76 · OpenAPI & MCP Sync** | Exposition `/api/v1/openapi.json` & outils MCP pour toutes les nouvelles familles | 10 | 10 | 2 | **50.0** | Zéro dette documentaire, AI Control Plane complet |
