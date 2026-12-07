@@ -39,7 +39,7 @@ export function createRealtimeFeedsRouter(deps: { sites: SiteStore; events: Even
   })
   return router
 }
-export const isCommunityEvent = (siteId: string, event: CmsEvent): boolean => event.siteId === siteId && ['document.created', 'document.published', 'document.reacted'].includes(event.type)
+export const isCommunityEvent = (siteId: string, event: CmsEvent): boolean => event.siteId === siteId && ['document.created', 'document.published', 'document.reacted', 'notification.created'].includes(event.type)
 function waitForClose(signal: AbortSignal, off: () => void): Promise<void> {
   return new Promise((resolve) => {
     let guard: ReturnType<typeof setTimeout> | undefined

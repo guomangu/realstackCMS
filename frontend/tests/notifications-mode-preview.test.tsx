@@ -1,0 +1,20 @@
+import React from 'react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+const api=vi.hoisted(()=>({list:vi.fn(),markRead:vi.fn()}));
+vi.mock('@/cms/api/cms-notifications-client',()=>({cmsNotifications:{list:api.list,markRead:api.markRead}}));
+vi.mock('@/hooks/use-theme',()=>({useTheme:()=>({text:'#111',textSecondary:'#777',glass:'#fff',glassBorder:'#ddd',danger:'#f00'})}));
+vi.mock('@/cms/renderer/canvas-renderer',()=>({CanvasRenderer:()=>null}));
+vi.mock('@/cms/studio/canvas/node-tree',()=>({NodeTree:()=>null}));
+vi.mock('@/cms/studio/canvas/props-inspector',()=>({PropsInspector:()=>null}));
+vi.mock('@/cms/studio/canvas/palette',()=>({CanvasPalette:()=>null}));
+vi.mock('@/cms/studio/media-picker-modal',()=>({MediaPickerModal:()=>null}));
+vi.mock('@/cms/api/cms-canvas-client',()=>({cmsCanvas:{generateCanvas:vi.fn(),preview:vi.fn(),savePattern:vi.fn(),validate:vi.fn()}}));
+import { NotificationFeedWidget } from '../src/cms/renderer/notification-feed-widget';
+import { CanvasEditor } from '../src/cms/studio/canvas/canvas-editor';
+import { modePreviewSurfaceStyle } from '../src/cms/studio/canvas/studio-mode-preview';
+afterEach(()=>{cleanup();vi.clearAllMocks();});
+describe('notifications and Canvas mode preview',()=>{
+ it('lists unread notifications and marks them all read',async()=>{api.list.mockResolvedValue({items:[{id:'n1',kind:'mention',excerpt:'Ada vous mentionne',readAt:null}],unreadCount:1});api.markRead.mockResolvedValue({ok:true});render(<NotificationFeedWidget siteSlug="demo" handle="ada" token="jwt"/>);expect(await screen.findByText('Non lues : 1')).toBeTruthy();expect(screen.getByText('Ada vous mentionne')).toBeTruthy();fireEvent.click(screen.getByText('Tout marquer lu'));await waitFor(()=>expect(api.markRead).toHaveBeenCalledWith('demo',{handle:'ada',token:'jwt'}));});
+ it('switches Canvas preview through high-contrast modes',()=>{render(<CanvasEditor siteSlug="demo" initial={[]} contracts={[]} fields={[]} onSave={vi.fn().mockResolvedValue(undefined)}/>);const frame=screen.getByTestId('canvas-preview-frame');fireEvent.click(screen.getByText('Sombre'));expect(frame.style.backgroundColor).toBe('rgb(11, 15, 23)');expect(modePreviewSurfaceStyle('Sombre')?.color).toBe('#F1F5F9');fireEvent.click(screen.getByText('Mi-sombre'));expect(frame.style.backgroundColor).toBe('rgb(30, 37, 51)');fireEvent.click(screen.getByText('Clair'));expect(frame.style.backgroundColor).toBe('rgb(255, 255, 255)');});
+});

@@ -16,6 +16,7 @@ import { runThemeCommand } from '../src/commands/theme.mjs'
 import { runContentCommand } from '../src/commands/content.mjs'
 import { searchCommand } from '../src/commands/search.mjs'
 import { runSitesUsersCommand } from '../src/commands/sites-users.mjs'
+import { notificationsListCommand, notificationsReadCommand } from '../src/commands/notifications.mjs'
 const argValue = (args, flag) => args.indexOf(flag) >= 0 ? args[args.indexOf(flag) + 1] : undefined
 async function main() {
   const [cmd, sub, ...rest] = process.argv.slice(2)
@@ -37,6 +38,11 @@ async function main() {
   if (cmd === 'audit') return runAuditCommand({ client, config, sub, args, argValue, cwd })
   if (cmd === 'sites' || cmd === 'users') {
     console.log(JSON.stringify(await runSitesUsersCommand({ client, command: cmd, args: [sub, ...rest].filter(Boolean) }), null, 2))
+    return
+  }
+  if (cmd === 'notifications') {
+    const result = sub === 'list' ? await notificationsListCommand({ client, siteSlug: rest[0], handle: argValue(rest, '--handle'), unread: rest.includes('--unread') }) : sub === 'read' ? await notificationsReadCommand({ client, siteSlug: rest[0], handle: argValue(rest, '--handle'), id: argValue(rest, '--id') }) : (() => { throw new Error(`Unknown notifications command: ${sub ?? ''}\n${USAGE}`) })()
+    console.log(JSON.stringify(result, null, 2))
     return
   }
   if (cmd === 'snapshot' && sub === 'diff') {

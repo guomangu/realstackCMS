@@ -10,13 +10,14 @@ import { PublishBodySchema, QueryBodySchema, WriteBodySchema, parseJsonParam, qu
 import type { SchemaRegistry } from '../cms/registry/schema-registry.js'
 import { redactPublicDocument, redactPublicPage } from '../cms/documents/document-public-redaction.js'
 import { createCmsDocumentsReactRouter } from './cms-documents-react.js'
+import { indexMentionNotifications, type NotificationStore } from '../cms/events/notification-store.js'
 export interface CmsDocumentsDeps {
   sites: SiteStore
   service: ReturnType<typeof createDocumentService>
   authorizer?: Authorizer
   registry?: SchemaRegistry
   tagCache?: import('../cms/cache/tag-cache.js').TagCache
-  events?: import('../cms/events/event-bus.js').EventBus
+  events?: import('../cms/events/event-bus.js').EventBus; notifications?: NotificationStore
 }
 /** API contenu Strapi-like : /api/v1/cms/:siteSlug/:entityUid*. */
 export function createCmsDocumentsRouter(deps: CmsDocumentsDeps): Hono {
@@ -61,7 +62,7 @@ export function createCmsDocumentsRouter(deps: CmsDocumentsDeps): Hono {
     const sid = await siteId(c)
     const body = WriteBodySchema.parse(await c.req.json().catch(() => ({})))
     assertFieldsWritable(Object.keys((body as { data?: Record<string, unknown> }).data ?? {}), actor.fieldRules)
-    return c.json(await deps.service.documents(sid, c.req.param('entityUid')).create(body, actor), 201)
+    const created = await deps.service.documents(sid, c.req.param('entityUid')).create(body, actor); await indexMentionNotifications(deps.notifications, deps.events, { siteId: sid, entityUid: c.req.param('entityUid'), documentId: created.id, content: body.data }); return c.json(created, 201)
   })
   router.patch(`${base}/:id`, async (c) => {
     const actor = await auth.authorize(c, 'content:write')

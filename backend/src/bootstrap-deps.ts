@@ -18,6 +18,7 @@ import { createEmbedder } from './cms/ai/embeddings.js'
 import { wireEmbeddingIndexer } from './bootstrap-events.js'
 import { createDrizzleEmbeddingStore } from './cms/ai/embedding-store.drizzle.js'
 import { createDrizzleFormStore } from './cms/plugins/builtin/forms/forms-store.drizzle.js'
+import { createDrizzleNotificationStore } from './cms/events/notification-store.drizzle.js'
 import { createEmailService } from './cms/email/email-service.js'
 import { transferDeps, schemaSlugTaken, canvasDeps, recipeDeps, linkAuditDeps } from './bootstrap-deps-parity.js'
 export const SCHEDULED_QUEUE = 'cms-scheduled-publish'
@@ -47,8 +48,9 @@ export async function buildAppDeps(cms: CmsContext): Promise<{ appDeps: AppDeps;
   const userAuth = createUserAuthorizer({ users: cms.users, sites: cms.sites })
   const authorizer = createCompositeAuthorizer([...(tokenAuth ? [tokenAuth] : []), userAuth])
   const renderBase = { sites: cms.sites, pages: cms.pages, aliases: cms.aliases, redirects, views: cms.views, cards: cms.cards, registry: cms.registry, canvas: cms.canvas, taxonomies: createDrizzleTaxonomyStore(), documents: (siteId: string, entityUid: string) => cms.documents.documents(siteId, entityUid), service: cms.documents }
-  const formStore = createDrizzleFormStore()
-  const formsDeps = { store: formStore, events: cms.events, documents: { documents: (siteId: string, entityUid: string) => documents.documents(siteId, entityUid) }, enqueue: enqueueCmsJob, endUserSecret: process.env.END_USER_JWT_SECRET || process.env.AUTH_SECRET || 'development-end-user-secret', endUsers: cms.endUsers }
+  const formStore = createDrizzleFormStore(), notificationStore = createDrizzleNotificationStore(), endUserSecret = process.env.END_USER_JWT_SECRET || process.env.AUTH_SECRET || 'development-end-user-secret'
+  const formsDeps = { store: formStore, events: cms.events, notifications: notificationStore, documents: { documents: (siteId: string, entityUid: string) => documents.documents(siteId, entityUid) }, enqueue: enqueueCmsJob, endUserSecret, endUsers: cms.endUsers }
+  const documentDeps = { sites: cms.sites, service: documents, registry: cms.registry, tagCache: cms.tagCache, events: cms.events, notifications: notificationStore }
   const appDeps: AppDeps = {
     ...canvasDeps(cms),
     recipes: { ...recipeDeps(cmsFull), authorizer },
@@ -73,7 +75,7 @@ export async function buildAppDeps(cms: CmsContext): Promise<{ appDeps: AppDeps;
     adminComponents: { sites: cms.sites, components: cms.components },
     releases: { sites: cms.sites, releases: createDrizzleReleaseStore(), docStore: cms.docStore, tagCache: cms.tagCache, events: cms.events, enqueue: enqueueCmsJob, tx: (fn) => getDb().transaction(fn) },
     search: (process.env.EMBEDDING_PROVIDER ?? 'mock') !== 'off' ? { sites: cms.sites, service: documents, embeddings: createDrizzleEmbeddingStore(), embedder: createEmbedder() } : undefined,
-    documents: { sites: cms.sites, service: documents, registry: cms.registry, tagCache: cms.tagCache, events: cms.events },
+    documents: documentDeps,
     adminWebhooks: { sites: cms.sites, webhooks: cms.webhooks, enqueue: enqueueCmsJob, dlq: createDrizzleDlqStore() },
     auth: authDeps,
     collaboration: { sites: cms.sites, service: documents, docStore: cms.docStore, locks: createDrizzleLockStore(), events: cms.events, audit: cms.audit },
@@ -95,4 +97,4 @@ export async function buildAppDeps(cms: CmsContext): Promise<{ appDeps: AppDeps;
       forms: formStore,
     },
   }
-  return { appDeps, cmsFull } }
+  Object.assign(appDeps, { notifications: { sites: cms.sites, store: notificationStore, endUsers: cms.endUsers, endUserSecret, events: cms.events } }); return { appDeps, cmsFull } }

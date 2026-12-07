@@ -5,6 +5,8 @@ import { computeFormValues, validateSubmissionV2 } from './forms-logic.js'
 import { createMappedContent } from './forms-content-creator.js'
 import { assertSubmitAccess, editToken } from './forms-moderation.js'
 import type { ActorContext } from '../../../auth/authorizer.js'
+import type { NotificationStore } from '../../../events/notification-store.js'
+import { indexMentionNotifications } from '../../../events/notification-store.js'
 
 export const FORMS_NOTIFY_QUEUE = 'forms-notify'
 const RATE_WINDOW_MS = 60_000
@@ -13,6 +15,7 @@ const RATE_MAX_PER_IP = 5
 export interface FormsServiceDeps {
   store: FormStore
   events?: EventBus
+  notifications?: NotificationStore
   enqueue?: (queue: string, name: string, payload: unknown) => Promise<unknown>
   documents?: Parameters<typeof createMappedContent>[0]
 }
@@ -75,6 +78,7 @@ export async function submitForm(deps: FormsServiceDeps, input: { siteId: string
     const targetDocumentId = await createMappedContent(deps.documents, form, submission)
     if (targetDocumentId) submission = await deps.store.updateSubmission(submission.id, { targetDocumentId, computed, moderationStatus }) ?? submission
   }
+  await indexMentionNotifications(deps.notifications, deps.events, { siteId: input.siteId, entityUid: form.entityUid ?? 'form', documentId: submission.targetDocumentId ?? submission.id, content: input.data })
   await deps.events?.emit({ type: 'form.submitted', siteId: input.siteId, documentId: form.id, entityUid: form.entityUid ?? undefined, payload: { formUid: form.uid, submissionId: submission.id, moderationStatus: submission.moderationStatus } })
   await deps.enqueue?.(FORMS_NOTIFY_QUEUE, 'notify', { siteId: input.siteId, formUid: form.uid, submissionId: submission.id }).catch(() => undefined)
   return { ok: true, status: 'received', submission, editToken: token?.token }
