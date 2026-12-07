@@ -3,7 +3,7 @@ import { describe, it } from 'node:test'
 import { contentReactCommand } from '../src/commands/content.mjs'
 import { recipeApplyCommand } from '../src/commands/recipes.mjs'
 import { searchCommand } from '../src/commands/search.mjs'
-import { communityStatsCommand, communityTrendingCommand, communityContributorsCommand, communityTagsCommand, communityNeighborsCommand, communityActivityCommand, runCommunityCommand } from '../src/commands/community.mjs'
+import { communityStatsCommand, communityTrendingCommand, communityContributorsCommand, communityTagsCommand, communityNeighborsCommand, communityActivityCommand, communityCommentsCommand, runCommunityCommand } from '../src/commands/community.mjs'
 
 describe('community recipe and content reactions', () => {
   it('fetches rendered community stats and wires the stats subcommand', async () => {
@@ -55,6 +55,13 @@ describe('community recipe and content reactions', () => {
     await communityActivityCommand({ client, siteSlug: 'demo site', kind: 'wiki', limit: 4 })
     await runCommunityCommand({ client, sub: 'activity', args: ['demo'], argValue: (args, key) => args.indexOf(key) >= 0 ? args[args.indexOf(key) + 1] : undefined })
     assert.deepEqual(calls, ['/api/v1/render/demo%20site/activity?kind=wiki&limit=4', '/api/v1/render/demo/activity'])
+  })
+  it('fetches and dispatches filtered comments', async () => {
+    const calls = []
+    const client = { get: async (path) => { calls.push(path); return [] } }
+    await communityCommentsCommand({ client, siteSlug: 'demo site', postSlug: 'hello world', entityUid: 'wiki-page' })
+    await runCommunityCommand({ client, sub: 'comments', args: ['demo'], argValue: (args, key) => args.indexOf(key) >= 0 ? args[args.indexOf(key) + 1] : undefined })
+    assert.deepEqual(calls, ['/api/v1/render/demo%20site/comments?postSlug=hello+world&entity=wiki-page', '/api/v1/render/demo/comments'])
   })
   it('applies the built-in social and wiki recipes', async () => {
     const calls = []

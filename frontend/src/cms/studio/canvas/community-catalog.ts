@@ -1,0 +1,21 @@
+export const COMMUNITY_WIDGETS = [
+  { type: 'ui.form_embed', label: 'Formulaire', category: 'Communauté', slots: [], props: { formUid: { type: 'string' }, title: { type: 'string' } } },
+  { type: 'ui.reaction_bar', label: 'Réactions', category: 'Communauté', slots: [], props: { title: { type: 'string' }, entityUid: { type: 'string' }, docId: { type: 'string' } } },
+  { type: 'ui.wiki_toc', label: 'Sommaire Wiki', category: 'Communauté', slots: [], props: { title: { type: 'string' } } },
+  { type: 'ui.comment_list', label: 'Commentaires', category: 'Communauté', slots: [], props: { entityUid: { type: 'string' }, postSlug: { type: 'string' }, title: { type: 'string' } } },
+  { type: 'ui.wiki_history', label: 'Historique Wiki', category: 'Communauté', slots: [], props: { slug: { type: 'string' }, title: { type: 'string' }, entityUid: { type: 'string' } } },
+  { type: 'ui.notification_bell', label: 'Notifications', category: 'Communauté', slots: [], props: { title: { type: 'string' }, handle: { type: 'string' } } },
+  { type: 'ui.theme_switcher', label: 'Changer le thème', category: 'Communauté', slots: [], props: { title: { type: 'string' } } },
+  { type: 'ui.wiki_backlinks', label: 'Pages liées Wiki', category: 'Communauté', slots: [], props: { slug: { type: 'string' }, entityUid: { type: 'string' }, title: { type: 'string' } } },
+  { type: 'ui.community_stats', label: 'Statistiques communauté', category: 'Communauté', slots: [], props: { title: { type: 'string' } } },
+  { type: 'ui.contributors_grid', label: 'Contributeurs', category: 'Communauté', slots: [], props: { limit: { type: 'number' }, title: { type: 'string' } } },
+  { type: 'ui.tag_cloud', label: 'Nuage de tags', category: 'Communauté', slots: [], props: { limit: { type: 'number' }, title: { type: 'string' } } },
+  { type: 'ui.doc_neighbors', label: 'Page préc./suiv.', category: 'Communauté', slots: [], props: { entityUid: { type: 'string' }, slug: { type: 'string' }, title: { type: 'string' } } },
+  { type: 'ui.activity_feed', label: 'Activité récente', category: 'Communauté', slots: [], props: { limit: { type: 'number' }, title: { type: 'string' } } },
+  { type: 'ui.trending_feed', label: 'Tendances', category: 'Communauté', slots: [], props: { entityUid: { type: 'string' }, limit: { type: 'number' }, title: { type: 'string' } } },
+  { type: 'ui.author_profile', label: 'Profil auteur', category: 'Communauté', slots: [], props: { handle: { type: 'string' }, title: { type: 'string' } } },
+] as const;
+export function explicitPropsForType(type: string): string[] {
+  const widget = COMMUNITY_WIDGETS.find(item => item.type === type);
+  return widget ? Object.keys(widget.props) : [];
+}

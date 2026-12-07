@@ -1,5 +1,6 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
+import { normalizeCommentTree } from '../src/comments-tree.mjs'
 import { normalizeCommunityStats, normalizeTrendingFeed, normalizeContributorsGrid, normalizeTagCloud, normalizeDocNeighbors, normalizeActivityFeed } from '../src/community-stats.mjs'
 
 describe('normalizeCommunityStats', () => {
@@ -35,5 +36,9 @@ describe('normalizeCommunityStats', () => {
     assert.deepEqual(normalizeActivityFeed({ siteSlug: 'demo', items: [{ kind: 'wiki', likes: '2', url: '/wiki/one' }, { kind: 'post', likes: -1, url: 'javascript:bad' }, { kind: 'other' }] }), {
       siteSlug: 'demo', items: [{ kind: 'wiki', likes: 2, url: '/wiki/one' }, { kind: 'post', likes: 0 }],
     })
+  })
+  it('sanitizes threaded comments and bounds reply depth', () => {
+    const tree = normalizeCommentTree({ siteSlug: 'demo', items: [{ id: '1', text: '<hi>', likes: -2, replies: [{ id: '2', content: 'reply', replies: [{ id: '3' }] }] }] }, 1)
+    assert.deepEqual(tree, { siteSlug: 'demo', items: [{ id: '1', author: '', text: 'hi', createdAt: '', likes: 0, replies: [{ id: '2', author: '', text: 'reply', createdAt: '', likes: 0, replies: [] }] }] })
   })
 })

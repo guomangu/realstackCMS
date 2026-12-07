@@ -27,6 +27,12 @@ export function communityActivityCommand({ client, siteSlug, kind, limit }) {
   if (limit !== undefined) query.set('limit', String(limit))
   return client.get(`/api/v1/render/${encodeURIComponent(siteSlug)}/activity${query.size ? `?${query}` : ''}`)
 }
+export function communityCommentsCommand({ client, siteSlug, postSlug, entityUid }) {
+  const query = new URLSearchParams()
+  if (postSlug) query.set('postSlug', postSlug)
+  if (entityUid) query.set('entity', entityUid)
+  return client.get(`/api/v1/render/${encodeURIComponent(siteSlug)}/comments${query.size ? `?${query}` : ''}`)
+}
 
 export async function runCommunityCommand({ client, sub, args, argValue = (items, flag) => items.indexOf(flag) >= 0 ? items[items.indexOf(flag) + 1] : undefined }) {
   const [siteSlug] = args
@@ -36,6 +42,7 @@ export async function runCommunityCommand({ client, sub, args, argValue = (items
         : sub === 'tags' ? await communityTagsCommand({ client, siteSlug, limit: argValue(args, '--limit') })
           : sub === 'neighbors' ? await communityNeighborsCommand({ client, siteSlug, entityUid: args[1], slug: args[2] })
             : sub === 'activity' ? await communityActivityCommand({ client, siteSlug, kind: argValue(args, '--kind'), limit: argValue(args, '--limit') })
+              : sub === 'comments' ? await communityCommentsCommand({ client, siteSlug, postSlug: argValue(args, '--post'), entityUid: argValue(args, '--entity') })
       : (() => { throw new Error(`Unknown community command: ${sub ?? ''}`) })()
   console.log(JSON.stringify(result, null, 2))
 }

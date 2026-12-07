@@ -44,7 +44,8 @@ Audit complet du dépôt (18 défauts `D01`–`D18`, 7 domaines), score de prior
 | 31 | Nuage `#hashtags` & Handles Normalisés | **Phase 33 (`Vague #31`)** — Widget `ui.tag_cloud` (`/tags`) & normalisation handles auteurs | 58.0 | ✅ terminé (`232` BE + `163` FE + `52` CLI + `53` SDUI + `38` E2E, `945` fichiers `<= 100L`) |
 | 32 | Navigation Voisins & Aperçu Webform | **Phase 34 (`Vague #32`)** — Widget `ui.doc_neighbors` (`/neighbors`) & aperçu interactif Studio Webforms | 60.0 | ✅ terminé (`234` BE + `165` FE + `53` CLI + `54` SDUI + `39` E2E, `950` fichiers `<= 100L`) |
 | 33 | Fil Chronologique Multi-Entités | **Phase 35 (`Vague #33`)** — Widget `ui.activity_feed` (`/activity` filtrable par type) | 62.0 | ✅ terminé (`235` BE + `166` FE + `54` CLI + `55` SDUI + `40` E2E, `955` fichiers `<= 100L`) |
-| 34 | Hygiène Canvas & Fils Imbriqués | **Phase 36 (`Vague #34`)** — Factorisation `community-catalog.ts`, `/comments` imbriqués & compteur répétiteur | 64.0 | 🚧 planifié (prêt pour Vague #34) |
+| 34 | Hygiène Canvas & Fils Imbriqués | **Phase 36 (`Vague #34`)** — Factorisation `community-catalog.ts`, `/comments` imbriqués & compteur répétiteur | 64.0 | ✅ terminé (`237` BE + `169` FE + `55` CLI + `56` SDUI + `41` E2E, `961` fichiers `<= 100L`) |
+| 35 | Modération Groupée & Recherche | **Phase 37 (`Vague #35`)** — Recherche `?q=`/`?formUid=` & modération multi-formulaires groupée | 66.0 | 🚧 planifié (prêt pour Vague #35) |
 
 ## 3. Jalons de validation par phase
 

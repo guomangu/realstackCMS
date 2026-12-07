@@ -3,6 +3,10 @@ type Diff = { changedFields: string[]; preview: Record<string, { before?: string
 type Revision = { id?: string; version?: number; createdAt?: string; publishedAt?: string; summary?: string; data?: Record<string, unknown>; diff?: Diff };
 type SearchItem = { id?: string; title?: string; name?: string; slug?: string; path?: string; url?: string; excerpt?: string; entityUid?: string; hashtags?: string[] };
 export const cmsCommunity = {
+ commentsThread: (siteSlug: string, opts?: { postSlug?: string; entityUid?: string }) => {
+  const params = new URLSearchParams(); if (opts?.postSlug) params.set('postSlug', opts.postSlug); if (opts?.entityUid) params.set('entity', opts.entityUid);
+  return cmsGet<{ items?: { id: string; createdAt?: string; data?: Record<string, unknown>; author?: string; handle?: string | null; postSlug?: string | null; body?: string; replies?: { id: string; createdAt?: string; data?: Record<string, unknown>; author?: string; handle?: string | null; postSlug?: string | null; body?: string; replies?: unknown[] }[] }[] }>(`/api/v1/render/${encodeURIComponent(siteSlug)}/comments${params.size ? `?${params}` : ''}`);
+ },
  activity: (siteSlug: string, opts?: { kind?: 'post' | 'wiki' | 'comment'; limit?: number }) => {
   const params = new URLSearchParams(); if (opts?.kind) params.set('kind', opts.kind); if (opts?.limit) params.set('limit', String(opts.limit));
   return cmsGet<{ items?: { id?: string; kind: 'post' | 'wiki' | 'comment'; title: string; url: string; excerpt?: string; author?: string; likes?: number }[] }>(`/api/v1/render/${encodeURIComponent(siteSlug)}/activity${params.size ? `?${params}` : ''}`);
