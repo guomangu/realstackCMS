@@ -52,7 +52,8 @@ Audit complet du dépôt (18 défauts `D01`–`D18`, 7 domaines), score de prior
 | 39 | Partage Social/Wiki & Parité Builtins | **Phase 41 (`Vague #39`)** — Widget `ui.share_bar` (`/share-meta`) & audit parité `BUILTIN_COMPONENTS` | 74.0 | ✅ terminé (`247` BE + `177` FE + `63` CLI + `64` SDUI + `46` E2E, `993` fichiers `<= 100L`) |
 | 40 | Navigation & Presets Thème | **Phase 42 (`Vague #40`)** — Widget `ui.site_nav` (`/navigation`) & export/import presets thème | 76.0 | ✅ terminé (`249` BE + `179` FE + `64` CLI + `66` SDUI + `47` E2E, `1 000` fichiers `<= 100L`) |
 | 41 | Lecture & Sécurité Visiteur | **Phase 43 (`Vague #41`)** — Widget `ui.reading_stats` (`/doc-stats`) & `POST /auth/password` visiteur | 78.0 | ✅ terminé (`251` BE + `181` FE + `65` CLI + `68` SDUI + `48` E2E, `1 008` fichiers `<= 100L`) |
-| 42 | Callout Wiki & Santé Studio | **Phase 44 (`Vague #42`)** — Widget `ui.callout_box` & bilan santé `GET .../health` | 80.0 | 🚧 planifié (prêt pour Vague #42) |
+| 42 | Callout Wiki & Santé Studio | **Phase 44 (`Vague #42`)** — Widget `ui.callout_box` & bilan santé `GET .../health` | 80.0 | ✅ terminé (`253` BE + `183` FE + `67` CLI + `70` SDUI + `49` E2E, `1 016` fichiers `<= 100L`) |
+| 43 | Annuaire Webforms & Final | **Phase 45 (`Vague #43`)** — Widget `ui.forms_directory` (`/render/.../forms`) & vérification prod | 82.0 | 🚧 planifié (prêt pour Vague #43) |
 
 ## 3. Jalons de validation par phase
 

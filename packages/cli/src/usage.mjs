@@ -10,6 +10,7 @@ Usage:
   realstack mcp configure
   realstack audit [links|dlq|hygiene|wiki-history|routes] | export | import | transfer
   realstack audit routes [siteSlug]
+  realstack audit site [siteSlug]
   realstack audit dlq [--site <slug>] [--status failed|replayed] [--replay-all]
   realstack audit hygiene [--dir path] [--max 100]
   realstack audit wiki-history <slug> [--site <slug>]

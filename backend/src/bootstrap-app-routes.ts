@@ -43,6 +43,7 @@ import { createRenderFeedsRouter } from './routes/cms-render-feeds.js'
 import { createFormsRouter } from './cms/plugins/builtin/forms/forms-routes.js'
 import { createCmsNotificationsRouter, type NotificationRouteDeps } from './routes/cms-notifications.js'
 import { createCmsBookmarksRouter, type BookmarkRouteDeps } from './routes/cms-bookmarks.js'
+import { createCmsSiteHealthRouter } from './routes/cms-site-health.js'
 
 /** Monte l'ensemble des routeurs CMS, RBAC et plugins selon les dépendances injectées. */
 export function registerCmsAppRoutes(app: Hono, deps: AppDeps): void {
@@ -76,6 +77,7 @@ export function registerCmsAppRoutes(app: Hono, deps: AppDeps): void {
   if (deps.documents) app.route('/', createCmsDocumentsRouter({ authorizer, ...deps.documents }))
   if (deps.presentation) app.route('/', createAdminPresentationRouter({ authorizer, ...deps.presentation }))
   if (deps.render) app.route('/', createRenderRouter({ authorizer, ...deps.render }))
+  if (deps.render) app.route('/', createCmsSiteHealthRouter({ sites: deps.render.sites, registry: deps.render.registry, service: deps.render.service, pages: deps.render.pages, forms: (deps.forms as any)?.forms ?? deps.forms?.store, webhooks: deps.adminWebhooks?.webhooks, authorizer }))
   if (deps.render) app.route('/', createRenderFeedsRouter({ sites: deps.render.sites, registry: deps.render.registry, service: deps.render.service }))
   if (deps.ssr) app.route('/', createSsrRouter(deps.ssr))
   if (deps.ai) app.route('/', createCmsAiRouter({ authorizer, ...deps.ai }))

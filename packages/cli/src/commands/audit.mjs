@@ -20,6 +20,10 @@ export function auditWikiHistoryCommand({ client, config, site, slug }) {
   const siteSlug = site ?? config?.siteSlug ?? 'mon-site'
   return client.get(`/api/v1/render/${encodeURIComponent(siteSlug)}/wiki-history/${encodeURIComponent(slug)}`)
 }
+export function auditSiteCommand({ client, config, site }) {
+  const slug = site ?? config?.siteSlug ?? 'mon-site'
+  return client.get(`/api/v1/admin/sites/${encodeURIComponent(slug)}/health`)
+}
 export async function runAuditCommand({ client, config, sub, args, argValue, cwd }) {
   const site = argValue(args, '--site')
   if (sub === 'hygiene') {
@@ -29,6 +33,7 @@ export async function runAuditCommand({ client, config, sub, args, argValue, cwd
     return
   }
   if (sub === 'routes') return console.log(JSON.stringify(await auditRoutesCommand({ client, siteSlug: args.find((item, index) => !item.startsWith('--') && args[index - 1] !== '--site') }), null, 2))
+  if (sub === 'site') return console.log(JSON.stringify(await auditSiteCommand({ client, config, site: args[0] ?? site }), null, 2))
   if (sub === 'wiki-history') {
     const slug = args.find((item, index) => !item.startsWith('--') && args[index - 1] !== '--site')
     return console.log(JSON.stringify(await auditWikiHistoryCommand({ client, config, site, slug }), null, 2))
