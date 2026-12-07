@@ -48,8 +48,8 @@ cms.documents(siteId, uid).publish(id) / .rollback(revisionId)
 | `* /card-templates`, `*/views`, `*/pages`, `*/presentation`, `*/design-tokens` | `/api/v1/admin/sites/:slug/…` | Présentation (cartes, vues v2, pages `tree`) |
 | `* /canvas-components`, `*/canvas/*`, `*/regions*`, `*/patterns*`, `*/audit/links` | `/api/v1/admin/sites/:slug/…` | Drupal Canvas (composants code + `.../preview`, `validate`/`preview`/`query-preview`/`generate`, régions globales + `visibilityRules`, patterns, audit liens) |
 | `* /taxonomies*`, `GET /recipes`, `POST .../recipes/:id/apply` | `/api/v1/admin/sites/:slug/taxonomies…`, `/api/v1/admin/recipes…` | Taxonomies hiérarchiques & Recettes 1-clic (`blog-carousel`, `directory-geo`, `catalog-vitrine`) |
-| `GET/POST/PATCH/DELETE` | `/api/v1/cms/:site/:entity*`, `POST /query` | API contenu Strapi-like (filtres/populate/publish/révisions/rollback) |
-| `GET` | `/api/v1/render/:siteSlug/resolve?path=…`, `/s/:siteSlug/*`, `/sitemap.xml`, `/feed.xml`, `/feed.json` | Résolution page Canvas/blocs (`exposedFilters`, `sort`), SSR HTML (`<img>`/`<a>`/`<link rel="alternate">`), sitemap & flux RSS 2.0 / JSON Feed 1.1 |
+| `GET/POST/PATCH/DELETE` | `/api/v1/cms/:site/:entity*`, `POST /query`, `POST .../:docId/react` | API contenu Strapi-like (filtres/populate/publish/révisions/rollback) + réactions atomiques `like`/`upvote`/`bookmark` |
+| `GET` | `/api/v1/render/:siteSlug/resolve?path=…`, `/wiki-toc`, `/s/:siteSlug/*`, `/sitemap.xml`, `/feed.xml`, `/feed.json` | Résolution page Canvas/blocs, sommaire Wiki hiérarchique, SSR HTML (variables CSS thème + `<video>`/image fond), sitemap & flux RSS/JSON |
 | `GET` | `/api/v1/render/:siteSlug/sitemap.xml` | Sitemap dynamique |
 | `POST/GET/DELETE` | `/api/v1/admin/sites/:slug/media*`, `GET /api/v1/media/:key` | Upload (MIME whitelist, 10 Mo max, stockage `uuid`) & transformations `?preset=thumbnail|hero|webp` |
 | `GET/POST/DELETE` | `/api/v1/admin/sites/:slug/dlq*` | Dead Letter Queue webhooks (`liste`, `:id/replay`, **`replay-all`**, purge) |

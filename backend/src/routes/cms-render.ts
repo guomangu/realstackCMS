@@ -18,11 +18,13 @@ import { resolveChain } from '../cms/seo/redirect-service.js'
 import type { RedirectStore } from '../cms/seo/redirect-store.js'
 import { sitemapEntityPaths } from '../cms/pages/sitemap-entities.js'
 import { interpolateSiteVars, normalizeSiteTheme } from '../cms/pages/site-theme.js'
-export interface RenderRouterDeps extends RenderDeps {
-  service: ReturnType<typeof createDocumentService>
+import { createWikiTocRouter } from './cms-wiki-toc.js'
+import type { TaxonomyStore } from '../cms/canvas/taxonomy-store.js'
+export interface RenderRouterDeps extends RenderDeps { service: ReturnType<typeof createDocumentService>
   redirects?: RedirectStore
   previewToken?: string
   authorizer?: Authorizer
+  taxonomies?: TaxonomyStore
 }
 const ExecuteBodySchema = z.object({
   filters: z.record(z.string(), z.unknown()).optional(),
@@ -36,6 +38,7 @@ const ExecuteBodySchema = z.object({
 export function createRenderRouter(deps: RenderRouterDeps): Hono {
   const router = new Hono()
   const auth = deps.authorizer ?? allowAllAuthorizer
+  router.route('/', createWikiTocRouter(deps))
   router.get('/api/v1/render/:siteSlug/resolve', async (c) => {
     const site = await deps.sites.findBySlug(c.req.param('siteSlug'))
     if (!site) throw new ApiError(404, 'SITE_NOT_FOUND', 'Site introuvable.')

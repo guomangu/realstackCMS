@@ -2,6 +2,7 @@ import { ApiError } from '../../lib/errors.js'
 import { RECIPE_CATALOG } from './recipe-catalog.js'
 import type { CmsContext } from '../cms-context.js'
 import type { TaxonomyStore } from './taxonomy-store.js'
+import type { FormStore } from '../plugins/builtin/forms/forms-store.js'
 const actor = { type: 'system' as const, id: 'recipe', scopes: ['*'] }
 const recipeCardSlots = (fields: Record<string, unknown>[]) => {
  const field = (item: Record<string, unknown>, widget: 'title' | 'paragraph' | 'tag_status') => ({ id: `recipe-${String(item.name)}`, kind: 'field' as const, path: String(item.name), widget })
@@ -10,10 +11,12 @@ const recipeCardSlots = (fields: Record<string, unknown>[]) => {
  const tags = fields.filter((item) => ['taxonomy', 'boolean', 'date'].includes(String(item.fieldType)) && typeof item.name === 'string')
  return { ...(header ? { header: [field(header, 'title')] } : {}), ...(body ? { body: [field(body, 'paragraph')] } : {}), ...(tags.length ? { tags: tags.map((item) => field(item, 'tag_status')) } : {}) }
 }
-export async function applyRecipe(deps: CmsContext & { taxonomies: TaxonomyStore }, siteSlug: string, recipeId: string) {
+const recipeFormFields = (fields: Record<string, unknown>[], terms: string[]) => fields.map((f) => ({ name: String(f.name), label: String(f.label), type: f.fieldType === 'taxonomy' ? 'select' : f.fieldType === 'string' ? 'text' : f.fieldType === 'text' ? 'textarea' : String(f.fieldType), required: f.required === true, ...(f.fieldType === 'taxonomy' ? { options: terms } : {}) }))
+export async function applyRecipe(deps: CmsContext & { taxonomies: TaxonomyStore; forms?: FormStore }, siteSlug: string, recipeId: string) {
  const recipe=RECIPE_CATALOG.find(x=>x.id===recipeId); if(!recipe) throw new ApiError(404,'RECIPE_NOT_FOUND','Recipe not found')
  const site=await deps.sites.findBySlug(siteSlug); if(!site) throw new ApiError(404,'SITE_NOT_FOUND','Site not found')
- const created={taxonomies:0,terms:0,entities:0,views:0,cards:0,pages:0,regions:0,documents:0}
+ if (recipe.form && !deps.forms) throw new ApiError(501,'FORMS_DISABLED','The recipe requires the forms store')
+ const created={taxonomies:0,terms:0,entities:0,views:0,cards:0,pages:0,regions:0,documents:0,forms:0}
  let taxonomy=(await deps.taxonomies.list(site.id)).find(x=>x.uid===recipe.taxonomy)
  if(!taxonomy){taxonomy=await deps.taxonomies.create(site.id,{uid:recipe.taxonomy,name:recipe.taxonomy});created.taxonomies++}
  const terms=await deps.taxonomies.listTerms(site.id,taxonomy.id)
@@ -26,7 +29,8 @@ export async function applyRecipe(deps: CmsContext & { taxonomies: TaxonomyStore
  await deps.views.upsert(site.id,{uid:viewUid,name:recipe.title,entityUid:recipe.entityUid,cardTemplateUid:recipe.card,displayMode:'carousel',filterLogic:'AND',viewMode:'card',paginationConfig:{mode:'limit',limit:6}}); if(!viewExists) created.views++
  const api:any=deps.documents.documents(site.id,recipe.entityUid)
  for(const sample of recipe.samples){const doc=await api.findOne(String(sample.slug),{status:'all'}).catch(()=>null);if(!doc){const createdDoc=await api.create({data:sample,slug:String(sample.slug),status:'published',locale:site.defaultLocale},actor);await api.publish(createdDoc.id,{},actor);created.documents++}}
- const field=recipe.entityUid==='article'?'title':'name', summary=recipe.entityUid==='article'?'excerpt':recipe.entityUid==='place'?'city':'description'
+ if (recipe.form && deps.forms) { const prior=await deps.forms.findFormByUid(site.id,String(recipe.form.uid)); await deps.forms.upsertForm({ ...recipe.form, siteId:site.id, fields:recipeFormFields(recipe.fields,recipe.terms) } as never); if(!prior)created.forms++ }
+ const field=recipe.titleField??(recipe.fields.some(f=>f.name==='name')?'name':'title'), summary=recipe.summaryField??String(recipe.fields.find(f=>f.fieldType==='text')?.name??'description')
  const tree:any[]=[{type:'HorizontalCarousel',slots:{items:[{type:'VisualQueryList',props:{entityUid:recipe.entityUid,limit:6,viewMode:'Carte'},slots:{itemTemplate:[{type:'ContentCard',props:{title:{source:'loop_item',path:field},summary:{source:'loop_item',path:summary},href:{source:'loop_item',path:'url'}}}]}}]}}]
  if (!site.navigation?.length) await deps.sites.update(site.id,{navigation:[{label:'Accueil',path:'/'}]})
  const pages=await deps.pages.listBySite(site.id), existingHome=pages.find(p=>p.path==='/'), existingDetail=pages.find(p=>p.path===recipe.path)

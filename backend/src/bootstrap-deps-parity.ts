@@ -2,6 +2,7 @@ import type { CmsContext } from './cms/cms-context.js'
 import { createDrizzleTaxonomyStore } from './cms/canvas/taxonomy-store.drizzle.js'
 import { createDrizzleCanvasStore } from './cms/canvas/canvas-store.drizzle.js'
 import { executeView } from './cms/views/view-executor.js'
+import { createDrizzleFormStore } from './cms/plugins/builtin/forms/forms-store.drizzle.js'
 export function transferDeps(cms: CmsContext) {
   return { sites: cms.sites, entities: cms.entities, schemaService: cms.schemaService, docs: cms.docStore, media: cms.media,
     documentDeps: { store: cms.docStore, registry: cms.registry, tagCache: cms.tagCache, components: cms.components, events: cms.events } }
@@ -19,5 +20,5 @@ export const canvasDeps = (cms: CmsContext) => ({ taxonomies: { sites: cms.sites
   const entity = await cms.entities.findByUid(siteId, uid)
   return (await cms.documents.documents(siteId, uid).findMany({ limit: Number(props.limit ?? 20), sort: typeof props.sort === 'string' ? props.sort : undefined, filters: props.filters as never, status: 'published' })).items.map((d) => ({ ...d, ...d.data, data: d.data, url: (entity?.pathPattern ? entity.pathPattern.replace(':slug', String(d.slug ?? d.id)) : null) ?? `/${uid}/${d.slug}` }))
 } } })
-export const recipeDeps = (cms: CmsContext) => ({ cms, sites: cms.sites, taxonomies: createDrizzleTaxonomyStore() })
+export const recipeDeps = (cms: CmsContext) => ({ cms, sites: cms.sites, taxonomies: createDrizzleTaxonomyStore(), forms: createDrizzleFormStore() })
 export const linkAuditDeps = (cms: CmsContext, redirects?: import('./cms/seo/redirect-store.js').RedirectStore) => ({ sites: cms.sites, registry: cms.registry, pages: cms.pages, service: cms.documents, redirects })

@@ -9,11 +9,14 @@ import type { DocumentQuery } from '../cms/documents/document.types.js'
 import { PublishBodySchema, QueryBodySchema, WriteBodySchema, parseJsonParam, queryFromSearch } from '../cms/documents/query-codec.js'
 import type { SchemaRegistry } from '../cms/registry/schema-registry.js'
 import { redactPublicDocument, redactPublicPage } from '../cms/documents/document-public-redaction.js'
+import { createCmsDocumentsReactRouter } from './cms-documents-react.js'
 export interface CmsDocumentsDeps {
   sites: SiteStore
   service: ReturnType<typeof createDocumentService>
   authorizer?: Authorizer
   registry?: SchemaRegistry
+  tagCache?: import('../cms/cache/tag-cache.js').TagCache
+  events?: import('../cms/events/event-bus.js').EventBus
 }
 /** API contenu Strapi-like : /api/v1/cms/:siteSlug/:entityUid*. */
 export function createCmsDocumentsRouter(deps: CmsDocumentsDeps): Hono {
@@ -91,5 +94,6 @@ export function createCmsDocumentsRouter(deps: CmsDocumentsDeps): Hono {
     if (!Number.isInteger(version) || version < 1) throw new ApiError(400, 'INVALID_VERSION', 'Version invalide.')
     return c.json(await deps.service.documents(sid, c.req.param('entityUid')).rollbackRevision(c.req.param('id'), version, actor))
   })
+  router.route('/', createCmsDocumentsReactRouter(deps))
   return router
 }

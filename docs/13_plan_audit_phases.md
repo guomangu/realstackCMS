@@ -22,7 +22,8 @@ Audit complet du dépôt (18 défauts `D01`–`D18`, 7 domaines), score de prior
 | 9 | D15, D12 | **Phase 4** — plugins full-stack (slots Studio + MCP + workers) & plugin Formulaires officiel | 10.3 | ✅ livrée lot 4.3 (API plugin full-stack + plugin forms officiel + exemple legacy-harvester + CI réparée) |
 | 10 | Drupal Canvas × Payload × Puck | **Phases 2–10 (`Vagues #1–#8`)** — AST Canvas récursif, Recipes, Pathauto, Filtres exposés, Code Lab, Fil d'Ariane, AI Generator, RSS/JSON Feed, Visibilité Régions, Audit liens, DLQ `replay-all`, Diff Snapshots & Présets Media (`<= 100L/fichier`) | 29.0 | ✅ livrées (`Vagues #1–#8` vérifiées `ci:local` + PG + DOM-only) |
 | 11 | Drupal Webform + Content Creator | **Phases 11–12 (`Vagues #9–#10`)** — CRUD Formulaires no-code, Wizards multi-étapes, Répétiteurs infinis, Calculs temps réel, Mapping Entités, Édition propriétaire & Modération | 31.0 | ✅ livrées (`Vagues #9–#10` vérifiées `ci:local` + PG + DOM-only) |
-| 12 | Thème Multi-Modes, Variables Site & Apps | **Phases 13–14 (`Vagues #11–#12`)** — Modes Sombre/Mi-sombre/Clair + couleurs, Variables Site (image/vidéo fond), Recettes Réseau Social & Wiki | 32.0 | 🚧 Phase 13 livrée (Vague #11) · Phase 14 prête (Vague #12) |
+| 12 | Thème Multi-Modes, Variables Site & Apps | **Phases 13–14 (`Vagues #11–#12`)** — Modes Sombre/Mi-sombre/Clair + couleurs, Variables Site (image/vidéo fond), Recettes Réseau Social & Wiki (`social-community` / `wiki-knowledge` + `/react` + `wiki-toc`) | 32.0 | ✅ livrées (`Vagues #11–#12` vérifiées `ci:local` + PG + DOM-only) |
+| 13 | Embarquement Canvas, Recherche & Hygiène | **Phase 15 (`Vague #13`)** — Bloc Canvas `ui.form_embed` + `<FormWizardRenderer>`, recherche publique multi-entités & audit modularité `<= 100L` | 30.0 | 🚧 planifié (prêt pour Vague #13) |
 
 ## 3. Jalons de validation par phase
 

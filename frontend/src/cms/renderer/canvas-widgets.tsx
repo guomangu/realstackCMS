@@ -3,6 +3,7 @@ import { Image, Pressable, View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { StudioBtn } from '@/cms/studio/studio-btn';
 import type { CanvasNode } from '../types-canvas';
+import { ReactionBarWidget, WikiTocWidget } from './community-widgets';
 type Row = Record<string, unknown>;
 export function withMediaPreset(url: string, preset: unknown): string {
   if (typeof preset !== 'string' || !preset) return url;
@@ -24,6 +25,8 @@ function read(props: Record<string, unknown>, key: string, data: Row[]): unknown
 export function renderCanvasWidget({ node, data, siteSlug }: { node: CanvasNode; data: Row[]; siteSlug?: string }) {
   const props = node.resolvedProps ?? node.props ?? {};
   const title = read(props, 'title', data) ?? data[0]?.title ?? data[0]?.name ?? node.type;
+  if (node.type === 'ui.reaction_bar') return <ReactionBarWidget siteSlug={siteSlug} entityUid={String(read(props, 'entityUid', data) ?? data[0]?.entityUid ?? '')} docId={String(read(props, 'docId', data) ?? data[0]?.id ?? '')} count={Number(read(props, 'count', data) ?? data[0]?.reactionCount ?? 0)} type={String(read(props, 'reactionType', data) ?? 'like')} />;
+  if (node.type === 'ui.wiki_toc' && siteSlug) return <WikiTocWidget siteSlug={siteSlug} />;
   if (['ContentCard', 'ui.content_card'].includes(node.type)) return <CanvasCardWidget node={node} data={data} siteSlug={siteSlug} />;
   if (['HeadingText', 'ui.heading_text'].includes(node.type)) return <ThemedText type="subtitle">{String(title)}</ThemedText>;
   if (['CtaButton', 'ui.cta_button'].includes(node.type)) {

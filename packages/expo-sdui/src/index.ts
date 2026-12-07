@@ -8,3 +8,4 @@ export { formatRsSource, parseRsSource, RS_SOURCE_ATTR, RS_EDIT_MESSAGE, RS_PREV
 export { SduiRenderer } from './sdui-renderer.js'
 export { evaluateFormCondition, computeFormFormula, normalizeFormSteps, type FormCondition, type FormStep } from './form-logic.js'
 export { resolveSiteThemeTokens, interpolateSiteVariables, type SiteThemeMode, type SiteThemeTokens } from './theme-tokens.js'
+export { buildWikiTree, applyOptimisticReaction, type WikiNode } from './community-widgets.js'

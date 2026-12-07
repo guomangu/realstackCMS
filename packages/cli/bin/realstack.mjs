@@ -14,6 +14,7 @@ import { auditDlqCommand } from '../src/commands/dlq.mjs'
 import { snapshotDiffCommand } from '../src/commands/snapshot.mjs'
 import { runFormsCommand } from '../src/commands/forms.mjs'
 import { runThemeCommand } from '../src/commands/theme.mjs'
+import { runContentCommand } from '../src/commands/content.mjs'
 const argValue = (args, flag) => args.indexOf(flag) >= 0 ? args[args.indexOf(flag) + 1] : undefined
 async function main() {
   const [cmd, sub, ...rest] = process.argv.slice(2)
@@ -53,6 +54,7 @@ async function main() {
   }
   if (cmd === 'forms') return runFormsCommand({ client, config, sub, args, argValue })
   if (cmd === 'theme') return runThemeCommand({ client, config, sub, args, argValue })
+  if (cmd === 'content') return runContentCommand({ client, config, sub, args, argValue })
   if (cmd === 'init') {
     const r = await initCommand({ cwd, force: args.includes('--force') })
     console.log(`✔ ${r.blueprintPath}\n✔ ${r.configPath}`)
@@ -92,7 +94,4 @@ async function main() {
   console.log(USAGE)
   if (cmd && cmd !== 'help' && cmd !== '--help') process.exitCode = 1
 }
-main().catch((err) => {
-  console.error(`✖ ${err.message}`)
-  process.exitCode = 1
-})
+main().catch((err) => { console.error(`✖ ${err.message}`); process.exitCode = 1 })
