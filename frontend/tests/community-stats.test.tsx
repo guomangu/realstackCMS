@@ -1,0 +1,21 @@
+import React from 'react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+const api=vi.hoisted(()=>({communityStats:vi.fn()}));
+vi.mock('@/cms/api/cms-community-client',()=>({cmsCommunity:{communityStats:api.communityStats}}));
+vi.mock('@/hooks/use-theme',()=>({useTheme:()=>({surface:'#f5f5f5',border:'#999',text:'#111',textSecondary:'#555'})}));
+vi.mock('@/components/themed-text',()=>({ThemedText:({children}: {children:React.ReactNode})=><span>{children}</span>}));
+vi.mock('@/cms/studio/studio-btn',()=>({StudioBtn:({children,onPress}: {children:React.ReactNode;onPress?:()=>void})=><button onClick={onPress}>{children}</button>}));
+vi.mock('@/cms/studio/form-field',()=>({FormField:({label,value}: {label:string;value:string})=><label>{label}<input aria-label={label} value={value}/></label>}));
+vi.mock('@/cms/studio/media-picker-modal',()=>({MediaPickerModal:()=>null}));
+import { CommunityStatsWidget } from '../src/cms/renderer/community-stats-widget';
+import { SiteVariablesEditor } from '../src/cms/studio/theme/site-variables-editor';
+import { ThemeLivePreviewCard } from '../src/cms/studio/theme/theme-live-preview-card';
+import type { SiteThemeConfig } from '../src/cms/types-base';
+afterEach(()=>{cleanup();vi.clearAllMocks();});
+const config:SiteThemeConfig={mode:'dark',colors:{background:'#111',surface:'#222',text:'#eee',border:'#333',accent:'#55f'},variables:{backgroundImageUrl:'',backgroundVideoUrl:'',logoUrl:'',customVars:{}}};
+describe('community stats and studio save feedback',()=>{
+ it('renders all community metrics from the API',async()=>{api.communityStats.mockResolvedValue({siteSlug:'demo',publishedPosts:6,publishedWikiPages:4,publishedComments:12,totalLikes:21,contributorsCount:3});render(<CommunityStatsWidget siteSlug="demo"/>);expect(await screen.findByText('Statistiques communauté')).toBeTruthy();for(const text of ['Publications','6','Pages Wiki','4','Commentaires','12',"J'aime",'21','Contributeurs','3'])expect(screen.getByText(text)).toBeTruthy();expect(screen.getByTestId('community-stats-widget')).toBeTruthy();});
+ it('shows rejected site-variable saves without an unhandled rejection',async()=>{render(<SiteVariablesEditor siteSlug="demo" initial={config} onSave={vi.fn().mockRejectedValue(new Error('Sauvegarde refusée'))}/>);fireEvent.click(screen.getByText('Enregistrer les variables'));await waitFor(()=>expect(screen.getByText('Sauvegarde refusée')).toBeTruthy());});
+ it('offers the manifest endpoint from the theme preview card',()=>{render(<ThemeLivePreviewCard config={config} siteSlug="demo"/>);expect(screen.getByTestId('theme-manifest-link').textContent).toBe('/api/v1/render/demo/manifest.json');});
+});

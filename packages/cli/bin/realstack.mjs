@@ -18,7 +18,7 @@ import { runSearchCommand } from '../src/commands/search.mjs'
 import { runSitesUsersCommand } from '../src/commands/sites-users.mjs'
 import { notificationsListCommand, notificationsReadCommand } from '../src/commands/notifications.mjs'
 import { runAuthorsCommand } from '../src/commands/authors.mjs'
-import { manifestCommand } from '../src/commands/manifest.mjs'
+import { manifestCommand } from '../src/commands/manifest.mjs'; import { runCommunityCommand } from '../src/commands/community.mjs'
 const argValue = (args, flag) => args.indexOf(flag) >= 0 ? args[args.indexOf(flag) + 1] : undefined
 async function main() {
   const [cmd, sub, ...rest] = process.argv.slice(2)
@@ -51,7 +51,7 @@ async function main() {
     console.log(await snapshotDiffCommand({ client, snapshotId: rest[0], json: args.includes('--json') }))
     return
   }
-  if (cmd === 'forms') return runFormsCommand({ client, config, sub, args, argValue })
+  if (cmd === 'forms') return runFormsCommand({ client, config, sub, args, argValue }); if (cmd === 'community') return runCommunityCommand({ client, sub, args })
   if (cmd === 'authors') return runAuthorsCommand({ client, sub, args })
   if (cmd === 'manifest') return console.log(JSON.stringify(await manifestCommand({ client, siteSlug: sub }), null, 2))
   if (cmd === 'theme') return runThemeCommand({ client, config, sub, args, argValue })

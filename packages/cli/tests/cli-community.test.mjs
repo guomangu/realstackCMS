@@ -3,8 +3,18 @@ import { describe, it } from 'node:test'
 import { contentReactCommand } from '../src/commands/content.mjs'
 import { recipeApplyCommand } from '../src/commands/recipes.mjs'
 import { searchCommand } from '../src/commands/search.mjs'
+import { communityStatsCommand, runCommunityCommand } from '../src/commands/community.mjs'
 
 describe('community recipe and content reactions', () => {
+  it('fetches rendered community stats and wires the stats subcommand', async () => {
+    const calls = []
+    const client = { get: async (path) => { calls.push(path); return { totalLikes: 3 } } }
+    assert.deepEqual(await communityStatsCommand({ client, siteSlug: 'my site' }), { totalLikes: 3 })
+    const original = console.log
+    console.log = () => {}
+    try { await runCommunityCommand({ client, sub: 'stats', args: ['demo'] }) } finally { console.log = original }
+    assert.deepEqual(calls, ['/api/v1/render/my%20site/community-stats', '/api/v1/render/demo/community-stats'])
+  })
   it('applies the built-in social and wiki recipes', async () => {
     const calls = []
     const client = { post: async (path, body) => { calls.push([path, body]); return { applied: true } } }

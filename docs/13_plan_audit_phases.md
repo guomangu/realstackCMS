@@ -38,7 +38,8 @@ Audit complet du dépôt (18 défauts `D01`–`D18`, 7 domaines), score de prior
 | 25 | Interpolation `{{var.*}}` & Modération Globale | **Phase 27 (`Vague #25`)** — Variables `{{var.*}}` live SPA, file modération globale & `/api/v1/plugins` | 46.0 | ✅ terminé (`222` BE + `149` FE + `46` CLI + `44` SDUI + `32` E2E, `904` fichiers `<= 100L`) |
 | 26 | Repeater Reorder & Audit Routes Studio | **Phase 28 (`Vague #26`)** — Réordonnancement repeater/étapes & audit routes `ENABLED_PLUGINS=""` | 48.0 | ✅ terminé (`224` BE + `152` FE + `47` CLI + `46` SDUI + `33` E2E, `912` fichiers `<= 100L`) |
 | 27 | Manifeste App & Aperçu Live Thème | **Phase 29 (`Vague #27`)** — Manifeste `/manifest.json` (ETag) & `<ThemeLivePreviewCard>` Studio | 50.0 | ✅ terminé (`225` BE + `154` FE + `48` CLI + `48` SDUI + `34` E2E, `921` fichiers `<= 100L`) |
-| 28 | Télémétrie Communauté & Durcissement | **Phase 30 (`Vague #28`)** — Widget `ui.community_stats` & durcissement final éditeur thème/variables | 52.0 | 🚧 planifié (prêt pour Vague #28) |
+| 28 | Télémétrie Communauté & Durcissement | **Phase 30 (`Vague #28`)** — Widget `ui.community_stats`, notice save persistante `theme.tsx` & durcissement Studio | 52.0 | ✅ terminé (`227` BE + `157` FE + `49` CLI + `50` SDUI + `35` E2E, `929` fichiers `<= 100L`) |
+| 29 | Hygiène & Fil Tendance Communauté | **Phase 31 (`Vague #29`)** — Factorisation `public-doc-summary.ts` & fil tendance `ui.trending_feed` | 54.0 | 🚧 planifié (prêt pour Vague #29) |
 
 ## 3. Jalons de validation par phase
 

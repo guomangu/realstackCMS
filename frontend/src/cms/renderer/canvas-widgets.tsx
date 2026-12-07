@@ -12,6 +12,7 @@ import { ThemeModeSwitcher } from './theme-mode-switcher';
 import { AuthorProfileWidget } from './author-profile-widget';
 import { WikiBacklinksWidget } from './wiki-backlinks-widget';
 import { useInterpolatedText } from './site-vars-context';
+import { CommunityStatsWidget } from './community-stats-widget';
 type Row = Record<string, unknown>;
 export function withMediaPreset(url: string, preset: unknown): string {
   if (typeof preset !== 'string' || !preset) return url;
@@ -41,6 +42,7 @@ export function renderCanvasWidget({ node, data, siteSlug }: { node: CanvasNode;
   if (node.type === 'ui.author_profile' && siteSlug) return <AuthorProfileWidget siteSlug={siteSlug} handle={String(read(props, 'handle', data) ?? '')} title={String(read(props, 'title', data) ?? '') || undefined} />;
   if (node.type === 'ui.wiki_toc' && siteSlug) return <WikiTocWidget siteSlug={siteSlug} />;
   if (node.type === 'ui.wiki_backlinks' && siteSlug) return <WikiBacklinksWidget siteSlug={siteSlug} slug={String(read(props, 'slug', data) ?? '')} entityUid={String(read(props, 'entityUid', data) ?? '') || undefined} title={String(read(props, 'title', data) ?? '') || undefined} />;
+  if (node.type === 'ui.community_stats' && siteSlug) return <CommunityStatsWidget siteSlug={siteSlug} title={String(read(props, 'title', data) ?? '') || undefined} />;
   if (node.type === 'ui.theme_switcher') return <ThemeModeSwitcher title={String(read(props, 'title', data) ?? 'Apparence')} />;
   if (['ContentCard', 'ui.content_card'].includes(node.type)) return <CanvasCardWidget node={node} data={data} siteSlug={siteSlug} />;
   if (['HeadingText', 'ui.heading_text'].includes(node.type)) return <InterpolatedText type="subtitle" value={title} />;
