@@ -37,6 +37,9 @@ export function formsBulkModerateCommand({ client, config, site, idsCsv, status 
   const ids = String(idsCsv ?? '').split(',').map((id) => id.trim()).filter(Boolean)
   return client.post(`/api/v1/admin/sites/${encodeURIComponent(slug)}/submissions/bulk-moderate`, { ids, status })
 }
+export function formStatsCommand({ client, site, uid }) {
+  return client.get(`${endpoint(site)}/${encodeURIComponent(uid)}/stats`)
+}
 export async function formsExportSubmissionsCommand({ client, config, site, uid, format = 'json', out, write = writeFile }) {
   const slug = site ?? config?.siteSlug ?? 'mon-site'
   const path = `${endpoint(slug)}/${encodeURIComponent(uid)}/submissions/export?format=${encodeURIComponent(format)}`
@@ -65,6 +68,7 @@ export async function runFormsCommand({ client, config, sub, args, argValue }) {
   const positional = args.filter((item, index) => !item.startsWith('--') && !args[index - 1]?.startsWith('--'))
   if (sub === 'export-schema') result = await formsExportSchemaCommand({ client, site: positional[0], uid: positional[1], out: argValue(args, '--out') })
   else if (sub === 'import-schema') result = await formsImportSchemaCommand({ client, site: positional[0], file: positional[1] })
+  else if (sub === 'stats') result = await formStatsCommand({ client, site: positional[0], uid: positional[1] })
   else if (sub === 'list') result = await formsListCommand({ client, config, site })
   else if (sub === 'export') result = await formsExportCommand({ client, config, site, uid: file, out: argValue(args, '--out') })
   else if (sub === 'apply') result = await formsApplyCommand({ client, config, site, file })

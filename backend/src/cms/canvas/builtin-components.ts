@@ -21,6 +21,7 @@ export const BUILTIN_COMPONENTS: ComponentContract[] = [
   make('ui.notification_bell', { title: 'string', handle: 'string' }),
   make('ui.theme_switcher', { title: 'string' }),
   make('ui.author_profile', { handle: 'string', title: 'string' }),
+  make('ui.wiki_backlinks', { slug: 'string', title: 'string' }),
 ]
 const aliases: [string, string][] = [['HorizontalCarousel', 'ui.horizontal_carousel'], ['VisualQueryList', 'core.visual_query'], ['ContentCard', 'ui.content_card'], ['HeroBanner', 'ui.hero_banner'], ['Grid', 'ui.grid_container'], ['Stack', 'ui.stack_container']]
 const extras = [make('Slot', { allowedComponents: 'any' }, itemSlots), make('Pattern', {}, itemSlots)]

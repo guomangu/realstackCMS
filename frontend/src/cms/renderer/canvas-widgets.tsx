@@ -10,6 +10,7 @@ import { WikiHistoryWidget } from './wiki-history-widget';
 import { NotificationFeedWidget } from './notification-feed-widget';
 import { ThemeModeSwitcher } from './theme-mode-switcher';
 import { AuthorProfileWidget } from './author-profile-widget';
+import { WikiBacklinksWidget } from './wiki-backlinks-widget';
 type Row = Record<string, unknown>;
 export function withMediaPreset(url: string, preset: unknown): string {
   if (typeof preset !== 'string' || !preset) return url;
@@ -38,6 +39,7 @@ export function renderCanvasWidget({ node, data, siteSlug }: { node: CanvasNode;
   if (node.type === 'ui.notification_bell' && siteSlug) return <NotificationFeedWidget siteSlug={siteSlug} handle={String(read(props, 'handle', data) ?? '') || undefined} title={String(read(props, 'title', data) ?? '') || undefined} />;
   if (node.type === 'ui.author_profile' && siteSlug) return <AuthorProfileWidget siteSlug={siteSlug} handle={String(read(props, 'handle', data) ?? '')} title={String(read(props, 'title', data) ?? '') || undefined} />;
   if (node.type === 'ui.wiki_toc' && siteSlug) return <WikiTocWidget siteSlug={siteSlug} />;
+  if (node.type === 'ui.wiki_backlinks' && siteSlug) return <WikiBacklinksWidget siteSlug={siteSlug} slug={String(read(props, 'slug', data) ?? '')} entityUid={String(read(props, 'entityUid', data) ?? '') || undefined} title={String(read(props, 'title', data) ?? '') || undefined} />;
   if (node.type === 'ui.theme_switcher') return <ThemeModeSwitcher title={String(read(props, 'title', data) ?? 'Apparence')} />;
   if (['ContentCard', 'ui.content_card'].includes(node.type)) return <CanvasCardWidget node={node} data={data} siteSlug={siteSlug} />;
   if (['HeadingText', 'ui.heading_text'].includes(node.type)) return <ThemedText type="subtitle">{String(title)}</ThemedText>;
