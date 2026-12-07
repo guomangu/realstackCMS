@@ -6,13 +6,16 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ThemedText } from '@/components/themed-text';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { CraftSidebar } from './craft-sidebar';
+import { useStudioSiteSlug } from './use-studio-site-slug';
 
 /** Enveloppe d'écran Studio : fond `neutral100`, en-tête façon HeaderLayout, contenu centré. */
 export function ScreenShell({ title, headTitle, headerRight, breadcrumb, children }: { title: string; headTitle?: string; headerRight?: ReactNode; breadcrumb?: ReactNode; children: ReactNode }) {
   const theme = useTheme();
+  const slug=useStudioSiteSlug();
   const insets = useSafeAreaInsets();
   return (
-    <ScrollView
+    <View style={{flex:1,paddingLeft:Platform.OS==='web'?240:0}}><CraftSidebar slug={slug}/><ScrollView
       style={[styles.screen, { backgroundColor: theme.background }]}
       contentContainerStyle={[
         styles.container,
@@ -28,7 +31,7 @@ export function ScreenShell({ title, headTitle, headerRight, breadcrumb, childre
         <Pressable accessibilityRole="link" onPress={() => { if (typeof window !== 'undefined') window.location.assign('/studio'); }}><ThemedText style={{ color: theme.accent }}>← Hub Studio</ThemedText></Pressable>
         <View>{children}</View>
       </View>
-    </ScrollView>
+    </ScrollView></View>
   );
 }
 

@@ -1,0 +1,2 @@
+const MATRIX_TYPES=new Set(['heading_text','image_gallery','quote','kpi_grid','cta_banner','rich_embed'])
+export function normalizeMatrixBlocks(value){const blocks=Array.isArray(value)?value:Array.isArray(value?.blocks)?value.blocks:[];return blocks.filter(block=>block&&typeof block==='object'&&MATRIX_TYPES.has(block.type)).map(block=>({type:block.type,props:block.props&&typeof block.props==='object'?block.props:{},...(typeof block.id==='string'?{id:block.id}:{})}))}

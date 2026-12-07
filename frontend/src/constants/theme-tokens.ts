@@ -1,6 +1,6 @@
 import { Platform } from 'react-native';
 export const Colors = {
- light: { text:'#32324d', background:'#f6f6f9', backgroundElement:'#eaeaef', backgroundSelected:'#e9e8ff', textSecondary:'#666687', accent:'#4945ff', accentSoft:'#7b79ff', accentHover:'#271fe0', surface:'#ffffff', border:'#dcdce4', glass:'#ffffff', glassBorder:'#dcdce4', danger:'#d02b20', dangerSoft:'#fcecea', success:'#328048', successSoft:'#eafbe7', warning:'#d9822f', warningSoft:'#fdf4dc' },
+ light: { text:'#242936', background:'#F4F5F7', backgroundElement:'#ffffff', backgroundSelected:'#e9e8ff', textSecondary:'#687081', accent:'#4945ff', accentSoft:'#7b79ff', accentHover:'#271fe0', surface:'#FFFFFF', border:'#E2E5EB', glass:'#FFFFFF', glassBorder:'#E2E5EB', danger:'#d02b20', dangerSoft:'#fcecea', success:'#328048', successSoft:'#eafbe7', warning:'#d9822f', warningSoft:'#fdf4dc' },
  dark: { text:'#ffffff', background:'#212134', backgroundElement:'#32324d', backgroundSelected:'#4a4a6a', textSecondary:'#a5a5ba', accent:'#7b79ff', accentSoft:'#9b98ff', accentHover:'#a5a3ff', surface:'#32324d', border:'#4a4a6a', glass:'#32324d', glassBorder:'#4a4a6a', danger:'#ff9d94', dangerSoft:'rgba(210, 43, 32, 0.25)', success:'#8fd6a9', successSoft:'rgba(50, 128, 72, 0.30)', warning:'#f0b26b', warningSoft:'rgba(217, 130, 47, 0.25)' },
 } as const;
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
