@@ -1,0 +1,12 @@
+import { cmsGet, cmsSend } from './client-base';
+const e=encodeURIComponent, root=(s:string)=>`/api/v1/${s}`;
+export type BookingService={id:string;title:string;durationMinutes:number;priceCents?:number};
+export type Booking={id:string;status:string;startsAt?:string;customerEmail?:string};
+export const listPublicBookingServices=(slug:string)=>cmsGet<{items:BookingService[]}>(root(`render/${e(slug)}/booking/services`));
+export const getBookingAvailability=(slug:string,serviceId:string,date:string)=>cmsGet<{slots:string[]}>(root(`render/${e(slug)}/booking/availability?serviceId=${e(serviceId)}&date=${e(date)}`));
+export const createPublicBooking=(slug:string,body:unknown)=>cmsSend<Booking>('POST',root(`render/${e(slug)}/bookings`),body);
+export const cancelPublicBooking=(slug:string,id:string)=>cmsSend<unknown>('POST',root(`render/${e(slug)}/bookings/${e(id)}/cancel`));
+export const listAdminBookingServices=(slug:string)=>cmsGet<{items:BookingService[]}>(root(`admin/sites/${e(slug)}/bookings/services`));
+export const upsertAdminBookingService=(slug:string,body:unknown)=>cmsSend<unknown>('POST',root(`admin/sites/${e(slug)}/bookings/services`),body);
+export const listAdminBookings=(slug:string)=>cmsGet<{items:Booking[]}>(root(`admin/sites/${e(slug)}/bookings`));
+export const updateAdminBookingStatus=(slug:string,id:string,status:string)=>cmsSend<unknown>('PATCH',root(`admin/sites/${e(slug)}/bookings/${e(id)}`),{status});

@@ -1,0 +1,5 @@
+CREATE TABLE cms_booking_services (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), site_id uuid NOT NULL, slug text NOT NULL, title text NOT NULL, duration_minutes integer NOT NULL DEFAULT 30, capacity integer NOT NULL DEFAULT 1, status text NOT NULL DEFAULT 'published' CHECK (status IN ('draft','published')), created_at timestamptz NOT NULL DEFAULT now());
+CREATE UNIQUE INDEX cms_booking_services_site_slug_uq ON cms_booking_services(site_id,slug);
+CREATE TABLE cms_bookings (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), site_id uuid NOT NULL, service_id uuid NOT NULL, slot_start timestamptz NOT NULL, slot_end timestamptz NOT NULL, customer_name text NOT NULL, customer_email text NOT NULL, cancel_token text NOT NULL, status text NOT NULL DEFAULT 'confirmed' CHECK (status IN ('confirmed','cancelled')), created_at timestamptz NOT NULL DEFAULT now());
+CREATE INDEX cms_bookings_site_slot_idx ON cms_bookings(site_id,service_id,slot_start,slot_end);
+CREATE UNIQUE INDEX cms_bookings_cancel_token_uq ON cms_bookings(cancel_token);

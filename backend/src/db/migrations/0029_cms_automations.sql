@@ -1,0 +1,4 @@
+CREATE TABLE cms_automations (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), site_id uuid NOT NULL, name text NOT NULL, trigger_event text NOT NULL, condition_json jsonb NOT NULL DEFAULT '{}'::jsonb, action_type text NOT NULL CHECK (action_type IN ('webhook','email','crm_tag','analytics_event')), action_config jsonb NOT NULL DEFAULT '{}'::jsonb, active boolean NOT NULL DEFAULT true, created_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE cms_automation_logs (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), site_id uuid NOT NULL, automation_id uuid NOT NULL, trigger_event text NOT NULL, status text NOT NULL CHECK (status IN ('executed','skipped','failed')), detail text, created_at timestamptz NOT NULL DEFAULT now());
+CREATE INDEX cms_automations_site_active_idx ON cms_automations(site_id,active);
+CREATE INDEX cms_automation_logs_rule_created_idx ON cms_automation_logs(automation_id,created_at DESC);

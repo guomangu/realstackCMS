@@ -1,0 +1,5 @@
+CREATE TABLE cms_connectors (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), site_id uuid NOT NULL, name text NOT NULL, kind text NOT NULL CHECK (kind IN ('rss','json_feed','markdown_url','webhook_pull')), source_url text NOT NULL, target_entity_uid text NOT NULL, active boolean NOT NULL DEFAULT true, last_sync_at timestamptz, created_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE cms_import_runs (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), site_id uuid NOT NULL, connector_id uuid NOT NULL, status text NOT NULL CHECK (status IN ('success','failed')), items_imported integer NOT NULL DEFAULT 0, items_skipped integer NOT NULL DEFAULT 0, error text, created_at timestamptz NOT NULL DEFAULT now());
+CREATE INDEX cms_connectors_site_active_idx ON cms_connectors(site_id,active);
+CREATE INDEX cms_import_runs_connector_created_idx ON cms_import_runs(connector_id,created_at DESC);
+CREATE TABLE cms_federated_items (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), site_id uuid NOT NULL, connector_id uuid NOT NULL, external_id text NOT NULL, payload jsonb NOT NULL DEFAULT '{}'::jsonb, created_at timestamptz NOT NULL DEFAULT now(), UNIQUE(connector_id,external_id));
