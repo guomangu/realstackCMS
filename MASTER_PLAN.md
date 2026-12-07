@@ -484,3 +484,25 @@ Inspiré de `documentation_d_audit_et_de_correction_web.md` et de l'audit vérif
   - `npm audit fix` non-cassant frontend + tests Vitest `frontend/tests/audit-ui-hardening.test.tsx`.
 - [x] **[tests-e2e]** E2E Playwright & Docs (`e2e/specs/121-audit-security-stability.spec.ts`, `docs/07_avancement_tests.md`) :
   - Vérification bout-en-bout des en-têtes de sécurité, blocage `X-Site-Slug` (`403`), échappement SSR JSON-LD, isolation média, et rendu `/studio` + `/login` (`lang="fr"`, 0 erreur console).
+
+
+---
+
+## Phases 137–144 — Refonte Complète Control Panel Craft CMS 5/6 & Intégration Harmonieuse de 100 % des Fonctionnalités (`Concepteur #5 — Méga-Vague UX/UI`) `[EN COURS]`
+Alignement fidèle sur l'anatomie du Control Panel Craft CMS (esthétique « Invisible UI », gris perle `#f3f5f8`, blanc `#ffffff`, corail `#e5422b`, Mode Sombre natif) en intégrant harmonieusement 100 % des fonctionnalités de `realstackCMS` sans menus cassés ni orphelins (`<= 100` lignes/fichier).
+
+- [ ] **[ui-frontend]** Shell Craft CMS Global, Sidebar Rétractable & Header Unifié (`frontend/src/cms/studio/`, `frontend/src/constants/craft-tokens.ts`) :
+  - `CraftSidebar` : sélecteur de site en tête, état actif via `usePathname()`, icônes nettes + infobulles en mode replié `64px`, groupes dépliables (*Entrées*, *Catégories*, *Ressources*, *Pages & Canvas*, *Commerce & Business*, *Audience & Marketing*, *Communauté & Portail*, *Utilisateurs*, *GraphQL*, *Extensions & Flux*, *Utilitaires*, *Réglages*), **Queue Monitor** + **Menu Utilisateur** (thème Clair/Sombre/Système, profil, déconnexion) en pied de sidebar, raccourcis `⌘K` (Lanceur) & `⌘I` (Ask AI).
+  - `CraftHeader` / `ScreenShell` : fil d'Ariane dynamique (*Breadcrumbs*) cliquable, sélecteur de site rapide, bouton d'action primaire `#e5422b` à droite, liens d'évitement a11y.
+  - `CraftChip` & `CraftStatusBadge` (avec formes géométriques daltonisme) + `SlideOutDrawer` empilable avec bouton *Pop-out* et fermeture `Échap`.
+  - Réparation `plus-menu.ts` (zéro doublon `Automatisations`) & `_layout.tsx` (enregistrement `index`, `dashboard`, `utilities`).
+- [ ] **[ui-frontend]** Nouveaux Écrans Craft (`dashboard.tsx`, `index.tsx`, `utilities.tsx`, refonte `settings.tsx`) :
+  - `/studio/[siteSlug]/dashboard` (+ `index.tsx` -> `dashboard`) : grille modulaire de widgets (*Entrées récentes* en `CraftChip`, *Publication rapide / Quick Post*, *Santé & File d'attente*, *Mentions*, *Accès rapides*) + bouton `+ Ajouter un widget`.
+  - `/studio/[siteSlug]/utilities` : hub Utilitaires avec navigation latérale (*Santé & Diagnostics*, *File d'attente & Tâches*, *Journaux système*, *Staging & Redirections*).
+  - `/studio/[siteSlug]/settings` : hub Réglages en 3 blocs visuels d'icônes (*Système*, *Contenu & Modélisation*, *Outils, IA & Canaux*) + panneau/slideout Paramètres généraux & Email conservé.
+- [ ] **[api-backend]** Support Backend Dashboard & Santé Control Panel (`backend/src/routes/`, `backend/tests/`) :
+  - Endpoint léger `GET /api/v1/admin/sites/:siteSlug/cp-summary` (récentes entrées, compteurs file d'attente/tâches, santé rapide, mentions) + tests unitaires (`<= 100L/fichier`).
+- [ ] **[tests-e2e]** Tests Vitest, Playwright E2E & Docs (`frontend/tests/`, `e2e/specs/122-craft-cp-menus-navigation.spec.ts`, `docs/`) :
+  - Tests Vitest couvrant `CraftSidebar` (état actif, mode replié, groupes dépliables), `Dashboard`, `Utilities`, `Settings` hub, `SlideOutDrawer` & `plus-menu` sans doublons.
+  - Spec Playwright `122-craft-cp-menus-navigation.spec.ts` (`<= 100L`) testant la navigation complète des menus Craft CMS, 0 erreur console, 0 menu cassé/404.
+  - Mise à jour `docs/06_charte_ux_ui.md` & `docs/07_avancement_tests.md`.
