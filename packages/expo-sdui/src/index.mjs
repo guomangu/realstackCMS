@@ -20,3 +20,4 @@ export { normalizeSearchResults, normalizePublicTypes } from './search-results.m
 export { normalizeReadingStatsNode } from './reading-stats.mjs'
 export { normalizeCalloutBoxNode } from './callout-box.mjs'
 export { normalizeFormsDirectoryNode } from './forms-directory.mjs'
+export { normalizePublicFormStatsNode } from './form-stats.mjs'

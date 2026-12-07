@@ -30,6 +30,7 @@ Usage:
   realstack community summary <siteSlug>
   realstack community share <siteSlug> [--path <path>] [--title <title>]
   realstack community forms <siteSlug>
+  realstack community form-stats <siteSlug> <uid>
   realstack notifications list <siteSlug> [--handle <h>] [--unread]
   realstack notifications read <siteSlug> [--handle <h>] [--id <id>]
   realstack snapshot diff <snapshotId> [--json]

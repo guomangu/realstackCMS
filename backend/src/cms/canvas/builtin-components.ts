@@ -36,6 +36,7 @@ export const BUILTIN_COMPONENTS: ComponentContract[] = [
   make('ui.reading_stats', { entityUid: 'string', slug: 'string', title: 'string' }),
   make('ui.callout_box', { variant: 'string', title: 'string', text: 'string' }),
   make('ui.forms_directory', { title: 'string', limit: 'number' }),
+  make('ui.form_stats', { uid: 'string', title: 'string' }),
 ]
 const aliases: [string, string][] = [['HorizontalCarousel', 'ui.horizontal_carousel'], ['VisualQueryList', 'core.visual_query'], ['ContentCard', 'ui.content_card'], ['HeroBanner', 'ui.hero_banner'], ['Grid', 'ui.grid_container'], ['Stack', 'ui.stack_container']]
 const extras = [make('Slot', { allowedComponents: 'any' }, itemSlots), make('Pattern', {}, itemSlots)]

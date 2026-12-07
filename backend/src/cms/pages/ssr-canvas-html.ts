@@ -29,6 +29,7 @@ export function renderCanvasNodes(nodes: ResolvedCanvasNode[] = [], siteSlug?: s
     if (component === 'ui.reading_stats') return `<aside data-widget="ui.reading_stats" data-entity="${esc(props.entityUid ?? '')}" data-slug="${esc(props.slug ?? '')}">${esc(props.title ?? 'Temps de lecture')}</aside>`
     if (component === 'ui.callout_box') return `<aside data-widget="ui.callout_box" data-variant="${esc(props.variant ?? 'info')}"><strong>${esc(props.title ?? '')}</strong><p>${esc(props.text ?? '')}</p></aside>`
     if (component === 'ui.forms_directory') return `<section data-widget="ui.forms_directory"><h2>${esc(props.title ?? 'Formulaires')}</h2></section>`
+    if (component === 'ui.form_stats') return `<aside data-widget="ui.form_stats" data-uid="${esc(props.uid ?? '')}">${esc(props.title ?? 'Statistiques formulaire')}</aside>`
     if (component === 'ui.wiki_backlinks') return `<section data-widget="ui.wiki_backlinks" data-slug="${esc(props.slug ?? '')}"><h2>${esc(props.title ?? 'Liens entrants')}</h2></section>`
     const tag = tags[component] ?? 'div', image = props.image ?? props.mediaUrl, safeImage = typeof image === 'string' && image.trim() && /^(https?:\/\/|\/)/i.test(image) ? `<img src="${esc(image)}" alt="${esc(props.alt ?? props.title ?? '')}" loading="lazy"/>` : ''
     const spacing = (v: unknown) => typeof v === 'number' && Number.isFinite(v) ? `${Math.max(0, Math.min(64, v))}px` : undefined

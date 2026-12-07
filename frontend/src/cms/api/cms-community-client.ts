@@ -51,4 +51,5 @@ export const cmsCommunity = {
   return cmsGet<{ items?: Revision[]; revisions?: Revision[] }>(`/api/v1/render/${encodeURIComponent(siteSlug)}/wiki-history/${encodeURIComponent(slug)}${params.size ? `?${params}` : ''}`);
  },
  formsDirectory: (siteSlug: string) => cmsGet<{ items?: { uid?: string; name: string; description?: string; fieldCount: number; stepsCount?: number }[] }>(`/api/v1/render/${encodeURIComponent(siteSlug)}/forms`),
+ publicFormStats: (siteSlug: string, uid: string) => cmsGet<{ name?: string; publishedSubmissions?: number }>(`/api/v1/render/${encodeURIComponent(siteSlug)}/forms/${encodeURIComponent(uid)}/stats`),
 };

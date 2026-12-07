@@ -51,6 +51,9 @@ export function communityDocStatsCommand({ client, siteSlug, entityUid, slug }) 
 export function communityFormsCommand({ client, siteSlug }) {
   return client.get(`/api/v1/render/${encodeURIComponent(siteSlug)}/forms`)
 }
+export function communityFormStatsCommand({ client, siteSlug, uid }) {
+  return client.get(`/api/v1/render/${encodeURIComponent(siteSlug)}/forms/${encodeURIComponent(uid)}/stats`)
+}
 
 export const COMMUNITY_HANDLERS = {
   stats: ({ client, siteSlug }) => communityStatsCommand({ client, siteSlug }),
@@ -66,6 +69,7 @@ export const COMMUNITY_HANDLERS = {
   'doc-stats': ({ client, siteSlug, args }) => communityDocStatsCommand({ client, siteSlug, entityUid: args[1], slug: args[2] }),
   forms: ({ client, siteSlug }) => communityFormsCommand({ client, siteSlug }),
 }
+Object.defineProperty(COMMUNITY_HANDLERS, 'form-stats', { value: ({ client, siteSlug, args }) => communityFormStatsCommand({ client, siteSlug, uid: args[1] }) })
 export async function runCommunityCommand({ client, sub, args, argValue = (items, flag) => items.indexOf(flag) >= 0 ? items[items.indexOf(flag) + 1] : undefined }) {
   const [siteSlug] = args
   const handler = COMMUNITY_HANDLERS[sub]

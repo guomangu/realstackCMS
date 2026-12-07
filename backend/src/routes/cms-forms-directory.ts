@@ -14,4 +14,13 @@ export function registerCmsFormsDirectoryRoutes(router: Hono, deps: { sites: Sit
     }))
     return c.json({ siteSlug: site.slug, siteName: site.name, items })
   })
+  router.get('/api/v1/render/:siteSlug/forms/:uid/stats', async (c) => {
+    const site = await deps.sites.findBySlug(c.req.param('siteSlug'))
+    if (!site) throw new ApiError(404, 'SITE_NOT_FOUND', 'Site introuvable.')
+    const form = await deps.store.findFormByUid(site.id, c.req.param('uid'))
+    if (!form || form.status !== 'published') throw new ApiError(404, 'FORM_NOT_FOUND', 'Formulaire introuvable.')
+    const submissions = await deps.store.listSubmissions(site.id, form.id)
+    const publishedSubmissions = submissions.filter((s) => s.moderationStatus === 'published').length
+    return c.json({ siteSlug: site.slug, uid: form.uid, name: form.name, publishedSubmissions })
+  })
 }

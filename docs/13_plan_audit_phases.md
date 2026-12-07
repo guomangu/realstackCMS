@@ -56,6 +56,7 @@ Audit complet du dépôt (18 défauts `D01`–`D18`, 7 domaines), score de prior
 | 43 | Annuaire Webforms & Final | **Phase 45 (`Vague #43`)** — Widget `ui.forms_directory` (`/render/.../forms`) & vérification prod | 82.0 | ✅ terminé (`254` BE + `185` FE + `69` CLI + `72` SDUI + `50` E2E, `1 024` fichiers `<= 100L`) |
 | 44 | Hygiène, Factorisation & Smoke | **Phase 46 (`Vague #44`)** — Refactoring routeurs/widgets/CLI (`< 80L`) & smoke E2E #51 | 84.0 | ✅ terminé (`256` BE + `186` FE + `71` CLI + `72` SDUI + `51` E2E, `1 030` fichiers `<= 100L`) |
 | 45 | Recherche Facettée & Types | **Phase 47 (`Vague #45`)** — Tri `/search?sort=` & types `/types` | 86.0 | ✅ terminé (`257` BE + `187` FE + `73` CLI + `74` SDUI + `52` E2E, `1 037` fichiers `<= 100L`) |
+| 46 | Stats Publiques Webform & Clôture | **Phase 48 (`Vague #46`)** — Widget `ui.form_stats` (`/forms/:uid/stats`) & audit final | 88.0 | ✅ terminé (`258` BE + `188` FE + `74` CLI + `76` SDUI + `53` E2E, `1 042` fichiers `<= 100L`) |
 
 ## 3. Jalons de validation par phase
 
