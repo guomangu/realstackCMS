@@ -1,6 +1,6 @@
 import { Tabs, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { useTheme } from '@/hooks/use-theme';
 import { cmsAuth } from '@/cms/api/cms-auth-client';
 import { StudioSiteSlugProvider, useStudioSiteSlugSource } from '@/cms/studio/use-studio-site-slug';
@@ -48,7 +48,7 @@ export default function StudioSiteLayout() {
           tabBarInactiveTintColor: theme.textSecondary,
           tabBarActiveBackgroundColor: theme.backgroundSelected,
           tabBarLabelStyle: { fontWeight: '600' },
-          tabBarStyle: { backgroundColor: theme.surface, borderTopColor: theme.border },
+          tabBarStyle: Platform.OS === 'web' ? { display: 'none' } : { backgroundColor: theme.surface, borderTopColor: theme.border },
           headerShown: false,
         }}>
         <Tabs.Screen name="entities" options={{ title: 'Entités', tabBarIcon: ({ color }) => <StudioTabIcon name="entities" color={color} /> }} />

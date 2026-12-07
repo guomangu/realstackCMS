@@ -402,22 +402,40 @@
 
 ---
 
-## Phases 112–118 — Refonte Interface d'Administration « Craft CMS Edition » (`Concepteur #4 — Vague 61`) `[EN COURS]`
-- [ ] **[core-engine]** Migration SQL `0077_cms_craft_field_layouts_and_drafts.sql` (`cms_fields` étendu avec `'matrix'`, `tab_name`, `width_pct` `CHECK (25,50,75,100)`, `condition_json`, `help_text`, `reusable_field_id` + tables `cms_reusable_fields`, `cms_named_drafts`, `cms_saved_index_views`, `ON DELETE RESTRICT` + colonnes focal/crop sur `cms_media` si absentes) + schémas Drizzle (`schema-craft-studio.ts` ré-exporté dans `schema.ts`) + validation `matrix` blocks (`heading_text`, `image_gallery`, `quote`, `kpi_grid`, `cta_banner`, `rich_embed`) + helpers CLI/SDUI (`craft-drafts`, `field-layout`) & tests (`<= 100L`).
-- [ ] **[api-backend]** Endpoints admin & live-draft (`/admin/sites/:siteSlug/entities/:uid/field-layout`, `/reusable-fields`, `/documents/:id/named-drafts` & autosave/restore, `/documents/:id/presence`, `/index-views`, `/media/:id/replace` & `PATCH /media/:id` focal/crop/rotate) + câblage `AppDeps`/`bootstrap-deps.ts`/`bootstrap-app-routes.ts` + sync OpenAPI (`openapi-feature-paths-v5.ts`) & MCP (`cms-mcp-feature-tools-v6.ts`) + 5 suites de tests backend (`<= 100L`).
-- [ ] **[ui-frontend]** Refonte complète du Studio inspirée de Craft CMS :
+## Phases 112–118 — Refonte Interface d'Administration « Craft CMS Edition » (`Concepteur #4 — Vague 61`) `[LIVRÉ ✓]`
+- [x] **[core-engine]** Migration SQL `0077_cms_craft_field_layouts_and_drafts.sql` (`cms_fields` étendu avec `'matrix'`, `tab_name`, `width_pct` `CHECK (25,50,75,100)`, `condition_json`, `help_text`, `reusable_field_id` + tables `cms_reusable_fields`, `cms_named_drafts`, `cms_saved_index_views`, `ON DELETE RESTRICT` + colonnes focal/crop sur `cms_media` si absentes) + schémas Drizzle (`schema-craft-studio.ts` ré-exporté dans `schema.ts`) + validation `matrix` blocks (`heading_text`, `image_gallery`, `quote`, `kpi_grid`, `cta_banner`, `rich_embed`) + helpers CLI/SDUI (`craft-drafts`, `field-layout`) & tests (`<= 100L`).
+- [x] **[api-backend]** Endpoints admin & live-draft (`/admin/sites/:siteSlug/entities/:uid/field-layout`, `/reusable-fields`, `/documents/:id/named-drafts` & autosave/restore, `/documents/:id/presence`, `/index-views`, `/media/:id/replace` & `PATCH /media/:id` focal/crop/rotate) + câblage `AppDeps`/`bootstrap-deps.ts`/`bootstrap-app-routes.ts` + sync OpenAPI (`openapi-feature-paths-v5.ts`) & MCP (`cms-mcp-feature-tools-v6.ts`) + 5 suites de tests backend (`<= 100L`).
+- [x] **[ui-frontend]** Refonte complète du Studio inspirée de Craft CMS :
   - Palette éditoriale neutre & `CraftSidebar` gauche invariante (*Entrées* avec sous-types métier sans jargon & vues sauvegardées, *Catégories*, *Ressources/Assets*, *Utilisateurs*, *Modélisation*, *Outils `Cmd+K`*, *Paramètres*) dans `_layout.tsx` & `screen-shell.tsx`.
   - `DocEditForm` & `LivePreviewPane` : vrai *Split-Screen Live Preview* (`Cmd+P`), mise à jour temps réel sans rechargement (`rs:live-draft-patch`), défilement synchronisé (`rs:scroll-to-field`), switch *Desktop/Tablette/Mobile* + cibles (*Page*, *Carte*, *Social OG*).
   - `MatrixFieldEditor` (blocs typés, drag-and-drop, replier/déplier tout, dupliquer/désactiver/insérer) + `SlideOutDrawer` contextuel superposé.
   - `FieldLayoutDesigner` visuel (onglets, largeurs `25/50/75/100%`, champs conditionnels visuels, bibliothèque de champs réutilisables).
   - `RelationPickerModal` avec *Create on the fly* en *Slide-out* + cartes compactes réorganisables & `MediaReplacePanel` / `MediaImageEditor` (recadrage, rotation, point focal interactif).
   - `ContentTableView` (*Element Indexes* colonnes configurables, tri, vues sauvegardées, pastilles *Publié*/*Programmé*/*Désactivé*/*Expiré*) + barre *Auto-save / Brouillons nommés / Révisions diff & restore / Présence* + tests Vitest (`<= 100L`).
-- [ ] **[tests-e2e]** 5 specs Playwright `e2e/specs/{110-craft-sidebar-vocab,111-craft-live-preview,112-craft-matrix-slideout,113-craft-field-layout,114-craft-assets-drafts-index}.spec.ts` (`<= 100L` chacun) + `docs/07_avancement_tests.md` + QA live BrowserOS Neo DOM-only sur `:8083` + `ci:local` 100 % vert & `0` fichier `> 100L`.
+- [x] **[tests-e2e]** 5 specs Playwright `e2e/specs/{110-craft-sidebar-vocab,111-craft-live-preview,112-craft-matrix-slideout,113-craft-field-layout,114-craft-assets-drafts-index}.spec.ts` (`<= 100L` chacun) + `docs/07_avancement_tests.md` + QA live BrowserOS Neo DOM-only sur `:8083` + `ci:local` 100 % vert & `0` fichier `> 100L`.
 
-## Phase 119 — Correction VETO Persistence/Routes Craft & Harmonisation Totale du CMS (`Concepteur #4 — Vague 62`) `[EN COURS]`
-- [ ] **[api-backend]** Implémentation PostgreSQL Drizzle réelle dans `PgCraftStore` (`craft-store-pg.ts` + `craft-stores.ts` `<= 100L`) + routeur `craft-routes.ts` monté dans `bootstrap-app-routes.ts` (`/api/v1/admin/sites/:siteSlug/craft/{views,documents/:id/draft,documents/:id/revisions,documents/:id/revisions/:revisionId/restore,documents/:id/presence,media/:id,media/:id/replace,entities/:uid/layout,reusable-fields}`) + sync OpenAPI/MCP + tests d'intégration `craft-routes.test.ts` (`<= 100L`).
-- [ ] **[ui-frontend]** Harmonisation totale & zéro dissonance :
+## Phase 119 — Correction VETO Persistence/Routes Craft & Harmonisation Totale du CMS (`Concepteur #4 — Vague 62`) `[LIVRÉ ✓]`
+- [x] **[api-backend]** Implémentation PostgreSQL Drizzle réelle dans `PgCraftStore` (`craft-store-pg.ts` + `craft-stores.ts` `<= 100L`) + routeur `craft-routes.ts` monté dans `bootstrap-app-routes.ts` (`/api/v1/admin/sites/:siteSlug/craft/{views,documents/:id/draft,documents/:id/revisions,documents/:id/revisions/:revisionId/restore,documents/:id/presence,media/:id,media/:id/replace,entities/:uid/layout,reusable-fields}`) + sync OpenAPI/MCP + tests d'intégration `craft-routes.test.ts` (`<= 100L`).
+- [x] **[ui-frontend]** Harmonisation totale & zéro dissonance :
   - `CraftSidebar` dynamique (chargement des `entityTypes` du site avec libellés métier + vues sauvegardées sous *Entrées*, regroupement unifié de tous les ateliers de `plus-menu.ts` dans le lanceur `Cmd/Ctrl+K` et la sidebar, masquage de la barre `<Tabs>` redondante sur web desktop dans `_layout.tsx`, zéro chevauchement mobile).
   - Unification de tous les écrans existants (`plus.tsx`, `flows.tsx`, `api-mapper.tsx`, `entities.tsx`, `media.tsx`, `views.tsx`, `pages.tsx`, etc.) sous le design system éditorial Craft (`craft-tokens.ts`, `ScreenShell`, cartes `#FFFFFF` + bordures `1px #E2E5EB`, pastilles d'état cohérentes, vocabulaire métier).
   - Re-formatage propre (`<= 100L/fichier`) et tests Vitest de cohérence (`craft-harmonization.test.tsx`).
-- [ ] **[tests-e2e]** Spec Playwright `e2e/specs/115-craft-full-harmonization.spec.ts` (`<= 100L`) vérifiant la navigation sidebar dynamique, le lanceur `Cmd+K` sur tous les ateliers CMS, la persistance réelle des vues/brouillons/layouts via `/craft/*` et la cohérence visuelle, + `docs/07_avancement_tests.md` + `npm run ci:local` 100 % vert.
+- [x] **[tests-e2e]** Spec Playwright `e2e/specs/115-craft-full-harmonization.spec.ts` (`<= 100L`) vérifiant la navigation sidebar dynamique, le lanceur `Cmd+K` sur tous les ateliers CMS, la persistance réelle des vues/brouillons/layouts via `/craft/*` et la cohérence visuelle, + `docs/07_avancement_tests.md` + `npm run ci:local` 100 % vert.
+
+
+---
+
+## Phases 120–124 — Headless GraphQL, Content Staging, Inline Comments & Focal-Point CDN (`Concepteur #4 — Vague 63`) `[EN COURS]`
+- [ ] **[core-engine]** Migration SQL `0078_cms_graphql_staging_comments.sql` (`cms_persisted_queries`, `cms_staging_releases`, `cms_field_comments` avec `ON DELETE RESTRICT`) + schémas Drizzle (`schema-headless-collab.ts` ré-exporté dans `schema.ts`) + CLI `packages/cli/src/commands/graphql.mjs` & `staging.mjs` (`<= 100L`) + SDUI `packages/expo-sdui/src/focal-image.mjs` (`<= 100L`) + tests CLI/SDUI.
+- [ ] **[api-backend]** Routes & moteurs (`<= 100L/fichier`) :
+  - `POST /api/v1/graphql/:siteSlug` (requêtes dynamiques sur entités/documents/matrix + persisted queries) & `/admin/sites/:siteSlug/persisted-queries`.
+  - `/admin/sites/:siteSlug/staging/{environments,diff,promote}` (promotion sélective `staging -> production`).
+  - `/admin/sites/:siteSlug/documents/:id/comments` (commentaires par champ + `@mentions` + résolution).
+  - `/render/:siteSlug/media/:id/transform` (paramètres `w`, `h`, `fit`, `focalX`, `focalY`, `rotateDeg` + génération `srcset`).
+  - Sync OpenAPI (`openapi-feature-paths-v6.ts`) & MCP (`cms-mcp-feature-tools-v7.ts`) + 4 suites de tests backend (`<= 100L`).
+- [ ] **[ui-frontend]** Écrans & intégrations Craft Studio (`<= 100L/fichier`, `craftTokens` + `CraftSidebar` + `Cmd+K` dans `plus-menu.ts`) :
+  - `/studio/[siteSlug]/graphql` (Playground GraphQL + Persisted Queries).
+  - `/studio/[siteSlug]/staging` (Environnements, diff & promotion 1-clic).
+  - `FieldCommentsDrawer` intégré dans `DocEditForm` (commentaires par champ + `@mentions`) + badge notifications dans `CraftSidebar`.
+  - `FocalSrcsetPreview` dans `MediaDetailModal` + client `cms-headless-collab-client.ts` + tests Vitest (`<= 100L`).
+- [ ] **[tests-e2e]** 4 specs Playwright `e2e/specs/{116-graphql-playground,117-content-staging,118-field-comments,119-focal-srcset}.spec.ts` (`<= 100L` chacun) + `docs/07_avancement_tests.md` + `npm run ci:local` 100 % vert & `0` fichier `> 100L`.

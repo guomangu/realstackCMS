@@ -47,11 +47,11 @@ export function LivePreviewPane({ siteSlug, path = '/', onEdit, draft, activeFie
         <View style={styles.pane}>
           <View style={styles.bar}>
             {DEVICES.map((d) => (
-              <Pressable key={d} accessibilityRole="button" onPress={() => setDevice(d)} style={[styles.chip, { borderColor: theme.glassBorder }, device === d && { backgroundColor: theme.accent }]}>
+              <Pressable key={d} accessibilityRole="button" accessibilityState={{ selected: device === d }} onPress={() => setDevice(d)} style={[styles.chip, { borderColor: theme.glassBorder }, device === d && { backgroundColor: theme.accent }]}>
                 <ThemedText style={styles.chipText}>{d}</ThemedText>
               </Pressable>
             ))}
-            {(['page','card','social'] as Target[]).map(t=><Pressable key={t} onPress={()=>setTarget(t)}><ThemedText>{target===t?'● ':''}{t==='page'?'Page complète':t==='card'?'Carte miniature':'Aperçu Social OG'}</ThemedText></Pressable>)}
+            {(['page','card','social'] as Target[]).map(t=><Pressable key={t} accessibilityRole="button" accessibilityState={{ selected: target === t }} onPress={()=>setTarget(t)}><ThemedText>{target===t?'● ':''}{t==='page'?'Page complète':t==='card'?'Carte miniature':'Aperçu Social OG'}</ThemedText></Pressable>)}
           </View>
           <View style={[styles.split]}><View style={styles.editorColumn}><ThemedText>Entrée · édition</ThemedText></View><View style={[styles.frameWrap, { width: WIDTHS[device] } as never]}>
             {createElement('iframe', {
@@ -59,6 +59,7 @@ export function LivePreviewPane({ siteSlug, path = '/', onEdit, draft, activeFie
               src: `/s/${siteSlug}${path === '/' ? '' : path}`,
               onLoad: sendInit,
               title: 'aperçu live',
+              'data-testid': 'live-preview',
               style: styles.frame,
             })}
           </View></View>

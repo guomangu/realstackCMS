@@ -58,7 +58,7 @@ export default function EntitiesScreen() {
       </View>)}
     </AsyncSection>
     <EntityCreateBubble siteSlug={slug} onCreated={reload} />
-    {data?.items[0] ? <FieldLayoutTab fields={data.items[0].fields.map(field=>({name:field.name,tab:'Contenu',width:100 as const}))} onChange={fields=>void cmsCraft.layout(slug,data.items[0].uid,{fields}).catch(()=>undefined)}/> : null}
+    {data?.items[0] ? <FieldLayoutTab fields={data.items[0].fields.map(field=>({name:field.name,tabName:'Contenu',widthPct:100 as const}))} onChange={fields=>void cmsCraft.layout(slug,data.items[0].uid,{fields}).catch(()=>undefined)}/> : null}
   </ScreenShell>;
 }
 

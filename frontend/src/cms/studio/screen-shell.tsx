@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import Head from 'expo-router/head';
-import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
@@ -13,13 +13,14 @@ import { useStudioSiteSlug } from './use-studio-site-slug';
 export function ScreenShell({ title, headTitle, headerRight, breadcrumb, children }: { title: string; headTitle?: string; headerRight?: ReactNode; breadcrumb?: ReactNode; children: ReactNode }) {
   const theme = useTheme();
   const slug=useStudioSiteSlug();
+  const {width}=useWindowDimensions();
   const insets = useSafeAreaInsets();
   return (
-    <View style={{flex:1,paddingLeft:Platform.OS==='web'?240:0}}><CraftSidebar slug={slug}/><ScrollView
+    <View style={{flex:1,paddingLeft:Platform.OS==='web'&&width>=760?240:0}}><CraftSidebar slug={slug}/><ScrollView
       style={[styles.screen, { backgroundColor: theme.background }]}
       contentContainerStyle={[
         styles.container,
-        { paddingTop: Platform.OS === 'web' ? 32 : insets.top + Spacing.two, paddingBottom: insets.bottom + BottomTabInset + Spacing.four },
+        { paddingTop: Platform.OS === 'web' ? (width < 760 ? 56 : 32) : insets.top + Spacing.five + Spacing.three, paddingBottom: insets.bottom + BottomTabInset + Spacing.four },
       ]}>
       <View role={'main' as never} style={styles.inner}>
         <Head><title>{headTitle ?? `${title} — RealStackCMS`}</title></Head>

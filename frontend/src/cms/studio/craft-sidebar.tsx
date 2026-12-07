@@ -1,4 +1,64 @@
-import { useEffect,useState } from 'react';import { Platform,Pressable,ScrollView,StyleSheet,TextInput,View } from 'react-native';import { useRouter } from 'expo-router';import { ThemedText } from '@/components/themed-text';import { craftTokens } from '@/constants/craft-tokens';
-type Item=[string,string];const groups:[string,...Item[]][]=[['Entrées',['entities','Types de contenu']],['Catégories',['taxonomies','Catégories']],['Ressources',['media','Ressources / Assets']],['Utilisateurs',['team','Équipe'],['end-users','Utilisateurs']],['Modélisation',['entities','Types de contenu'],['views','Vues'],['cards','Cartes'],['pages','Pages']],['Outils & Extensions',['plus','Outils & Extensions']],['Paramètres',['settings','Paramètres'],['domains','Domaines'],['theme','Thème'],['plugins','Extensions']]];
-export function CraftSidebar({slug}:{slug:string}){const router=useRouter();const [open,setOpen]=useState(false),[search,setSearch]=useState(''),[shortcut,setShortcut]=useState(false);useEffect(()=>{const f=(e:KeyboardEvent)=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();setShortcut(v=>!v)}};window.addEventListener('keydown',f);return()=>window.removeEventListener('keydown',f)},[]);const go=(route:string)=>{router.push(`/studio/${slug}/${route}` as never);setOpen(false);setShortcut(false)};return <><Pressable style={styles.menu} onPress={()=>setOpen(!open)}><ThemedText>☰</ThemedText></Pressable><View style={[styles.rail,Platform.OS!=='web'&&!open&&styles.hidden]}><ScrollView>{groups.map(([name,...items])=><View key={name}><ThemedText style={styles.group}>{name}</ThemedText>{items.map(([path,label])=><Pressable key={path} style={styles.link} onPress={()=>go(path)}><ThemedText>{label}</ThemedText></Pressable>)}</View>)}</ScrollView></View>{shortcut&&<View style={styles.modal}><TextInput autoFocus placeholder="Aller à…" value={search} onChangeText={setSearch}/>{groups.flatMap(([, ...items])=>items).filter(x=>x[1].toLowerCase().includes(search.toLowerCase())).map(x=><Pressable key={x[0]} onPress={()=>go(x[0])}><ThemedText>{x[1]}</ThemedText></Pressable>)}</View>}</>}
-const styles=StyleSheet.create({rail:{position:'absolute',zIndex:5,left:0,top:0,bottom:0,width:240,padding:16,backgroundColor:craftTokens.card,borderRightWidth:1,borderColor:craftTokens.border},hidden:{display:'none'},menu:{position:'absolute',zIndex:7,top:8,left:8,padding:8},group:{fontWeight:'700',marginTop:16},link:{paddingVertical:8,paddingLeft:8},modal:{position:'absolute',zIndex:10,top:60,left:'30%',width:'40%',padding:20,backgroundColor:'white',borderWidth:1,borderColor:craftTokens.border,gap:12}});
+import { useEffect, useMemo, useState } from 'react';
+import { Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { useRouter } from 'expo-router';
+import { cmsAdmin } from '@/cms/api/cms-admin-client';
+import { cmsCraft } from '@/cms/api/cms-craft-client';
+import { ThemedText } from '@/components/themed-text';
+import { craftTokens } from '@/constants/craft-tokens';
+import { craftSidebarGroups } from './craft-sidebar-data';
+import { CraftLauncher } from './craft-launcher';
+
+type Entity = { uid: string; displayName: string; name?: string };
+type SavedView = { id: string; name: string; entityUid?: string };
+export function CraftSidebar({ slug }: { slug: string }) {
+  const router = useRouter();
+  const { width } = useWindowDimensions();
+  const mobile = width < 760;
+  const [open, setOpen] = useState(false);
+  const [launcher, setLauncher] = useState(false);
+  const [entriesOpen, setEntriesOpen] = useState(true);
+  const [entities, setEntities] = useState<Entity[]>([]);
+  const [views, setViews] = useState<SavedView[]>([]);
+  const groups = useMemo(() => craftSidebarGroups(slug), [slug]);
+  useEffect(() => {
+    let active = true;
+    Promise.all([cmsAdmin.listEntityTypes(slug), cmsCraft.listViews(slug)])
+      .then(([types, saved]) => { if (active) { setEntities(types.items); setViews(saved.items); } })
+      .catch(() => { if (active) { setEntities([]); setViews([]); } });
+    return () => { active = false; };
+  }, [slug]);
+  useEffect(() => {
+    const key = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault(); setLauncher(value => !value);
+      }
+    };
+    window.addEventListener('keydown', key);
+    return () => window.removeEventListener('keydown', key);
+  }, []);
+  const go = (route: string) => {
+    router.push(`/studio/${slug}/${route}` as never); setOpen(false); setLauncher(false);
+  };
+  return <View testID="craft-sidebar">
+    <Pressable accessibilityRole="button" accessibilityLabel="Toggle Studio navigation" style={[styles.menu, !mobile && styles.hide]} onPress={() => setOpen(value => !value)}>
+      <ThemedText>{open ? '×' : '☰'}</ThemedText>
+    </Pressable>
+    <View style={[styles.rail, mobile && !open && styles.hidden, mobile && styles.drawer]}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Search Studio features" onPress={() => setLauncher(true)} style={styles.search}><ThemedText>⌕  Rechercher · ⌘K</ThemedText></Pressable>
+      <ScrollView>
+        {groups.map(group => <View key={group.title}>
+          {group.title === 'Entrées' ? <Pressable accessibilityRole="button" accessibilityState={{ expanded: entriesOpen }} onPress={() => setEntriesOpen(value => !value)}><ThemedText style={styles.group}>{entriesOpen ? '▾' : '▸'} {group.title}</ThemedText></Pressable> : <ThemedText accessibilityRole="header" style={styles.group}>{group.title}</ThemedText>}
+          {group.title === 'Entrées' && entriesOpen && entities.map(entity => <Pressable accessibilityRole="link" accessibilityLabel={entity.displayName || entity.name || entity.uid} key={entity.uid} style={styles.link} onPress={() => go(`content/${entity.uid}`)}><ThemedText>{entity.displayName || entity.name || entity.uid}</ThemedText></Pressable>)}
+          {group.title === 'Entrées' && entriesOpen && views.map(view => <Pressable accessibilityRole="link" accessibilityLabel={`Saved view ${view.name}`} key={view.id} style={styles.saved} onPress={() => go(`views?craftView=${encodeURIComponent(view.id)}`)}><ThemedText>▤ {view.name}</ThemedText></Pressable>)}
+          {group.items.map((item, index) => <Pressable accessibilityRole="link" accessibilityLabel={item.label} key={`${item.route}-${item.label}-${index}`} style={styles.link} onPress={() => go(item.route)}><ThemedText>{item.label}</ThemedText></Pressable>)}
+        </View>)}
+      </ScrollView>
+    </View>
+    <CraftLauncher visible={launcher} slug={slug} onClose={() => setLauncher(false)} onSelect={go} />
+  </View>;
+}
+const styles = StyleSheet.create({
+  rail: { position: 'absolute', zIndex: 5, left: 0, top: 0, bottom: 0, width: 240, padding: 16, backgroundColor: craftTokens.card, borderRightWidth: 1, borderColor: craftTokens.border },
+  drawer: { top: 56 }, hidden: { display: 'none' }, hide: { display: 'none' }, menu: { position: 'absolute', zIndex: 7, top: 4, left: 8, minHeight: 40, justifyContent: 'center', paddingHorizontal: 10 },
+  search: { padding: 10, borderWidth: 1, borderColor: craftTokens.border }, group: { fontWeight: '700', marginTop: 16 }, link: { paddingVertical: 8, paddingLeft: 8 }, saved: { paddingVertical: 7, paddingLeft: 20 },
+});

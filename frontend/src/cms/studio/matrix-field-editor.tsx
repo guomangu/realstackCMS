@@ -1,2 +1,32 @@
-import { useState } from 'react';import { View,Pressable } from 'react-native';import { MatrixBlockCard,type MatrixBlock } from './matrix-block-card';import { SlideOutDrawer } from './slide-out-drawer';import { ThemedText } from '@/components/themed-text';
-const types:MatrixBlock['type'][]=['heading_text','image_gallery','quote','kpi_grid','cta_banner','rich_embed'];export function MatrixFieldEditor(){const [blocks,setBlocks]=useState<MatrixBlock[]>([]),[editing,setEditing]=useState(false),[collapsed,setCollapsed]=useState(false);const shift=(i:number,d:number)=>setBlocks(v=>{const n=[...v],j=i+d;if(j<0||j>=n.length)return v;[n[i],n[j]]=[n[j],n[i]];return n});return <View><Pressable onPress={()=>setCollapsed(!collapsed)}><ThemedText>{collapsed?'Expand all':'Collapse all'}</ThemedText></Pressable>{!collapsed&&blocks.map((b,i)=><MatrixBlockCard key={b.id} block={b} onMove={d=>shift(i,d)} onToggle={()=>setBlocks(v=>v.map(x=>x.id===b.id?{...x,enabled:!x.enabled}:x))} onDuplicate={()=>setBlocks(v=>[...v.slice(0,i+1),{...b,id:String(Date.now())},...v.slice(i+1)])} onEdit={()=>setEditing(true)}/>)}{types.map(t=><Pressable key={t} onPress={()=>setBlocks(v=>[...v,{id:String(Date.now()),type:t,enabled:true}])}><ThemedText>+ {t}</ThemedText></Pressable>)}<SlideOutDrawer visible={editing} title="Linked item" onClose={()=>setEditing(false)}><ThemedText>Nested editor</ThemedText></SlideOutDrawer></View>}
+import { useState } from 'react';
+import { View, Pressable, TextInput } from 'react-native';
+import { MatrixBlockCard, type MatrixBlock } from './matrix-block-card';
+import { SlideOutDrawer } from './slide-out-drawer';
+import { ThemedText } from '@/components/themed-text';
+const types: MatrixBlock['type'][] = ['heading_text', 'image_gallery', 'quote', 'kpi_grid', 'cta_banner', 'rich_embed'];
+let blockSequence = 0;
+const nextBlockId = () => `matrix-${++blockSequence}`;
+export function MatrixFieldEditor({ value, onChange }: { value: unknown; onChange: (value: MatrixBlock[]) => void }) {
+  const blocks = Array.isArray(value) ? value as MatrixBlock[] : [];
+  const [editing, setEditing] = useState(''), [collapsed, setCollapsed] = useState(false);
+  const commit = (next: MatrixBlock[]) => onChange(next);
+  const shift = (index: number, delta: number) => {
+    const next = [...blocks], target = index + delta;
+    if (target < 0 || target >= next.length) return;
+    [next[index], next[target]] = [next[target], next[index]]; commit(next);
+  };
+  const add = (type: MatrixBlock['type']) => commit([...blocks, { id: nextBlockId(), type, enabled: true }]);
+  const selected = blocks.find(block => block.id === editing);
+  const updateContent = (content: string) => commit(blocks.map(block => block.id === editing ? { ...block, content } : block));
+  return <View>
+    <Pressable accessibilityRole="button" onPress={() => setCollapsed(!collapsed)}><ThemedText>{collapsed ? 'Expand all' : 'Collapse all'}</ThemedText></Pressable>
+    {!collapsed && blocks.map((block, index) => <MatrixBlockCard key={block.id} block={block}
+      onMove={delta => shift(index, delta)} onToggle={() => commit(blocks.map(item => item.id === block.id ? { ...item, enabled: !item.enabled } : item))}
+      onDuplicate={() => commit([...blocks.slice(0, index + 1), { ...block, id: nextBlockId() }, ...blocks.slice(index + 1)])}
+      onEdit={() => setEditing(block.id)} />)}
+    {types.map(type => <Pressable accessibilityRole="button" key={type} onPress={() => add(type)}><ThemedText>+ {type}</ThemedText></Pressable>)}
+    <SlideOutDrawer visible={Boolean(editing)} title="Linked item" onClose={() => setEditing('')}>
+      <TextInput accessibilityLabel="Block content" value={selected?.content ?? ''} onChangeText={updateContent} />
+    </SlideOutDrawer>
+  </View>;
+}

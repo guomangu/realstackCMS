@@ -1,2 +1,19 @@
-import { useState } from 'react';import { Pressable,View } from 'react-native';import { ThemedText } from '@/components/themed-text';
-export type LayoutField={name:string;tab:string;width:25|50|75|100};export function FieldLayoutDesigner({fields,onChange}:{fields:LayoutField[];onChange:(f:LayoutField[])=>void}){const tabs=['Contenu','SEO & Partage','Relations & API'];const [active,setActive]=useState(tabs[0]);return <View>{tabs.map(t=><Pressable key={t} onPress={()=>setActive(t)}><ThemedText>{t}</ThemedText></Pressable>)}{fields.filter(f=>f.tab===active).map((f,i)=><View key={f.name}><ThemedText>{f.name}</ThemedText>{([25,50,75,100] as const).map(width=><Pressable key={width} onPress={()=>onChange(fields.map((x,j)=>i===j?{...x,width}:x))}><ThemedText>{width}%</ThemedText></Pressable>)}</View>)}<ThemedText>Reusable Fields + Add existing</ThemedText></View>}
+import { useState } from 'react';
+import { Pressable, View } from 'react-native';
+import { ThemedText } from '@/components/themed-text';
+
+export type LayoutField = { name: string; tabName: string | null; widthPct: 25 | 50 | 75 | 100 };
+const tabs = ['Contenu', 'SEO & Partage', 'Relations & API'];
+export function FieldLayoutDesigner({ fields, onChange }: { fields: LayoutField[]; onChange: (fields: LayoutField[]) => void }) {
+  const [active, setActive] = useState(tabs[0]);
+  return <View testID="field-layout-designer">
+    {tabs.map(tab => <Pressable accessibilityRole="tab" accessibilityState={{ selected: active === tab }} key={tab} onPress={() => setActive(tab)}><ThemedText>{tab}</ThemedText></Pressable>)}
+    {fields.filter(field => field.tabName === active).map((field) => <View key={field.name} testID="selected-field" accessibilityValue={{ text: String(field.widthPct) }}>
+      <ThemedText>{field.name}</ThemedText>
+      {([25, 50, 75, 100] as const).map(widthPct => <Pressable accessibilityRole="button" accessibilityState={{ selected: field.widthPct === widthPct }} key={widthPct} onPress={() => onChange(fields.map(item => item.name === field.name ? { ...item, widthPct } : item))}>
+        <ThemedText>{widthPct}%</ThemedText>
+      </Pressable>)}
+    </View>)}
+    <ThemedText>Reusable Fields + Add existing</ThemedText>
+  </View>;
+}

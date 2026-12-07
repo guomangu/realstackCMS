@@ -364,3 +364,18 @@
 
 ### Rejets Anti-Bloat ($A < 5$)
 - **Page-builders CSS libres multi-colonnes arbitraires :** rejetés ($A=2$), remplacés par les blocs *Matrix* typés et le *Field Layout Designer* `25/50/75/100%`.
+
+
+---
+
+## Extension Concurrentielle Phases 120–124 — Headless GraphQL, Content Staging, Editorial Mentions & Focal-Point CDN (`Concepteur #4 — Vague 63`)
+
+> **Benchmarking (`COMPETITOR_HARVEST_WAVE63.md`):** `keystonejs/keystone` (`MIT`), `tinacms/tinacms` (`Apache-2.0`), `graphql/graphql-js` (`MIT`). Réécriture 100 % originale TypeScript (`<= 100L/fichier`).
+
+| Phase / Famille | Capacités retenues ($A \ge 9$) | $I$ | $A$ | $E$ | Score ($S$) | Approche « Faire Mieux » (RealStack, `<= 100L`) |
+| :---: | :--- | :---: | :---: | :---: | :---: | :--- |
+| **120 · Headless GraphQL & Persisted Queries** | Endpoint `/api/v1/graphql/:siteSlug` auto-dérivé des entités/champs/matrix + persisted queries cachées + Studio `/graphql` playground | 10 | 9 | 3 | **30.0** | Zéro serveur Apollo lourd, exécution directe sur `DocumentStore` & `EntityStore` |
+| **121 · Multi-Environment Content Staging** | Snapshots d'environnements (`draft` / `staging` / `production`), diff visuel & promotion sélective 1-clic, Studio `/staging` | 9 | 9 | 3 | **27.0** | Intégré aux révisions & Craft Named Drafts sans base séparée |
+| **122 · Inline Field Comments & @Mentions** | Commentaires ancrés par champ dans `DocEditForm` + `@mentions` + boîte de notifications dans `CraftSidebar`, résolution 1-clic | 9 | 10 | 3 | **30.0** | Collaboration éditoriale native sans outil externe |
+| **123 · Focal-Point Asset Srcset & Transforms** | Générateur `srcset` / `<picture>` & URLs `/render/:siteSlug/media/:id/transform?w=...&h=...&fit=crop` utilisant `focal_x`/`focal_y`/`rotate_deg` | 9 | 10 | 2 | **45.0** | Exploite directement l'éditeur de point focal Craft (Phase 116) |
+| **124 · OpenAPI/MCP, CLI/SDUI, E2E & QA Live** | Sync OpenAPI/MCP, CLI `graphql`/`staging`, SDUI `focal-image.mjs`, 4 specs E2E `116`–`119` (`<= 100L`), `ci:local` vert | 10 | 10 | 2 | **50.0** | Boucle fermée `Testeur-Contrôleur <-> Workers` |
