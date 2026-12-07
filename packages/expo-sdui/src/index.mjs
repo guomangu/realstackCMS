@@ -74,3 +74,7 @@ export {normalizeOnboardingTour} from './onboarding.mjs'
 export {normalizeTaskRuns} from './task-runner.mjs'
 export {normalizeLoyaltyWallet} from './loyalty.mjs'
 export {normalizeImportJobs} from './importers.mjs'
+
+export {inspectApiMapping} from './api-mapper.mjs'
+export {normalizeFlowRuns} from './flows.mjs'
+export {visibleWizardSteps} from './webform-wizard.mjs'

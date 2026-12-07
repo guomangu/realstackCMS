@@ -40,8 +40,14 @@ import { LeaderboardWidget } from './leaderboard-widget';
 import { QaForumWidget } from './qa-forum-widget';
 import { FundraiserCardWidget } from './fundraiser-card-widget';
 import { LiveChatWidget } from './live-chat-widget';
+import { ExternalEntityListWidget } from './external-entity-list-widget';
+import { FlowTriggerWidget } from './flow-trigger-widget';
+import { WebformWizardWidget } from './webform-wizard-widget';
 type Props=Record<string,unknown>;type Render=(p:Props,s?:string)=>ReactNode;
 export const COMMERCE_COMMUNITY_RENDERERS:Record<string,Render>={
+ 'ui.external_entity_list':(p,s)=>s?<ExternalEntityListWidget siteSlug={s} source={String(p.source??'')} agentProps={p.agentProps as Record<string,unknown>}/>:null,
+ 'ui.flow_trigger_button':(p,s)=>s?<FlowTriggerWidget siteSlug={s} flowId={String(p.flowId??'')} agentProps={p.agentProps as Record<string,unknown>}/>:null,
+ 'ui.webform_wizard':(p)=> <WebformWizardWidget steps={p.steps as string[]} agentProps={p.agentProps as Record<string,unknown>} /> ,
  'ui.pricing_table':(_p,s)=>s?<PricingTableWidget siteSlug={s}/>:null,
  'ui.course_catalog':(_p,s)=>s?<CourseCatalogWidget siteSlug={s}/>:null,
  'ui.support_portal':(_p,s)=>s?<SupportPortalWidget siteSlug={s}/>:null,

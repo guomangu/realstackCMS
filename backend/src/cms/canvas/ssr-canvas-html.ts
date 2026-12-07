@@ -49,3 +49,7 @@ export const renderOnboardingTourHtml=(steps:string[],title='Getting started')=>
 export const renderTaskStatusHtml=(runs:{name:string;status:string}[])=>`<ul>${runs.map(x=>`<li>${escapeHtml(x.name)}: ${escapeHtml(x.status)}</li>`).join('')}</ul>`
 export const renderLoyaltyWalletHtml=(points:number,title='Rewards')=>`<section><h2>${escapeHtml(title)}</h2><p>${Math.max(0,points)} points</p></section>`
 export const renderImportStatusHtml=(status:string,title='Import status')=>`<section><h2>${escapeHtml(title)}</h2><p>${escapeHtml(status)}</p></section>`
+
+export const renderExternalEntityListHtml=(items:{title:string;url?:string}[],title='External records')=>`<section><h2>${escapeHtml(title)}</h2><ul>${items.map(x=>`<li>${x.url?`<a href="${escapeHtml(x.url)}">${escapeHtml(x.title)}</a>`:escapeHtml(x.title)}</li>`).join('')}</ul></section>`
+export const renderFlowTriggerButtonHtml=(flowId:string,label='Run')=>`<button type="button" data-flow="${escapeHtml(flowId)}">${escapeHtml(label)}</button>`
+export const renderWebformWizardHtml=(steps:string[],title='Form')=>`<section><h2>${escapeHtml(title)}</h2>${steps.map((x,i)=>`<fieldset data-step="${i}"><legend>${escapeHtml(x)}</legend></fieldset>`).join('')}</section>`

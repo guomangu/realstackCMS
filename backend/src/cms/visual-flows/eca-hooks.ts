@@ -1,0 +1,2 @@
+export type EcaEvent='before_form_save'|'on_publish'|'on_entity_update'
+export async function dispatchEcaEvent(event:EcaEvent,siteId:string,payload:any,flowStore:any,deps:any){const flows=await flowStore.listFlows(siteId),runs=[];for(const flow of flows.filter((f:any)=>f.enabled&&f.trigger===event)){const {executeVisualFlow}=await import('./flow-runner.js');const result=await executeVisualFlow(flow,{...payload,form:payload.form||payload,doc:payload.doc||payload},deps);runs.push(await flowStore.recordRun(flow.id,result))}return runs}
