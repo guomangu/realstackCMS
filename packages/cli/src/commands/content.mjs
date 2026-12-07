@@ -15,7 +15,12 @@ export function docsRollbackCommand({ client, siteSlug, entityUid, docId, versio
 }
 
 export function runDocsCommand({ client, sub, args }) {
+  if (sub === 'markdown') return docsMarkdownCommand({ client, siteSlug: args[0], entityUid: args[1], slug: args[2] })
   if (sub !== 'rollback') throw new Error(`Unknown docs command: ${sub ?? ''}`)
   const [siteSlug, entityUid, docId, version] = args
   return docsRollbackCommand({ client, siteSlug, entityUid, docId, version })
+}
+export function docsMarkdownCommand({ client, siteSlug, entityUid, slug }) {
+  const path = `/api/v1/render/${encodeURIComponent(siteSlug)}/markdown/${encodeURIComponent(entityUid)}/${encodeURIComponent(slug)}`
+  return typeof client.getText === 'function' ? client.getText(path) : client.get(path)
 }

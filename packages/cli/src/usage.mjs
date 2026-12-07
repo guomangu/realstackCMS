@@ -38,6 +38,7 @@ Usage:
   realstack theme mode <siteSlug> <dark|dim|light>
   realstack content react <entity> <docId> [--site <slug>] [--type like|upvote|bookmark]
   realstack docs rollback <siteSlug> <entityUid> <docId> <version>
+  realstack docs markdown <siteSlug> <entityUid> <slug>
   realstack search <siteSlug> [query] [--tag <tag>] [--entity <uid>] [--limit <n>] [--json]
 
 Config: REALSTACK_API_URL, REALSTACK_API_TOKEN, REALSTACK_SITE_SLUG

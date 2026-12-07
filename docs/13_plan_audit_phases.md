@@ -48,7 +48,8 @@ Audit complet du dépôt (18 défauts `D01`–`D18`, 7 domaines), score de prior
 | 35 | Modération Groupée & Recherche | **Phase 37 (`Vague #35`)** — Recherche `?q=`/`?formUid=` & modération multi-formulaires groupée | 66.0 | ✅ terminé (`239` BE + `170` FE + `57` CLI + `58` SDUI + `42` E2E, `967` fichiers `<= 100L`) |
 | 36 | Contraste WCAG, `/summary` & Ariane | **Phase 38 (`Vague #36`)** — Contraste WCAG Studio, `/summary` & fil d'Ariane `ui.breadcrumbs_bar` | 68.0 | ✅ terminé (`241` BE + `172` FE + `58` CLI + `60` SDUI + `43` E2E, `974` fichiers `<= 100L`) |
 | 37 | Profil Visiteur & Bouton Favori | **Phase 39 (`Vague #37`)** — `PATCH /auth/me` visiteur & widget Canvas `ui.bookmark_button` | 70.0 | ✅ terminé (`243` BE + `174` FE + `60` CLI + `61` SDUI + `44` E2E, `978` fichiers `<= 100L`) |
-| 38 | Export Markdown & Hygiène | **Phase 40 (`Vague #38`)** — Export Markdown public `.md` (`/markdown`) & widget `ui.markdown_export` | 72.0 | 🚧 planifié (prêt pour Vague #38) |
+| 38 | Export Markdown & Hygiène | **Phase 40 (`Vague #38`)** — Export Markdown public `.md` (`/markdown`) & widget `ui.markdown_export` | 72.0 | ✅ terminé (`245` BE + `175` FE + `62` CLI + `62` SDUI + `45` E2E, `986` fichiers `<= 100L`) |
+| 39 | Partage Social/Wiki & Parité Builtins | **Phase 41 (`Vague #39`)** — Widget `ui.share_bar` (`/share-meta`) & audit parité `BUILTIN_COMPONENTS` | 74.0 | 🚧 planifié (prêt pour Vague #39) |
 
 ## 3. Jalons de validation par phase
 
