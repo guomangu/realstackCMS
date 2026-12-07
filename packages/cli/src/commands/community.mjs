@@ -48,6 +48,9 @@ export function communityNavCommand({ client, siteSlug }) {
 export function communityDocStatsCommand({ client, siteSlug, entityUid, slug }) {
   return client.get(`/api/v1/render/${encodeURIComponent(siteSlug)}/doc-stats/${encodeURIComponent(entityUid)}/${encodeURIComponent(slug)}`)
 }
+export function communityFormsCommand({ client, siteSlug }) {
+  return client.get(`/api/v1/render/${encodeURIComponent(siteSlug)}/forms`)
+}
 
 export async function runCommunityCommand({ client, sub, args, argValue = (items, flag) => items.indexOf(flag) >= 0 ? items[items.indexOf(flag) + 1] : undefined }) {
   const [siteSlug] = args
@@ -62,6 +65,7 @@ export async function runCommunityCommand({ client, sub, args, argValue = (items
                   : sub === 'share' ? await communityShareCommand({ client, siteSlug, path: argValue(args, '--path'), title: argValue(args, '--title') })
                     : sub === 'nav' ? await communityNavCommand({ client, siteSlug })
                       : sub === 'doc-stats' ? await communityDocStatsCommand({ client, siteSlug, entityUid: args[1], slug: args[2] })
+                        : sub === 'forms' ? await communityFormsCommand({ client, siteSlug })
       : (() => { throw new Error(`Unknown community command: ${sub ?? ''}`) })()
   console.log(JSON.stringify(result, null, 2))
 }

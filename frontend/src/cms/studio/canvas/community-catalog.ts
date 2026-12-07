@@ -22,7 +22,8 @@ export const SHARE_BAR_WIDGET = { type: 'ui.share_bar', label: 'Barre de partage
 export const SITE_NAV_WIDGET = { type: 'ui.site_nav', label: 'Menu navigation site', category: 'Communauté', slots: [], props: { title: { type: 'string' }, orientation: { type: 'string' } } } as const;
 export const READING_STATS_WIDGET = { type: 'ui.reading_stats', label: 'Stats de lecture', category: 'Communauté', slots: [], props: { entityUid: { type: 'string' }, slug: { type: 'string' }, title: { type: 'string' } } } as const;
 export const CALLOUT_BOX_WIDGET = { type: 'ui.callout_box', label: 'Encadré / Alerte Wiki', category: 'Communauté', slots: [], props: { variant: { type: 'string' }, title: { type: 'string' }, text: { type: 'string' } } } as const;
-export const COMMUNITY_WIDGET_CATALOG = [...COMMUNITY_WIDGETS, BREADCRUMBS_WIDGET, BOOKMARK_WIDGET, MARKDOWN_EXPORT_WIDGET, SHARE_BAR_WIDGET, SITE_NAV_WIDGET, READING_STATS_WIDGET, CALLOUT_BOX_WIDGET] as const;
+export const FORMS_DIRECTORY_WIDGET = { type: 'ui.forms_directory', label: 'Annuaire formulaires', category: 'Communauté', slots: [], props: { title: { type: 'string' }, limit: { type: 'number' } } } as const;
+export const COMMUNITY_WIDGET_CATALOG = [...COMMUNITY_WIDGETS, BREADCRUMBS_WIDGET, BOOKMARK_WIDGET, MARKDOWN_EXPORT_WIDGET, SHARE_BAR_WIDGET, SITE_NAV_WIDGET, READING_STATS_WIDGET, CALLOUT_BOX_WIDGET, FORMS_DIRECTORY_WIDGET] as const;
 export function explicitPropsForType(type: string): string[] {
   const widget = COMMUNITY_WIDGET_CATALOG.find(item => item.type === type);
   return widget ? Object.keys(widget.props) : [];

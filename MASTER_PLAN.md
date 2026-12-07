@@ -277,8 +277,14 @@
 - [x] **[core-engine]** Builtin `ui.callout_box` (`builtin-components.ts`, `ssr-canvas-html.ts`), CLI `realstack audit site <siteSlug>` (`packages/cli`, **67/67** tests) + helper SDUI `normalizeCalloutBoxNode` (`packages/expo-sdui/src/callout-box.mjs`, **70/70** tests).
 - [x] **[tests-e2e]** Spec `e2e/specs/49-callout-site-health.spec.ts` (`<= 100L`) + `Testeur-Contrôleur` (`gpt-6-luna`, auto-correction 2 fichiers) + `audit hygiene` (**1 016** fichiers `<= 100L`, `0` violation) + PG (`2/2`) + QA DOM-only `:8081` (`0` erreurs) & `neon-prod-verify` (`6/6`).
 
-## Phase 45 — Annuaire Public Webforms `ui.forms_directory` & Vérification Finale Production (`Concepteur #2 — Vague 43`)
-- [ ] **[api-backend]** Endpoint public `GET /api/v1/render/:siteSlug/forms` (`cms-forms-directory.ts` monté dans `bootstrap-app-routes.ts` : liste publique des Webforms actifs sans fuite de soumissions/brouillons ni règles privées) + tests unitaires (`<= 100L`).
-- [ ] **[ui-frontend]** Builtin `ui.forms_directory` `<FormsDirectoryWidget>` (`[data-testid="forms-directory-widget"]` dans `community-catalog.ts`/`CanvasWidgets` + `cmsCommunity.formsDirectory`) + tests Vitest (`<= 100L`).
-- [ ] **[core-engine]** Builtin `ui.forms_directory` (`builtin-components.ts`, `ssr-canvas-html.ts`), CLI `realstack community forms <siteSlug>` (`packages/cli`, `<= 100L`) & helper SDUI `normalizeFormsDirectoryNode` (`packages/expo-sdui`, `<= 100L`) + tests CLI/SDUI.
-- [ ] **[tests-e2e]** Spec `e2e/specs/50-forms-directory.spec.ts` (`<= 100L`) + passe `Testeur-Contrôleur` `gpt-6-luna` (`ci:local`, audit `<= 100L`, PG, QA DOM-only & `neon-prod-verify`).
+## Phase 45 — Annuaire Public Webforms `ui.forms_directory` & Vérification Finale Production (`Concepteur #2 — Vague 43`) [LIVRÉ ✓]
+- [x] **[api-backend]** Endpoint public `GET /api/v1/render/:siteSlug/forms` (`cms-forms-directory.ts` monté dans `forms-public-routes.ts` : Webforms publiés uniquement sans fuite `contentMapping` ni brouillons) + `forms-directory.test.ts` (**254/254**).
+- [x] **[ui-frontend]** Builtin `ui.forms_directory` `<FormsDirectoryWidget>` (`[data-testid="forms-directory-widget"]` dans `community-catalog.ts`/`CanvasWidgets` + `cmsCommunity.formsDirectory`) + `forms-directory.test.tsx` (**185/185**, 62 fichiers).
+- [x] **[core-engine]** Builtin `ui.forms_directory` (`builtin-components.ts`, `ssr-canvas-html.ts`), CLI `realstack community forms <siteSlug>` (`packages/cli`, **69/69** tests) + helper SDUI `normalizeFormsDirectoryNode` (`packages/expo-sdui/src/forms-directory.mjs`, **72/72** tests).
+- [x] **[tests-e2e]** Spec `e2e/specs/50-forms-directory.spec.ts` (`<= 100L`) + `Testeur-Contrôleur` (`gpt-6-luna`) + `audit hygiene` (**1 024** fichiers `<= 100L`, `0` violation) + PG (`2/2`) + QA DOM-only `:8081` (`0` erreurs) & `neon-prod-verify` (`6/6`).
+
+## Phase 46 — Vague d'Hygiène, Factorisation Routeurs/Widgets & Audit Final (`Concepteur #2 — Vague 44`)
+- [ ] **[api-backend]** Découpage modulaire de `cms-render.ts` (`100L -> ~65L` via `cms-render-community.ts`) & `bootstrap-app-routes.ts` (`98L -> <= 75L` via `bootstrap-admin-routes.ts`) par table uniforme de montage + test `render-hygiene-parity.test.ts` (`<= 100L`).
+- [ ] **[ui-frontend]** Refactorisation de `canvas-widgets.tsx` (`100L -> <= 45L`) via table uniforme `COMMUNITY_WIDGET_MAP` dans `community-widgets.tsx` (`<= 75L`) + vérification Vitest/typecheck/lint (`<= 100L`).
+- [ ] **[core-engine]** Dispatch uniforme par tables dans `packages/cli/src/commands/community.mjs` et `forms.mjs` (suppression des chaînes ternaires/`if-else`) + tests `cli-dispatch-hygiene.test.mjs` (`<= 100L`).
+- [ ] **[tests-e2e]** Spec `e2e/specs/51-full-cms-smoke.spec.ts` (`<= 100L`, parcours transverse Webform + Thème + Wiki/Social) + passe `Testeur-Contrôleur` `gpt-6-luna` + `ci:local` + PG + `neon-prod-verify` (`6/6`).

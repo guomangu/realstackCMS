@@ -48,4 +48,5 @@ export const cmsCommunity = {
   if (includeDiff) params.set('includeDiff', '1');
   return cmsGet<{ items?: Revision[]; revisions?: Revision[] }>(`/api/v1/render/${encodeURIComponent(siteSlug)}/wiki-history/${encodeURIComponent(slug)}${params.size ? `?${params}` : ''}`);
  },
+ formsDirectory: (siteSlug: string) => cmsGet<{ items?: { uid?: string; name: string; description?: string; fieldCount: number; stepsCount?: number }[] }>(`/api/v1/render/${encodeURIComponent(siteSlug)}/forms`),
 };

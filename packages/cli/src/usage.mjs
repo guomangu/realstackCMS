@@ -29,6 +29,7 @@ Usage:
   realstack community comments <siteSlug> [--post <slug>] [--entity <uid>]
   realstack community summary <siteSlug>
   realstack community share <siteSlug> [--path <path>] [--title <title>]
+  realstack community forms <siteSlug>
   realstack notifications list <siteSlug> [--handle <h>] [--unread]
   realstack notifications read <siteSlug> [--handle <h>] [--id <id>]
   realstack snapshot diff <snapshotId> [--json]
