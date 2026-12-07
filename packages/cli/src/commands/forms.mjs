@@ -4,6 +4,15 @@ const endpoint = (site) => `/api/v1/admin/sites/${encodeURIComponent(site)}/form
 export function formsListCommand({ client, config, site }) {
   return client.get(endpoint(site ?? config?.siteSlug ?? 'mon-site'))
 }
+export async function formsExportSchemaCommand({ client, site, uid, out = `form-${uid}.json`, write = writeFile }) {
+  const schema = await client.get(`${endpoint(site)}/${encodeURIComponent(uid)}/export`)
+  await write(out, JSON.stringify(schema, null, 2))
+  return { schema, out }
+}
+export async function formsImportSchemaCommand({ client, site, file, read = readFile }) {
+  const schema = JSON.parse(await read(file, 'utf8'))
+  return client.post(`${endpoint(site)}/import`, schema)
+}
 export async function formsExportCommand({ client, config, site, uid, out = `form-${uid}.json` }) {
   const slug = site ?? config?.siteSlug ?? 'mon-site'
   const schema = await client.get(`${endpoint(slug)}/${encodeURIComponent(uid)}`)
@@ -53,7 +62,10 @@ export async function runFormsCommand({ client, config, sub, args, argValue }) {
   const site = argValue(args, '--site')
   const file = args.find((item) => !item.startsWith('--'))
   let result
-  if (sub === 'list') result = await formsListCommand({ client, config, site })
+  const positional = args.filter((item, index) => !item.startsWith('--') && !args[index - 1]?.startsWith('--'))
+  if (sub === 'export-schema') result = await formsExportSchemaCommand({ client, site: positional[0], uid: positional[1], out: argValue(args, '--out') })
+  else if (sub === 'import-schema') result = await formsImportSchemaCommand({ client, site: positional[0], file: positional[1] })
+  else if (sub === 'list') result = await formsListCommand({ client, config, site })
   else if (sub === 'export') result = await formsExportCommand({ client, config, site, uid: file, out: argValue(args, '--out') })
   else if (sub === 'apply') result = await formsApplyCommand({ client, config, site, file })
   else if (sub === 'submissions') result = await formSubmissionsCommand({ client, config, site, uid: file, status: argValue(args, '--status') })

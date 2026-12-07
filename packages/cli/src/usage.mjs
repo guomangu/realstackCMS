@@ -18,6 +18,8 @@ Usage:
   realstack notifications read <siteSlug> [--handle <h>] [--id <id>]
   realstack snapshot diff <snapshotId> [--json]
   realstack forms list|export <uid>|apply <file.json>|submissions <uid>|moderate <submissionId>|bulk-moderate <idsCsv>|export-submissions <uid> [--site <slug>] [--format csv|json] [--out file] [--status draft|pending|published|rejected]
+  realstack forms export-schema <siteSlug> <uid> [--out <file>]
+  realstack forms import-schema <siteSlug> <file>
   realstack theme get|set [--site <slug>] [--mode dark|dim|light] [--bg <color>] [--var key=value]
   realstack theme mode <siteSlug> <dark|dim|light>
   realstack content react <entity> <docId> [--site <slug>] [--type like|upvote|bookmark]

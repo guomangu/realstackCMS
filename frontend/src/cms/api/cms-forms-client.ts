@@ -28,4 +28,9 @@ export const cmsForms = {
     if (!response.ok) throw new Error(`Export impossible (${response.status}).`);
     return response.text();
   },
+  exportSchema: (siteSlug: string, uid: string): Promise<Record<string, unknown>> => cmsGet(`/api/v1/admin/sites/${siteSlug}/forms/${encodeURIComponent(uid)}/export`),
+  importSchema: async (siteSlug: string, schema: unknown): Promise<FormDef> => {
+    const result = await cmsSend<{ form: FormDef; imported: boolean }>('POST', `/api/v1/admin/sites/${siteSlug}/forms/import`, schema);
+    return result.form;
+  },
 };

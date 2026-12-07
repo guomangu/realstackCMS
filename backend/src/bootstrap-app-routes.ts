@@ -42,12 +42,15 @@ import { createAuditLinksRouter } from './routes/cms-audit-links.js'
 import { createRenderFeedsRouter } from './routes/cms-render-feeds.js'
 import { createFormsRouter } from './cms/plugins/builtin/forms/forms-routes.js'
 import { createCmsNotificationsRouter, type NotificationRouteDeps } from './routes/cms-notifications.js'
+import { createCmsBookmarksRouter, type BookmarkRouteDeps } from './routes/cms-bookmarks.js'
 
 /** Monte l'ensemble des routeurs CMS, RBAC et plugins selon les dépendances injectées. */
 export function registerCmsAppRoutes(app: Hono, deps: AppDeps): void {
   const authorizer = deps.authorizer ?? deps.cms?.authorizer
   const notificationDeps = (deps as AppDeps & { notifications?: NotificationRouteDeps }).notifications
   if (notificationDeps) app.route('/', createCmsNotificationsRouter(notificationDeps))
+  const bookmarkDeps = (deps as AppDeps & { bookmarks?: BookmarkRouteDeps }).bookmarks
+  if (bookmarkDeps) app.route('/', createCmsBookmarksRouter(bookmarkDeps))
   if (deps.realtime) app.route('/', createRealtimeRouter({ authorizer, ...deps.realtime }))
   if (deps.forms && deps.cms) app.route('/', createFormsRouter({ ...deps.forms, sites: deps.cms.sites, endUsers: deps.forms.endUsers ?? deps.cms.endUsers, authorizer }))
   if (deps.adminSites) app.route('/', createAdminSitesRouter({ authorizer, ...deps.adminSites }))

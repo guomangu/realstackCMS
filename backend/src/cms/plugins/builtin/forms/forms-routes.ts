@@ -10,7 +10,7 @@ import { registerFormEditRoutes } from './forms-edit-routes.js'
 import type { EndUserStore } from '../../../auth/end-user-store.js'
 import { resolveFormCaller } from './forms-caller.js'
 import { registerFormsPublicRoutes } from './forms-public-routes.js'
-import { registerFormsExportRoute } from './forms-export-routes.js'
+import { registerFormsExportRoute } from './forms-export-routes.js'; import { registerFormsSchemaIo } from './forms-schema-io.js'
 const FormInputSchema = z.object({
   uid: z.string().trim().min(2).max(80),
   name: z.string().trim().min(1).max(120),
@@ -41,7 +41,7 @@ export function createFormsRouter(deps: FormsRouterDeps): Hono {
     const submission = result.submission
     return c.json({ ok: true, id: submission?.id, status: result.status, moderationStatus: submission?.moderationStatus, computed: submission?.computed ?? {}, targetDocumentId: submission?.targetDocumentId ?? null, ...(result.editToken ? { editToken: result.editToken } : {}) }, 201)
   })
-  registerFormsPublicRoutes(router, deps)
+  registerFormsPublicRoutes(router, deps); registerFormsSchemaIo(router, { store: deps.store, parse: (value) => FormInputSchema.parse(value) as Record<string, unknown> }, auth, siteOf)
   router.get('/api/v1/admin/sites/:siteSlug/forms', async (c) => {
     await auth.authorize(c, 'site:read')
     const site = await siteOf(c)
