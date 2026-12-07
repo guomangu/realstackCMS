@@ -43,6 +43,7 @@ export function buildPlusGroups(slug: string): MenuGroup[] {
         { label: 'Extensions', hint: 'Ajoutez des fonctionnalités à votre site.', route: `/studio/${slug}/plugins` },
         { label: 'Workflows', hint: 'Validez vos contenus par étapes.', route: `/studio/${slug}/workflows` },
         { label: 'Journal d’activité', hint: 'Consultez les actions récentes.', route: `/studio/${slug}/audit-logs` },
+        { label: 'Statistiques', hint: 'Suivez les visites et événements de votre site.', route: `/studio/${slug}/analytics` },
         { label: 'Transfert', hint: 'Importez ou exportez les données.', route: `/studio/${slug}/transfer` },
         { label: 'Utilisateurs finaux', hint: 'Gérez les comptes publics.', route: `/studio/${slug}/end-users` },
         { label: 'Réglages', hint: 'Profil et configuration email.', route: `/studio/${slug}/settings` },

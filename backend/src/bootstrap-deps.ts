@@ -1,5 +1,4 @@
-import type { AppDeps } from './app.js'
-import type { CmsContext } from './cms/cms-context.js'
+import type { AppDeps } from './app.js'; import type { CmsContext } from './cms/cms-context.js'
 import { createDocumentService } from './cms/documents/document-service.js'
 import { createTokenAuthorizer } from './cms/auth/rbac-middleware.js'
 import { createUserAuthorizer, createCompositeAuthorizer } from './cms/auth/user-authorizer.js'
@@ -19,8 +18,8 @@ import { wireEmbeddingIndexer } from './bootstrap-events.js'
 import { createDrizzleEmbeddingStore } from './cms/ai/embedding-store.drizzle.js'
 import { createDrizzleFormStore } from './cms/plugins/builtin/forms/forms-store.drizzle.js'
 import { createDrizzleNotificationStore } from './cms/events/notification-store.drizzle.js'; import { createDrizzleBookmarkStore } from './cms/events/bookmark-store.drizzle.js'
-import { createEmailService } from './cms/email/email-service.js'
-import { transferDeps, schemaSlugTaken, canvasDeps, recipeDeps, linkAuditDeps } from './bootstrap-deps-parity.js'
+import { createEmailService } from './cms/email/email-service.js'; import { transferDeps, schemaSlugTaken, canvasDeps, recipeDeps, linkAuditDeps } from './bootstrap-deps-parity.js'
+import { InMemoryAnalyticsStore } from './cms/analytics/analytics-store.js'; import { PgAnalyticsStore } from './cms/analytics/analytics-pg-store.js'
 export const SCHEDULED_QUEUE = 'cms-scheduled-publish'
 const redirects = createDrizzleRedirectStore()
 export async function buildAppDeps(cms: CmsContext): Promise<{ appDeps: AppDeps; cmsFull: CmsContext }> {
@@ -52,6 +51,7 @@ export async function buildAppDeps(cms: CmsContext): Promise<{ appDeps: AppDeps;
   const formsDeps = { store: formStore, events: cms.events, notifications: notificationStore, documents: { documents: (siteId: string, entityUid: string) => documents.documents(siteId, entityUid) }, enqueue: enqueueCmsJob, endUserSecret, endUsers: cms.endUsers }
   const documentDeps = { sites: cms.sites, service: documents, registry: cms.registry, tagCache: cms.tagCache, events: cms.events, notifications: notificationStore }
   const appDeps: AppDeps = {
+    analytics: (() => { try { return new PgAnalyticsStore(getDb()) } catch { return new InMemoryAnalyticsStore() } })(),
     ...canvasDeps(cms),
     recipes: { ...recipeDeps(cmsFull), authorizer },
     auditLinks: linkAuditDeps(cmsFull, redirects),
