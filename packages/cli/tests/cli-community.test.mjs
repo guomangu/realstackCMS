@@ -3,7 +3,7 @@ import { describe, it } from 'node:test'
 import { contentReactCommand } from '../src/commands/content.mjs'
 import { recipeApplyCommand } from '../src/commands/recipes.mjs'
 import { searchCommand } from '../src/commands/search.mjs'
-import { communityStatsCommand, communityTrendingCommand, runCommunityCommand } from '../src/commands/community.mjs'
+import { communityStatsCommand, communityTrendingCommand, communityContributorsCommand, runCommunityCommand } from '../src/commands/community.mjs'
 
 describe('community recipe and content reactions', () => {
   it('fetches rendered community stats and wires the stats subcommand', async () => {
@@ -23,6 +23,15 @@ describe('community recipe and content reactions', () => {
     console.log = () => {}
     try { await runCommunityCommand({ client, sub: 'trending', args: ['demo'], argValue: (args, key) => args.indexOf(key) >= 0 ? args[args.indexOf(key) + 1] : undefined }) } finally { console.log = original }
     assert.deepEqual(calls, ['/api/v1/render/demo%20site/trending?entity=wiki-page&limit=8', '/api/v1/render/demo/trending'])
+  })
+  it('fetches and dispatches contributors with an optional limit', async () => {
+    const calls = []
+    const client = { get: async (path) => { calls.push(path); return [] } }
+    await communityContributorsCommand({ client, siteSlug: 'demo site', limit: 6 })
+    const original = console.log
+    console.log = () => {}
+    try { await runCommunityCommand({ client, sub: 'contributors', args: ['demo'], argValue: (args, key) => args.indexOf(key) >= 0 ? args[args.indexOf(key) + 1] : undefined }) } finally { console.log = original }
+    assert.deepEqual(calls, ['/api/v1/render/demo%20site/contributors?limit=6', '/api/v1/render/demo/contributors'])
   })
   it('applies the built-in social and wiki recipes', async () => {
     const calls = []

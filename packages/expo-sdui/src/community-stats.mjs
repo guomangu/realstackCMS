@@ -28,3 +28,16 @@ export function normalizeTrendingFeed(payload) {
   })
   return { siteSlug: typeof source.siteSlug === 'string' ? source.siteSlug : '', items }
 }
+
+export function normalizeContributorsGrid(payload) {
+  const source = payload && typeof payload === 'object' && !Array.isArray(payload) ? payload : {}
+  const rows = Array.isArray(source.items) ? source.items : Array.isArray(source.data) ? source.data : []
+  const items = rows.filter((item) => item && typeof item === 'object' && !Array.isArray(item)).map((item) => ({
+    handle: typeof item.handle === 'string' ? item.handle : '',
+    displayName: typeof item.displayName === 'string' ? item.displayName : '',
+    postCount: integer(item.postCount),
+    wikiCount: integer(item.wikiCount),
+    totalLikes: integer(item.totalLikes),
+  }))
+  return { siteSlug: typeof source.siteSlug === 'string' ? source.siteSlug : '', items }
+}
