@@ -1,0 +1,2 @@
+CREATE TABLE cms_loyalty_gift_cards (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), code_hash text NOT NULL UNIQUE, balance_cents integer NOT NULL DEFAULT 0, status text NOT NULL DEFAULT 'active', site_id uuid NOT NULL REFERENCES cms_sites(id) ON DELETE RESTRICT, created_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE cms_loyalty_ledger (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), site_id uuid NOT NULL REFERENCES cms_sites(id) ON DELETE RESTRICT, account text NOT NULL, points integer NOT NULL, reason text NOT NULL, created_at timestamptz NOT NULL DEFAULT now());

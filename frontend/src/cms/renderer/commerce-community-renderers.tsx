@@ -31,6 +31,11 @@ import { ConsentBannerWidget } from './consent-banner-widget';
 import { FeedbackBoardWidget } from './feedback-board-widget';
 import { SmartTableWidget } from './smart-table-widget';
 import { BrandKitWidget } from './brand-kit-widget';
+import { WebhookStatusWidget } from './webhook-status-widget';
+import { OnboardingTourWidget } from './onboarding-tour-widget';
+import { TaskStatusWidget } from './task-status-widget';
+import { LoyaltyWalletWidget } from './loyalty-wallet-widget';
+import { ImportStatusWidget } from './import-status-widget';
 import { LeaderboardWidget } from './leaderboard-widget';
 import { QaForumWidget } from './qa-forum-widget';
 import { FundraiserCardWidget } from './fundraiser-card-widget';
@@ -73,4 +78,9 @@ export const COMMERCE_COMMUNITY_RENDERERS:Record<string,Render>={
  'ui.feedback_board':(p,s)=>s?<FeedbackBoardWidget siteSlug={s} agentProps={p.agentProps as Record<string,unknown>}/>:null,
  'ui.smart_table':(p,s)=>s?<SmartTableWidget siteSlug={s} tableId={String(p.tableId??'')||undefined} agentProps={p.agentProps as Record<string,unknown>}/>:null,
  'ui.brand_kit':(p,s)=>s?<BrandKitWidget siteSlug={s} agentProps={p.agentProps as Record<string,unknown>}/>:null,
+ 'ui.webhook_status':(p,s)=>s?<WebhookStatusWidget siteSlug={s} agentProps={p.agentProps as Record<string,unknown>}/>:null,
+ 'ui.onboarding_tour':(p,s)=>s?<OnboardingTourWidget siteSlug={s} agentProps={p.agentProps as Record<string,unknown>}/>:null,
+ 'ui.task_status':(p,s)=>s?<TaskStatusWidget siteSlug={s} agentProps={p.agentProps as Record<string,unknown>}/>:null,
+ 'ui.loyalty_wallet':(p,s)=>s?<LoyaltyWalletWidget siteSlug={s} agentProps={p.agentProps as Record<string,unknown>}/>:null,
+ 'ui.import_status':(p,s)=>s?<ImportStatusWidget siteSlug={s} agentProps={p.agentProps as Record<string,unknown>}/>:null,
 };

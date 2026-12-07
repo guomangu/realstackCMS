@@ -1,0 +1,2 @@
+import{pgTable,text,integer,boolean,jsonb,uuid,timestamp}from'drizzle-orm/pg-core';import{cmsSites}from'./schema/sites.js'
+export const cmsWebhookTopics=pgTable('cms_webhook_topics',{id:uuid('id').defaultRandom().primaryKey(),siteId:uuid('site_id').notNull().references(()=>cmsSites.id,{onDelete:'restrict'}),name:text('name').notNull(),enabled:boolean('enabled').notNull().default(true),createdAt:timestamp('created_at',{withTimezone:true}).notNull().defaultNow()})

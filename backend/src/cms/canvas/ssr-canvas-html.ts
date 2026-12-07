@@ -43,3 +43,9 @@ export const renderConsentBannerHtml=(title='Privacy choices')=>`<aside role="re
 export const renderFeedbackBoardHtml=(posts:{title:string;votes:number}[],title='Feedback')=>`<section><h2>${escapeHtml(title)}</h2><ul>${posts.map(x=>`<li>${escapeHtml(x.title)} (${x.votes})</li>`).join('')}</ul></section>`
 export const renderSmartTableHtml=(columns:string[],rows:Record<string,unknown>[])=>`<table><thead><tr>${columns.map(x=>`<th>${escapeHtml(x)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${columns.map(c=>`<td>${escapeHtml(String(r[c]??''))}</td>`).join('')}</tr>`).join('')}</tbody></table>`
 export const renderBrandKitCss=(values:Record<string,string>)=>':root {'+Object.entries(values).filter(([k,v])=>/^[a-zA-Z0-9-]+$/.test(k)&&!/[{};<>]/.test(v)).map(([k,v])=>`--${k}: ${v};`).join('')+'}'
+
+export const renderWebhookStatusHtml=(status:string)=>`<span role="status">${escapeHtml(status)}</span>`
+export const renderOnboardingTourHtml=(steps:string[],title='Getting started')=>`<section><h2>${escapeHtml(title)}</h2><ol>${steps.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ol></section>`
+export const renderTaskStatusHtml=(runs:{name:string;status:string}[])=>`<ul>${runs.map(x=>`<li>${escapeHtml(x.name)}: ${escapeHtml(x.status)}</li>`).join('')}</ul>`
+export const renderLoyaltyWalletHtml=(points:number,title='Rewards')=>`<section><h2>${escapeHtml(title)}</h2><p>${Math.max(0,points)} points</p></section>`
+export const renderImportStatusHtml=(status:string,title='Import status')=>`<section><h2>${escapeHtml(title)}</h2><p>${escapeHtml(status)}</p></section>`

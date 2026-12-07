@@ -39,6 +39,11 @@ import { ConsentStore } from './consent/consent-store.js'; import { ConsentPgSto
 import { FeedbackStore } from './feedback/feedback-store.js'; import { FeedbackPgStore } from './feedback/feedback-pg-store.js'
 import { SmartTableStore } from './smart-tables/smart-table-store.js'; import { SmartTablePgStore } from './smart-tables/smart-table-pg-store.js'
 import { BrandKitStore } from './brand-kit/brand-kit-store.js'; import { BrandKitPgStore } from './brand-kit/brand-kit-pg-store.js'
+import { WebhookPortalStore } from './webhook-portal/webhook-portal-store.js'; import { WebhookPortalPgStore } from './webhook-portal/webhook-portal-pg-store.js'
+import { OnboardingStore } from './onboarding/onboarding-store.js'; import { OnboardingPgStore } from './onboarding/onboarding-pg-store.js'
+import { TaskRunnerStore } from './task-runner/task-runner-store.js'; import { TaskRunnerPgStore } from './task-runner/task-runner-pg-store.js'
+import { LoyaltyStore } from './loyalty/loyalty-store.js'; import { LoyaltyPgStore } from './loyalty/loyalty-pg-store.js'
+import { ImporterStore } from './importers/importer-store.js'; import { ImporterPgStore } from './importers/importer-pg-store.js'
 
 /** Stores Drizzle/Postgres par défaut du contexte CMS (une seule source de vérité). */
 export function createDefaultStores() {
@@ -83,5 +88,10 @@ export function createDefaultStores() {
     feedback: hasDb ? new FeedbackPgStore(getDb()) : new FeedbackStore(),
     smartTables: hasDb ? new SmartTablePgStore(getDb()) : new SmartTableStore(),
     brandKit: hasDb ? new BrandKitPgStore(getDb()) : new BrandKitStore(),
+    webhookPortal: hasDb ? new WebhookPortalPgStore(getDb()) : new WebhookPortalStore(),
+    onboarding: hasDb ? new OnboardingPgStore(getDb()) : new OnboardingStore(),
+    taskRunner: hasDb ? new TaskRunnerPgStore(getDb()) : new TaskRunnerStore(),
+    loyalty: hasDb ? new LoyaltyPgStore(getDb()) : new LoyaltyStore(),
+    importers: hasDb ? new ImporterPgStore(getDb()) : new ImporterStore(),
   }
 }

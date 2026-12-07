@@ -1,0 +1,2 @@
+CREATE TABLE cms_task_definitions (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), site_id uuid NOT NULL REFERENCES cms_sites(id) ON DELETE RESTRICT, name text NOT NULL, schedule text, enabled boolean NOT NULL DEFAULT true, created_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE cms_task_runs (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), definition_id uuid NOT NULL REFERENCES cms_task_definitions(id) ON DELETE RESTRICT, status text NOT NULL DEFAULT 'queued', attempts integer NOT NULL DEFAULT 0, error text, created_at timestamptz NOT NULL DEFAULT now());
