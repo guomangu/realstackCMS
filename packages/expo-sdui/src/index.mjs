@@ -10,3 +10,4 @@ export { reorderItems, resolveThemePaletteWithCustom } from './reorder-theme.mjs
 export { normalizePublicManifest } from './manifest.mjs'
 export { normalizeCommunityStats, normalizeTrendingFeed, normalizeContributorsGrid, normalizeTagCloud, normalizeDocNeighbors, normalizeActivityFeed } from './community-stats.mjs'
 export { normalizeCommentTree } from './comments-tree.mjs'
+export { filterModerationItems } from './moderation-filter.mjs'

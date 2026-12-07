@@ -31,7 +31,7 @@ Usage:
   realstack forms export-schema <siteSlug> <uid> [--out <file>]
   realstack forms import-schema <siteSlug> <file>
   realstack forms stats <siteSlug> <uid>
-  realstack forms pending <siteSlug> [--status pending|draft|published|rejected]
+  realstack forms pending <siteSlug> [--status pending|draft|published|rejected] [--q <text>] [--form <uid>]
   realstack theme get|set [--site <slug>] [--mode dark|dim|light] [--bg <color>] [--var key=value]
   realstack theme mode <siteSlug> <dark|dim|light>
   realstack content react <entity> <docId> [--site <slug>] [--type like|upvote|bookmark]

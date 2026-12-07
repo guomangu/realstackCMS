@@ -40,9 +40,12 @@ export function formsBulkModerateCommand({ client, config, site, idsCsv, status 
 export function formStatsCommand({ client, site, uid }) {
   return client.get(`${endpoint(site)}/${encodeURIComponent(uid)}/stats`)
 }
-export function formsPendingCommand({ client, site, status = 'pending' }) {
+export function formsPendingCommand({ client, site, status = 'pending', q, formUid }) {
   if (!['pending', 'draft', 'published', 'rejected'].includes(status)) throw new Error(`Invalid moderation status: ${status}`)
-  return client.get(`/api/v1/admin/sites/${encodeURIComponent(site)}/submissions?moderationStatus=${encodeURIComponent(status)}`)
+  const query = new URLSearchParams({ moderationStatus: status })
+  if (q) query.set('q', q)
+  if (formUid) query.set('formUid', formUid)
+  return client.get(`/api/v1/admin/sites/${encodeURIComponent(site)}/submissions?${query}`)
 }
 export async function formsExportSubmissionsCommand({ client, config, site, uid, format = 'json', out, write = writeFile }) {
   const slug = site ?? config?.siteSlug ?? 'mon-site'
@@ -73,7 +76,7 @@ export async function runFormsCommand({ client, config, sub, args, argValue }) {
   if (sub === 'export-schema') result = await formsExportSchemaCommand({ client, site: positional[0], uid: positional[1], out: argValue(args, '--out') })
   else if (sub === 'import-schema') result = await formsImportSchemaCommand({ client, site: positional[0], file: positional[1] })
   else if (sub === 'stats') result = await formStatsCommand({ client, site: positional[0], uid: positional[1] })
-  else if (sub === 'pending') result = await formsPendingCommand({ client, site: positional[0], status: argValue(args, '--status') ?? 'pending' })
+  else if (sub === 'pending') result = await formsPendingCommand({ client, site: positional[0], status: argValue(args, '--status') ?? 'pending', q: argValue(args, '--q'), formUid: argValue(args, '--form') })
   else if (sub === 'list') result = await formsListCommand({ client, config, site })
   else if (sub === 'export') result = await formsExportCommand({ client, config, site, uid: file, out: argValue(args, '--out') })
   else if (sub === 'apply') result = await formsApplyCommand({ client, config, site, file })

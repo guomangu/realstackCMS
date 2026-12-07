@@ -30,7 +30,10 @@ export const cmsForms = {
   },
   exportSchema: (siteSlug: string, uid: string): Promise<Record<string, unknown>> => cmsGet(`/api/v1/admin/sites/${siteSlug}/forms/${encodeURIComponent(uid)}/export`),
   stats: (siteSlug: string, uid: string) => cmsGet<{ totalSubmissions: number; byModerationStatus: Record<string, number>; numericFields: Record<string, { count: number; sum: number; avg: number; min: number; max: number }> }>(`/api/v1/admin/sites/${encodeURIComponent(siteSlug)}/forms/${encodeURIComponent(uid)}/stats`),
-  listAllSubmissions: (siteSlug: string, moderationStatus?: FormModerationStatus, signal?: AbortSignal) => cmsGet<{ items: (FormSubmission & { formUid: string; formName?: string })[] }>(`/api/v1/admin/sites/${siteSlug}/submissions${moderationStatus ? `?moderationStatus=${encodeURIComponent(moderationStatus)}` : ''}`, signal),
+  listAllSubmissions: (siteSlug: string, moderationStatus?: FormModerationStatus, signal?: AbortSignal, opts?: { q?: string; formUid?: string }) => {
+    const params = new URLSearchParams(); if (moderationStatus) params.set('moderationStatus', moderationStatus); if (opts?.q) params.set('q', opts.q); if (opts?.formUid) params.set('formUid', opts.formUid);
+    return cmsGet<{ items: (FormSubmission & { formUid: string; formName?: string })[] }>(`/api/v1/admin/sites/${siteSlug}/submissions${params.size ? `?${params}` : ''}`, signal);
+  },
   reorder: (siteSlug: string, uid: string, body: { fieldNames?: string[]; stepIds?: string[] }) => cmsSend<FormDef>('PATCH', `/api/v1/admin/sites/${siteSlug}/forms/${encodeURIComponent(uid)}/reorder`, body),
   importSchema: async (siteSlug: string, schema: unknown): Promise<FormDef> => {
     const result = await cmsSend<{ form: FormDef; imported: boolean }>('POST', `/api/v1/admin/sites/${siteSlug}/forms/import`, schema);
