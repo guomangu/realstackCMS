@@ -208,3 +208,19 @@
 | **62 · Job Board & Candidatures** | Offres filtrables (`remote`, `category`), candidatures visiteur, triage admin, `ui.job_board` | 9 | 9 | 3 | **27.0** | Workflow recrutement léger intégré au Studio `/jobs` |
 | **63 · Galeries Média & Lightbox** | Galeries ordonnées, légendes/tags, `ui.media_gallery`, Studio `/galleries` | 9 | 10 | 3 | **30.0** | Rendu SSR + Expo Web/RN unifié, CLI & SDUI |
 | **64 · Clés API & Usage Multi-Tenant** | Clés SHA-256 (secret affiché 1 fois), compteurs d'usage mensuels, révocation, Studio `/api-keys` | 10 | 10 | 3 | **33.3** | Zéro stockage en clair, audit & CLI `realstack apikeys` |
+
+
+---
+
+## Extension Concurrentielle Phases 65–70 — Méga-Vague 6 Familles (Devis B2B · Glossaire/FAQ · Annuaire/Avis · Shortlinks/QR · Alertes Santé · Audit SEO/a11y)
+
+> **Benchmarking continu (`MIT`/`Apache-2.0` concepts uniquement, réécriture 100 % TypeScript MIT `<= 100L/fichier`):** `dubinc/dub` (shortlinks/UTM), `unkeyed/unkey`, `directus` (directory/reviews), `lighthouse` (concepts SEO/a11y).
+
+| Phase / Famille | Capacités retenues ($A \ge 8$) | $I$ | $A$ | $E$ | Score ($S$) | Approche « Faire Mieux » (RealStack, `<= 100L`) |
+| :---: | :--- | :---: | :---: | :---: | :---: | :--- |
+| **65 · Devis B2B & Portail Client** | Demandes devis, lignes chiffrées, acceptation par jeton, `ui.quote_request`, Studio `/quotes` | 10 | 9 | 3 | **30.0** | Chiffrage entier en centimes, workflow `sent -> accepted` |
+| **66 · Glossaire & FAQ** | Termes alphabétiques, FAQ votable (`helpfulCount`), `ui.glossary_index`, `ui.faq_accordion` | 9 | 10 | 3 | **30.0** | Recherche instantanée & rendu SSR/SDUI |
+| **67 · Annuaire & Avis Modérés** | Fiches vérifiées, notes 1–5★ modérées, moyenne serveur, `ui.directory_grid` | 9 | 9 | 3 | **27.0** | Anti-spam par modération, Studio `/directory` |
+| **68 · Shortlinks UTM & QR** | Liens `/r/:code`, compteur clics anonyme, SVG QR sans lib, Studio `/shortlinks` | 10 | 10 | 3 | **33.3** | Zéro dépendance externe, redirection sûre |
+| **69 · Alertes & Monitoring** | Seuils (`error_rate`, `quota_80pct`), acquittement admin, Studio `/alerts` | 9 | 10 | 3 | **30.0** | Intégration native avec `Usage` & `Webhooks` |
+| **70 · Audit SEO & a11y** | Score 0–100 (`title`, `h1`, `alt`, liens), historique audits, Studio `/seo-audit` | 10 | 10 | 3 | **33.3** | Audit pur TypeScript sans navigateur lourd |
