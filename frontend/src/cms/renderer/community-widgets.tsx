@@ -1,10 +1,67 @@
 import { useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
 import { Link } from 'expo-router';
 import { View } from 'react-native';
-import { StudioBtn } from '@/cms/studio/studio-btn';
 import { ThemedText } from '@/components/themed-text';
+import { StudioBtn } from '@/cms/studio/studio-btn';
 import { cmsCommunity } from '@/cms/api/cms-community-client';
 import { cmsBookmarks } from '@/cms/api/cms-bookmarks-client';
+import type { CanvasNode } from '../types-canvas';
+import { FormEmbedWidget } from '@/cms/studio/forms/form-embed-widget';
+import { CommentThreadWidget } from './comment-thread-widget';
+import { WikiHistoryWidget } from './wiki-history-widget';
+import { NotificationFeedWidget } from './notification-feed-widget';
+import { ThemeModeSwitcher } from './theme-mode-switcher';
+import { AuthorProfileWidget } from './author-profile-widget';
+import { WikiBacklinksWidget } from './wiki-backlinks-widget';
+import { CommunityStatsWidget } from './community-stats-widget';
+import { TrendingFeedWidget } from './trending-feed-widget';
+import { ContributorsGridWidget } from './contributors-grid-widget';
+import { TagCloudWidget } from './tag-cloud-widget';
+import { DocNeighborsWidget } from './doc-neighbors-widget';
+import { ActivityFeedWidget } from './activity-feed-widget';
+import { BreadcrumbsWidget } from './breadcrumbs-widget';
+import { BookmarkButtonWidget } from './bookmark-button-widget';
+import { MarkdownExportWidget } from './markdown-export-widget';
+import { ShareBarWidget } from './share-bar-widget';
+import { SiteNavWidget } from './site-nav-widget';
+import { ReadingStatsWidget } from './reading-stats-widget';
+import { CalloutBoxWidget } from './callout-box-widget';
+import { FormsDirectoryWidget } from './forms-directory-widget';
+type Props = Record<string, unknown>;
+const str = (p: Props, k: string, fallback = '') => String(p[k] ?? fallback);
+const opt = (p: Props, k: string) => str(p, k) || undefined;
+const num = (p: Props, k: string) => Number(p[k]) || undefined;
+type Renderer = (p: Props, siteSlug?: string) => ReactNode;
+export const COMMUNITY_WIDGET_RENDERERS: Record<string, Renderer> = {
+ 'ui.form_embed': (p,s) => s ? <View style={{gap:8}}>{p.title?<ThemedText type="subtitle">{str(p,'title')}</ThemedText>:null}<FormEmbedWidget siteSlug={s} formUid={str(p,'formUid')}/></View> : null,
+ 'ui.forms_directory': (p,s) => s?<FormsDirectoryWidget siteSlug={s} title={opt(p,'title')} limit={num(p,'limit')}/>:null,
+ 'ui.reaction_bar': (p,s) => <ReactionBarWidget siteSlug={s} entityUid={str(p,'entityUid')} docId={str(p,'docId')} count={Number(p.count??p.likes??0)} type={str(p,'reactionType','like')}/>,
+ 'ui.wiki_toc': (_p,s) => s?<WikiTocWidget siteSlug={s}/>:null,
+ 'ui.comment_list': (p,s) => s?<CommentThreadWidget siteSlug={s} entityUid={opt(p,'entityUid')} postSlug={opt(p,'postSlug')} title={opt(p,'title')}/>:null,
+ 'ui.wiki_history': (p,s) => s?<WikiHistoryWidget siteSlug={s} slug={str(p,'slug')} entityUid={opt(p,'entityUid')} title={opt(p,'title')}/>:null,
+ 'ui.notification_bell': (p,s) => s?<NotificationFeedWidget siteSlug={s} handle={opt(p,'handle')} title={opt(p,'title')}/>:null,
+ 'ui.theme_switcher': p=><ThemeModeSwitcher title={str(p,'title','Apparence')}/>,
+ 'ui.author_profile': (p,s) => s?<AuthorProfileWidget siteSlug={s} handle={str(p,'handle')} title={opt(p,'title')}/>:null,
+ 'ui.wiki_backlinks': (p,s) => s?<WikiBacklinksWidget siteSlug={s} slug={str(p,'slug')} entityUid={opt(p,'entityUid')} title={opt(p,'title')}/>:null,
+ 'ui.community_stats': (p,s) => s?<CommunityStatsWidget siteSlug={s} title={opt(p,'title')}/>:null,
+ 'ui.trending_feed': (p,s) => s?<TrendingFeedWidget siteSlug={s} entityUid={opt(p,'entityUid')} limit={num(p,'limit')} title={opt(p,'title')}/>:null,
+ 'ui.contributors_grid': (p,s) => s?<ContributorsGridWidget siteSlug={s} limit={num(p,'limit')} title={opt(p,'title')}/>:null,
+ 'ui.tag_cloud': (p,s) => s?<TagCloudWidget siteSlug={s} limit={num(p,'limit')} title={opt(p,'title')}/>:null,
+ 'ui.doc_neighbors': (p,s) => s?<DocNeighborsWidget siteSlug={s} entityUid={str(p,'entityUid')} slug={str(p,'slug')} title={opt(p,'title')}/>:null,
+ 'ui.activity_feed': (p,s) => s?<ActivityFeedWidget siteSlug={s} limit={num(p,'limit')} title={opt(p,'title')}/>:null,
+ 'ui.breadcrumbs_bar': (p,s) => s?<BreadcrumbsWidget siteSlug={s} path={opt(p,'path')} title={opt(p,'title')}/>:null,
+ 'ui.bookmark_button': (p,s) => s?<BookmarkButtonWidget siteSlug={s} entityUid={str(p,'entityUid')} docId={str(p,'docId')} slug={opt(p,'slug')} docTitle={opt(p,'docTitle')} label={opt(p,'label')}/>:null,
+ 'ui.markdown_export': (p,s) => s?<MarkdownExportWidget siteSlug={s} entityUid={str(p,'entityUid')} slug={str(p,'slug')} label={opt(p,'label')}/>:null,
+ 'ui.share_bar': (p,s) => s?<ShareBarWidget siteSlug={s} path={opt(p,'path')} title={opt(p,'title')} label={opt(p,'label')}/>:null,
+ 'ui.site_nav': (p,s) => s?<SiteNavWidget siteSlug={s} title={opt(p,'title')} orientation={opt(p,'orientation')}/>:null,
+ 'ui.reading_stats': (p,s) => s?<ReadingStatsWidget siteSlug={s} entityUid={opt(p,'entityUid')} slug={opt(p,'slug')} title={opt(p,'title')}/>:null,
+ 'ui.callout_box': p=><CalloutBoxWidget variant={str(p,'variant','info')} title={str(p,'title')} text={str(p,'text')}/>,
+};
+export function renderCommunityWidget(node: CanvasNode, siteSlug?: string) {
+ const render=COMMUNITY_WIDGET_RENDERERS[node.type]; return render ? render(node.resolvedProps??node.props??{},siteSlug) : null;
+}
+
 type WikiPage = { slug: string; title: string };
 type WikiGroup = { slug: string; name: string; items: WikiPage[] };
 export function ReactionBarWidget({ siteSlug, entityUid, docId, count = 0, type = 'like' }: { siteSlug?: string; entityUid?: string; docId?: string; count?: number; type?: string }) {

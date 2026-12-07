@@ -283,8 +283,14 @@
 - [x] **[core-engine]** Builtin `ui.forms_directory` (`builtin-components.ts`, `ssr-canvas-html.ts`), CLI `realstack community forms <siteSlug>` (`packages/cli`, **69/69** tests) + helper SDUI `normalizeFormsDirectoryNode` (`packages/expo-sdui/src/forms-directory.mjs`, **72/72** tests).
 - [x] **[tests-e2e]** Spec `e2e/specs/50-forms-directory.spec.ts` (`<= 100L`) + `Testeur-Contrôleur` (`gpt-6-luna`) + `audit hygiene` (**1 024** fichiers `<= 100L`, `0` violation) + PG (`2/2`) + QA DOM-only `:8081` (`0` erreurs) & `neon-prod-verify` (`6/6`).
 
-## Phase 46 — Vague d'Hygiène, Factorisation Routeurs/Widgets & Audit Final (`Concepteur #2 — Vague 44`)
-- [ ] **[api-backend]** Découpage modulaire de `cms-render.ts` (`100L -> ~65L` via `cms-render-community.ts`) & `bootstrap-app-routes.ts` (`98L -> <= 75L` via `bootstrap-admin-routes.ts`) par table uniforme de montage + test `render-hygiene-parity.test.ts` (`<= 100L`).
-- [ ] **[ui-frontend]** Refactorisation de `canvas-widgets.tsx` (`100L -> <= 45L`) via table uniforme `COMMUNITY_WIDGET_MAP` dans `community-widgets.tsx` (`<= 75L`) + vérification Vitest/typecheck/lint (`<= 100L`).
-- [ ] **[core-engine]** Dispatch uniforme par tables dans `packages/cli/src/commands/community.mjs` et `forms.mjs` (suppression des chaînes ternaires/`if-else`) + tests `cli-dispatch-hygiene.test.mjs` (`<= 100L`).
-- [ ] **[tests-e2e]** Spec `e2e/specs/51-full-cms-smoke.spec.ts` (`<= 100L`, parcours transverse Webform + Thème + Wiki/Social) + passe `Testeur-Contrôleur` `gpt-6-luna` + `ci:local` + PG + `neon-prod-verify` (`6/6`).
+## Phase 46 — Vague d'Hygiène, Factorisation Routeurs/Widgets & Audit Final (`Concepteur #2 — Vague 44`) [LIVRÉ ✓]
+- [x] **[api-backend]** Découpage modulaire de `cms-render.ts` (`100L -> 57L` via `cms-render-community.ts` `25L`) & `bootstrap-app-routes.ts` (`98L -> 61L` via `bootstrap-admin-routes.ts` `29L`) par tables uniformes de montage + `render-hygiene-parity.test.ts` (**256/256**).
+- [x] **[ui-frontend]** Refactorisation de `canvas-widgets.tsx` (`100L -> 41L`) via table uniforme `COMMUNITY_WIDGET_RENDERERS` dans `community-widgets.tsx` (`79L`) + `community-widgets-hygiene.test.tsx` (**186/186**, 63 fichiers).
+- [x] **[core-engine]** Dispatch uniforme par tables `COMMUNITY_HANDLERS`/`FORMS_HANDLERS` dans `packages/cli/src/commands/community.mjs` (`75L`) et `forms.mjs` (`85L`) + `cli-dispatch-hygiene.test.mjs` (**71/71** tests CLI).
+- [x] **[tests-e2e]** Spec `e2e/specs/51-full-cms-smoke.spec.ts` (`<= 100L`, parcours transverse Webform + Thème + Wiki/Social) + `Testeur-Contrôleur` (`gpt-6-luna`, auto-correction `community-widgets-hygiene.test.tsx`) + `audit hygiene` (**1 030** fichiers `<= 100L`, `0` violation) + PG (`2/2`) + QA DOM-only `:8081` (`0` erreurs) & `neon-prod-verify` (`6/6`).
+
+## Phase 47 — Recherche Facettée (`?sort=`) & Types Publics `/types` (`Concepteur #2 — Vague 45`)
+- [ ] **[api-backend]** Tri `?sort=relevance|recent|likes` sur `GET /api/v1/render/:siteSlug/search` (`cms-render-search.ts`) + endpoint `GET /api/v1/render/:siteSlug/types` (`cms-public-types.ts` monté via `cms-render-community.ts`) + tests unitaires (`<= 100L`).
+- [ ] **[ui-frontend]** Client `publicTypes`/`searchPublic(..., sort)` & filtres tri/entité (`Pertinence`/`Récents`/`Populaires`) dans `<SiteSearchBar>` (`site-search-bar.tsx` + `cms-community-client.ts`) + tests Vitest (`<= 100L`).
+- [ ] **[core-engine]** Options `--sort`/`--entity` sur `realstack search` (`packages/cli/src/commands/search.mjs`, `usage.mjs`, `<= 100L`) & helper SDUI `normalizeSearchResults` (`packages/expo-sdui`, `<= 100L`) + tests CLI/SDUI.
+- [ ] **[tests-e2e]** Spec `e2e/specs/52-search-sort-types.spec.ts` (`<= 100L`) + passe `Testeur-Contrôleur` `gpt-6-luna` (`ci:local`, audit `<= 100L`, PG, QA DOM-only & `neon-prod-verify`).

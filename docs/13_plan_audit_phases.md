@@ -54,7 +54,8 @@ Audit complet du dépôt (18 défauts `D01`–`D18`, 7 domaines), score de prior
 | 41 | Lecture & Sécurité Visiteur | **Phase 43 (`Vague #41`)** — Widget `ui.reading_stats` (`/doc-stats`) & `POST /auth/password` visiteur | 78.0 | ✅ terminé (`251` BE + `181` FE + `65` CLI + `68` SDUI + `48` E2E, `1 008` fichiers `<= 100L`) |
 | 42 | Callout Wiki & Santé Studio | **Phase 44 (`Vague #42`)** — Widget `ui.callout_box` & bilan santé `GET .../health` | 80.0 | ✅ terminé (`253` BE + `183` FE + `67` CLI + `70` SDUI + `49` E2E, `1 016` fichiers `<= 100L`) |
 | 43 | Annuaire Webforms & Final | **Phase 45 (`Vague #43`)** — Widget `ui.forms_directory` (`/render/.../forms`) & vérification prod | 82.0 | ✅ terminé (`254` BE + `185` FE + `69` CLI + `72` SDUI + `50` E2E, `1 024` fichiers `<= 100L`) |
-| 44 | Hygiène, Factorisation & Smoke | **Phase 46 (`Vague #44`)** — Refactoring routeurs/widgets/CLI (`< 75L`) & audit final | 84.0 | 🚧 planifié (prêt pour Vague #44) |
+| 44 | Hygiène, Factorisation & Smoke | **Phase 46 (`Vague #44`)** — Refactoring routeurs/widgets/CLI (`< 80L`) & smoke E2E #51 | 84.0 | ✅ terminé (`256` BE + `186` FE + `71` CLI + `72` SDUI + `51` E2E, `1 030` fichiers `<= 100L`) |
+| 45 | Recherche Facettée & Types | **Phase 47 (`Vague #45`)** — Tri `/search?sort=` & types `/types` | 86.0 | 🚧 planifié (prêt pour Vague #45) |
 
 ## 3. Jalons de validation par phase
 

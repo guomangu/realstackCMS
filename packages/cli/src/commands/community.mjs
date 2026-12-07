@@ -52,20 +52,24 @@ export function communityFormsCommand({ client, siteSlug }) {
   return client.get(`/api/v1/render/${encodeURIComponent(siteSlug)}/forms`)
 }
 
+export const COMMUNITY_HANDLERS = {
+  stats: ({ client, siteSlug }) => communityStatsCommand({ client, siteSlug }),
+  trending: ({ client, siteSlug, args, argValue }) => communityTrendingCommand({ client, siteSlug, entity: argValue(args, '--entity'), limit: argValue(args, '--limit') }),
+  contributors: ({ client, siteSlug, args, argValue }) => communityContributorsCommand({ client, siteSlug, limit: argValue(args, '--limit') }),
+  tags: ({ client, siteSlug, args, argValue }) => communityTagsCommand({ client, siteSlug, limit: argValue(args, '--limit') }),
+  neighbors: ({ client, siteSlug, args }) => communityNeighborsCommand({ client, siteSlug, entityUid: args[1], slug: args[2] }),
+  activity: ({ client, siteSlug, args, argValue }) => communityActivityCommand({ client, siteSlug, kind: argValue(args, '--kind'), limit: argValue(args, '--limit') }),
+  comments: ({ client, siteSlug, args, argValue }) => communityCommentsCommand({ client, siteSlug, postSlug: argValue(args, '--post'), entityUid: argValue(args, '--entity') }),
+  summary: ({ client, siteSlug }) => communitySummaryCommand({ client, siteSlug }),
+  share: ({ client, siteSlug, args, argValue }) => communityShareCommand({ client, siteSlug, path: argValue(args, '--path'), title: argValue(args, '--title') }),
+  nav: ({ client, siteSlug }) => communityNavCommand({ client, siteSlug }),
+  'doc-stats': ({ client, siteSlug, args }) => communityDocStatsCommand({ client, siteSlug, entityUid: args[1], slug: args[2] }),
+  forms: ({ client, siteSlug }) => communityFormsCommand({ client, siteSlug }),
+}
 export async function runCommunityCommand({ client, sub, args, argValue = (items, flag) => items.indexOf(flag) >= 0 ? items[items.indexOf(flag) + 1] : undefined }) {
   const [siteSlug] = args
-  const result = sub === 'stats' ? await communityStatsCommand({ client, siteSlug })
-    : sub === 'trending' ? await communityTrendingCommand({ client, siteSlug, entity: argValue(args, '--entity'), limit: argValue(args, '--limit') })
-      : sub === 'contributors' ? await communityContributorsCommand({ client, siteSlug, limit: argValue(args, '--limit') })
-        : sub === 'tags' ? await communityTagsCommand({ client, siteSlug, limit: argValue(args, '--limit') })
-          : sub === 'neighbors' ? await communityNeighborsCommand({ client, siteSlug, entityUid: args[1], slug: args[2] })
-            : sub === 'activity' ? await communityActivityCommand({ client, siteSlug, kind: argValue(args, '--kind'), limit: argValue(args, '--limit') })
-              : sub === 'comments' ? await communityCommentsCommand({ client, siteSlug, postSlug: argValue(args, '--post'), entityUid: argValue(args, '--entity') })
-                : sub === 'summary' ? await communitySummaryCommand({ client, siteSlug })
-                  : sub === 'share' ? await communityShareCommand({ client, siteSlug, path: argValue(args, '--path'), title: argValue(args, '--title') })
-                    : sub === 'nav' ? await communityNavCommand({ client, siteSlug })
-                      : sub === 'doc-stats' ? await communityDocStatsCommand({ client, siteSlug, entityUid: args[1], slug: args[2] })
-                        : sub === 'forms' ? await communityFormsCommand({ client, siteSlug })
-      : (() => { throw new Error(`Unknown community command: ${sub ?? ''}`) })()
+  const handler = COMMUNITY_HANDLERS[sub]
+  if (!handler) throw new Error(`Unknown community command: ${sub ?? ''}`)
+  const result = await handler({ client, siteSlug, args, argValue })
   console.log(JSON.stringify(result, null, 2))
 }

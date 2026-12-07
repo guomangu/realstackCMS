@@ -67,23 +67,19 @@ function rowsToCsv(rows) {
   const quote = (value) => `"${String(value ?? '').replace(/"/g, '""')}"`
   return [keys.map(quote).join(','), ...rows.map((row) => keys.map((key) => quote(row?.[key])).join(','))].join('\n')
 }
+export const FORMS_HANDLERS = {
+  'export-schema': (c) => formsExportSchemaCommand({ client: c.client, site: c.positional[0], uid: c.positional[1], out: c.argValue(c.args, '--out') }), 'import-schema': (c) => formsImportSchemaCommand({ client: c.client, site: c.positional[0], file: c.positional[1] }), stats: (c) => formStatsCommand({ client: c.client, site: c.positional[0], uid: c.positional[1] }),
+  pending: (c) => formsPendingCommand({ client: c.client, site: c.positional[0], status: c.argValue(c.args, '--status') ?? 'pending', q: c.argValue(c.args, '--q'), formUid: c.argValue(c.args, '--form') }), list: (c) => formsListCommand({ client: c.client, config: c.config, site: c.site }), export: (c) => formsExportCommand({ client: c.client, config: c.config, site: c.site, uid: c.file, out: c.argValue(c.args, '--out') }),
+  apply: (c) => formsApplyCommand({ client: c.client, config: c.config, site: c.site, file: c.file }), submissions: (c) => formSubmissionsCommand({ client: c.client, config: c.config, site: c.site, uid: c.file, status: c.argValue(c.args, '--status') }), moderate: (c) => formModerateCommand({ client: c.client, config: c.config, site: c.site, submissionId: c.file, status: c.argValue(c.args, '--status') }),
+  'bulk-moderate': (c) => formsBulkModerateCommand({ client: c.client, config: c.config, site: c.site, idsCsv: c.file, status: c.argValue(c.args, '--status') }), 'export-submissions': (c) => formsExportSubmissionsCommand({ client: c.client, config: c.config, site: c.site, uid: c.file, format: c.argValue(c.args, '--format') ?? 'json', out: c.argValue(c.args, '--out') }),
+}
 
 export async function runFormsCommand({ client, config, sub, args, argValue }) {
   const site = argValue(args, '--site')
   const file = args.find((item) => !item.startsWith('--'))
-  let result
   const positional = args.filter((item, index) => !item.startsWith('--') && !args[index - 1]?.startsWith('--'))
-  if (sub === 'export-schema') result = await formsExportSchemaCommand({ client, site: positional[0], uid: positional[1], out: argValue(args, '--out') })
-  else if (sub === 'import-schema') result = await formsImportSchemaCommand({ client, site: positional[0], file: positional[1] })
-  else if (sub === 'stats') result = await formStatsCommand({ client, site: positional[0], uid: positional[1] })
-  else if (sub === 'pending') result = await formsPendingCommand({ client, site: positional[0], status: argValue(args, '--status') ?? 'pending', q: argValue(args, '--q'), formUid: argValue(args, '--form') })
-  else if (sub === 'list') result = await formsListCommand({ client, config, site })
-  else if (sub === 'export') result = await formsExportCommand({ client, config, site, uid: file, out: argValue(args, '--out') })
-  else if (sub === 'apply') result = await formsApplyCommand({ client, config, site, file })
-  else if (sub === 'submissions') result = await formSubmissionsCommand({ client, config, site, uid: file, status: argValue(args, '--status') })
-  else if (sub === 'moderate') result = await formModerateCommand({ client, config, site, submissionId: file, status: argValue(args, '--status') })
-  else if (sub === 'bulk-moderate') result = await formsBulkModerateCommand({ client, config, site, idsCsv: file, status: argValue(args, '--status') })
-  else if (sub === 'export-submissions') result = await formsExportSubmissionsCommand({ client, config, site, uid: file, format: argValue(args, '--format') ?? 'json', out: argValue(args, '--out') })
-  else throw new Error(`Unknown forms command: ${sub ?? ''}`)
+  const handler = FORMS_HANDLERS[sub]
+  if (!handler) throw new Error(`Unknown forms command: ${sub ?? ''}`)
+  const result = await handler({ client, config, site, file, positional, args, argValue })
   console.log(typeof result === 'string' ? result : JSON.stringify(result, null, 2))
 }
