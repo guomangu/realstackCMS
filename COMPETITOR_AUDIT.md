@@ -149,3 +149,19 @@
 
 ### Rejets Anti-Bloat ($A < 5$)
 * **Rejetés :** moteur GraphQL parallèle, taxes multi-juridictions complexes, multi-entrepôts distribués. RealStack garde un cœur REST/Drizzle/PG unifié.
+
+
+---
+
+## Extension Concurrentielle Phase 51 — RealStack × Newsletters, Segments CRM & Campagnes Automatisées
+
+> **Sources récoltées (`neon-github-harvester`):** `resend/react-email` (`MIT`, `20.0k★`) & `useplunk/plunk` (`AGPL-3.0`, concepts uniquement — réécriture 100 % originale en TypeScript MIT `<= 100L/fichier`).
+
+| Priorité | Capacité CRM / Newsletter retenue | $I$ | $A$ | $E$ | Score ($S$) | Approche « Faire Mieux » (RealStack, `<= 100L`) |
+| :---: | :--- | :---: | :---: | :---: | :---: | :--- |
+| 1 | **Contacts CRM, Tags & Désinscription 1-clic (`cms_crm_contacts`)** | 10 | 10 | 3 | **33.3** | Inscription publique sans friction, jeton `unsubscribeToken` unique + réabonnement idempotent |
+| 2 | **Campagnes Newsletter Segmentées (`cms_newsletters`)** | 10 | 10 | 3 | **33.3** | Envoi ciblé par `segmentTag` via `EmailService` existant, suivi `sentCount` & `sentAt` |
+| 3 | **Studio CRM (`/studio/:site/crm`) + Widget `ui.newsletter_signup` + CLI/SDUI** | 9 | 10 | 3 | **30.0** | Tableau contacts + éditeur campagne TDAH-friendly, widget capture email Canvas, CLI `realstack crm` & SDUI |
+
+### Rejets Anti-Bloat ($A < 5$)
+* **Rejetés :** moteur SMTP maison, éditeur drag-and-drop HTML tables legacy, séquences multi-branches complexes. RealStack réutilise `EmailService` + Markdown sûr.
