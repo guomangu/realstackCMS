@@ -1,0 +1,1 @@
+import{test}from'node:test';import assert from'node:assert/strict';import{statusPageCommand}from'../src/commands/status-page.mjs';test('status public endpoint',async()=>{let u;await statusPageCommand({client:{get:async x=>(u=x)},sub:'public',args:['s']});assert.equal(u,'/status/s/public')})

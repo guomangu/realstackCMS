@@ -1,0 +1,1 @@
+import assert from'node:assert/strict';import{test}from'node:test';import{getOverallStatus,normalizeStatusBoardNode}from'../src/status-page.mjs';test('status page helpers',()=>{assert.equal(normalizeStatusBoardNode().type,'ui.status_board');assert.equal(getOverallStatus([{status:'down'}]),'degraded')})

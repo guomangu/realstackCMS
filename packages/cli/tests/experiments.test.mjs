@@ -1,0 +1,1 @@
+import{test}from'node:test';import assert from'node:assert/strict';import{experimentsCommand}from'../src/commands/experiments.mjs';test('experiment list endpoint',async()=>{let u;await experimentsCommand({client:{get:async x=>(u=x)},sub:'list',args:['s']});assert.equal(u,'/experiments/s')})

@@ -1,7 +1,4 @@
-import type { ActorContext } from '../cms/auth/authorizer.js'
-import type { DocumentQuery } from '../cms/documents/document.types.js'
-import type { CardInput } from '../cms/cards/card-repo.js'
-import { ApiError } from '../lib/errors.js'
+import type { ActorContext } from '../cms/auth/authorizer.js'; import type { DocumentQuery } from '../cms/documents/document.types.js'; import type { CardInput } from '../cms/cards/card-repo.js'; import { ApiError } from '../lib/errors.js'
 import { createDocumentService } from '../cms/documents/document-service.js'
 import { buildCapabilities } from '../cms/ai/capabilities-service.js'
 import { applyBlueprint, type ApplierDeps } from '../cms/ai/blueprint-applier.js'
@@ -14,6 +11,7 @@ import { handleBlueprintDiffTool, handleSemanticSearchTool } from './cms-mcp-sem
 import type { McpDeps } from './cms-mcp-handler.js'
 import { callCanvasMcp } from './mcp-canvas-tools.js'
 import { callFormsMcp } from './mcp-forms-tools.js'; import { callFeatureMcp } from './cms-mcp-feature-tools.js'
+import { FEATURE_TOOL_NAMES, callFeatureMcpV2 } from './cms-mcp-feature-tools-v2.js'
 import { updateSiteTheme } from './mcp-site-theme.js'
 export const MCP_TOOL_NAMES = [
   'cms_capabilities',
@@ -31,6 +29,7 @@ export const MCP_TOOL_NAMES = [
   'cms_apply_recipe', 'cms_generate_canvas_tree', 'cms_audit_links', 'cms_react_document', 'cms_public_search',
   'cms_list_forms', 'cms_upsert_form', 'cms_moderate_form_submission', 'cms_bulk_moderate_submissions',
   'cms_update_site_theme', 'cms_email_templates', 'cms_esign', 'cms_redirects', 'cms_licenses', 'cms_podcasts',
+  ...FEATURE_TOOL_NAMES,
 ] as const
 const aiActor: ActorContext = { type: 'ai', id: 'mcp', scopes: ['*'] }
 /** Ex\u00e9cute un outil MCP par nom (6 outils pr\u00eats pour tout client MCP). */ export async function callMcpTool(deps: McpDeps, name: string, args: Record<string, unknown>): Promise<unknown> {
@@ -94,6 +93,7 @@ const aiActor: ActorContext = { type: 'ai', id: 'mcp', scopes: ['*'] }
     case 'cms_list_canvas_components': case 'cms_validate_canvas_tree': case 'cms_save_page_tree': case 'cms_generate_canvas_tree': return callCanvasMcp(deps, name, args)
     case 'cms_apply_recipe': case 'cms_audit_links': case 'cms_react_document': case 'cms_public_search': return callCanvasMcp(deps, name, args)
     case 'cms_list_forms': case 'cms_upsert_form': case 'cms_moderate_form_submission': case 'cms_bulk_moderate_submissions': return callFormsMcp(deps, name, args); case 'cms_email_templates': case 'cms_esign': case 'cms_redirects': case 'cms_licenses': case 'cms_podcasts': return callFeatureMcp(deps, name, args)
+    case 'cms_status': case 'cms_experiments': case 'cms_social': case 'cms_portal': case 'cms_invoices': return callFeatureMcpV2(deps, name, args)
     default:
       throw new ApiError(400, 'UNKNOWN_TOOL', `Outil MCP inconnu : ${name}`)
   }

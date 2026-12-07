@@ -57,3 +57,8 @@ export { normalizeEsignPortalNode, buildEsignSignaturePayload } from './esign.mj
 export { normalizeRedirect, buildRedirectTarget } from './redirects.mjs'
 export { normalizeLicenseCheckerNode, buildLicenseVerifyPayload } from './licenses.mjs'
 export { normalizePodcastPlayerNode, normalizePodcastFeed } from './podcasts.mjs'
+export { normalizeStatusBoardNode, getOverallStatus } from './status-page.mjs'
+export { normalizeExperimentVariant, buildExperimentEventPayload } from './experiments.mjs'
+export { normalizeSocialFeedNode, normalizeSocialPosts } from './social.mjs'
+export { normalizeClientPortalNode, normalizeMilestoneStatus } from './portal.mjs'
+export { normalizeInvoiceViewerNode, formatInvoiceTotal } from './invoices.mjs'

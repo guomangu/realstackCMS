@@ -1,0 +1,16 @@
+ALTER TABLE cms_invoices ADD COLUMN IF NOT EXISTS site_id uuid REFERENCES cms_sites(id) ON DELETE RESTRICT;
+ALTER TABLE cms_invoices ADD COLUMN IF NOT EXISTS customer_name text NOT NULL DEFAULT '';
+ALTER TABLE cms_invoices ADD COLUMN IF NOT EXISTS customer_email text NOT NULL DEFAULT '';
+ALTER TABLE cms_invoices ADD COLUMN IF NOT EXISTS subtotal_cents integer NOT NULL DEFAULT 0;
+ALTER TABLE cms_invoices ADD COLUMN IF NOT EXISTS tax_cents integer NOT NULL DEFAULT 0;
+ALTER TABLE cms_invoices ADD COLUMN IF NOT EXISTS total_cents integer NOT NULL DEFAULT 0;
+ALTER TABLE cms_invoices ADD COLUMN IF NOT EXISTS due_at timestamptz;
+ALTER TABLE cms_invoices ADD COLUMN IF NOT EXISTS paid_at timestamptz;
+UPDATE cms_invoices i SET site_id=s.site_id FROM cms_subscriptions s WHERE i.subscription_id=s.id AND i.site_id IS NULL;
+CREATE OR REPLACE FUNCTION cms_invoice_fill_site_id() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF NEW.site_id IS NULL AND NEW.subscription_id IS NOT NULL THEN SELECT site_id INTO NEW.site_id FROM cms_subscriptions WHERE id=NEW.subscription_id; END IF; RETURN NEW; END $$;
+CREATE TRIGGER cms_invoice_site_fill BEFORE INSERT OR UPDATE ON cms_invoices FOR EACH ROW EXECUTE FUNCTION cms_invoice_fill_site_id();
+ALTER TABLE cms_invoices ALTER COLUMN site_id SET NOT NULL;
+ALTER TABLE cms_invoices ALTER COLUMN subscription_id DROP NOT NULL;
+ALTER TABLE cms_invoices ADD CONSTRAINT cms_invoices_subscription_fk FOREIGN KEY(subscription_id) REFERENCES cms_subscriptions(id) ON DELETE RESTRICT;
+CREATE TABLE cms_invoice_items(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),site_id uuid NOT NULL REFERENCES cms_sites(id) ON DELETE RESTRICT,invoice_id uuid NOT NULL REFERENCES cms_invoices(id) ON DELETE RESTRICT,description text NOT NULL,quantity integer NOT NULL DEFAULT 1,unit_price_cents integer NOT NULL,amount_cents integer NOT NULL,created_at timestamptz NOT NULL DEFAULT now());
+CREATE INDEX cms_invoice_items_invoice_idx ON cms_invoice_items(invoice_id);

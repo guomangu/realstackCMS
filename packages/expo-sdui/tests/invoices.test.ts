@@ -1,0 +1,1 @@
+import assert from'node:assert/strict';import{test}from'node:test';import{formatInvoiceTotal,normalizeInvoiceViewerNode}from'../src/invoices.mjs';test('invoice helpers',()=>{assert.equal(normalizeInvoiceViewerNode().type,'ui.invoice_viewer');assert.equal(formatInvoiceTotal(500),'5.00 EUR')})

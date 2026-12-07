@@ -21,6 +21,11 @@ import { CertificateVerifyWidget } from './certificate-verify-widget';
 import { EsignPortalWidget } from './esign-portal-widget';
 import { LicenseCheckerWidget } from './license-checker-widget';
 import { PodcastPlayerWidget } from './podcast-player-widget';
+import { StatusBoardWidget } from './status-board-widget';
+import { AbVariantWidget } from './ab-variant-widget';
+import { SocialFeedWidget } from './social-feed-widget';
+import { ClientPortalWidget } from './client-portal-widget';
+import { InvoiceViewerWidget } from './invoice-viewer-widget';
 import { LeaderboardWidget } from './leaderboard-widget';
 import { QaForumWidget } from './qa-forum-widget';
 import { FundraiserCardWidget } from './fundraiser-card-widget';
@@ -53,4 +58,9 @@ export const COMMERCE_COMMUNITY_RENDERERS:Record<string,Render>={
  'ui.esign_portal':(_p,s)=>s?<EsignPortalWidget siteSlug={s}/>:null,
  'ui.license_checker':(_p,s)=>s?<LicenseCheckerWidget siteSlug={s}/>:null,
  'ui.podcast_player':(_p,s)=>s?<PodcastPlayerWidget siteSlug={s}/>:null,
+ 'ui.status_board':(p,s)=>s?<StatusBoardWidget siteSlug={s} agentProps={p.agentProps as Record<string,unknown>}/>:null,
+ 'ui.ab_variant':(p,s)=>s?<AbVariantWidget siteSlug={s} experimentId={String(p.experimentId??'')} agentProps={p.agentProps as Record<string,unknown>}/>:null,
+ 'ui.social_feed':(p,s)=>s?<SocialFeedWidget siteSlug={s} agentProps={p.agentProps as Record<string,unknown>}/>:null,
+ 'ui.client_portal':(p,s)=>s?<ClientPortalWidget siteSlug={s} agentProps={p.agentProps as Record<string,unknown>}/>:null,
+ 'ui.invoice_viewer':(p,s)=>s?<InvoiceViewerWidget siteSlug={s} agentProps={p.agentProps as Record<string,unknown>}/>:null,
 };

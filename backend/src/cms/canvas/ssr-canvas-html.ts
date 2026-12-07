@@ -31,4 +31,9 @@ export const renderCertificateVerifyHtml = (title='Verify certificate'): string 
 export const renderEsignPortalHtml = (token:string,title='Review and sign'): string => `<section data-sign-token="${escapeHtml(token)}"><h2>${escapeHtml(title)}</h2><div data-document></div><button data-sign>Sign</button></section>`
 export const renderLicenseCheckerHtml = (title='Check your license'): string => `<form method="post" action="/licenses/verify"><h2>${escapeHtml(title)}</h2><input name="key" required><button>Verify</button></form>`
 export const renderPodcastPlayerHtml = (audioUrl:string,title='Podcast'): string => `<section><h2>${escapeHtml(title)}</h2><audio controls src="${escapeHtml(audioUrl)}"></audio></section>`
+export const renderStatusBoardHtml = (components:{name:string;status:string}[],title='System status'): string => `<section><h2>${escapeHtml(title)}</h2><ul>${components.map(c=>`<li>${escapeHtml(c.name)}: ${escapeHtml(c.status)}</li>`).join('')}</ul></section>`
+export const renderAbVariantHtml = (variant:string,content:string): string => `<div data-experiment-variant="${escapeHtml(variant)}">${content}</div>`
+export const renderSocialFeedHtml = (posts:{body:string;sourceUrl?:string}[],title='Social feed'): string => `<section><h2>${escapeHtml(title)}</h2><ul>${posts.map(p=>`<li>${escapeHtml(p.body)} ${p.sourceUrl?`<a href="${escapeHtml(p.sourceUrl)}">More</a>`:''}</li>`).join('')}</ul></section>`
+export const renderClientPortalHtml = (token:string,title='Client portal'): string => `<section data-portal-token="${escapeHtml(token)}"><h2>${escapeHtml(title)}</h2><div data-project-milestones></div></section>`
+export const renderInvoiceViewerHtml = (invoiceHtml:string,title='Invoice'): string => `<section><h2>${escapeHtml(title)}</h2>${invoiceHtml}</section>`
 const escapeHtml = (value: string): string => value.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!))

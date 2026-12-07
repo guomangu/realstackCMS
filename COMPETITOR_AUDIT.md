@@ -289,3 +289,23 @@
 - **Moteur complet de sondes réseau multi-régions Docker/Steam (`uptime-kuma`) :** rejeté ($A=3$), hors ADN CMS ; on garde la Status Page, les composants, incidents et maintenances.
 - **Connecteurs Data Warehouse BigQuery/Snowflake/Databricks (`growthbook`) :** rejeté ($A=2$), inutilement lourd.
 - **Orchestrateur LLM multi-agents social (`postiz-app`) & Gantt/Sprints complets (`plane`) :** rejeté ($A=3$, plus contrainte `AGPL-3.0`) ; réécriture MIT ciblée sur la syndication et les jalons clients.
+
+
+---
+
+## Extension Concurrentielle Phases 94–99 — Méga-Vague 6 Familles (Geo Store Locator · Consent CMP · Feedback Voting · Smart Tables · Brand Kit · OpenAPI/MCP & QA)
+
+> **Benchmarking continu (`COMPETITOR_HARVEST_WAVE58.md`, `MIT`/`BSD-2-Clause`/concepts uniquement, réécriture 100 % TypeScript MIT `<= 100L/fichier`):** `Leaflet/Leaflet` (`BSD-2-Clause`, 46k⭐), `orestbida/cookieconsent` (`MIT`, 5.8k⭐), `getfider/fider` (`AGPL-3.0`, concepts uniquement — réécriture propre MIT), `nocodb/nocodb` (concepts uniquement — grilles no-code & export CSV).
+
+| Phase / Famille | Capacités retenues ($A \ge 7$) | $I$ | $A$ | $E$ | Score ($S$) | Approche « Faire Mieux » (RealStack, `<= 100L`) |
+| :---: | :--- | :---: | :---: | :---: | :---: | :--- |
+| **94 · Geo Store Locator** | Points d'intérêt géolocalisés, calcul Haversine rayon km, catégories & horaires, `ui.map_locator`, Studio `/geo-locator` | 9 | 9 | 3 | **27.0** | Zéro dépendance Leaflet lourde côté serveur, CLI & SDUI |
+| **95 · Consent CMP (RGPD)** | Bandeau consentement, catégories granulaires, journal d'audit anonymisé, `ui.consent_banner`, Studio `/consent` | 9 | 9 | 3 | **27.0** | Conformité RGPD native sans script tiers, CLI & SDUI |
+| **96 · Feedback & Feature Voting** | Idées utilisateurs, statuts (`open/planned/in_progress/completed`), votes idempotents, `ui.feedback_board`, Studio `/feedback` | 8 | 8 | 3 | **21.3** | Réécriture MIT légère intégrée au CMS, CLI & SDUI |
+| **97 · Smart Tables & CSV Sync** | Tables no-code typées, lignes éditables, export CSV anti-injection de formules, `ui.smart_table`, Studio `/smart-tables` | 9 | 8 | 4 | **18.0** | Zéro bloat spreadsheet complet, CLI & SDUI |
+| **98 · Brand Kit & White-Label** | Palette, polices, logo, variables CSS assainies `/render/:site/brand-kit.css`, `ui.brand_kit`, Studio `/brand-kit` | 8 | 9 | 3 | **24.0** | Thème CSS pur sans injection dangereuse, CLI & SDUI |
+| **99 · OpenAPI/MCP & Hygiène** | Sync OpenAPI + outils MCP Phases 94–98, 5 specs E2E `95`–`99`, `ci:local` vert, `0` fichier `> 100L` | 10 | 10 | 2 | **50.0** | Boucle fermée `Testeur-Contrôleur <-> Workers` |
+
+### Rejets Anti-Bloat ($A < 5$)
+- **Moteur complet de tuiles WebGL / éditeur vectoriel (`Leaflet` plugins lourds) :** rejeté ($A=4$), on privilégie l'API géo + liste/carte légère.
+- **Éditeur spreadsheet temps réel multi-curseur & formules Excel (`nocodb`) :** rejeté ($A=3$), hors périmètre CMS.

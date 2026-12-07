@@ -1,0 +1,12 @@
+import{eq,and}from'drizzle-orm';import{randomUUID}from'node:crypto';import{cmsInvoices,cmsInvoiceItems}from'../../db/schema-invoices.js';import type{InvoiceStore,Invoice,InvoiceItem,NewInvoice}from'./invoice-store.js'
+export class PgInvoiceStore implements InvoiceStore{
+ constructor(private db:any){}
+ private async withItems(row:any,db=this.db):Promise<Invoice>{return{...row,items:await db.select().from(cmsInvoiceItems).where(eq(cmsInvoiceItems.invoiceId,row.id))}}
+ async list(s:string):Promise<Invoice[]>{const rows=await this.db.select().from(cmsInvoices).where(eq(cmsInvoices.siteId,s));return Promise.all(rows.map((r:any)=>this.withItems(r)))}
+ async getById(s:string,id:string):Promise<Invoice|null>{const r=(await this.db.select().from(cmsInvoices).where(and(eq(cmsInvoices.siteId,s),eq(cmsInvoices.id,id))))[0];return r?this.withItems(r):null}
+ async create(i:NewInvoice):Promise<Invoice>{return this.db.transaction(async(tx:any)=>{const items=i.items.map(x=>({...x,siteId:i.siteId,amountCents:x.quantity*x.unitPriceCents})),subtotalCents=items.reduce((n,x)=>n+x.amountCents,0),taxCents=i.taxCents||0,id=randomUUID(),row=(await tx.insert(cmsInvoices).values({...i,id,subscriptionId:null,amountCents:subtotalCents+taxCents,subtotalCents,taxCents,totalCents:subtotalCents+taxCents,status:i.status||'open'}).returning())[0],saved=await tx.insert(cmsInvoiceItems).values(items.map(x=>({...x,invoiceId:id}))).returning();return{...row,items:saved}})}
+ async update(s:string,id:string,p:Partial<Invoice>):Promise<Invoice|null>{const{items,...data}=p;const r=(await this.db.update(cmsInvoices).set(data).where(and(eq(cmsInvoices.siteId,s),eq(cmsInvoices.id,id))).returning())[0];return r?this.withItems(r):null}
+ async remove(s:string,id:string){return this.db.transaction(async(tx:any)=>{await tx.delete(cmsInvoiceItems).where(and(eq(cmsInvoiceItems.siteId,s),eq(cmsInvoiceItems.invoiceId,id)));return(await tx.delete(cmsInvoices).where(and(eq(cmsInvoices.siteId,s),eq(cmsInvoices.id,id))).returning()).length>0})}
+ async markPaid(s:string,id:string):Promise<Invoice|null>{const r=(await this.db.update(cmsInvoices).set({status:'paid',paidAt:new Date()}).where(and(eq(cmsInvoices.siteId,s),eq(cmsInvoices.id,id))).returning())[0];return r?this.withItems(r):null}
+ async getPublicByNumber(s:string,n:string):Promise<Invoice|null>{const r=(await this.db.select().from(cmsInvoices).where(and(eq(cmsInvoices.siteId,s),eq(cmsInvoices.invoiceNumber,n))))[0];return r?this.withItems(r):null}
+}

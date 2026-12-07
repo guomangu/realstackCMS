@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import React from 'react';
 import { vi } from 'vitest';
-vi.mock('react-native',()=>({ View: ({children}: {children: React.ReactNode})=> <div>{children}</div>, Pressable: ({children}: {children: React.ReactNode})=> <button>{children}</button>, Platform:{OS:'web'} }));
+vi.mock('react-native',()=>({ View: ({children}: {children: React.ReactNode})=> <div>{children}</div>, TextInput: (props: Record<string, unknown>)=> <input {...props as React.InputHTMLAttributes<HTMLInputElement>}/>, Image: ()=> <img/>, Pressable: ({children}: {children: React.ReactNode})=> <button>{children}</button>, Platform:{OS:'web',select:(options: Record<string, unknown>)=>options.web??options.default} }));
 vi.mock('expo-router',()=>({ Link: ({children}: {children: React.ReactNode})=> <a>{children}</a> }));
 vi.mock('@/components/themed-text',()=>({ ThemedText: ({children}: {children: React.ReactNode})=> <span>{children}</span> }));
 vi.mock('@/cms/studio/studio-btn',()=>({ StudioBtn: ({children}: {children: React.ReactNode})=> <button>{children}</button> }));

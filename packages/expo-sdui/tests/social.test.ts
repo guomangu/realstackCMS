@@ -1,0 +1,1 @@
+import assert from'node:assert/strict';import{test}from'node:test';import{normalizeSocialFeedNode,normalizeSocialPosts}from'../src/social.mjs';test('social helpers',()=>{assert.equal(normalizeSocialFeedNode().props.limit,20);assert.equal(normalizeSocialPosts([{status:'draft'},{status:'published'}]).length,1)})

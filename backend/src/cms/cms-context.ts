@@ -30,6 +30,7 @@ import type { RoleStore } from './auth/role-store.js'
 import type { EndUserStore } from './auth/end-user-store.js'
 import type { CanvasStore } from './canvas/canvas-store.js'
 import type { EmailTemplateStore } from './emails/email-store.js'; import type { EsignStore } from './esign/esign-store.js'; import type { RedirectStore } from './redirects/redirect-store.js'; import type { LicenseStore } from './licenses/license-store.js'; import type { PodcastStore } from './podcasts/podcast-store.js'
+import type { StatusStore } from './status-page/status-store.js'; import type { ExperimentStore } from './experiments/experiment-store.js'; import type { SocialStore } from './social/social-store.js'; import type { PortalStore } from './portal/portal-store.js'; import type { InvoiceStore } from './invoices/invoice-store.js'
 export interface CmsContext {
   sites: SiteStore; entities: EntityStore
   fields: FieldStore; registry: SchemaRegistry
@@ -50,6 +51,7 @@ export interface CmsContext {
   workflows: WorkflowStore; roles: RoleStore
   canvas: CanvasStore
   emailTemplates: EmailTemplateStore; esign: EsignStore; redirects: RedirectStore; licenses: LicenseStore; podcasts: PodcastStore
+  status: StatusStore; experiments: ExperimentStore; social: SocialStore; portal: PortalStore; invoices: InvoiceStore
 }
 /** Construit le contexte CMS par d\u00e9faut (Drizzle/Postgres) avec surcharges de test possibles. */
 export function createCmsContext(overrides: Partial<CmsContext> = {}): CmsContext {
@@ -81,5 +83,6 @@ export function createCmsContext(overrides: Partial<CmsContext> = {}): CmsContex
     webhooks: overrides.webhooks ?? d.webhooks, expo: overrides.expo ?? d.expo, users: overrides.users ?? d.users,
     components, entityGroups, mediaFolders, mediaDam, workflows, roles, endUsers, canvas,
     emailTemplates: overrides.emailTemplates ?? d.emailTemplates, esign: overrides.esign ?? d.esign, redirects: overrides.redirects ?? d.redirects, licenses: overrides.licenses ?? d.licenses, podcasts: overrides.podcasts ?? d.podcasts,
+    status: overrides.status ?? d.status, experiments: overrides.experiments ?? d.experiments, social: overrides.social ?? d.social, portal: overrides.portal ?? d.portal, invoices: overrides.invoices ?? d.invoices,
   }
 }

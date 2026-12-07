@@ -1,0 +1,1 @@
+import assert from'node:assert/strict';import{test}from'node:test';import{normalizeClientPortalNode,normalizeMilestoneStatus}from'../src/portal.mjs';test('portal helpers',()=>{assert.equal(normalizeClientPortalNode().type,'ui.client_portal');assert.equal(normalizeMilestoneStatus('bad'),'pending')})

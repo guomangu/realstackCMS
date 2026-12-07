@@ -1,0 +1,1 @@
+import{test}from'node:test';import assert from'node:assert/strict';import{portalCommand}from'../src/commands/portal.mjs';test('portal project endpoint',async()=>{let u;await portalCommand({client:{get:async x=>(u=x)},sub:'projects',args:['s']});assert.equal(u,'/portal/s/projects')})

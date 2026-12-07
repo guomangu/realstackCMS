@@ -68,6 +68,11 @@ export const BUILTIN_COMPONENTS: ComponentContract[] = [
   make('ui.esign_portal', { documentId: 'string', title: 'string' }),
   make('ui.license_checker', { title: 'string' }),
   make('ui.podcast_player', { showSlug: 'string', title: 'string' }),
+  make('ui.status_board', { title: 'string' }),
+  make('ui.ab_variant', { experimentKey: 'string', title: 'string' }),
+  make('ui.social_feed', { limit: 'number', title: 'string' }),
+  make('ui.client_portal', { accessToken: 'string', title: 'string' }),
+  make('ui.invoice_viewer', { invoiceNumber: 'string', title: 'string' }),
 ]
 const aliases: [string, string][] = [['HorizontalCarousel', 'ui.horizontal_carousel'], ['VisualQueryList', 'core.visual_query'], ['ContentCard', 'ui.content_card'], ['HeroBanner', 'ui.hero_banner'], ['Grid', 'ui.grid_container'], ['Stack', 'ui.stack_container']]
 const extras = [make('Slot', { allowedComponents: 'any' }, itemSlots), make('Pattern', {}, itemSlots)]

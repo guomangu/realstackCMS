@@ -1,0 +1,1 @@
+import{test}from'node:test';import assert from'node:assert/strict';import{invoicesCommand}from'../src/commands/invoices.mjs';test('invoice list endpoint',async()=>{let u;await invoicesCommand({client:{get:async x=>(u=x)},sub:'list',args:['s']});assert.equal(u,'/invoices/s')})

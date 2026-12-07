@@ -1,0 +1,1 @@
+import assert from'node:assert/strict';import{test}from'node:test';import{buildExperimentEventPayload,normalizeExperimentVariant}from'../src/experiments.mjs';test('experiment helpers',()=>{assert.equal(normalizeExperimentVariant(''), 'control');assert.equal(buildExperimentEventPayload('a').eventType,'exposure')})

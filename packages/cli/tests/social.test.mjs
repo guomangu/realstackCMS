@@ -1,0 +1,1 @@
+import{test}from'node:test';import assert from'node:assert/strict';import{socialCommand}from'../src/commands/social.mjs';test('social feed endpoint',async()=>{let u;await socialCommand({client:{get:async x=>(u=x)},sub:'feed',args:['s']});assert.equal(u,'/social/s/feed')})
