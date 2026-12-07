@@ -13,6 +13,7 @@ import { SiteBackdrop } from './site-backdrop';
 import type { SiteThemeConfig } from '../types-base';
 import { ThemeOverrideContext } from '@/hooks/theme-override-context';
 import { readStoredVisitorMode, resolveEffectiveThemeColors, ThemeModeContext, ThemeModeSwitcher, writeStoredVisitorMode, type ThemeMode } from './theme-mode-switcher';
+import { SiteVarsContext } from './site-vars-context';
 const pickRegions = (regions: RenderedPage['globalRegions'], keys: ('header' | 'announcement' | 'sidebar' | 'footer')[]): CanvasNode[][] => !regions ? [] : Array.isArray(regions) ? regions.filter((r) => keys.some((k) => r.name.toLowerCase() === k)).map((r) => r.tree) : keys.flatMap((k) => (regions as GlobalRegionsMap)[k] ?? []);
 
 /** Assemble les blocs L1 d'une page publique + fil d'Ariane ScrollSpy + SEO (titre). */
@@ -37,7 +38,7 @@ export function PageRenderer({ rendered }: { rendered: RenderedPage }) {
   useEffect(() => { writeStoredVisitorMode(site.slug, mode); }, [site.slug, mode]);
   const sections: BreadcrumbSection[] = (page?.blocks ?? []).map((block, index) => ({ id: `section-${index}`, label: block.title ?? block.type }));
   return (
-    <ThemeModeContext.Provider value={{ mode, onChange: setMode }}><ThemeOverrideContext.Provider value={{ background: colors.background, backgroundElement: colors.surface, surface: colors.surface, text: colors.text, textSecondary: colors.text, border: colors.border, accent: colors.accent }}>
+    <SiteVarsContext.Provider value={{ ...site.siteVariables, ...siteTheme.variables?.customVars }}><ThemeModeContext.Provider value={{ mode, onChange: setMode }}><ThemeOverrideContext.Provider value={{ background: colors.background, backgroundElement: colors.surface, surface: colors.surface, text: colors.text, textSecondary: colors.text, border: colors.border, accent: colors.accent }}>
     <ScrollView style={[styles.screen, { backgroundColor: colors.background }]} contentContainerStyle={styles.container}>
       <SiteBackdrop theme={siteTheme} />
       <View style={styles.inner}>
@@ -85,7 +86,7 @@ export function PageRenderer({ rendered }: { rendered: RenderedPage }) {
         {footerRegions.map((nodes, index) => <CanvasRenderer key={`ftr-${index}`} nodes={nodes} siteSlug={site.slug} />)}
       </View>
     </ScrollView>
-    </ThemeOverrideContext.Provider></ThemeModeContext.Provider>
+    </ThemeOverrideContext.Provider></ThemeModeContext.Provider></SiteVarsContext.Provider>
   );
 }
 const styles = StyleSheet.create({

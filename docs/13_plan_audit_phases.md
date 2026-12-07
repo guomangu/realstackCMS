@@ -35,7 +35,8 @@ Audit complet du dépôt (18 défauts `D01`–`D18`, 7 domaines), score de prior
 | 22 | Favoris Visiteurs & Export Schémas Form | **Phase 24 (`Vague #22`)** — Bookmarks visiteurs (`0023`) & import/export schémas Webform JSON | 40.0 | ✅ terminé (`215` BE + `142` FE + `42` CLI + `38` SDUI + `29` E2E, `875` fichiers `<= 100L`) |
 | 23 | Hygiène, Factorisation & Profils `@handle` | **Phase 25 (`Vague #23`)** — Factorisation `@/#` & pages profil contributeur `/s/:site/membre/:handle` | 42.0 | ✅ terminé (`217` BE + `144` FE + `43` CLI + `40` SDUI + `30` E2E, `886` fichiers `<= 100L`) |
 | 24 | Rétroliens Wiki & Stats Webforms | **Phase 26 (`Vague #24`)** — Rétroliens `[[slug]]` (`ui.wiki_backlinks`) & statistiques soumissions Webforms | 44.0 | ✅ terminé (`220` BE + `147` FE + `44` CLI + `42` SDUI + `31` E2E, `895` fichiers `<= 100L`) |
-| 25 | Interpolation `{{var.*}}` & Modération Globale | **Phase 27 (`Vague #25`)** — Variables `{{var.*}}` live SPA & file globale de modération multi-formulaires | 46.0 | 🚧 planifié (prêt pour Vague #25) |
+| 25 | Interpolation `{{var.*}}` & Modération Globale | **Phase 27 (`Vague #25`)** — Variables `{{var.*}}` live SPA, file modération globale & `/api/v1/plugins` | 46.0 | ✅ terminé (`222` BE + `149` FE + `46` CLI + `44` SDUI + `32` E2E, `904` fichiers `<= 100L`) |
+| 26 | Repeater Reorder & Audit Routes Studio | **Phase 28 (`Vague #26`)** — Réordonnancement repeater/champs & audit complet des routes Studio (`0` 404) | 48.0 | 🚧 planifié (prêt pour Vague #26) |
 
 ## 3. Jalons de validation par phase
 

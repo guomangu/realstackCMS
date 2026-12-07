@@ -40,6 +40,10 @@ export function formsBulkModerateCommand({ client, config, site, idsCsv, status 
 export function formStatsCommand({ client, site, uid }) {
   return client.get(`${endpoint(site)}/${encodeURIComponent(uid)}/stats`)
 }
+export function formsPendingCommand({ client, site, status = 'pending' }) {
+  if (!['pending', 'draft', 'published', 'rejected'].includes(status)) throw new Error(`Invalid moderation status: ${status}`)
+  return client.get(`/api/v1/admin/sites/${encodeURIComponent(site)}/submissions?moderationStatus=${encodeURIComponent(status)}`)
+}
 export async function formsExportSubmissionsCommand({ client, config, site, uid, format = 'json', out, write = writeFile }) {
   const slug = site ?? config?.siteSlug ?? 'mon-site'
   const path = `${endpoint(slug)}/${encodeURIComponent(uid)}/submissions/export?format=${encodeURIComponent(format)}`
@@ -69,6 +73,7 @@ export async function runFormsCommand({ client, config, sub, args, argValue }) {
   if (sub === 'export-schema') result = await formsExportSchemaCommand({ client, site: positional[0], uid: positional[1], out: argValue(args, '--out') })
   else if (sub === 'import-schema') result = await formsImportSchemaCommand({ client, site: positional[0], file: positional[1] })
   else if (sub === 'stats') result = await formStatsCommand({ client, site: positional[0], uid: positional[1] })
+  else if (sub === 'pending') result = await formsPendingCommand({ client, site: positional[0], status: argValue(args, '--status') ?? 'pending' })
   else if (sub === 'list') result = await formsListCommand({ client, config, site })
   else if (sub === 'export') result = await formsExportCommand({ client, config, site, uid: file, out: argValue(args, '--out') })
   else if (sub === 'apply') result = await formsApplyCommand({ client, config, site, file })

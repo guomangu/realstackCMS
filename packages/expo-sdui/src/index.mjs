@@ -5,3 +5,4 @@ export { resolveVisitorThemeMode, normalizeThemeSwitcherNode } from './visitor-t
 export { normalizeBookmarkList } from './bookmarks.mjs'
 export { normalizeAuthorProfile } from './authors.mjs'
 export { extractWikiLinks, normalizeFormStats } from './wiki-stats.mjs'
+export { interpolateCanvasTreeVars } from './canvas-vars.mjs'

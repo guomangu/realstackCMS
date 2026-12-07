@@ -91,8 +91,6 @@ export function registerCmsAppRoutes(app: Hono, deps: AppDeps): void {
   if (deps.releases) app.route('/', createReleasesRouter({ authorizer, ...deps.releases }))
   if (deps.search) app.route('/', createSearchRouter({ authorizer, ...deps.search }))
   if (deps.internalTls) app.route('/', createInternalTlsRouter(deps.internalTls))
-  if (deps.plugins?.length) {
-    registerPluginRoutes(app, deps.plugins, { cms: deps.cms })
-    app.route('/', createPluginsRouter({ plugins: deps.plugins, ctx: { cms: deps.cms }, authorizer }))
-  }
+  if (deps.plugins?.length) registerPluginRoutes(app, deps.plugins, { cms: deps.cms })
+  if (deps.plugins || deps.cms) app.route('/', createPluginsRouter({ plugins: deps.plugins ?? [], ctx: { cms: deps.cms }, authorizer }))
 }

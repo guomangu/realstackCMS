@@ -57,8 +57,8 @@ export function createRenderRouter(deps: RenderRouterDeps): Hono {
     }
     const result = await resolvePath(deps, c.req.param('siteSlug'), effectivePath, locale, releaseId ?? undefined)
     const siteTheme = normalizeSiteTheme(site.themeTokens, site.siteVariables)
-    const siteVariables = site.siteVariables ?? {}
-    const resolved = interpolateSiteVars(result, { ...siteVariables, ...siteTheme.variables.customVars })
+    const siteVariables = { ...(site.siteVariables ?? {}), ...siteTheme.variables.customVars }
+    const resolved = interpolateSiteVars(result, siteVariables)
     if (c.req.query('target') === 'expo') {
       if ('redirect' in result) return c.json(result, result.redirect.httpCode as never, { Location: result.redirect.targetPath })
       const platforms = (c.req.query('platforms') ?? 'ios,android').split(',').map((p) => p.trim()).filter(Boolean)
@@ -68,7 +68,7 @@ export function createRenderRouter(deps: RenderRouterDeps): Hono {
         await assertPreviewAllowed(c, auth, deps.previewToken)
         sourceMap = true
       }
-      return c.json(interpolateSiteVars(toSdui(result, platforms, { sourceMap }), { ...siteVariables, ...siteTheme.variables.customVars }), 200, { ETag: result.etag })
+      return c.json(interpolateSiteVars(toSdui(result, platforms, { sourceMap }), siteVariables), 200, { ETag: result.etag })
     }
     if ('redirect' in result) {
       return c.json(result, result.redirect.httpCode as never, { Location: result.redirect.targetPath })

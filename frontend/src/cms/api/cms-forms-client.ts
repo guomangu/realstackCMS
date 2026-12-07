@@ -30,6 +30,7 @@ export const cmsForms = {
   },
   exportSchema: (siteSlug: string, uid: string): Promise<Record<string, unknown>> => cmsGet(`/api/v1/admin/sites/${siteSlug}/forms/${encodeURIComponent(uid)}/export`),
   stats: (siteSlug: string, uid: string) => cmsGet<{ totalSubmissions: number; byModerationStatus: Record<string, number>; numericFields: Record<string, { count: number; sum: number; avg: number; min: number; max: number }> }>(`/api/v1/admin/sites/${encodeURIComponent(siteSlug)}/forms/${encodeURIComponent(uid)}/stats`),
+  listAllSubmissions: (siteSlug: string, moderationStatus?: FormModerationStatus, signal?: AbortSignal) => cmsGet<{ items: (FormSubmission & { formUid: string; formName?: string })[] }>(`/api/v1/admin/sites/${siteSlug}/submissions${moderationStatus ? `?moderationStatus=${encodeURIComponent(moderationStatus)}` : ''}`, signal),
   importSchema: async (siteSlug: string, schema: unknown): Promise<FormDef> => {
     const result = await cmsSend<{ form: FormDef; imported: boolean }>('POST', `/api/v1/admin/sites/${siteSlug}/forms/import`, schema);
     return result.form;

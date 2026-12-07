@@ -1,5 +1,5 @@
 import { Link } from 'expo-router';
-import { Image, Pressable, View } from 'react-native';
+import { Image, Pressable, View, type TextStyle } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { StudioBtn } from '@/cms/studio/studio-btn';
 import type { CanvasNode } from '../types-canvas';
@@ -11,6 +11,7 @@ import { NotificationFeedWidget } from './notification-feed-widget';
 import { ThemeModeSwitcher } from './theme-mode-switcher';
 import { AuthorProfileWidget } from './author-profile-widget';
 import { WikiBacklinksWidget } from './wiki-backlinks-widget';
+import { useInterpolatedText } from './site-vars-context';
 type Row = Record<string, unknown>;
 export function withMediaPreset(url: string, preset: unknown): string {
   if (typeof preset !== 'string' || !preset) return url;
@@ -42,17 +43,21 @@ export function renderCanvasWidget({ node, data, siteSlug }: { node: CanvasNode;
   if (node.type === 'ui.wiki_backlinks' && siteSlug) return <WikiBacklinksWidget siteSlug={siteSlug} slug={String(read(props, 'slug', data) ?? '')} entityUid={String(read(props, 'entityUid', data) ?? '') || undefined} title={String(read(props, 'title', data) ?? '') || undefined} />;
   if (node.type === 'ui.theme_switcher') return <ThemeModeSwitcher title={String(read(props, 'title', data) ?? 'Apparence')} />;
   if (['ContentCard', 'ui.content_card'].includes(node.type)) return <CanvasCardWidget node={node} data={data} siteSlug={siteSlug} />;
-  if (['HeadingText', 'ui.heading_text'].includes(node.type)) return <ThemedText type="subtitle">{String(title)}</ThemedText>;
+  if (['HeadingText', 'ui.heading_text'].includes(node.type)) return <InterpolatedText type="subtitle" value={title} />;
   if (['CtaButton', 'ui.cta_button'].includes(node.type)) {
-    const label = String(read(props, 'label', data) ?? title), target = resolvePublicHref(siteSlug, read(props, 'href', data));
-    const button = <StudioBtn accessibilityRole="button"><ThemedText>{label}</ThemedText></StudioBtn>;
-    return siteSlug && target ? <Link href={target as never} asChild><Pressable accessibilityRole="link" style={{ minHeight: 44, paddingHorizontal: 16, borderRadius: 4, borderWidth: 1, justifyContent: 'center', alignItems: 'center', alignSelf: 'flex-start', backgroundColor: '#eaeaef', borderColor: '#dcdce4' }}><ThemedText>{label}</ThemedText></Pressable></Link> : button;
+    return <InterpolatedCta label={read(props, 'label', data) ?? title} target={read(props, 'href', data)} siteSlug={siteSlug} />;
   }
-  if (['RichText', 'ui.rich_text'].includes(node.type)) return <ThemedText>{String(read(props, 'text', data) ?? read(props, 'content', data) ?? '')}</ThemedText>;
+  if (['RichText', 'ui.rich_text'].includes(node.type)) return <InterpolatedText value={read(props, 'text', data) ?? read(props, 'content', data) ?? ''} />;
   if (['MediaBanner', 'ui.media_banner'].includes(node.type)) { const rawImage = read(props, 'image', data), preset = read(props, 'mediaPreset', data), image = typeof rawImage === 'string' ? withMediaPreset(rawImage, preset) : rawImage, alt = String(read(props, 'alt', data) ?? title); return <View style={{ minHeight: 120, justifyContent: 'center', padding: 16, backgroundColor: String(read(props, 'color', data) ?? '#eaeaef') }}>{typeof image === 'string' && image ? <Image source={{ uri: image }} accessibilityLabel={alt} style={{ width: '100%', height: 140, borderRadius: 8 }} /> : null}<ThemedText>{alt}</ThemedText>{typeof image === 'string' && image ? <ThemedText>{image}</ThemedText> : null}</View>; }
-  if (['BadgeChip', 'ui.badge_chip'].includes(node.type)) return <View style={{ alignSelf: 'flex-start', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5, backgroundColor: '#e9e8ff' }}><ThemedText>{String(read(props, 'label', data) ?? read(props, 'text', data) ?? title)}</ThemedText></View>;
-  if (['HeroBanner', 'ui.hero_banner'].includes(node.type)) return <View style={{ padding: 20, backgroundColor: String(read(props, 'color', data) ?? '#302b63') }}><ThemedText type="title" style={{ color: 'white' }}>{String(title)}</ThemedText></View>;
+  if (['BadgeChip', 'ui.badge_chip'].includes(node.type)) return <View style={{ alignSelf: 'flex-start', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5, backgroundColor: '#e9e8ff' }}><InterpolatedText value={read(props, 'label', data) ?? read(props, 'text', data) ?? title} /></View>;
+  if (['HeroBanner', 'ui.hero_banner'].includes(node.type)) return <View style={{ padding: 20, backgroundColor: String(read(props, 'color', data) ?? '#302b63') }}><InterpolatedText type="title" style={{ color: 'white' }} value={title} /></View>;
   return null;
+}
+
+function InterpolatedText({ value, type, style }: { value: unknown; type?: 'title' | 'subtitle'; style?: TextStyle }) { return <ThemedText type={type} style={style}>{useInterpolatedText(value)}</ThemedText>; }
+function InterpolatedCta({ label, target, siteSlug }: { label: unknown; target: unknown; siteSlug?: string }) {
+ const text=useInterpolatedText(label),href=resolvePublicHref(siteSlug,useInterpolatedText(target)),button=<StudioBtn accessibilityRole="button"><ThemedText>{text}</ThemedText></StudioBtn>;
+ return siteSlug&&href?<Link href={href as never} asChild><Pressable accessibilityRole="link" style={{minHeight:44,paddingHorizontal:16,borderRadius:4,borderWidth:1,justifyContent:'center',alignItems:'center',alignSelf:'flex-start',backgroundColor:'#eaeaef',borderColor:'#dcdce4'}}><ThemedText>{text}</ThemedText></Pressable></Link>:button;
 }
 
 export function CanvasCardWidget({ node, data, siteSlug }: { node: CanvasNode; data: Row[]; siteSlug?: string }) {
