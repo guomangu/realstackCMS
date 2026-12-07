@@ -15,6 +15,7 @@ import { useInterpolatedText } from './site-vars-context';
 import { CommunityStatsWidget } from './community-stats-widget';
 import { TrendingFeedWidget } from './trending-feed-widget';
 import { ContributorsGridWidget } from './contributors-grid-widget';
+import { TagCloudWidget } from './tag-cloud-widget';
 type Row = Record<string, unknown>;
 export function withMediaPreset(url: string, preset: unknown): string {
   if (typeof preset !== 'string' || !preset) return url;
@@ -38,6 +39,7 @@ export function renderCanvasWidget({ node, data, siteSlug }: { node: CanvasNode;
   const title = read(props, 'title', data) ?? data[0]?.title ?? data[0]?.name ?? node.type;
   if (node.type === 'ui.form_embed' && siteSlug) return <View style={{ gap: 8 }}>{read(props, 'title', data) ? <ThemedText type="subtitle">{String(read(props, 'title', data))}</ThemedText> : null}<FormEmbedWidget siteSlug={siteSlug} formUid={String(read(props, 'formUid', data) ?? '')} /></View>;
   if (node.type === 'ui.contributors_grid' && siteSlug) return <ContributorsGridWidget siteSlug={siteSlug} limit={Number(read(props, 'limit', data)) || undefined} title={String(read(props, 'title', data) ?? '') || undefined} />;
+  if (node.type === 'ui.tag_cloud' && siteSlug) return <TagCloudWidget siteSlug={siteSlug} limit={Number(read(props, 'limit', data)) || undefined} title={String(read(props, 'title', data) ?? '') || undefined} />;
   if (node.type === 'ui.reaction_bar') return <ReactionBarWidget siteSlug={siteSlug} entityUid={String(read(props, 'entityUid', data) ?? data[0]?.entityUid ?? '')} docId={String(read(props, 'docId', data) ?? data[0]?.id ?? '')} count={Number(read(props, 'count', data) ?? read(props, 'likes', data) ?? data[0]?.likes ?? data[0]?.reactionCount ?? 0)} type={String(read(props, 'reactionType', data) ?? 'like')} />;
   if (node.type === 'ui.comment_list' && siteSlug) return <CommentThreadWidget siteSlug={siteSlug} entityUid={String(read(props, 'entityUid', data) ?? '') || undefined} postSlug={String(read(props, 'postSlug', data) ?? '') || undefined} title={String(read(props, 'title', data) ?? '') || undefined} />;
   if (node.type === 'ui.wiki_history' && siteSlug) return <WikiHistoryWidget siteSlug={siteSlug} slug={String(read(props, 'slug', data) ?? '')} entityUid={String(read(props, 'entityUid', data) ?? '') || undefined} title={String(read(props, 'title', data) ?? '') || undefined} />;

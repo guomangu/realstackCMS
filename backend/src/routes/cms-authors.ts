@@ -1,7 +1,7 @@
 import { Hono } from 'hono'
 import { ApiError } from '../lib/errors.js'
 import type { RenderRouterDeps } from './cms-render.js'
-import { collectAuthorHandles, summarizePublicDoc } from '../cms/documents/public-doc-summary.js'
+import { collectAuthorHandles, slugifyHandle, summarizePublicDoc } from '../cms/documents/public-doc-summary.js'
 
 type Deps = Pick<RenderRouterDeps, 'sites' | 'registry' | 'service'>
 export function createCmsAuthorsRouter(deps: Deps): Hono {
@@ -17,7 +17,7 @@ export function createCmsAuthorsRouter(deps: Deps): Hono {
       const docs = await deps.service.documents(site.id, entity.uid).findMany({ status: 'published', limit: 100_000 })
       for (const raw of docs.items) {
         const doc = summarizePublicDoc(raw, entity)
-        if (!collectAuthorHandles(doc.data).includes(wanted)) continue
+        if (!collectAuthorHandles(doc.data).some((value) => value === wanted || slugifyHandle(value) === wanted)) continue
         items.push({ id: doc.id, entityUid: entity.uid, slug: doc.slug, title: doc.title, excerpt: doc.excerpt, url: doc.url, likes: doc.likes, createdAt: doc.createdAt }); totalLikes += doc.likes
       }
     }

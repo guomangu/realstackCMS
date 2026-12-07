@@ -1,7 +1,7 @@
 import { Hono } from 'hono'
 import type { RenderRouterDeps } from './cms-render.js'
 import { ApiError } from '../lib/errors.js'
-import { collectAuthorHandles, summarizePublicDoc } from '../cms/documents/public-doc-summary.js'
+import { collectAuthorHandles, slugifyHandle, summarizePublicDoc } from '../cms/documents/public-doc-summary.js'
 
 export function createCmsContributorsRouter(deps: Pick<RenderRouterDeps, 'sites' | 'registry' | 'service'>): Hono {
   const router = new Hono()
@@ -19,8 +19,10 @@ export function createCmsContributorsRouter(deps: Pick<RenderRouterDeps, 'sites'
         const data = doc.data, sources = [data.author, data.username, data.handle, ...(Array.isArray(data.contributors) ? data.contributors : typeof data.contributors === 'string' ? data.contributors.split(',') : [])]
         const display = new Map<string, string>()
         for (const value of sources) if (typeof value === 'string' && value.trim() && !display.has(value.trim().toLowerCase())) display.set(value.trim().toLowerCase(), value.trim())
-        for (const handle of new Set(handles)) {
-          const item = contributors.get(handle) ?? { handle, displayName: display.get(handle) ?? handle, postCount: 0, wikiCount: 0, totalLikes: 0 }
+        for (const rawHandle of new Set(handles)) {
+          const displayName = display.get(rawHandle) ?? rawHandle, handle = slugifyHandle(displayName)
+          if (handle.length < 2) continue
+          const item = contributors.get(handle) ?? { handle, displayName, postCount: 0, wikiCount: 0, totalLikes: 0 }
           if (entity.uid.toLowerCase().includes('wiki')) item.wikiCount++
           else item.postCount++
           item.totalLikes += doc.likes; contributors.set(handle, item)

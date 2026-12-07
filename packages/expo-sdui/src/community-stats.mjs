@@ -41,3 +41,13 @@ export function normalizeContributorsGrid(payload) {
   }))
   return { siteSlug: typeof source.siteSlug === 'string' ? source.siteSlug : '', items }
 }
+
+export function normalizeTagCloud(payload) {
+  const source = payload && typeof payload === 'object' && !Array.isArray(payload) ? payload : {}
+  const rows = Array.isArray(source.items) ? source.items : Array.isArray(source.data) ? source.data : []
+  const items = rows.filter((item) => item && typeof item === 'object' && !Array.isArray(item)).map((item) => ({
+    tag: typeof item.tag === 'string' ? item.tag.trim().replace(/^#+/, '').trim() : '',
+    count: integer(item.count),
+  })).filter((item) => item.tag)
+  return { siteSlug: typeof source.siteSlug === 'string' ? source.siteSlug : '', items }
+}

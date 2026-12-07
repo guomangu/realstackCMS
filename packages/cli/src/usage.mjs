@@ -20,6 +20,7 @@ Usage:
   realstack community stats <siteSlug>
   realstack community trending <siteSlug> [--entity <uid>] [--limit <n>]
   realstack community contributors <siteSlug> [--limit <n>]
+  realstack community tags <siteSlug> [--limit <n>]
   realstack notifications list <siteSlug> [--handle <h>] [--unread]
   realstack notifications read <siteSlug> [--handle <h>] [--id <id>]
   realstack snapshot diff <snapshotId> [--json]

@@ -14,12 +14,17 @@ export function communityContributorsCommand({ client, siteSlug, limit }) {
   const query = limit !== undefined ? `?limit=${encodeURIComponent(String(limit))}` : ''
   return client.get(`/api/v1/render/${encodeURIComponent(siteSlug)}/contributors${query}`)
 }
+export function communityTagsCommand({ client, siteSlug, limit }) {
+  const query = limit !== undefined ? `?limit=${encodeURIComponent(String(limit))}` : ''
+  return client.get(`/api/v1/render/${encodeURIComponent(siteSlug)}/tags${query}`)
+}
 
 export async function runCommunityCommand({ client, sub, args, argValue = (items, flag) => items.indexOf(flag) >= 0 ? items[items.indexOf(flag) + 1] : undefined }) {
   const [siteSlug] = args
   const result = sub === 'stats' ? await communityStatsCommand({ client, siteSlug })
     : sub === 'trending' ? await communityTrendingCommand({ client, siteSlug, entity: argValue(args, '--entity'), limit: argValue(args, '--limit') })
       : sub === 'contributors' ? await communityContributorsCommand({ client, siteSlug, limit: argValue(args, '--limit') })
+        : sub === 'tags' ? await communityTagsCommand({ client, siteSlug, limit: argValue(args, '--limit') })
       : (() => { throw new Error(`Unknown community command: ${sub ?? ''}`) })()
   console.log(JSON.stringify(result, null, 2))
 }

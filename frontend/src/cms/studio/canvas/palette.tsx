@@ -18,6 +18,7 @@ const COMMUNITY = [
   { type: 'ui.wiki_backlinks', label: 'Pages liées Wiki', category: 'Communauté', slots: [], props: { slug: { type: 'string' }, entityUid: { type: 'string' }, title: { type: 'string' } } },
   { type: 'ui.community_stats', label: 'Statistiques communauté', category: 'Communauté', slots: [], props: { title: { type: 'string' } } },
   { type: 'ui.contributors_grid', label: 'Contributeurs', category: 'Communauté', slots: [], props: { limit: { type: 'number' }, title: { type: 'string' } } },
+  { type: 'ui.tag_cloud', label: 'Nuage de tags', category: 'Communauté', slots: [], props: { limit: { type: 'number' }, title: { type: 'string' } } },
   { type: 'ui.trending_feed', label: 'Tendances', category: 'Communauté', slots: [], props: { entityUid: { type: 'string' }, limit: { type: 'number' }, title: { type: 'string' } } },
   { type: 'ui.author_profile', label: 'Profil auteur', category: 'Communauté', slots: [], props: { handle: { type: 'string' }, title: { type: 'string' } } },
 ];

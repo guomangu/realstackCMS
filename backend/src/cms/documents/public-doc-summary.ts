@@ -4,6 +4,9 @@ export const positiveNumber = (value: unknown): number => {
   const number = Number(value)
   return Number.isFinite(number) && number > 0 ? number : 0
 }
+export function slugifyHandle(raw: string): string {
+  return raw.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9_.-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40).replace(/-+$/g, '')
+}
 export function collectAuthorHandles(data: Record<string, unknown>): string[] {
   const contributors = Array.isArray(data.contributors) ? data.contributors : typeof data.contributors === 'string' ? data.contributors.split(',') : []
   return [data.author, data.username, data.handle, ...contributors].filter((value): value is string => typeof value === 'string')
