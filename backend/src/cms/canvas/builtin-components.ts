@@ -16,6 +16,7 @@ export const BUILTIN_COMPONENTS: ComponentContract[] = [
   make('ui.form_embed', { formUid: 'string', title: 'string' }),
   make('ui.reaction_bar', { entityUid: 'string', docId: 'string', likes: 'number' }),
   make('ui.wiki_toc', { title: 'string' }),
+  make('ui.comment_list', { entityUid: 'string', postSlug: 'string', title: 'string' }),
 ]
 const aliases: [string, string][] = [['HorizontalCarousel', 'ui.horizontal_carousel'], ['VisualQueryList', 'core.visual_query'], ['ContentCard', 'ui.content_card'], ['HeroBanner', 'ui.hero_banner'], ['Grid', 'ui.grid_container'], ['Stack', 'ui.stack_container']]
 const extras = [make('Slot', { allowedComponents: 'any' }, itemSlots), make('Pattern', {}, itemSlots)]

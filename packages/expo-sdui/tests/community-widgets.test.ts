@@ -30,6 +30,7 @@ test('public search payload wrappers and Canvas aliases normalize', () => {
   assert.equal(normalizeCanvasComponentType('ui.form_embed'), 'FormEmbed')
   assert.equal(normalizeCanvasComponentType('ui.reaction_bar'), 'ReactionBar')
   assert.equal(normalizeCanvasComponentType('ui.wiki_toc'), 'WikiToc')
+  assert.equal(normalizeCanvasComponentType('ui.comment_list'), 'CommentList')
 })
 test('comments are filtered by post and normalized in chronological order', () => {
   assert.deepEqual(normalizeCommentThread('guide', [
