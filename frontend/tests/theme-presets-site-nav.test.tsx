@@ -1,6 +1,8 @@
 import React, { type ReactNode } from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { vi, describe, it, expect } from 'vitest';
+vi.mock('expo-router/head', () => ({ default: () => null }));
+vi.mock('@/cms/studio/screen-shell', () => ({ ScreenShell: ({ children }: { children: React.ReactNode }) => <>{children}</> }));
 import { SITE_NAV_WIDGET, COMMUNITY_WIDGET_CATALOG, explicitPropsForType } from '@/cms/studio/canvas/community-catalog';
 import { SiteNavWidget } from '@/cms/renderer/site-nav-widget';
 import ThemeScreen from '@/app/studio/[siteSlug]/theme';

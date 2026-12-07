@@ -1,6 +1,8 @@
 import React from 'react';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+vi.mock('expo-router/head', () => ({ default: () => null }));
+vi.mock('@/cms/studio/screen-shell', () => ({ ScreenShell: ({ children }: { children: React.ReactNode }) => <>{children}</> }));
 import type { SiteThemeConfig } from '../src/cms/types-base';
 import { SiteThemeEditor } from '../src/cms/studio/theme/site-theme-editor';
 import { SiteVariablesEditor } from '../src/cms/studio/theme/site-variables-editor';

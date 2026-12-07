@@ -17,6 +17,7 @@ export function CraftSidebar({ slug }: { slug: string }) {
   const { width } = useWindowDimensions();
   const mobile = width < 760;
   const [open, setOpen] = useState(false);
+  const [collapsed,setCollapsed]=useState(false);
   const [launcher, setLauncher] = useState(false);
   const [entriesOpen, setEntriesOpen] = useState(true);
   const [entities, setEntities] = useState<Entity[]>([]);
@@ -43,18 +44,20 @@ export function CraftSidebar({ slug }: { slug: string }) {
   const go = (route: string) => {
     router.push(`/studio/${slug}/${route}` as never); setOpen(false); setLauncher(false);
   };
+  const toggleRail=()=>setCollapsed(value=>{const next=!value;if(typeof window!=='undefined')window.dispatchEvent(new CustomEvent('craft-sidebar-width',{detail:next?64:240}));return next});
   return <View testID="craft-sidebar">
     <Pressable accessibilityRole="button" accessibilityLabel="Toggle Studio navigation" style={[styles.menu, !mobile && styles.hide]} onPress={() => setOpen(value => !value)}>
       <ThemedText>{open ? '×' : '☰'}</ThemedText>
     </Pressable>
-    <View style={[styles.rail, mobile && !open && styles.hidden, mobile && styles.drawer]}>
-      <Pressable accessibilityRole="button" accessibilityLabel="Search Studio features" onPress={() => setLauncher(true)} style={styles.search}><ThemedText>⌕  Rechercher · ⌘K</ThemedText><ThemedText>Mentions · {mentions}</ThemedText></Pressable>
+    <View style={[styles.rail, {width:collapsed?64:240}, mobile && !open && styles.hidden, mobile && styles.drawer]}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Toggle sidebar width" accessibilityState={{expanded:!collapsed}} onPress={toggleRail}><ThemedText>{collapsed?'→':'←'}</ThemedText></Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel="Search Studio features" onPress={() => setLauncher(true)} style={styles.search}><ThemedText>{collapsed?'⌕':'⌕ Rechercher · ⌘K'}</ThemedText><ThemedText>{collapsed?mentions||'':'Mentions · '+mentions}</ThemedText></Pressable>
       <ScrollView>
         {groups.map(group => <View key={group.title}>
-          {group.title === 'Entrées' ? <Pressable accessibilityRole="button" accessibilityState={{ expanded: entriesOpen }} onPress={() => setEntriesOpen(value => !value)}><ThemedText style={styles.group}>{entriesOpen ? '▾' : '▸'} {group.title}</ThemedText></Pressable> : <ThemedText accessibilityRole="header" style={styles.group}>{group.title}</ThemedText>}
-          {group.title === 'Entrées' && entriesOpen && entities.map(entity => <Pressable accessibilityRole="link" accessibilityLabel={entity.displayName || entity.name || entity.uid} key={entity.uid} style={styles.link} onPress={() => go(`content/${entity.uid}`)}><ThemedText>{entity.displayName || entity.name || entity.uid}</ThemedText></Pressable>)}
-          {group.title === 'Entrées' && entriesOpen && views.map(view => <Pressable accessibilityRole="link" accessibilityLabel={`Saved view ${view.name}`} key={view.id} style={styles.saved} onPress={() => go(`views?craftView=${encodeURIComponent(view.id)}`)}><ThemedText>▤ {view.name}</ThemedText></Pressable>)}
-          {group.items.map((item, index) => <Pressable accessibilityRole="link" accessibilityLabel={item.label} key={`${item.route}-${item.label}-${index}`} style={styles.link} onPress={() => go(item.route)}><ThemedText>{item.label}</ThemedText></Pressable>)}
+          {group.title === 'Entrées' ? <Pressable accessibilityRole="button" accessibilityState={{ expanded: entriesOpen }} onPress={() => setEntriesOpen(value => !value)}><ThemedText style={styles.group}>{entriesOpen ? '▾' : '▸'} {collapsed?group.title[0]:group.title}</ThemedText></Pressable> : <ThemedText accessibilityRole="header" style={styles.group}>{collapsed?group.title[0]:group.title}</ThemedText>}
+          {group.title === 'Entrées' && entriesOpen && entities.map(entity => <Pressable accessibilityRole="link" accessibilityLabel={entity.displayName || entity.name || entity.uid} key={entity.uid} style={styles.link} onPress={() => go(`content/${entity.uid}`)}><ThemedText>{collapsed?(entity.displayName||entity.uid)[0]:entity.displayName || entity.name || entity.uid}</ThemedText></Pressable>)}
+          {group.title === 'Entrées' && entriesOpen && views.map(view => <Pressable accessibilityRole="link" accessibilityLabel={`Saved view ${view.name}`} key={view.id} style={styles.saved} onPress={() => go(`views?craftView=${encodeURIComponent(view.id)}`)}><ThemedText>{collapsed?'▤':`▤ ${view.name}`}</ThemedText></Pressable>)}
+          {group.items.map((item, index) => <Pressable accessibilityRole="link" accessibilityLabel={item.label} key={`${item.route}-${item.label}-${index}`} style={styles.link} onPress={() => go(item.route)}><ThemedText>{collapsed?item.label[0]:item.label}</ThemedText></Pressable>)}
         </View>)}
       </ScrollView>
     </View>

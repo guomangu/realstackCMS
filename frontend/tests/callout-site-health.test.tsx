@@ -1,6 +1,8 @@
 import React, { type ReactNode } from 'react';
 import { render, screen } from '@testing-library/react';
 import { vi, describe, it, expect } from 'vitest';
+vi.mock('expo-router/head', () => ({ default: () => null }));
+vi.mock('@/cms/studio/screen-shell', () => ({ ScreenShell: ({ children }: { children: React.ReactNode }) => <>{children}</> }));
 import { CALLOUT_BOX_WIDGET, COMMUNITY_WIDGET_CATALOG, explicitPropsForType } from '@/cms/studio/canvas/community-catalog';
 import { CalloutBoxWidget } from '@/cms/renderer/callout-box-widget';
 import ThemeScreen from '@/app/studio/[siteSlug]/theme';

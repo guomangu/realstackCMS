@@ -442,12 +442,12 @@
 
 ---
 
-## Phases 125–129 — Craft CMS 5 Control Panel Deep-Polish, Harmonisation Totale & Clôture Documentation (`Concepteur #4 — Vague Finale`) `[EN COURS]`
-- [ ] **[api-backend]** Correction VETO middleware `document-comments-routes.ts` (scoper `r.use('/api/v1/admin/sites/:siteSlug/documents/:id/comments*', ...)` au lieu de `r.use('*')` qui bloquait `/api/v1/auth/*`) + test de non-régression `auth-public-routes.test.ts` (`<= 100L`).
-- [ ] **[ui-frontend]** Craft CMS 5 Control Panel Deep-Polish & Harmonisation 100 % Studio (`<= 100L/fichier`, code formaté proprement) :
+## Phases 125–129 — Craft CMS 5 Control Panel Deep-Polish, Harmonisation Totale & Clôture Documentation (`Concepteur #4 — Vague Finale`) `[LIVRÉ ✓]`
+- [x] **[api-backend]** Correction VETO middleware `document-comments-routes.ts` (scoper `r.use('/api/v1/admin/sites/:siteSlug/documents/:id/comments*', ...)` au lieu de `r.use('*')` qui bloquait `/api/v1/auth/*`) + test de non-régression `auth-public-routes.test.ts` (`<= 100L`).
+- [x] **[ui-frontend]** Craft CMS 5 Control Panel Deep-Polish & Harmonisation 100 % Studio (`<= 100L/fichier`, code formaté proprement) :
   - Éditeur d'entrée à **2 colonnes** (`DocEditForm` + `EntryDetailsPane` à droite `320px` : Statut, Auteur, Date publication, Date expiration, Slug, Locale + barre d'actions sticky en haut).
   - Modes d'affichage **Matrix** (*Blocs* / *Cartes* / *Index*) + **SlideOutDrawer** imbriqué avec fil d'Ariane.
   - **CraftSidebar repliable** (`240px` ↔ `64px`) & **Element Index** avec bascule *Tableau* / *Cartes*.
   - Harmonisation visuelle complète de tous les écrans Studio (`graphql.tsx`, `staging.tsx`, `flows.tsx`, `api-mapper.tsx`, `plus.tsx`, `entities.tsx`, `views.tsx`, `cards.tsx`, `pages.tsx`, `media.tsx`, `taxonomies.tsx`, `settings.tsx`, `team.tsx`, `theme.tsx`, `plugins.tsx`) sous `craftTokens` & `ScreenShell` + tests Vitest `craft-v5-polish.test.tsx`.
-- [ ] **[core-engine]** Audit final migrations `0077`–`0078`, schémas Drizzle, CLI & expo-sdui (`0` fichier `> 100L`).
-- [ ] **[tests-e2e]** Spec Playwright `e2e/specs/120-craft-v5-two-col-matrix-cards.spec.ts` (`<= 100L`) + mise à jour complète des docs (`docs/00_sommaire.md`, `docs/06_charte_ux_ui.md`, `docs/07_avancement_tests.md`) + `npm run ci:local` + `neon-prod-verify` 12/12 verts & QA live BrowserOS Neo DOM-only.
+- [x] **[core-engine]** Audit final migrations `0077`–`0078`, schémas Drizzle, CLI & expo-sdui (`0` fichier `> 100L`).
+- [x] **[tests-e2e]** Spec Playwright `e2e/specs/120-craft-v5-two-col-matrix-cards.spec.ts` (`<= 100L`) + mise à jour complète des docs (`docs/00_sommaire.md`, `docs/06_charte_ux_ui.md`, `docs/07_avancement_tests.md`) + `npm run ci:local` + `neon-prod-verify` 12/12 verts & QA live BrowserOS Neo DOM-only.

@@ -1,29 +1,25 @@
-import type { ReactNode } from 'react';
-import Head from 'expo-router/head';
+import { useEffect, type ReactNode } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { CraftSidebar } from './craft-sidebar';
-import { useStudioSiteSlug } from './use-studio-site-slug';
 
 /** Enveloppe d'écran Studio : fond `neutral100`, en-tête façon HeaderLayout, contenu centré. */
 export function ScreenShell({ title, headTitle, headerRight, breadcrumb, children }: { title: string; headTitle?: string; headerRight?: ReactNode; breadcrumb?: ReactNode; children: ReactNode }) {
   const theme = useTheme();
-  const slug=useStudioSiteSlug();
+  useEffect(()=>{if(typeof document!=='undefined')document.title=headTitle??`${title} — RealStackCMS`},[headTitle,title]);
   const {width}=useWindowDimensions();
   const insets = useSafeAreaInsets();
   return (
-    <View style={{flex:1,paddingLeft:Platform.OS==='web'&&width>=760?240:0}}><CraftSidebar slug={slug}/><ScrollView
+    <View style={{flex:1}}><ScrollView
       style={[styles.screen, { backgroundColor: theme.background }]}
       contentContainerStyle={[
         styles.container,
         { paddingTop: Platform.OS === 'web' ? (width < 760 ? 56 : 32) : insets.top + Spacing.five + Spacing.three, paddingBottom: insets.bottom + BottomTabInset + Spacing.four },
       ]}>
       <View role={'main' as never} style={styles.inner}>
-        <Head><title>{headTitle ?? `${title} — RealStackCMS`}</title></Head>
         {breadcrumb ? <View>{breadcrumb}</View> : null}
         <View style={styles.header}>
           <ThemedText accessibilityRole="header" aria-level={1} type="subtitle" style={[styles.heading, { color: theme.text }]}>{title}</ThemedText>

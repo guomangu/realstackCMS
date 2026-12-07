@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { cmsTheme } from '@/cms/api/cms-theme-client';
 import type { SiteThemeConfig } from '@/cms/types-base';
@@ -8,6 +8,8 @@ import { SiteVariablesEditor } from '@/cms/studio/theme/site-variables-editor';
 import { ThemedText } from '@/components/themed-text';
 import { ThemeLivePreviewCard } from '@/cms/studio/theme/theme-live-preview-card';
 import { StudioBtn } from '@/cms/studio/studio-btn';
+import { ScreenShell } from '@/cms/studio/screen-shell';
+import { craftTokens } from '@/constants/craft-tokens';
 const fallback: SiteThemeConfig = { mode:'dark', colors:{background:'#111827',surface:'#1f2937',text:'#f9fafb',border:'#374151',accent:'#8b5cf6'}, variables:{backgroundImageUrl:'',backgroundVideoUrl:'',logoUrl:'',customVars:{}} };
 export const THEME_PRESETS: { name: string; patch: Partial<SiteThemeConfig> }[] = [
  { name:'Social Dark', patch:{mode:'dark',colors:{...fallback.colors,background:'#111827',surface:'#1f2937',text:'#f9fafb',accent:'#ec4899'}} },
@@ -22,5 +24,5 @@ export default function ThemeScreen() {
  const save=async(value:Partial<SiteThemeConfig>)=>{setError('');try{const saved=await cmsTheme.update(siteSlug,value);setConfig(saved);setNotice('Configuration enregistrée.');}catch(e){setError(e instanceof Error?e.message:'Enregistrement impossible.');}};
  const exportPreset=async()=>{try{setExportJson(JSON.stringify(await cmsTheme.exportPreset(siteSlug),null,2));}catch(e){setError(e instanceof Error?e.message:'Export du preset impossible.');}};
  const wcagAA=health?.checks.wcagAA??false;
- return <ScrollView contentContainerStyle={{padding:18,gap:20}}><ThemedText type="title">Thème & Variables</ThemedText>{error?<ThemedText>{error}</ThemedText>:null}{notice?<ThemedText testID="theme-save-notice">{notice}</ThemedText>:null}<ThemeLivePreviewCard config={config} siteSlug={siteSlug}/><View testID="site-health-card" style={{gap:6,padding:12,borderWidth:1,borderRadius:8}}><ThemedText type="subtitle">Santé du site</ThemedText><ThemedText>Pages publiées : {health?.checks.publishedPagesCount??0}</ThemedText><ThemedText>Formulaires : {health?.checks.formsCount??0}</ThemedText><ThemedText>Documents publiés : {health?.checks.publishedDocsCount??0}</ThemedText><ThemedText>{wcagAA?'✓ WCAG AA':'⚠ WCAG AA à vérifier'}</ThemedText></View><View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>{THEME_PRESETS.map(preset=><StudioBtn key={preset.name} onPress={()=>void save(preset.patch)}><ThemedText>{preset.name}</ThemedText></StudioBtn>)}<StudioBtn testID="theme-export-json-btn" onPress={()=>void exportPreset()}><ThemedText>Exporter preset JSON</ThemedText></StudioBtn></View>{exportJson?<ThemedText testID="theme-export-output">{exportJson}</ThemedText>:null}<SiteThemeEditor key={`theme-${loaded}`} initial={config} onSave={save}/><SiteVariablesEditor key={`vars-${loaded}`} siteSlug={siteSlug} initial={config} onSave={save}/></ScrollView>;
+ return <ScreenShell title="Thème & Variables"><ThemedText type="title">Thème & Variables</ThemedText>{error?<ThemedText>{error}</ThemedText>:null}{notice?<ThemedText testID="theme-save-notice">{notice}</ThemedText>:null}<ThemeLivePreviewCard config={config} siteSlug={siteSlug}/><View testID="site-health-card" style={{gap:6,padding:12,borderWidth:1,borderColor:craftTokens.border,backgroundColor:craftTokens.card}}><ThemedText type="subtitle">Santé du site</ThemedText><ThemedText>Pages publiées : {health?.checks.publishedPagesCount??0}</ThemedText><ThemedText>Formulaires : {health?.checks.formsCount??0}</ThemedText><ThemedText>Documents publiés : {health?.checks.publishedDocsCount??0}</ThemedText><ThemedText>{wcagAA?'✓ WCAG AA':'⚠ WCAG AA à vérifier'}</ThemedText></View><View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>{THEME_PRESETS.map(preset=><StudioBtn key={preset.name} onPress={()=>void save(preset.patch)}><ThemedText>{preset.name}</ThemedText></StudioBtn>)}<StudioBtn testID="theme-export-json-btn" onPress={()=>void exportPreset()}><ThemedText>Exporter preset JSON</ThemedText></StudioBtn></View>{exportJson?<ThemedText testID="theme-export-output">{exportJson}</ThemedText>:null}<SiteThemeEditor key={`theme-${loaded}`} initial={config} onSave={save}/><SiteVariablesEditor key={`vars-${loaded}`} siteSlug={siteSlug} initial={config} onSave={save}/></ScreenShell>;
 }
