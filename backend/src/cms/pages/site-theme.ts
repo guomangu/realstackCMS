@@ -4,14 +4,14 @@ export const SITE_THEME_MODES: Record<ThemeMode, Record<string, string>> = {
   dim: { background: '#1e293b', surface: '#283548', text: '#e2e8f0', border: '#475569', accent: '#818cf8' },
   light: { background: '#f8fafc', surface: '#eef2f6', text: '#1e293b', border: '#cbd5e1', accent: '#4f46e5' },
 }
-export interface SiteTheme { mode: ThemeMode; colors: Record<string, string>; variables: { backgroundImageUrl?: string; backgroundVideoUrl?: string; logoUrl?: string; customVars: Record<string, unknown> } }
+export interface SiteTheme { mode: ThemeMode; colors: Record<string, string>; allowUserModeSwitch: boolean; variables: { backgroundImageUrl?: string; backgroundVideoUrl?: string; logoUrl?: string; customVars: Record<string, unknown> } }
 const safeHex = (value: unknown, fallback: string) => typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value) && value.toLowerCase() !== '#000000' && value.toLowerCase() !== '#ffffff' ? value : fallback
 export function normalizeSiteTheme(tokens: Record<string, unknown> = {}, siteVariables: Record<string, unknown> = {}): SiteTheme {
   const mode = (['dark', 'dim', 'light'].includes(String(tokens.mode)) ? tokens.mode : 'dark') as ThemeMode
   const defaults = SITE_THEME_MODES[mode], supplied = (tokens.colors && typeof tokens.colors === 'object' ? tokens.colors : tokens) as Record<string, unknown>
   const colors = Object.fromEntries(Object.entries(defaults).map(([k, v]) => [k, safeHex(supplied[k], v)]))
   const customVars = siteVariables.customVars && typeof siteVariables.customVars === 'object' ? siteVariables.customVars as Record<string, unknown> : {}
-  return { mode, colors, variables: { backgroundImageUrl: asString(siteVariables.backgroundImageUrl), backgroundVideoUrl: asString(siteVariables.backgroundVideoUrl), logoUrl: asString(siteVariables.logoUrl), customVars } }
+  return { mode, colors, allowUserModeSwitch: tokens.allowUserModeSwitch !== false, variables: { backgroundImageUrl: asString(siteVariables.backgroundImageUrl), backgroundVideoUrl: asString(siteVariables.backgroundVideoUrl), logoUrl: asString(siteVariables.logoUrl), customVars } }
 }
 const asString = (v: unknown) => typeof v === 'string' ? v : undefined
 export function interpolateSiteVars<T>(value: T, variables: Record<string, unknown>): T {

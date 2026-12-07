@@ -1,0 +1,23 @@
+import React from 'react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+const api=vi.hoisted(()=>{(globalThis as typeof globalThis & {__DEV__?:boolean}).__DEV__=false;return {getPublic:vi.fn()};});
+vi.mock('@/cms/api/cms-forms-client',()=>({cmsForms:{getPublic:api.getPublic}}));
+vi.mock('expo-router',()=>({Link:({href,asChild,children}: {href:string;asChild?:boolean;children:React.ReactElement})=>asChild?React.cloneElement(children as React.ReactElement<Record<string,unknown>>,{href}):<a href={href}>{children}</a>,useLocalSearchParams:()=>({siteSlug:'demo'})}));
+vi.mock('@/hooks/use-theme',()=>({useTheme:()=>({text:'#111',textSecondary:'#777',background:'#fff',backgroundElement:'#fff',surface:'#fff',border:'#ddd',accent:'#00f',glass:'#fff',glassBorder:'#ddd',danger:'#f00'})}));
+vi.mock('@/constants/theme',()=>({MaxContentWidth:1200,Spacing:{two:8,three:12,four:16},Radius:{small:4,medium:8,large:12},Fonts:{mono:'monospace'}}));
+vi.mock('@/components/themed-text',()=>({ThemedText:({children}: {children:React.ReactNode})=><span>{children}</span>}));
+vi.mock('../src/cms/renderer/canvas-renderer',()=>({CanvasRenderer:()=>null}));
+vi.mock('../src/cms/renderer/breadcrumb-scrollspy',()=>({BreadcrumbScrollSpy:()=>null}));
+vi.mock('../src/cms/renderer/recursive-card',()=>({RecursiveCard:()=>null}));
+vi.mock('../src/cms/renderer/view-renderer',()=>({ViewRenderer:()=>null}));
+vi.mock('../src/cms/renderer/page-breadcrumbs',()=>({PageBreadcrumbs:()=>null}));
+vi.mock('../src/cms/renderer/site-backdrop',()=>({SiteBackdrop:()=>null}));
+import { PageRenderer } from '../src/cms/renderer/page-renderer';
+import { FormEmbedWidget } from '../src/cms/studio/forms/form-embed-widget';
+afterEach(()=>{cleanup();vi.clearAllMocks();localStorage.clear();});
+const rendered={site:{slug:'demo',name:'Demo',navigation:[],themeTokens:{}},siteTheme:{mode:'dark',allowUserModeSwitch:true},page:null,entity:null,views:[],viewsData:{},cardTemplates:[],seo:{}} as never;
+describe('public theme switcher and form wizard',()=>{
+ it('switches the visitor theme and persists it for this site',async()=>{const {container}=render(<PageRenderer rendered={rendered}/>);fireEvent.click(screen.getByText('Clair'));await waitFor(()=>expect(localStorage.getItem('visitor-theme-mode:demo')).toBe('light'));expect(screen.getByText('✓ Clair')).toBeTruthy();expect((container.firstChild as HTMLElement).style.backgroundColor).toBe('rgb(248, 250, 252)');});
+ it('shows wizard progress, allows returning to an earlier step, and enforces repeater maxItems',async()=>{api.getPublic.mockResolvedValue({id:'f',siteId:'s',uid:'contact',name:'Contact',entityUid:null,status:'published',createdAt:'',fields:[{name:'people',label:'Personnes',type:'repeater',maxItems:1,subFields:[{name:'name',label:'Nom',type:'text'}]}],steps:[{id:'one',label:'Introduction',fields:['people']},{id:'two',label:'Coordonnées',fields:[]}]});render(<FormEmbedWidget siteSlug="demo" formUid="contact"/>);await screen.findByText('Étape 1 / 2');const progress=()=>screen.getByTestId('wizard-progress').firstElementChild?.getAttribute('style');expect(progress()).toContain('50%');fireEvent.click(screen.getByText('+ Ajouter'));expect(screen.queryByText('+ Ajouter')).toBeNull();fireEvent.click(screen.getByText('Suivant'));expect(await screen.findByText('Étape 2 / 2')).toBeTruthy();expect(progress()).toContain('100%');fireEvent.click(screen.getByText('1. Introduction'));expect(screen.getByText('Étape 1 / 2')).toBeTruthy();expect(progress()).toContain('50%');});
+});

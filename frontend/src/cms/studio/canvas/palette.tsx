@@ -14,6 +14,7 @@ const COMMUNITY = [
   { type: 'ui.comment_list', label: 'Commentaires', category: 'Communauté', slots: [], props: { entityUid: { type: 'string' }, postSlug: { type: 'string' }, title: { type: 'string' } } },
   { type: 'ui.wiki_history', label: 'Historique Wiki', category: 'Communauté', slots: [], props: { slug: { type: 'string' }, title: { type: 'string' }, entityUid: { type: 'string' } } },
   { type: 'ui.notification_bell', label: 'Notifications', category: 'Communauté', slots: [], props: { title: { type: 'string' }, handle: { type: 'string' } } },
+  { type: 'ui.theme_switcher', label: 'Changer le thème', category: 'Communauté', slots: [], props: { title: { type: 'string' } } },
 ];
 export function CanvasPalette({ add, saved = [], patterns = [], allowed = [] }: { add: (node: CanvasNode) => void; saved?: ComponentContract[]; patterns?: CanvasPattern[]; allowed?: string[] }) {
   const [category, setCategory] = useState('Tout');

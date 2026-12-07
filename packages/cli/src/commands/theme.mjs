@@ -1,4 +1,8 @@
 const endpoint = (site) => `/api/v1/admin/sites/${encodeURIComponent(site)}/theme`
+export function themeModeCommand({ client, site, mode }) {
+  if (!['dark', 'dim', 'light'].includes(mode)) throw new Error(`Invalid theme mode: ${mode}. Expected dark, dim, or light.`)
+  return client.patch(endpoint(site), { mode })
+}
 export function themeGetCommand({ client, config, site }) {
   return client.get(endpoint(site ?? config?.siteSlug ?? 'mon-site'))
 }
@@ -15,6 +19,7 @@ export async function runThemeCommand({ client, config, sub, args, argValue }) {
   const site = argValue(args, '--site')
   let result
   if (sub === 'get') result = await themeGetCommand({ client, config, site })
+  else if (sub === 'mode') result = await themeModeCommand({ client, site: args[0] ?? site ?? config?.siteSlug ?? 'mon-site', mode: args[1] })
   else if (sub === 'set') {
     const variables = args.flatMap((arg, index) => arg === '--var' && args[index + 1]?.includes('=') ? [args[index + 1]] : []).reduce((all, pair) => {
       const [key, ...parts] = pair.split('='); if (key) all[key] = parts.join('='); return all

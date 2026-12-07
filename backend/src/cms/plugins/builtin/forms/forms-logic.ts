@@ -46,7 +46,14 @@ export function validateSubmissionV2(form: FormDef, data: Record<string, unknown
     if (f.type === 'email' && (typeof value !== 'string' || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value))) errors.push(`Email invalide : ${key}`)
     if (f.type === 'number' && !Number.isFinite(Number(value))) errors.push(`Nombre invalide : ${key}`)
     if (f.type === 'select' && f.options && !f.options.includes(value)) errors.push(`Option invalide : ${key}`)
-    if (f.type === 'repeater') { if (!Array.isArray(value) || value.length < (f.minItems ?? 0) || value.length > (f.maxItems ?? Infinity)) errors.push(`Répétition invalide : ${key}`); else for (const row of value) for (const sub of f.subFields ?? []) check(sub, (row as Record<string, unknown>)?.[sub.name], `${key}.${sub.name}`) }
+    if (f.type === 'repeater') {
+      if (!Array.isArray(value)) errors.push(`Répétition invalide : ${key}`)
+      else {
+        if (f.minItems !== undefined && value.length < f.minItems) errors.push(`Trop peu d'éléments : ${key}`)
+        if (f.maxItems !== undefined && value.length > f.maxItems) errors.push(`Trop d'éléments : ${key}`)
+        for (const row of value) { const fields = row && typeof row === 'object' && !Array.isArray(row) ? row as Record<string, unknown> : {}; for (const sub of f.subFields ?? []) check(sub, fields[sub.name], `${key}.${sub.name}`) }
+      }
+    }
   }
   for (const f of form.fields) check(f, f.type === 'computed' ? computed[f.name] : data[f.name])
   return errors

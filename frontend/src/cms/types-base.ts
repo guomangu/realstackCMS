@@ -14,9 +14,9 @@ export interface CmsSite {
   seoDefaults: Record<string, unknown>;
   status: 'draft' | 'published' | 'archived';
 }
-
 export interface SiteThemeConfig {
   mode: 'dark' | 'dim' | 'light';
+  allowUserModeSwitch?: boolean;
   colors: { background: string; surface: string; text: string; border: string; accent: string };
   variables: { backgroundImageUrl?: string; backgroundVideoUrl?: string; logoUrl?: string; customVars: Record<string, unknown> };
 }

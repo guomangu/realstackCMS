@@ -1,9 +1,8 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'expo-router';
 import { Platform, Pressable, ScrollView, StyleSheet, View, type ViewStyle } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
 import type { CanvasNode, CmsCardTemplate, CmsView, GlobalRegionsMap, RenderedPage } from '../types';
 import { BreadcrumbScrollSpy, type BreadcrumbSection } from './breadcrumb-scrollspy';
 import { RecursiveCard } from './recursive-card';
@@ -12,41 +11,39 @@ import { CanvasRenderer } from './canvas-renderer';
 import { PageBreadcrumbs } from './page-breadcrumbs';
 import { SiteBackdrop } from './site-backdrop';
 import type { SiteThemeConfig } from '../types-base';
+import { ThemeOverrideContext } from '@/hooks/theme-override-context';
+import { readStoredVisitorMode, resolveEffectiveThemeColors, ThemeModeContext, ThemeModeSwitcher, writeStoredVisitorMode, type ThemeMode } from './theme-mode-switcher';
 const pickRegions = (regions: RenderedPage['globalRegions'], keys: ('header' | 'announcement' | 'sidebar' | 'footer')[]): CanvasNode[][] => !regions ? [] : Array.isArray(regions) ? regions.filter((r) => keys.some((k) => r.name.toLowerCase() === k)).map((r) => r.tree) : keys.flatMap((k) => (regions as GlobalRegionsMap)[k] ?? []);
 
 /** Assemble les blocs L1 d'une page publique + fil d'Ariane ScrollSpy + SEO (titre). */
 export function PageRenderer({ rendered }: { rendered: RenderedPage }) {
-  const theme = useTheme();
   const { site, page, entity, views, viewsData, cardTemplates } = rendered;
   const siteTheme = (rendered.siteTheme ?? site.themeTokens) as unknown as Partial<SiteThemeConfig>;
-  const colors = { background: theme.background, surface: theme.surface, text: theme.text, border: theme.border, accent: theme.accent, ...siteTheme.colors };
+  const [mode, setMode] = useState<ThemeMode>(() => readStoredVisitorMode(site.slug) ?? siteTheme.mode ?? 'dark');
+  const colors = resolveEffectiveThemeColors(mode, siteTheme);
   const templatesByUid = new Map<string, CmsCardTemplate>(cardTemplates.map((t) => [t.uid, t]));
   const canvasNodes = rendered.resolvedTree ?? rendered.canvasTree ?? (page as { tree?: CanvasNode[] } | null)?.tree ?? [];
   const canvasData = [...(entity ? [{ ...entity.data, id: entity.id, entityUid: entity.entityUid, route_entity: { ...entity, ...entity.data, id: entity.id, entityUid: entity.entityUid } }] : []), ...Object.values(viewsData).flatMap((pageData) => pageData.items.map((item) => item.data))];
   const headerRegions = pickRegions(rendered.globalRegions, ['header', 'announcement']);
   const footerRegions = pickRegions(rendered.globalRegions, ['sidebar', 'footer']);
-  // Menu du site (site.navigation) : entrées { label, path } gérées par le template / l'atelier Pages.
   const navItems = (Array.isArray(site.navigation) ? site.navigation : [])
     .filter((v): v is { label: string; path: string } => typeof v === 'object' && v !== null && 'label' in v && 'path' in v)
     .map((v) => ({ label: String(v.label), path: String(v.path) }));
-
   useEffect(() => {
     if (Platform.OS === 'web' && typeof document !== 'undefined') {
       document.title = String(rendered.seo?.title ?? page?.title ?? site.name);
     }
   }, [rendered.seo, page?.title, site.name]);
-
-  const sections: BreadcrumbSection[] = (page?.blocks ?? []).map((block, index) => ({
-    id: `section-${index}`,
-    label: block.title ?? block.type,
-  }));
-
+  useEffect(() => { writeStoredVisitorMode(site.slug, mode); }, [site.slug, mode]);
+  const sections: BreadcrumbSection[] = (page?.blocks ?? []).map((block, index) => ({ id: `section-${index}`, label: block.title ?? block.type }));
   return (
+    <ThemeModeContext.Provider value={{ mode, onChange: setMode }}><ThemeOverrideContext.Provider value={{ background: colors.background, backgroundElement: colors.surface, surface: colors.surface, text: colors.text, textSecondary: colors.text, border: colors.border, accent: colors.accent }}>
     <ScrollView style={[styles.screen, { backgroundColor: colors.background }]} contentContainerStyle={styles.container}>
       <SiteBackdrop theme={siteTheme} />
       <View style={styles.inner}>
         {headerRegions.map((nodes, index) => <CanvasRenderer key={`hdr-${index}`} nodes={nodes} siteSlug={site.slug} />)}
         <BreadcrumbScrollSpy sections={[{ id: 'section-top', label: site.name }, ...sections]} />
+        {siteTheme.allowUserModeSwitch !== false ? <ThemeModeSwitcher mode={mode} onChange={setMode} /> : null}
         <PageBreadcrumbs breadcrumbs={rendered.breadcrumbs} siteSlug={site.slug} />
         {navItems.length ? (
           <View style={[styles.nav, { borderColor: colors.border }]}>
@@ -88,6 +85,7 @@ export function PageRenderer({ rendered }: { rendered: RenderedPage }) {
         {footerRegions.map((nodes, index) => <CanvasRenderer key={`ftr-${index}`} nodes={nodes} siteSlug={site.slug} />)}
       </View>
     </ScrollView>
+    </ThemeOverrideContext.Provider></ThemeModeContext.Provider>
   );
 }
 const styles = StyleSheet.create({

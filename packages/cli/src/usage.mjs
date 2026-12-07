@@ -19,6 +19,7 @@ Usage:
   realstack snapshot diff <snapshotId> [--json]
   realstack forms list|export <uid>|apply <file.json>|submissions <uid>|moderate <submissionId>|bulk-moderate <idsCsv>|export-submissions <uid> [--site <slug>] [--format csv|json] [--out file] [--status draft|pending|published|rejected]
   realstack theme get|set [--site <slug>] [--mode dark|dim|light] [--bg <color>] [--var key=value]
+  realstack theme mode <siteSlug> <dark|dim|light>
   realstack content react <entity> <docId> [--site <slug>] [--type like|upvote|bookmark]
   realstack docs rollback <siteSlug> <entityUid> <docId> <version>
   realstack search <siteSlug> [query] [--tag <tag>] [--entity <uid>] [--limit <n>] [--json]
