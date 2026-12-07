@@ -1,0 +1,1 @@
+import assert from'node:assert/strict';import{test}from'node:test';import{buildGdprRequestPayload,normalizeFlagResults}from'../src/flags.mjs';test('flag helpers',()=>{assert.equal(normalizeFlagResults({x:1,y:true}).x,false);assert.equal(buildGdprRequestPayload(' A@B ','erasure').kind,'erasure')})

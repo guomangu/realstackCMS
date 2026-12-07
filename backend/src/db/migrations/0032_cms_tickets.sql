@@ -1,0 +1,5 @@
+CREATE TABLE cms_tickets(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),site_id uuid NOT NULL,ticket_number text NOT NULL,customer_email text NOT NULL,subject text NOT NULL,priority text NOT NULL DEFAULT 'normal' CHECK(priority IN('low','normal','high','urgent')),status text NOT NULL DEFAULT 'open' CHECK(status IN('open','in_progress','resolved','closed')),access_token text NOT NULL,created_at timestamptz NOT NULL DEFAULT now(),updated_at timestamptz NOT NULL DEFAULT now());
+CREATE UNIQUE INDEX cms_tickets_site_number_uq ON cms_tickets(site_id,ticket_number);
+CREATE UNIQUE INDEX cms_tickets_access_token_uq ON cms_tickets(access_token);
+CREATE TABLE cms_ticket_messages(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),site_id uuid NOT NULL,ticket_id uuid NOT NULL,sender_type text NOT NULL CHECK(sender_type IN('customer','agent')),body text NOT NULL,created_at timestamptz NOT NULL DEFAULT now());
+CREATE INDEX cms_ticket_messages_ticket_created_idx ON cms_ticket_messages(ticket_id,created_at);

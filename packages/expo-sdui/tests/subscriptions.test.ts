@@ -1,0 +1,1 @@
+import assert from'node:assert/strict';import{test}from'node:test';import{formatPrice,normalizePricingTableNode}from'../src/subscriptions.mjs';test('subscription helpers',()=>{assert.equal(normalizePricingTableNode().type,'ui.pricing_table');assert.equal(formatPrice(250),'2.50 EUR')})

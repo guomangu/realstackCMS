@@ -1,0 +1,1 @@
+import assert from'node:assert/strict';import{test}from'node:test';import{buildRsvpPayload,normalizeLivePollNode}from'../src/events.mjs';test('event helpers',()=>{assert.equal(normalizeLivePollNode().type,'ui.live_poll');assert.equal(buildRsvpPayload('A',' A@B ').attendeeEmail,'a@b')})

@@ -34,12 +34,14 @@ import { ProductCatalogWidget } from './product-catalog-widget';
 import { NewsletterSignupWidget } from './newsletter-signup-widget';
 import { BookingCalendarWidget } from './booking-calendar-widget';
 import { FederatedFeedWidget } from './federated-feed-widget';
+import { COMMERCE_COMMUNITY_RENDERERS } from './commerce-community-renderers';
 type Props = Record<string, unknown>;
 const str = (p: Props, k: string, fallback = '') => String(p[k] ?? fallback);
 const opt = (p: Props, k: string) => str(p, k) || undefined;
 const num = (p: Props, k: string) => Number(p[k]) || undefined;
 type Renderer = (p: Props, siteSlug?: string) => ReactNode;
 export const COMMUNITY_WIDGET_RENDERERS: Record<string, Renderer> = {
+ ...COMMERCE_COMMUNITY_RENDERERS,
  'ui.form_embed': (p,s) => s ? <View style={{gap:8}}>{p.title?<ThemedText type="subtitle">{str(p,'title')}</ThemedText>:null}<FormEmbedWidget siteSlug={s} formUid={str(p,'formUid')}/></View> : null,
  'ui.forms_directory': (p,s) => s?<FormsDirectoryWidget siteSlug={s} title={opt(p,'title')} limit={num(p,'limit')}/>:null,
  'ui.form_stats': (p,s) => s?<FormStatsWidget siteSlug={s} uid={opt(p,'uid')} title={opt(p,'title')}/>:null,

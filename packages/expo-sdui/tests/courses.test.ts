@@ -1,0 +1,1 @@
+import assert from'node:assert/strict';import{test}from'node:test';import{normalizeCourseCatalogNode,normalizeCourseProgress}from'../src/courses.mjs';test('course helpers',()=>{assert.equal(normalizeCourseCatalogNode().props.limit,10);assert.equal(normalizeCourseProgress(120),100)})

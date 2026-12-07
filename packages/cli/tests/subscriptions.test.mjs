@@ -1,0 +1,1 @@
+import{test}from'node:test';import assert from'node:assert/strict';import{subscriptionsCommand}from'../src/commands/subscriptions.mjs';test('lists plans',async()=>{let u;await subscriptionsCommand({client:{get:async x=>(u=x)},sub:'plans',args:['s']});assert.equal(u,'/subscriptions/s/plans')})

@@ -1,0 +1,5 @@
+CREATE TABLE cms_courses(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),site_id uuid NOT NULL,slug text NOT NULL,title text NOT NULL,description text,status text NOT NULL DEFAULT 'draft' CHECK(status IN('draft','published')),created_at timestamptz NOT NULL DEFAULT now());
+CREATE UNIQUE INDEX cms_courses_site_slug_uq ON cms_courses(site_id,slug);
+CREATE TABLE cms_lessons(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),site_id uuid NOT NULL,course_id uuid NOT NULL,slug text NOT NULL,title text NOT NULL,body_markdown text NOT NULL,sort_order integer NOT NULL DEFAULT 0,quiz_json jsonb NOT NULL DEFAULT '[]',created_at timestamptz NOT NULL DEFAULT now());
+CREATE INDEX cms_lessons_course_sort_idx ON cms_lessons(course_id,sort_order);
+CREATE TABLE cms_enrollments(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),site_id uuid NOT NULL,course_id uuid NOT NULL,student_email text NOT NULL,completed_lessons jsonb NOT NULL DEFAULT '[]',quiz_scores jsonb NOT NULL DEFAULT '{}',progress_pct integer NOT NULL DEFAULT 0,completed_at timestamptz,created_at timestamptz NOT NULL DEFAULT now(),UNIQUE(course_id,student_email));

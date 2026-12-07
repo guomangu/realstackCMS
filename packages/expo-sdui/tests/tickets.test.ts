@@ -1,0 +1,1 @@
+import assert from'node:assert/strict';import{test}from'node:test';import{buildTicketPayload,normalizeTicketStatus}from'../src/tickets.mjs';test('ticket helpers',()=>{assert.equal(buildTicketPayload(' A@B ','hi','body').email,'a@b');assert.equal(normalizeTicketStatus('x'),'open')})

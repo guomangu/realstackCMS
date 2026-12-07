@@ -42,6 +42,11 @@ export const BUILTIN_COMPONENTS: ComponentContract[] = [
   make('ui.newsletter_signup', { title: 'string', description: 'string', buttonLabel: 'string' }),
   make('ui.booking_calendar', { serviceSlug: 'string', title: 'string' }),
   make('ui.federated_feed', { connectorId: 'string', limit: 'number', title: 'string' }),
+  make('ui.pricing_table', { title: 'string', currency: 'string' }),
+  make('ui.course_catalog', { limit: 'number', title: 'string' }),
+  make('ui.support_portal', { title: 'string', submitLabel: 'string' }),
+  make('ui.live_poll', { pollSlug: 'string', title: 'string' }),
+  make('ui.event_rsvp', { eventSlug: 'string', title: 'string' }),
 ]
 const aliases: [string, string][] = [['HorizontalCarousel', 'ui.horizontal_carousel'], ['VisualQueryList', 'core.visual_query'], ['ContentCard', 'ui.content_card'], ['HeroBanner', 'ui.hero_banner'], ['Grid', 'ui.grid_container'], ['Stack', 'ui.stack_container']]
 const extras = [make('Slot', { allowedComponents: 'any' }, itemSlots), make('Pattern', {}, itemSlots)]

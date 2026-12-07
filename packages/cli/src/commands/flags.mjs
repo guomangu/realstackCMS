@@ -1,0 +1,1 @@
+export async function flagsCommand({client,sub,args=[]}){const site=args[0];if(!site)throw Error('siteSlug required');if(sub==='list')return client.get(`/flags/${site}`);if(sub==='evaluate')return client.get(`/flags/${site}/evaluate?subject=${encodeURIComponent(args[1]||'')}`);if(sub==='gdpr')return client.get(`/flags/${site}/gdpr`);throw Error(`Unknown flags command: ${sub}`)}

@@ -65,6 +65,11 @@ export default function StudioSiteLayout() {
         <Tabs.Screen name="bookings" options={{ title: 'Réservations', href: null }} />
         <Tabs.Screen name="connectors" options={{ title: 'Connecteurs', href: null }} />
         <Tabs.Screen name="automations" options={{ title: 'Automatisations', href: null }} />
+        <Tabs.Screen name="subscriptions" options={{ title: 'Abonnements', href: null }} />
+        <Tabs.Screen name="courses" options={{ title: 'Cours', href: null }} />
+        <Tabs.Screen name="tickets" options={{ title: 'Support', href: null }} />
+        <Tabs.Screen name="events" options={{ title: 'Événements', href: null }} />
+        <Tabs.Screen name="flags" options={{ title: 'Flags & GDPR', href: null }} />
         <Tabs.Screen name="content/[entityUid]" options={{ title: 'Contenus', href: null }} />
         <Tabs.Screen name="components" options={{ title: 'Composants', href: null }} />
         <Tabs.Screen name="releases" options={{ title: 'Releases', href: null }} />

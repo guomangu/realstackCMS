@@ -15,6 +15,7 @@ import { createAnalyticsPublicRouter } from './routes/cms-analytics-public.js'; 
 import { createCommercePublicRouter } from './routes/cms-commerce-public.js'; import { createCommerceAdminRouter } from './routes/cms-commerce-admin.js'
 import { createCrmPublicRouter } from './routes/cms-crm-public.js'; import { createCrmAdminRouter } from './routes/cms-crm-admin.js'
 import { createBookingsPublicRouter } from './routes/cms-bookings-public.js'; import { createBookingsAdminRouter } from './routes/cms-bookings-admin.js'; import { createConnectorsPublicRouter } from './routes/cms-connectors-public.js'; import { createConnectorsAdminRouter } from './routes/cms-connectors-admin.js'; import { createAutomationsAdminRouter } from './routes/cms-automations-admin.js'
+import { createSubscriptionsRouter } from './routes/cms-subscriptions-routes.js'; import { createCoursesRouter } from './routes/cms-courses-routes.js'; import { createTicketsRouter } from './routes/cms-tickets-routes.js'; import { createEventsRouter } from './routes/cms-events-routes.js'; import { createFlagsRouter } from './routes/cms-flags-routes.js'
 
 /** Monte l'ensemble des routeurs CMS, RBAC et plugins selon les dépendances injectées. */
 export function registerCmsAppRoutes(app: Hono, deps: AppDeps): void {
@@ -25,6 +26,7 @@ export function registerCmsAppRoutes(app: Hono, deps: AppDeps): void {
   if (deps.bookings && deps.cms) { app.route('/', createBookingsPublicRouter({ bookings: deps.bookings, sites: deps.cms.sites })); app.route('/', createBookingsAdminRouter({ bookings: deps.bookings, sites: deps.cms.sites, authorizer })) }
   if (deps.connectors && deps.cms) { app.route('/', createConnectorsPublicRouter({ connectors: deps.connectors, sites: deps.cms.sites })); app.route('/', createConnectorsAdminRouter({ connectors: deps.connectors, sites: deps.cms.sites, authorizer })) }
   if (deps.automations && deps.cms) app.route('/', createAutomationsAdminRouter({ automations: deps.automations, sites: deps.cms.sites, authorizer }))
+  if(deps.subscriptions&&deps.cms)app.route('/',createSubscriptionsRouter({store:deps.subscriptions,sites:deps.cms.sites,authorizer}));if(deps.courses&&deps.cms)app.route('/',createCoursesRouter({store:deps.courses,sites:deps.cms.sites,authorizer}));if(deps.tickets&&deps.cms)app.route('/',createTicketsRouter({store:deps.tickets,sites:deps.cms.sites,authorizer}));if(deps.events&&deps.cms)app.route('/',createEventsRouter({store:deps.events,sites:deps.cms.sites,authorizer}));if(deps.flags&&deps.cms)app.route('/',createFlagsRouter({store:deps.flags,sites:deps.cms.sites,authorizer}))
   const notificationDeps = (deps as AppDeps & { notifications?: NotificationRouteDeps }).notifications
   if (notificationDeps) app.route('/', createCmsNotificationsRouter(notificationDeps))
   const bookmarkDeps = (deps as AppDeps & { bookmarks?: BookmarkRouteDeps }).bookmarks

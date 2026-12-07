@@ -29,7 +29,12 @@ export const PRODUCT_CATALOG_WIDGET = { type: 'ui.product_catalog', label: 'Cata
 export const NEWSLETTER_SIGNUP_WIDGET = { type: 'ui.newsletter_signup', label: 'Inscription newsletter', category: 'Communauté', slots: [], props: {} } as const;
 export const BOOKING_CALENDAR_WIDGET = { type: 'ui.booking_calendar', label: 'Calendrier de réservation', category: 'Commerce', slots: [], props: {} } as const;
 export const FEDERATED_FEED_WIDGET = { type: 'ui.federated_feed', label: 'Flux fédéré', category: 'Communauté', slots: [], props: {} } as const;
-export const COMMUNITY_WIDGET_CATALOG = [...COMMUNITY_WIDGETS, BREADCRUMBS_WIDGET, BOOKMARK_WIDGET, MARKDOWN_EXPORT_WIDGET, SHARE_BAR_WIDGET, SITE_NAV_WIDGET, READING_STATS_WIDGET, CALLOUT_BOX_WIDGET, FORMS_DIRECTORY_WIDGET, FORM_STATS_WIDGET, POPULAR_PAGES_WIDGET, PRODUCT_CATALOG_WIDGET, NEWSLETTER_SIGNUP_WIDGET, BOOKING_CALENDAR_WIDGET, FEDERATED_FEED_WIDGET] as const;
+export const PRICING_TABLE_WIDGET = { type: 'ui.pricing_table', label: 'Tableau des offres', category: 'Commerce', slots: [], props: {} } as const;
+export const COURSE_CATALOG_WIDGET = { type: 'ui.course_catalog', label: 'Catalogue de cours', category: 'Formation', slots: [], props: {} } as const;
+export const SUPPORT_PORTAL_WIDGET = { type: 'ui.support_portal', label: 'Portail support', category: 'Communauté', slots: [], props: {} } as const;
+export const LIVE_POLL_WIDGET = { type: 'ui.live_poll', label: 'Sondage', category: 'Communauté', slots: [], props: { pollId: { type: 'string' } } } as const;
+export const EVENT_RSVP_WIDGET = { type: 'ui.event_rsvp', label: 'Inscription événement', category: 'Communauté', slots: [], props: {} } as const;
+export const COMMUNITY_WIDGET_CATALOG = [...COMMUNITY_WIDGETS, BREADCRUMBS_WIDGET, BOOKMARK_WIDGET, MARKDOWN_EXPORT_WIDGET, SHARE_BAR_WIDGET, SITE_NAV_WIDGET, READING_STATS_WIDGET, CALLOUT_BOX_WIDGET, FORMS_DIRECTORY_WIDGET, FORM_STATS_WIDGET, POPULAR_PAGES_WIDGET, PRODUCT_CATALOG_WIDGET, NEWSLETTER_SIGNUP_WIDGET, BOOKING_CALENDAR_WIDGET, FEDERATED_FEED_WIDGET, PRICING_TABLE_WIDGET, COURSE_CATALOG_WIDGET, SUPPORT_PORTAL_WIDGET, LIVE_POLL_WIDGET, EVENT_RSVP_WIDGET] as const;
 export function explicitPropsForType(type: string): string[] {
   const widget = COMMUNITY_WIDGET_CATALOG.find(item => item.type === type);
   return widget ? Object.keys(widget.props) : [];

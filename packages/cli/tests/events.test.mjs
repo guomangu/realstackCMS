@@ -1,0 +1,1 @@
+import{test}from'node:test';import assert from'node:assert/strict';import{eventsCommand}from'../src/commands/events.mjs';test('lists events',async()=>{let u;await eventsCommand({client:{get:async x=>(u=x)},sub:'list',args:['s']});assert.equal(u,'/events/s')})

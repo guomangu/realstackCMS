@@ -1,0 +1,3 @@
+CREATE TABLE cms_feature_flags(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),site_id uuid NOT NULL,flag_key text NOT NULL,enabled boolean NOT NULL DEFAULT false,rollout_pct integer NOT NULL DEFAULT 100,rules jsonb NOT NULL DEFAULT '{}',updated_at timestamptz NOT NULL DEFAULT now(),UNIQUE(site_id,flag_key));
+CREATE TABLE cms_gdpr_requests(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),site_id uuid NOT NULL,requester_email text NOT NULL,kind text NOT NULL CHECK(kind IN('export','erasure')),status text NOT NULL DEFAULT 'pending' CHECK(status IN('pending','completed')),result_json jsonb,created_at timestamptz NOT NULL DEFAULT now());
+CREATE INDEX cms_gdpr_requests_site_status_idx ON cms_gdpr_requests(site_id,status);

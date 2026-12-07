@@ -1,0 +1,6 @@
+CREATE TABLE cms_plans(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),site_id uuid NOT NULL,slug text NOT NULL,name text NOT NULL,interval text NOT NULL CHECK(interval IN('month','year')),price_cents integer NOT NULL,currency text NOT NULL DEFAULT 'EUR',features jsonb NOT NULL DEFAULT '[]',active boolean NOT NULL DEFAULT true,created_at timestamptz NOT NULL DEFAULT now());
+CREATE UNIQUE INDEX cms_plans_site_slug_uq ON cms_plans(site_id,slug);
+CREATE TABLE cms_subscriptions(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),site_id uuid NOT NULL,plan_id uuid NOT NULL,customer_email text NOT NULL,status text NOT NULL DEFAULT 'active' CHECK(status IN('active','cancelled','past_due')),current_period_end timestamptz NOT NULL,created_at timestamptz NOT NULL DEFAULT now());
+CREATE INDEX cms_subscriptions_site_email_idx ON cms_subscriptions(site_id,customer_email);
+CREATE TABLE cms_invoices(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),site_id uuid NOT NULL,subscription_id uuid NOT NULL,invoice_number text NOT NULL,amount_cents integer NOT NULL,currency text NOT NULL,status text NOT NULL CHECK(status IN('paid','open','void')),issued_at timestamptz NOT NULL DEFAULT now());
+CREATE UNIQUE INDEX cms_invoices_site_number_uq ON cms_invoices(site_id,invoice_number);
