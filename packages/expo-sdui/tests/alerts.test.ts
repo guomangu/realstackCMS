@@ -1,0 +1,1 @@
+import assert from'node:assert/strict';import{test}from'node:test';import{normalizeAlertEvent,normalizeAlertMetric}from'../src/alerts.mjs';test('alert helpers',()=>{assert.equal(normalizeAlertEvent({acknowledged:1}).acknowledged,false);assert.equal(normalizeAlertMetric('bad'),'error_rate')})

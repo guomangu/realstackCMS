@@ -1,0 +1,1 @@
+import{test}from'node:test';import assert from'node:assert/strict';import{knowledgeCommand}from'../src/commands/knowledge.mjs';test('knowledge glossary',async()=>{let u;await knowledgeCommand({client:{get:async x=>(u=x)},sub:'glossary',args:['s']});assert.equal(u,'/knowledge/s/glossary')})

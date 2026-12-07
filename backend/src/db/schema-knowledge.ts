@@ -1,0 +1,3 @@
+import{pgTable,text,integer,timestamp,uuid}from'drizzle-orm/pg-core'
+export const cmsGlossaryTerms=pgTable('cms_glossary_terms',{id:uuid('id').defaultRandom().primaryKey(),siteId:uuid('site_id').notNull(),term:text('term').notNull(),definition:text('definition').notNull(),category:text('category'),createdAt:timestamp('created_at',{withTimezone:true}).notNull().defaultNow()})
+export const cmsFaqs=pgTable('cms_faqs',{id:uuid('id').defaultRandom().primaryKey(),siteId:uuid('site_id').notNull(),question:text('question').notNull(),answer:text('answer').notNull(),category:text('category'),helpfulCount:integer('helpful_count').notNull().default(0),createdAt:timestamp('created_at',{withTimezone:true}).notNull().defaultNow()})

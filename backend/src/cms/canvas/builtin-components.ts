@@ -52,6 +52,11 @@ export const BUILTIN_COMPONENTS: ComponentContract[] = [
   make('ui.changelog_feed', { title: 'string', limit: 'number' }),
   make('ui.job_board', { title: 'string', limit: 'number' }),
   make('ui.media_gallery', { gallerySlug: 'string', title: 'string' }),
+  make('ui.quote_request', { title: 'string', submitLabel: 'string' }),
+  make('ui.glossary_index', { category: 'string', title: 'string' }),
+  make('ui.faq_accordion', { category: 'string', title: 'string' }),
+  make('ui.directory_grid', { category: 'string', limit: 'number', title: 'string' }),
+  make('ui.shortlink_qr', { code: 'string', title: 'string' }),
 ]
 const aliases: [string, string][] = [['HorizontalCarousel', 'ui.horizontal_carousel'], ['VisualQueryList', 'core.visual_query'], ['ContentCard', 'ui.content_card'], ['HeroBanner', 'ui.hero_banner'], ['Grid', 'ui.grid_container'], ['Stack', 'ui.stack_container']]
 const extras = [make('Slot', { allowedComponents: 'any' }, itemSlots), make('Pattern', {}, itemSlots)]

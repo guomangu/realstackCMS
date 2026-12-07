@@ -1,0 +1,2 @@
+import{pgTable,text,integer,timestamp,uuid,jsonb}from'drizzle-orm/pg-core'
+export const cmsQuotes=pgTable('cms_quotes',{id:uuid('id').defaultRandom().primaryKey(),siteId:uuid('site_id').notNull(),quoteNumber:text('quote_number').notNull(),customerEmail:text('customer_email').notNull(),items:jsonb('items').notNull().default([]),totalCents:integer('total_cents').notNull(),status:text('status').notNull().default('draft'),acceptToken:text('accept_token').notNull(),createdAt:timestamp('created_at',{withTimezone:true}).notNull().defaultNow()})

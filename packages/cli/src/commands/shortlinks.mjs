@@ -1,0 +1,1 @@
+export async function shortlinksCommand({client,sub,args=[]}){const site=args[0];if(!site)throw Error('siteSlug required');if(sub==='list')return client.get(`/shortlinks/${site}`);if(sub==='create')return client.post(`/shortlinks/${site}`,{code:args[1],targetUrl:args[2]});if(sub==='resolve')return client.get(`/s/${args[1]}`);throw Error(`Unknown shortlinks command: ${sub}`)}

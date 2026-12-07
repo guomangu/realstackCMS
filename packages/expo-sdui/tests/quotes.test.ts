@@ -1,0 +1,1 @@
+import assert from'node:assert/strict';import{test}from'node:test';import{buildQuoteRequestPayload,normalizeQuoteRequestNode}from'../src/quotes.mjs';test('quote helpers',()=>{assert.equal(normalizeQuoteRequestNode().type,'ui.quote_request');assert.equal(buildQuoteRequestPayload(' A@B ',[]).customerEmail,'a@b')})

@@ -1,0 +1,1 @@
+CREATE TABLE cms_shortlinks(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),site_id uuid NOT NULL,code text NOT NULL,target_url text NOT NULL,utm_source text,utm_campaign text,clicks integer NOT NULL DEFAULT 0,active boolean NOT NULL DEFAULT true,created_at timestamptz NOT NULL DEFAULT now(),UNIQUE(site_id,code));

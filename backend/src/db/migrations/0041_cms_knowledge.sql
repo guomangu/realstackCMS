@@ -1,0 +1,2 @@
+CREATE TABLE cms_glossary_terms(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),site_id uuid NOT NULL,term text NOT NULL,definition text NOT NULL,category text,created_at timestamptz NOT NULL DEFAULT now(),UNIQUE(site_id,term));
+CREATE TABLE cms_faqs(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),site_id uuid NOT NULL,question text NOT NULL,answer text NOT NULL,category text,helpful_count integer NOT NULL DEFAULT 0,created_at timestamptz NOT NULL DEFAULT now());

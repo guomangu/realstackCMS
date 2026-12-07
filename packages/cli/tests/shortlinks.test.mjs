@@ -1,0 +1,1 @@
+import{test}from'node:test';import assert from'node:assert/strict';import{shortlinksCommand}from'../src/commands/shortlinks.mjs';test('shortlinks list',async()=>{let u;await shortlinksCommand({client:{get:async x=>(u=x)},sub:'list',args:['s']});assert.equal(u,'/shortlinks/s')})

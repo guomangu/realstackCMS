@@ -1,0 +1,1 @@
+export async function seoauditCommand({client,sub,args=[]}){const site=args[0];if(!site)throw Error('siteSlug required');if(sub==='run')return client.post(`/seo-audit/${site}`,{path:args[1]||'/',html:args[2]||''});if(sub==='list')return client.get(`/seo-audit/${site}`);throw Error(`Unknown SEO audit command: ${sub}`)}

@@ -1,0 +1,1 @@
+import assert from'node:assert/strict';import{test}from'node:test';import{normalizeFaqHelpfulCount,normalizeGlossaryIndexNode}from'../src/knowledge.mjs';test('knowledge helpers',()=>{assert.equal(normalizeGlossaryIndexNode().type,'ui.glossary_index');assert.equal(normalizeFaqHelpfulCount(-1),0)})

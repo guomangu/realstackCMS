@@ -1,0 +1,1 @@
+import{test}from'node:test';import assert from'node:assert/strict';import{seoauditCommand}from'../src/commands/seoaudit.mjs';test('SEO audits list',async()=>{let u;await seoauditCommand({client:{get:async x=>(u=x)},sub:'list',args:['s']});assert.equal(u,'/seo-audit/s')})

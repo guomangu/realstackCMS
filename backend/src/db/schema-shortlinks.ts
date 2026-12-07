@@ -1,0 +1,2 @@
+import{pgTable,text,integer,boolean,timestamp,uuid}from'drizzle-orm/pg-core'
+export const cmsShortlinks=pgTable('cms_shortlinks',{id:uuid('id').defaultRandom().primaryKey(),siteId:uuid('site_id').notNull(),code:text('code').notNull(),targetUrl:text('target_url').notNull(),utmSource:text('utm_source'),utmCampaign:text('utm_campaign'),clicks:integer('clicks').notNull().default(0),active:boolean('active').notNull().default(true),createdAt:timestamp('created_at',{withTimezone:true}).notNull().defaultNow()})

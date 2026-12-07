@@ -1,0 +1,1 @@
+import assert from'node:assert/strict';import{test}from'node:test';import{buildReviewPayload,normalizeDirectoryGridNode}from'../src/directory.mjs';test('directory helpers',()=>{assert.equal(normalizeDirectoryGridNode().props.limit,20);assert.equal(buildReviewPayload('a',9,'').rating,5)})

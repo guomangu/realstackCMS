@@ -1,0 +1,1 @@
+export async function alertsCommand({client,sub,args=[]}){const site=args[0];if(!site)throw Error('siteSlug required');if(sub==='rules')return client.get(`/alerts/${site}/rules`);if(sub==='events')return client.get(`/alerts/${site}/events`);if(sub==='ack')return client.post(`/alerts/${site}/events/${args[1]}/ack`,{});throw Error(`Unknown alerts command: ${sub}`)}

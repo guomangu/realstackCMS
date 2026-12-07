@@ -1,0 +1,1 @@
+import{test}from'node:test';import assert from'node:assert/strict';import{quotesCommand}from'../src/commands/quotes.mjs';test('quote list',async()=>{let u;await quotesCommand({client:{get:async x=>(u=x)},sub:'list',args:['s']});assert.equal(u,'/quotes/s')})

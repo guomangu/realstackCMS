@@ -1,0 +1,1 @@
+import assert from'node:assert/strict';import{test}from'node:test';import{buildShortlinkUrl,normalizeShortlinkQrNode}from'../src/shortlinks.mjs';test('shortlink helpers',()=>{assert.equal(normalizeShortlinkQrNode().type,'ui.shortlink_qr');assert.equal(buildShortlinkUrl('https://x/','a b'),'https://x/a%20b')})

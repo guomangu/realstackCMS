@@ -39,7 +39,12 @@ export const PUBLIC_ROADMAP_WIDGET = { type: 'ui.public_roadmap', label: 'Roadma
 export const CHANGELOG_FEED_WIDGET = { type: 'ui.changelog_feed', label: 'Fil des nouveautés', category: 'Communauté', slots: [], props: {} } as const;
 export const JOB_BOARD_WIDGET = { type: 'ui.job_board', label: 'Offres d’emploi', category: 'Communauté', slots: [], props: {} } as const;
 export const MEDIA_GALLERY_WIDGET = { type: 'ui.media_gallery', label: 'Galerie média', category: 'Médias', slots: [], props: {} } as const;
-export const COMMUNITY_WIDGET_CATALOG = [...COMMUNITY_WIDGETS, BREADCRUMBS_WIDGET, BOOKMARK_WIDGET, MARKDOWN_EXPORT_WIDGET, SHARE_BAR_WIDGET, SITE_NAV_WIDGET, READING_STATS_WIDGET, CALLOUT_BOX_WIDGET, FORMS_DIRECTORY_WIDGET, FORM_STATS_WIDGET, POPULAR_PAGES_WIDGET, PRODUCT_CATALOG_WIDGET, NEWSLETTER_SIGNUP_WIDGET, BOOKING_CALENDAR_WIDGET, FEDERATED_FEED_WIDGET, PRICING_TABLE_WIDGET, COURSE_CATALOG_WIDGET, SUPPORT_PORTAL_WIDGET, LIVE_POLL_WIDGET, EVENT_RSVP_WIDGET, AFFILIATE_PORTAL_WIDGET, PUBLIC_ROADMAP_WIDGET, CHANGELOG_FEED_WIDGET, JOB_BOARD_WIDGET, MEDIA_GALLERY_WIDGET] as const;
+export const QUOTE_REQUEST_WIDGET = { type: 'ui.quote_request', label: 'Demande de devis', category: 'Commerce', slots: [], props: {} } as const;
+export const GLOSSARY_INDEX_WIDGET = { type: 'ui.glossary_index', label: 'Index du glossaire', category: 'Communauté', slots: [], props: {} } as const;
+export const FAQ_ACCORDION_WIDGET = { type: 'ui.faq_accordion', label: 'FAQ accordéon', category: 'Communauté', slots: [], props: {} } as const;
+export const DIRECTORY_GRID_WIDGET = { type: 'ui.directory_grid', label: 'Annuaire', category: 'Communauté', slots: [], props: {} } as const;
+export const SHORTLINK_QR_WIDGET = { type: 'ui.shortlink_qr', label: 'Lien court / QR', category: 'Outils', slots: [], props: {} } as const;
+export const COMMUNITY_WIDGET_CATALOG = [...COMMUNITY_WIDGETS, BREADCRUMBS_WIDGET, BOOKMARK_WIDGET, MARKDOWN_EXPORT_WIDGET, SHARE_BAR_WIDGET, SITE_NAV_WIDGET, READING_STATS_WIDGET, CALLOUT_BOX_WIDGET, FORMS_DIRECTORY_WIDGET, FORM_STATS_WIDGET, POPULAR_PAGES_WIDGET, PRODUCT_CATALOG_WIDGET, NEWSLETTER_SIGNUP_WIDGET, BOOKING_CALENDAR_WIDGET, FEDERATED_FEED_WIDGET, PRICING_TABLE_WIDGET, COURSE_CATALOG_WIDGET, SUPPORT_PORTAL_WIDGET, LIVE_POLL_WIDGET, EVENT_RSVP_WIDGET, AFFILIATE_PORTAL_WIDGET, PUBLIC_ROADMAP_WIDGET, CHANGELOG_FEED_WIDGET, JOB_BOARD_WIDGET, MEDIA_GALLERY_WIDGET, QUOTE_REQUEST_WIDGET, GLOSSARY_INDEX_WIDGET, FAQ_ACCORDION_WIDGET, DIRECTORY_GRID_WIDGET, SHORTLINK_QR_WIDGET] as const;
 export function explicitPropsForType(type: string): string[] {
   const widget = COMMUNITY_WIDGET_CATALOG.find(item => item.type === type);
   return widget ? Object.keys(widget.props) : [];

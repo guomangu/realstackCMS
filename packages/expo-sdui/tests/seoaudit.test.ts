@@ -1,0 +1,1 @@
+import assert from'node:assert/strict';import{test}from'node:test';import{formatAuditIssue,normalizeSeoAuditNode}from'../src/seoaudit.mjs';test('SEO helpers',()=>{assert.equal(normalizeSeoAuditNode({score:120}).score,100);assert.equal(formatAuditIssue('missing_h1'),'missing h1')})

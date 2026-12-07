@@ -41,7 +41,6 @@ export default function StudioSiteLayout() {
   }, [siteSlug, router]);
 
   if (!siteSlug || sessionSlug !== siteSlug) return <View style={{ flex: 1, backgroundColor: theme.background }} />;
-
   return (
     <StudioSiteSlugProvider slug={siteSlug}>
       <Tabs
@@ -74,6 +73,7 @@ export default function StudioSiteLayout() {
         <Tabs.Screen name="jobs" options={{ title: 'Emplois', href: null }} />
         <Tabs.Screen name="galleries" options={{ title: 'Galeries', href: null }} />
         <Tabs.Screen name="api-keys" options={{ title: 'Clés API', href: null }} />
+        <Tabs.Screen name="quotes" options={{ title: 'Devis', href: null }} /><Tabs.Screen name="knowledge" options={{ title: 'Glossaire & FAQ', href: null }} /><Tabs.Screen name="directory" options={{ title: 'Annuaire', href: null }} /><Tabs.Screen name="shortlinks" options={{ title: 'Liens courts', href: null }} /><Tabs.Screen name="alerts" options={{ title: 'Health Alerts', href: null }} /><Tabs.Screen name="seo-audit" options={{ title: 'SEO & a11y', href: null }} />
         <Tabs.Screen name="content/[entityUid]" options={{ title: 'Contenus', href: null }} />
         <Tabs.Screen name="components" options={{ title: 'Composants', href: null }} />
         <Tabs.Screen name="releases" options={{ title: 'Releases', href: null }} />

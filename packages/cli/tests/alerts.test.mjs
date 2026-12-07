@@ -1,0 +1,1 @@
+import{test}from'node:test';import assert from'node:assert/strict';import{alertsCommand}from'../src/commands/alerts.mjs';test('alerts list',async()=>{let u;await alertsCommand({client:{get:async x=>(u=x)},sub:'rules',args:['s']});assert.equal(u,'/alerts/s/rules')})

@@ -9,6 +9,11 @@ import { PublicRoadmapWidget } from './public-roadmap-widget';
 import { ChangelogFeedWidget } from './changelog-feed-widget';
 import { JobBoardWidget } from './job-board-widget';
 import { MediaGalleryWidget } from './media-gallery-widget';
+import { QuoteRequestWidget } from './quote-request-widget';
+import { GlossaryIndexWidget } from './glossary-index-widget';
+import { FaqAccordionWidget } from './faq-accordion-widget';
+import { DirectoryGridWidget } from './directory-grid-widget';
+import { ShortlinkQrWidget } from './shortlink-qr-widget';
 type Props=Record<string,unknown>;type Render=(p:Props,s?:string)=>ReactNode;
 export const COMMERCE_COMMUNITY_RENDERERS:Record<string,Render>={
  'ui.pricing_table':(_p,s)=>s?<PricingTableWidget siteSlug={s}/>:null,
@@ -21,4 +26,9 @@ export const COMMERCE_COMMUNITY_RENDERERS:Record<string,Render>={
  'ui.changelog_feed':(_p,s)=>s?<ChangelogFeedWidget siteSlug={s}/>:null,
  'ui.job_board':(_p,s)=>s?<JobBoardWidget siteSlug={s}/>:null,
  'ui.media_gallery':(_p,s)=>s?<MediaGalleryWidget siteSlug={s}/>:null,
+ 'ui.quote_request':(_p,s)=>s?<QuoteRequestWidget siteSlug={s}/>:null,
+ 'ui.glossary_index':(_p,s)=>s?<GlossaryIndexWidget siteSlug={s}/>:null,
+ 'ui.faq_accordion':(_p,s)=>s?<FaqAccordionWidget siteSlug={s}/>:null,
+ 'ui.directory_grid':(_p,s)=>s?<DirectoryGridWidget siteSlug={s}/>:null,
+ 'ui.shortlink_qr':(_p,s)=>s?<ShortlinkQrWidget siteSlug={s}/>:null,
 };

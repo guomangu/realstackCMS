@@ -1,0 +1,3 @@
+CREATE TABLE cms_directory_entries(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),site_id uuid NOT NULL,slug text NOT NULL,name text NOT NULL,category text,website_url text,verified boolean NOT NULL DEFAULT false,avg_rating_x10 integer NOT NULL DEFAULT 0,created_at timestamptz NOT NULL DEFAULT now(),UNIQUE(site_id,slug));
+CREATE TABLE cms_reviews(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),site_id uuid NOT NULL,entry_id uuid NOT NULL,author_name text NOT NULL,rating integer NOT NULL CHECK(rating BETWEEN 1 AND 5),comment text,status text NOT NULL DEFAULT 'pending' CHECK(status IN('pending','approved')),created_at timestamptz NOT NULL DEFAULT now());
+CREATE INDEX cms_reviews_entry_status_idx ON cms_reviews(entry_id,status);
