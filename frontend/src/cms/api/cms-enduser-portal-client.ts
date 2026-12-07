@@ -7,6 +7,7 @@ export const cmsEndUserPortal = {
   register: (siteSlug: string, body: { email: string; username: string; password: string }) => cmsSend<{ jwt: string; user: PortalUser }>('POST', `${base(siteSlug)}/auth/register`, body),
   login: (siteSlug: string, body: { email: string; password: string }) => cmsSend<{ jwt: string; user: PortalUser }>('POST', `${base(siteSlug)}/auth/login`, body),
   me: (siteSlug: string, jwt: string) => cmsGet<{ user: PortalUser }>(`${base(siteSlug)}/auth/me`, undefined, { headers: auth(jwt) }),
+  updateMe: (siteSlug: string, jwt: string, body: { username?: string }) => cmsSend<{ user: PortalUser }>('PATCH', `${base(siteSlug)}/auth/me`, body, undefined, auth(jwt)),
   mySubmissions: (siteSlug: string, jwt: string) => cmsGet<{ items: PortalSubmission[] }>(`${base(siteSlug)}/submissions`, undefined, { headers: auth(jwt) }),
   updateMySubmission: (siteSlug: string, formUid: string, id: string, data: Record<string, unknown>, jwt: string) => cmsSend<{ ok: boolean; id: string }>('PATCH', `/api/v1/forms/${siteSlug}/${encodeURIComponent(formUid)}/submissions/${encodeURIComponent(id)}`, { data }, undefined, auth(jwt)),
 };

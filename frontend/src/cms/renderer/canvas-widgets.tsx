@@ -19,6 +19,7 @@ import { TagCloudWidget } from './tag-cloud-widget';
 import { DocNeighborsWidget } from './doc-neighbors-widget';
 import { ActivityFeedWidget } from './activity-feed-widget';
 import { BreadcrumbsWidget } from './breadcrumbs-widget';
+import { BookmarkButtonWidget } from './bookmark-button-widget';
 type Row = Record<string, unknown>;
 export function withMediaPreset(url: string, preset: unknown): string {
   if (typeof preset !== 'string' || !preset) return url;
@@ -46,6 +47,7 @@ export function renderCanvasWidget({ node, data, siteSlug }: { node: CanvasNode;
   if (node.type === 'ui.doc_neighbors' && siteSlug) return <DocNeighborsWidget siteSlug={siteSlug} entityUid={String(read(props, 'entityUid', data) ?? '')} slug={String(read(props, 'slug', data) ?? '')} title={String(read(props, 'title', data) ?? '') || undefined} />;
   if (node.type === 'ui.activity_feed' && siteSlug) return <ActivityFeedWidget siteSlug={siteSlug} limit={Number(read(props, 'limit', data)) || undefined} title={String(read(props, 'title', data) ?? '') || undefined} />;
   if (node.type === 'ui.breadcrumbs_bar' && siteSlug) return <BreadcrumbsWidget siteSlug={siteSlug} path={String(read(props, 'path', data) ?? '') || undefined} title={String(read(props, 'title', data) ?? '') || undefined} />;
+  if (node.type === 'ui.bookmark_button' && siteSlug) return <BookmarkButtonWidget siteSlug={siteSlug} entityUid={String(read(props, 'entityUid', data) ?? '')} docId={String(read(props, 'docId', data) ?? '')} slug={String(read(props, 'slug', data) ?? '') || undefined} docTitle={String(read(props, 'docTitle', data) ?? '') || undefined} label={String(read(props, 'label', data) ?? '') || undefined} />;
   if (node.type === 'ui.reaction_bar') return <ReactionBarWidget siteSlug={siteSlug} entityUid={String(read(props, 'entityUid', data) ?? data[0]?.entityUid ?? '')} docId={String(read(props, 'docId', data) ?? data[0]?.id ?? '')} count={Number(read(props, 'count', data) ?? read(props, 'likes', data) ?? data[0]?.likes ?? data[0]?.reactionCount ?? 0)} type={String(read(props, 'reactionType', data) ?? 'like')} />;
   if (node.type === 'ui.comment_list' && siteSlug) return <CommentThreadWidget siteSlug={siteSlug} entityUid={String(read(props, 'entityUid', data) ?? '') || undefined} postSlug={String(read(props, 'postSlug', data) ?? '') || undefined} title={String(read(props, 'title', data) ?? '') || undefined} />;
   if (node.type === 'ui.wiki_history' && siteSlug) return <WikiHistoryWidget siteSlug={siteSlug} slug={String(read(props, 'slug', data) ?? '')} entityUid={String(read(props, 'entityUid', data) ?? '') || undefined} title={String(read(props, 'title', data) ?? '') || undefined} />;

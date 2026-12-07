@@ -47,7 +47,8 @@ Audit complet du dépôt (18 défauts `D01`–`D18`, 7 domaines), score de prior
 | 34 | Hygiène Canvas & Fils Imbriqués | **Phase 36 (`Vague #34`)** — Factorisation `community-catalog.ts`, `/comments` imbriqués & compteur répétiteur | 64.0 | ✅ terminé (`237` BE + `169` FE + `55` CLI + `56` SDUI + `41` E2E, `961` fichiers `<= 100L`) |
 | 35 | Modération Groupée & Recherche | **Phase 37 (`Vague #35`)** — Recherche `?q=`/`?formUid=` & modération multi-formulaires groupée | 66.0 | ✅ terminé (`239` BE + `170` FE + `57` CLI + `58` SDUI + `42` E2E, `967` fichiers `<= 100L`) |
 | 36 | Contraste WCAG, `/summary` & Ariane | **Phase 38 (`Vague #36`)** — Contraste WCAG Studio, `/summary` & fil d'Ariane `ui.breadcrumbs_bar` | 68.0 | ✅ terminé (`241` BE + `172` FE + `58` CLI + `60` SDUI + `43` E2E, `974` fichiers `<= 100L`) |
-| 37 | Profil Visiteur & Bouton Favori | **Phase 39 (`Vague #37`)** — `PATCH /auth/me` visiteur & widget Canvas `ui.bookmark_button` | 70.0 | 🚧 planifié (prêt pour Vague #37) |
+| 37 | Profil Visiteur & Bouton Favori | **Phase 39 (`Vague #37`)** — `PATCH /auth/me` visiteur & widget Canvas `ui.bookmark_button` | 70.0 | ✅ terminé (`243` BE + `174` FE + `60` CLI + `61` SDUI + `44` E2E, `978` fichiers `<= 100L`) |
+| 38 | Export Markdown & Hygiène | **Phase 40 (`Vague #38`)** — Export Markdown public `.md` (`/markdown`) & widget `ui.markdown_export` | 72.0 | 🚧 planifié (prêt pour Vague #38) |
 
 ## 3. Jalons de validation par phase
 

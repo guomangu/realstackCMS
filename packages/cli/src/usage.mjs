@@ -15,6 +15,7 @@ Usage:
   realstack audit wiki-history <slug> [--site <slug>]
   realstack sites clone <sourceSlug> <targetSlug> [--name <name>] [--no-content]
   realstack users role <siteSlug> <userId> <roleSlug>
+  realstack users me <siteSlug> --token <token> [--username <name>]
   realstack authors show <siteSlug> <handle>
   realstack manifest <siteSlug>
   realstack community stats <siteSlug>

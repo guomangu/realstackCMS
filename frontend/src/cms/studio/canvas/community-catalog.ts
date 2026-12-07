@@ -16,7 +16,8 @@ export const COMMUNITY_WIDGETS = [
   { type: 'ui.author_profile', label: 'Profil auteur', category: 'Communauté', slots: [], props: { handle: { type: 'string' }, title: { type: 'string' } } },
 ] as const;
 export const BREADCRUMBS_WIDGET = { type: 'ui.breadcrumbs_bar', label: 'Fil d’Ariane', category: 'Communauté', slots: [], props: { path: { type: 'string' }, title: { type: 'string' } } } as const;
-export const COMMUNITY_WIDGET_CATALOG = [...COMMUNITY_WIDGETS, BREADCRUMBS_WIDGET] as const;
+export const BOOKMARK_WIDGET = { type: 'ui.bookmark_button', label: 'Bouton Favori', category: 'Communauté', slots: [], props: { entityUid: { type: 'string' }, docId: { type: 'string' }, slug: { type: 'string' }, docTitle: { type: 'string' }, label: { type: 'string' } } } as const;
+export const COMMUNITY_WIDGET_CATALOG = [...COMMUNITY_WIDGETS, BREADCRUMBS_WIDGET, BOOKMARK_WIDGET] as const;
 export function explicitPropsForType(type: string): string[] {
   const widget = COMMUNITY_WIDGET_CATALOG.find(item => item.type === type);
   return widget ? Object.keys(widget.props) : [];

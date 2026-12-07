@@ -14,3 +14,11 @@ export function normalizeBookmarkList(payload) {
     return true
   })
 }
+
+export function normalizeBookmarkButtonNode(node) {
+  if (!node || typeof node !== 'object' || Array.isArray(node)) return null
+  if (![node.type, node.component, node.name].includes('ui.bookmark_button')) return null
+  const props = node.resolvedProps ?? node.props ?? node
+  const safe = (value) => typeof value === 'string' ? value.trim().slice(0, 500) : ''
+  return { type: 'ui.bookmark_button', entityUid: safe(props.entityUid), docId: safe(props.docId), slug: safe(props.slug), docTitle: safe(props.docTitle), label: safe(props.label) || 'Favori' }
+}
