@@ -1,0 +1,1 @@
+import{test}from'node:test';import assert from'node:assert/strict';import{esignCommand}from'../src/commands/esign.mjs';test('esign documents list',async()=>{let u;await esignCommand({client:{get:async x=>(u=x)},sub:'list',args:['s']});assert.equal(u,'/esign/s/documents')})

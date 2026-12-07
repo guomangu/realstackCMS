@@ -1,0 +1,1 @@
+import{test}from'node:test';import assert from'node:assert/strict';import{emailsCommand}from'../src/commands/emails.mjs';test('email templates list',async()=>{let u;await emailsCommand({client:{get:async x=>(u=x)},sub:'list',args:['s']});assert.equal(u,'/emails/s/templates')})

@@ -65,6 +65,9 @@ export const BUILTIN_COMPONENTS: ComponentContract[] = [
   make('ui.secure_vault', { token: 'string', title: 'string' }),
   make('ui.classifieds_board', { category: 'string', limit: 'number', title: 'string' }),
   make('ui.certificate_verify', { title: 'string' }),
+  make('ui.esign_portal', { documentId: 'string', title: 'string' }),
+  make('ui.license_checker', { title: 'string' }),
+  make('ui.podcast_player', { showSlug: 'string', title: 'string' }),
 ]
 const aliases: [string, string][] = [['HorizontalCarousel', 'ui.horizontal_carousel'], ['VisualQueryList', 'core.visual_query'], ['ContentCard', 'ui.content_card'], ['HeroBanner', 'ui.hero_banner'], ['Grid', 'ui.grid_container'], ['Stack', 'ui.stack_container']]
 const extras = [make('Slot', { allowedComponents: 'any' }, itemSlots), make('Pattern', {}, itemSlots)]

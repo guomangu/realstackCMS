@@ -1,0 +1,1 @@
+import assert from'node:assert/strict';import{test}from'node:test';import{buildEmailPreviewPayload,normalizeEmailPreviewNode}from'../src/emails.mjs';test('email helpers',()=>{assert.equal(normalizeEmailPreviewNode().type,'ui.email_preview');assert.equal(buildEmailPreviewPayload('x').slug,'x')})

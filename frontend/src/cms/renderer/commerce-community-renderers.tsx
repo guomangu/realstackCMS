@@ -18,6 +18,9 @@ import { NpsSurveyWidget } from './nps-survey-widget';
 import { SecureVaultWidget } from './secure-vault-widget';
 import { ClassifiedsBoardWidget } from './classifieds-board-widget';
 import { CertificateVerifyWidget } from './certificate-verify-widget';
+import { EsignPortalWidget } from './esign-portal-widget';
+import { LicenseCheckerWidget } from './license-checker-widget';
+import { PodcastPlayerWidget } from './podcast-player-widget';
 import { LeaderboardWidget } from './leaderboard-widget';
 import { QaForumWidget } from './qa-forum-widget';
 import { FundraiserCardWidget } from './fundraiser-card-widget';
@@ -47,4 +50,7 @@ export const COMMERCE_COMMUNITY_RENDERERS:Record<string,Render>={
  'ui.secure_vault':()=> <SecureVaultWidget/>,
  'ui.classifieds_board':(_p,s)=>s?<ClassifiedsBoardWidget siteSlug={s}/>:null,
  'ui.certificate_verify':(_p,s)=>s?<CertificateVerifyWidget siteSlug={s}/>:null,
+ 'ui.esign_portal':(_p,s)=>s?<EsignPortalWidget siteSlug={s}/>:null,
+ 'ui.license_checker':(_p,s)=>s?<LicenseCheckerWidget siteSlug={s}/>:null,
+ 'ui.podcast_player':(_p,s)=>s?<PodcastPlayerWidget siteSlug={s}/>:null,
 };

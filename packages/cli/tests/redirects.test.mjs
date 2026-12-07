@@ -1,0 +1,1 @@
+import{test}from'node:test';import assert from'node:assert/strict';import{redirectsCommand}from'../src/commands/redirects.mjs';test('redirect list',async()=>{let u;await redirectsCommand({client:{get:async x=>(u=x)},sub:'list',args:['s']});assert.equal(u,'/redirects/s')})

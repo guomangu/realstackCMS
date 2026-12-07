@@ -1,0 +1,1 @@
+CREATE TABLE cms_email_templates(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),site_id uuid NOT NULL REFERENCES cms_sites(id) ON DELETE RESTRICT,slug text NOT NULL,subject text NOT NULL,html_body text NOT NULL,text_body text NOT NULL DEFAULT '',created_at timestamptz NOT NULL DEFAULT now(),updated_at timestamptz NOT NULL DEFAULT now(),UNIQUE(site_id,slug));

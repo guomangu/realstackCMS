@@ -7,7 +7,8 @@ const pathOf=(v:string)=>{const clean=v.trim().split(/[?#]/)[0];return clean.sta
 const matches=(target:string,patterns:Set<string>)=>[...patterns].some(p=>p===target||new RegExp(`^${p.split('/').map(x=>x.startsWith(':')?'[^/]+':x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('/')}/?$`).test(target))
 export async function auditSiteLinks(input:{siteId:string;registry:SchemaRegistry;service:ReturnType<typeof createDocumentService>;pages:PageStore;redirects?:RedirectStore}){
  const paths=new Set((await input.pages.listBySite(input.siteId)).map(p=>p.path)), docs:{entityUid:string;row:any}[]=[], issues:{sourceType:SourceType;sourceId:string;target:string;reason:string}[]=[];let checkedCount=0
- for(const r of await input.redirects?.listBySite(input.siteId)??[])paths.add(r.sourcePath)
+ const redirs = input.redirects as { listBySite?: (id: string) => Promise<any[]>; list?: (id: string) => Promise<any[]> } | undefined
+ for(const r of (redirs?.listBySite ? await redirs.listBySite(input.siteId) : redirs?.list ? await redirs.list(input.siteId) : [])){paths.add(r.sourcePath)}
  const schema=await input.registry.getSchema(input.siteId)
  for(const entity of schema.entityTypes){const rows=(await input.service.documents(input.siteId,entity.uid).findMany({limit:200,status:'published'})).items;for(const doc of rows){docs.push({entityUid:entity.uid,row:doc});if(entity.pathPattern)paths.add(entity.pathPattern.replace(':slug',String(doc.slug??doc.id)))}}
  const href=(sourceType:SourceType,sourceId:string,value:unknown)=>{if(typeof value!=='string'||!value.trim()||/^(https?:|mailto:|#|\/\/)/i.test(value))return;const target=pathOf(value);checkedCount++;if(!matches(target,paths))issues.push({sourceType,sourceId,target,reason:'target_not_found'})}

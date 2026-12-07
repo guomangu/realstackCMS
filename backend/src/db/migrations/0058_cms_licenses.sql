@@ -1,0 +1,1 @@
+CREATE TABLE cms_licenses(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),site_id uuid NOT NULL REFERENCES cms_sites(id) ON DELETE RESTRICT,name text NOT NULL,key_hash text NOT NULL UNIQUE,max_activations integer NOT NULL DEFAULT 1,activations integer NOT NULL DEFAULT 0,expires_at timestamptz,revoked boolean NOT NULL DEFAULT false,created_at timestamptz NOT NULL DEFAULT now());

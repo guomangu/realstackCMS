@@ -1,0 +1,1 @@
+CREATE TABLE IF NOT EXISTS cms_redirect_rules(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),site_id uuid NOT NULL REFERENCES cms_sites(id) ON DELETE RESTRICT,source_path text NOT NULL,target_url text NOT NULL,status_code integer NOT NULL DEFAULT 301,active boolean NOT NULL DEFAULT true,created_at timestamptz NOT NULL DEFAULT now(),UNIQUE(site_id,source_path));

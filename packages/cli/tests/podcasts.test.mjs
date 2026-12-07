@@ -1,0 +1,1 @@
+import{test}from'node:test';import assert from'node:assert/strict';import{podcastsCommand}from'../src/commands/podcasts.mjs';test('podcast shows list',async()=>{let u;await podcastsCommand({client:{get:async x=>(u=x)},sub:'shows',args:['s']});assert.equal(u,'/podcasts/s/shows')})

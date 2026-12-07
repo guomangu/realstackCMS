@@ -1,0 +1,1 @@
+import assert from'node:assert/strict';import{test}from'node:test';import{normalizePodcastFeed,normalizePodcastPlayerNode}from'../src/podcasts.mjs';test('podcast helpers',()=>{assert.equal(normalizePodcastPlayerNode().type,'ui.podcast_player');assert.equal(normalizePodcastFeed(' feed '),'feed')})

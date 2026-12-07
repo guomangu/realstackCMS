@@ -1,0 +1,2 @@
+import{pgTable,text,integer,boolean,timestamp,uuid}from'drizzle-orm/pg-core';import{cmsSites}from'./schema/sites.js'
+export const cmsRedirects=pgTable('cms_redirect_rules',{id:uuid('id').defaultRandom().primaryKey(),siteId:uuid('site_id').notNull().references(()=>cmsSites.id,{onDelete:'restrict'}),sourcePath:text('source_path').notNull(),targetUrl:text('target_url').notNull(),statusCode:integer('status_code').notNull().default(301),active:boolean('active').notNull().default(true),createdAt:timestamp('created_at',{withTimezone:true}).notNull().defaultNow()})

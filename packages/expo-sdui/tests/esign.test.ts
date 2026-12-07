@@ -1,0 +1,1 @@
+import assert from'node:assert/strict';import{test}from'node:test';import{buildEsignSignaturePayload,normalizeEsignPortalNode}from'../src/esign.mjs';test('esign helpers',()=>{assert.equal(normalizeEsignPortalNode().type,'ui.esign_portal');assert.equal(buildEsignSignaturePayload('t','s').signerToken,'t')})

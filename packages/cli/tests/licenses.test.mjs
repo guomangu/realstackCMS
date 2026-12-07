@@ -1,0 +1,1 @@
+import{test}from'node:test';import assert from'node:assert/strict';import{licensesCommand}from'../src/commands/licenses.mjs';test('license list',async()=>{let u;await licensesCommand({client:{get:async x=>(u=x)},sub:'list',args:['s']});assert.equal(u,'/licenses/s')})

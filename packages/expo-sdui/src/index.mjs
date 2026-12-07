@@ -52,3 +52,8 @@ export { normalizeNpsSurveyNode, buildSurveyResponsePayload } from './surveys.mj
 export { normalizeSecureVaultNode, buildVaultAccessPayload } from './vault.mjs'
 export { normalizeClassifiedsBoardNode, buildClassifiedInquiryPayload } from './classifieds.mjs'
 export { normalizeCertificateVerifyNode, buildCertificateVerifyPayload } from './certificates.mjs'
+export { normalizeEmailPreviewNode, buildEmailPreviewPayload } from './emails.mjs'
+export { normalizeEsignPortalNode, buildEsignSignaturePayload } from './esign.mjs'
+export { normalizeRedirect, buildRedirectTarget } from './redirects.mjs'
+export { normalizeLicenseCheckerNode, buildLicenseVerifyPayload } from './licenses.mjs'
+export { normalizePodcastPlayerNode, normalizePodcastFeed } from './podcasts.mjs'

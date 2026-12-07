@@ -1,0 +1,1 @@
+import assert from'node:assert/strict';import{test}from'node:test';import{buildLicenseVerifyPayload,normalizeLicenseCheckerNode}from'../src/licenses.mjs';test('license helpers',()=>{assert.equal(normalizeLicenseCheckerNode().type,'ui.license_checker');assert.equal(buildLicenseVerifyPayload(' k ').key,'k')})

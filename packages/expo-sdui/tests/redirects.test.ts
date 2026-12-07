@@ -1,0 +1,1 @@
+import assert from'node:assert/strict';import{test}from'node:test';import{buildRedirectTarget,normalizeRedirect}from'../src/redirects.mjs';test('redirect helpers',()=>{assert.equal(normalizeRedirect({}).statusCode,301);assert.throws(()=>buildRedirectTarget('javascript:alert(1)'))})
