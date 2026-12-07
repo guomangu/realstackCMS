@@ -253,3 +253,18 @@
 | **79 · Petites Annonces** | Annonces filtrables + demandes contact, `ui.classifieds_board`, Studio `/classifieds` | 9 | 9 | 3 | **27.0** | Modération & anti-spam intégrés |
 | **80 · Certificats Vérifiables** | Vérification publique `/verify/:code`, révocation, `ui.certificate_verify`, Studio `/certificates` | 10 | 10 | 3 | **33.3** | Code unique infalsifiable, CLI & SDUI |
 | **81 · Hygiène & Sync Docs** | Validation SQL `0024`–`0054`, sync `docs/07_avancement_tests.md`, `0` dette | 10 | 10 | 2 | **50.0** | Anti-entropie & cohérence totale |
+
+---
+
+## Extension Concurrentielle Phases 82–87 — Méga-Vague 6 Familles (Email Studio · E-Signatures · Redirections HTTP · Licences & Digital · Podcasts RSS · OpenAPI/MCP & QA Live)
+
+> **Benchmarking continu (`MIT`/`Apache-2.0`/concepts uniquement, réécriture 100 % TypeScript MIT `<= 100L/fichier`):** `resend/react-email` (`MIT`), `documenso/documenso` (`AGPL-3.0`, concepts uniquement — réécriture propre MIT), `calcom/cal.diy` (`MIT`), `directus/directus` (concepts redirections/workflows).
+
+| Phase / Famille | Capacités retenues ($A \ge 8$) | $I$ | $A$ | $E$ | Score ($S$) | Approche « Faire Mieux » (RealStack, `<= 100L`) |
+| :---: | :--- | :---: | :---: | :---: | :---: | :--- |
+| **82 · Studio Templates Email** | Templates transactionnels HTML/texte `{{var}}` échappés, preview, envoi test, logs, Studio `/emails` | 10 | 9 | 3 | **30.0** | Rendu pur sans `eval`, CLI & SDUI |
+| **83 · E-Signatures & Contrats** | Demandes signature SHA-256, jetons signataires `/sign/:token`, piste d'audit, `ui.esign_portal`, Studio `/esign` | 10 | 9 | 3 | **30.0** | Réécriture MIT légère, zéro dépendance PDF lourde |
+| **84 · Redirections 301/302/410** | Règles URL, compteur hits, import bulk, résolution publique, Studio `/redirects` | 10 | 10 | 2 | **50.0** | Validation anti open-redirect, CLI & SDUI |
+| **85 · Licences & Livraisons Digitales** | Clés SHA-256, activations max, vérification/activation publique, `ui.license_checker`, Studio `/licenses` | 9 | 9 | 3 | **27.0** | Zéro stockage clé en clair, CLI & SDUI |
+| **86 · Podcasts & Flux RSS iTunes** | Chaînes & épisodes audio, flux RSS 2.0 + tags iTunes, `ui.podcast_player`, Studio `/podcasts` | 9 | 9 | 3 | **27.0** | Génération XML échappée sans lib externe |
+| **87 · OpenAPI/MCP Sync & QA Live** | Sync OpenAPI + outils MCP Phases 82–86, E2E `85`–`89`, QA DOM-only BrowserOS neo & hygiène `<= 100L` | 10 | 10 | 2 | **50.0** | Boucle fermée `Testeur-Contrôleur <-> Workers` |
