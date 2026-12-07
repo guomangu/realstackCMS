@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { normalizeCanvasResult } from '../src/client.js'
-import { resolveCanvasHref, extractCardSummary, extractExposedFilterValues, filterLoopItems, resolveContainerStyle, normalizeBreadcrumbs, cloneCanvasSubtree } from '../src/canvas-widgets.js'
+import { resolveCanvasHref, extractCardSummary, extractExposedFilterValues, filterLoopItems, resolveContainerStyle, normalizeBreadcrumbs, cloneCanvasSubtree, matchesRegionVisibility } from '../src/canvas-widgets.js'
 import { DEFAULT_COMPONENTS } from '../src/registry.js'
 test('Canvas resolvedTree and globalRegions normalize to SDUI nodes', () => {
   const tree = normalizeCanvasResult({ resolvedTree: { component: 'Screen', children: [{ component: 'ui.content_card', resolvedProps: { title: 'Canvas' } }] }, globalRegions: { header: [[{ component: 'ui.horizontal_carousel', props: {} }], [{ component: 'core.visual_query', props: {} }]] } })
@@ -42,6 +42,17 @@ test('cloning a Canvas subtree assigns recursive fresh IDs without mutating sour
   assert.equal(source.children[0].id, 'child')
   assert.equal(source.slots.items[0].id, 'slot-child')
   assert.notEqual(clone.children, source.children)
+})
+test('region visibility honors include and exclude paths', () => {
+  assert.equal(matchesRegionVisibility('/articles/a'), true)
+  assert.equal(matchesRegionVisibility('/articles/a', { includePaths: ['/articles'] }), true)
+  assert.equal(matchesRegionVisibility('/articles-old/a', { includePaths: ['/articles'] }), false)
+  assert.equal(matchesRegionVisibility('/', { includePaths: ['/'] }), true)
+  assert.equal(matchesRegionVisibility('/articles', { includePaths: ['/'] }), false)
+  assert.equal(matchesRegionVisibility('/articles/a', { includePaths: ['/articles/a', '/news'] }), true)
+  assert.equal(matchesRegionVisibility('/private', { includePaths: ['/articles/a'] }), false)
+  assert.equal(matchesRegionVisibility('/articles/a', { excludePaths: ['/articles/a'] }), false)
+  assert.equal(matchesRegionVisibility('/articles/a', { includePaths: ['/articles/a'], excludePaths: ['/articles/a'] }), false)
 })
 test('Canvas slots.items become children and builtin aliases normalize', () => {
   const tree = normalizeCanvasResult({ resolvedTree: { component: 'ui.stack_container', slots: { items: [{ component: 'ui.heading_text' }, { component: 'ui.cta_button' }] }, loopItems: [{ id: 1 }] } })

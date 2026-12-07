@@ -4,7 +4,7 @@ import { initCommand } from '../src/commands/init.mjs'
 import { blueprintApplyCommand, blueprintDiffCommand, blueprintPlanCommand } from '../src/commands/blueprint.mjs'
 import { sdkGenerateCommand } from '../src/commands/sdk.mjs'
 import { mcpConfigureCommand } from '../src/commands/mcp.mjs'
-import { auditCommand } from '../src/commands/audit.mjs'
+import { auditCommand, auditLinksCommand } from '../src/commands/audit.mjs'
 import { typesGenerateCommand } from '../src/commands/types.mjs'
 import { exportCommand, importCommand, parseTransferArgs, transferCommand } from '../src/commands/transfer.mjs'
 import { recipeApplyCommand, recipeCheckCommand, recipeListCommand } from '../src/commands/recipes.mjs'
@@ -34,6 +34,11 @@ async function main() {
     return
   }
   if (cmd === 'audit') {
+    if (sub === 'links') {
+      const result = await auditLinksCommand({ client, config, site: argValue(args, '--site') })
+      console.log(JSON.stringify(result, null, 2))
+      return
+    }
     const result = await auditCommand({ client, site: argValue(args, '--site') ?? config.siteSlug, limit: argValue(args, '--limit'), action: argValue(args, '--action'), format: argValue(args, '--format') })
     console.log(result)
     return

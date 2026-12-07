@@ -20,3 +20,4 @@ export const canvasDeps = (cms: CmsContext) => ({ taxonomies: { sites: cms.sites
   return (await cms.documents.documents(siteId, uid).findMany({ limit: Number(props.limit ?? 20), sort: typeof props.sort === 'string' ? props.sort : undefined, filters: props.filters as never, status: 'published' })).items.map((d) => ({ ...d, ...d.data, data: d.data, url: (entity?.pathPattern ? entity.pathPattern.replace(':slug', String(d.slug ?? d.id)) : null) ?? `/${uid}/${d.slug}` }))
 } } })
 export const recipeDeps = (cms: CmsContext) => ({ cms, sites: cms.sites, taxonomies: createDrizzleTaxonomyStore() })
+export const linkAuditDeps = (cms: CmsContext, redirects?: import('./cms/seo/redirect-store.js').RedirectStore) => ({ sites: cms.sites, registry: cms.registry, pages: cms.pages, service: cms.documents, redirects })

@@ -11,6 +11,9 @@ import { ApiError } from '../lib/errors.js'
 import { renderCodeTemplate, sanitizeScopedCss } from '../cms/canvas/code-template.js'
 import { generateCanvasTree } from '../cms/canvas/canvas-generator.js'
 const object = z.record(z.string(), z.unknown()), treeSchema = z.array(object)
+const validRegionPath = (path: string) => path === '*' || (path.startsWith('/') && !/[?#\\]/.test(path) && path.split('*').length <= 2 && (!path.includes('*') || path.endsWith('*')))
+const visibilityPath = z.string().trim().min(1).refine(validRegionPath, 'Paths must be absolute, wildcard-safe paths')
+const visibilityRules = z.object({ includePaths: z.array(visibilityPath).optional(), excludePaths: z.array(visibilityPath).optional() }).strict()
 const api = (x: Record<string, unknown>) => ({ ...x, uid: x.uid, type: x.uid, label: x.name, usageHints: x.usageHints ?? [], examples: x.examples ?? [], propsSchema: x.propsSchema ?? {}, slotsSchema: x.slotsSchema ?? {}, kind: x.kind ?? 'composed' })
 export interface CanvasAdminDeps { sites: SiteStore; canvas: CanvasStore; entities?: EntityStore; authorizer?: Authorizer; preview?: (siteId: string, props: Record<string, unknown>, context: Record<string, unknown>) => Promise<Record<string, unknown>[]> }
 export function createAdminCanvasRouter(d: CanvasAdminDeps): Hono {
@@ -26,7 +29,7 @@ export function createAdminCanvasRouter(d: CanvasAdminDeps): Hono {
   r.post(`${base}/canvas/query-preview`, async (c) => { await auth.authorize(c, 'schema:read'); const s = await site(c.req.param('siteSlug')), b = object.parse(await c.req.json()), items = d.preview ? await d.preview(s.id, { entityUid: b.entityUid ?? b.entity, viewUid: b.viewUid ?? b.view, limit: b.limit, sort: b.sort, filters: b.filters }, {}) : []; return c.json({ items, total: items.length }) })
   r.get(`${base}/regions`, async (c) => { await auth.authorize(c, 'schema:read'); return c.json({ items: await d.canvas.listRegions((await site(c.req.param('siteSlug'))).id) }) })
   r.post(`${base}/regions`, async (c) => { await auth.authorize(c, 'schema:write'); const s = await site(c.req.param('siteSlug')), v = object.parse(await c.req.json()); return c.json(await d.canvas.saveRegion(s.id, null, v), 201) })
-  const updateRegion = async (c: any) => { await auth.authorize(c, 'schema:write'); const s = await site(c.req.param('siteSlug')); return c.json(await d.canvas.saveRegion(s.id, c.req.param('regionId'), object.parse(await c.req.json()))) }
+  const updateRegion = async (c: any) => { await auth.authorize(c, 'schema:write'); const s = await site(c.req.param('siteSlug')), id=c.req.param('regionId'), patch=object.parse(await c.req.json()), existing=(await d.canvas.listRegions(s.id)).find(x=>x.id===id); if(!existing)throw new ApiError(404,'REGION_NOT_FOUND','Not found');if('visibilityRules' in patch)patch.visibilityRules=visibilityRules.parse(patch.visibilityRules);const preserved={slug:existing.slug,name:existing.name,region:existing.region,enabled:existing.enabled,tree:existing.tree,visibilityRules:existing.visibilityRules};return c.json(await d.canvas.saveRegion(s.id,id,{...preserved,...patch})) }
   r.patch(`${base}/regions/:regionId`, updateRegion); r.put(`${base}/regions/:regionId`, updateRegion)
   r.delete(`${base}/regions/:regionId`, async (c) => { await auth.authorize(c, 'schema:write'); if (!(await d.canvas.deleteRegion((await site(c.req.param('siteSlug'))).id, c.req.param('regionId')))) throw new ApiError(404, 'REGION_NOT_FOUND', 'Not found'); return c.json({ deleted: true }) })
   r.get(`${base}/patterns`, async (c) => { await auth.authorize(c, 'schema:read'); return c.json({ items: await d.canvas.listPatterns((await site(c.req.param('siteSlug'))).id) }) })

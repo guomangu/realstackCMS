@@ -7,3 +7,8 @@ export async function auditCommand({ client, site, limit = 100, action, format =
   if (format === 'csv') return [Object.keys(rows[0] ?? {}).join(','), ...rows.map((r) => Object.values(r).join(','))].join('\n')
   return rows.map((r) => `${r.createdAt ?? ''} ${r.action ?? ''} ${r.actor ?? ''}`).join('\n')
 }
+
+export function auditLinksCommand({ client, config, site }) {
+  const slug = site ?? config?.siteSlug ?? 'mon-site'
+  return client.get(`/api/v1/admin/sites/${encodeURIComponent(slug)}/audit/links`)
+}

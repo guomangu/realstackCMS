@@ -51,3 +51,15 @@ export function cloneCanvasSubtree<T extends Record<string, unknown>>(node: T, s
     [slot, Array.isArray(children) ? children.map((child, index) => child && typeof child === 'object' ? cloneCanvasSubtree(child as Record<string, unknown>, `${suffix}-${slot}-${index + 1}`) : child) : children]))
   return clone as T
 }
+
+export function matchesRegionVisibility(path: string, visibilityRules: { includePaths?: string[]; excludePaths?: string[] } = {}): boolean {
+  const matches = (rule: string) => {
+    if (rule === '*') return true
+    if (rule.endsWith('*')) return path.startsWith(rule.slice(0, -1))
+    if (rule === '/') return path === '/'
+    return path === rule || path.startsWith(`${rule.replace(/\/$/, '')}/`)
+  }
+  const includes = visibilityRules.includePaths ?? []
+  const excludes = visibilityRules.excludePaths ?? []
+  return !excludes.some(matches) && (!includes.length || includes.some(matches))
+}

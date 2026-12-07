@@ -8,7 +8,7 @@ Usage:
   realstack canvas generate <prompt> [--entity <uid>] [--site <slug>]
   realstack sdk generate [--out <dir>]
   realstack mcp configure
-  realstack audit | export | import | transfer
+  realstack audit [links] | export | import | transfer
 
 Config: REALSTACK_API_URL, REALSTACK_API_TOKEN, REALSTACK_SITE_SLUG
         ou realstack.config.json { "baseUrl", "token", "siteSlug" }

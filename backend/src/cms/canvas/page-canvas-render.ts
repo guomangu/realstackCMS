@@ -6,6 +6,7 @@ import type { ViewStore } from '../views/view-repo.js'
 import { executeView } from '../views/view-executor.js'
 import type { SchemaRegistry } from '../registry/schema-registry.js'
 export interface CanvasPageRender { resolvedTree: ResolvedCanvasNode[]; globalRegions: { header: ResolvedCanvasNode[][]; footer: ResolvedCanvasNode[][]; announcement: ResolvedCanvasNode[][]; sidebar: ResolvedCanvasNode[][]; all: ResolvedCanvasNode[][] }; breadcrumbs: { label: string; path: string }[] }
+const matchesPath = (path: string, rule: string) => rule === '*' || (rule.endsWith('*') ? path.startsWith(rule.slice(0, -1)) : rule === '/' ? path === '/' : path === rule || path.startsWith(`${rule.replace(/\/$/, '')}/`))
 export async function renderPageCanvas(input: { store: CanvasStore; siteId: string; siteSlug?: string; tree?: CanvasNode[]; path: string; routeParams: Record<string, string>; entity?: Record<string, unknown> | null; views: ViewStore; registry?: SchemaRegistry; docs: (uid: string) => DocumentServiceApi }): Promise<CanvasPageRender> {
   const enrich = async (uid: string, rows: any[]) => {
     const pattern = input.registry ? (await input.registry.entity(input.siteId, uid)).pathPattern : null
@@ -20,7 +21,7 @@ export async function renderPageCanvas(input: { store: CanvasStore; siteId: stri
   const resolvedTree = await evaluateCanvasTree(input.tree ?? [], context), groups = { header: [] as ResolvedCanvasNode[][], footer: [] as ResolvedCanvasNode[][], announcement: [] as ResolvedCanvasNode[][], sidebar: [] as ResolvedCanvasNode[][], all: [] as ResolvedCanvasNode[][] }
   for (const row of await input.store.listRegions(input.siteId)) {
     const rules = (row.visibilityRules ?? {}) as Record<string, unknown>, include = rules.includePaths as string[] | undefined, exclude = rules.excludePaths as string[] | undefined
-    if (row.enabled === false || (include?.length && !include.some((p) => input.path.startsWith(p))) || exclude?.some((p) => input.path.startsWith(p))) continue
+    if (row.enabled === false || (include?.length && !include.some((p) => matchesPath(input.path, p))) || exclude?.some((p) => matchesPath(input.path, p))) continue
     const tree = await evaluateCanvasTree((row.tree ?? []) as CanvasNode[], context), region = String(row.region) as keyof typeof groups
     if (region in groups) groups[region].push(tree); groups.all.push(tree)
   }

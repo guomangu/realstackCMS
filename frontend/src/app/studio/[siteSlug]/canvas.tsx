@@ -10,6 +10,7 @@ import { useCmsQuery } from '@/cms/hooks/use-cms-query';
 import { cmsAdmin } from '@/cms/api/cms-admin-client';
 import { cmsCanvas } from '@/cms/api/cms-canvas-client';
 import { CanvasEditor } from '@/cms/studio/canvas/canvas-editor';
+import { RegionVisibility } from '@/cms/studio/canvas/region-visibility';
 import { carouselPreset } from '@/cms/studio/canvas/catalog';
 import type { CanvasNode } from '@/cms/types-canvas';
 const regionsToCreate = [['header', '+ En-tête'], ['footer', '+ Pied de page'], ['announcement', '+ Bandeau'], ['sidebar', '+ Barre latérale']];
@@ -39,6 +40,7 @@ export default function CanvasScreen() {
     <ChoiceRow options={['Pages', 'Régions Globales', 'Patterns sauvegardés']} selected={target} onSelect={setTarget} />
     {target === 'Pages' ? <ChoiceRow options={items.map(x => x.title)} selected={page?.title ?? ''} onSelect={v => setPage(items.find(x => x.title === v)?.id ?? '')} /> : null}
     {target === 'Régions Globales' ? <><ChoiceRow options={(regions.data?.items ?? []).map(x => x.name)} selected={region?.name ?? ''} onSelect={v => setRegion(regions.data?.items.find(x => x.name === v)?.id ?? '')} /><View>{regionsToCreate.map(([key, label]) => <StudioBtn key={key} onPress={() => void createRegion(key, label)}><ThemedText>{label}</ThemedText></StudioBtn>)}</View></> : null}
+    {target === 'Régions Globales' && region ? <RegionVisibility siteSlug={slug} region={region} onApplied={regions.reload} /> : null}
     {target === 'Patterns sauvegardés' ? <><View>{(patterns.data?.items ?? []).map(x => <StudioBtn key={x.id} onPress={() => setPattern(x.id)}><ThemedText>{x.name}</ThemedText></StudioBtn>)}</View>{pattern ? <StudioBtn variant="danger" onPress={() => void cmsCanvas.deletePattern(slug, pattern.id).then(() => { setPattern(''); patterns.reload(); })}><ThemedText>Supprimer le pattern</ThemedText></StudioBtn> : null}</> : null}
     <StudioBtn onPress={() => void preset()}><ThemedText>Créer exemple Carrousel Articles</ThemedText></StudioBtn>
     {[['blog-carousel','Recette : Blog & Carrousel'],['directory-geo','Recette : Annuaire Local'],['catalog-vitrine','Recette : Catalogue Vitrine']].map(([id,label]) => <StudioBtn key={id} onPress={() => applyRecipe(id,label)}><ThemedText>{label}</ThemedText></StudioBtn>)}
