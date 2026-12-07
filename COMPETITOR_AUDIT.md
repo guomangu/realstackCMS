@@ -268,3 +268,24 @@
 | **85 · Licences & Livraisons Digitales** | Clés SHA-256, activations max, vérification/activation publique, `ui.license_checker`, Studio `/licenses` | 9 | 9 | 3 | **27.0** | Zéro stockage clé en clair, CLI & SDUI |
 | **86 · Podcasts & Flux RSS iTunes** | Chaînes & épisodes audio, flux RSS 2.0 + tags iTunes, `ui.podcast_player`, Studio `/podcasts` | 9 | 9 | 3 | **27.0** | Génération XML échappée sans lib externe |
 | **87 · OpenAPI/MCP Sync & QA Live** | Sync OpenAPI + outils MCP Phases 82–86, E2E `85`–`89`, QA DOM-only BrowserOS neo & hygiène `<= 100L` | 10 | 10 | 2 | **50.0** | Boucle fermée `Testeur-Contrôleur <-> Workers` |
+
+
+---
+
+## Extension Concurrentielle Phases 88–93 — Méga-Vague 6 Familles (Status Page · A/B Experiments · Syndication Sociale · Portail Client/Jalons · Facturation HTML · OpenAPI/MCP & QA)
+
+> **Benchmarking continu (`COMPETITOR_HARVEST_NEXT_WAVE.md`, `MIT`/`concepts uniquement`, réécriture 100 % TypeScript MIT `<= 100L/fichier`):** `louislam/uptime-kuma` (`MIT`, 95.3k⭐), `growthbook/growthbook` (concepts expérimentation A/B sans cookie), `gitroomhq/postiz-app` (`AGPL-3.0`, concepts uniquement — réécriture propre MIT), `makeplane/plane` (`AGPL-3.0`, concepts uniquement — réécriture propre MIT).
+
+| Phase / Famille | Capacités retenues ($A \ge 7$) | $I$ | $A$ | $E$ | Score ($S$) | Approche « Faire Mieux » (RealStack, `<= 100L`) |
+| :---: | :--- | :---: | :---: | :---: | :---: | :--- |
+| **88 · Status Page & Incidents** | Composants groupés, uptime %, incidents & timeline updates, maintenance, `ui.status_board`, Studio `/status-page` | 9 | 8 | 4 | **18.0** | Zéro dépendance Socket.IO, Store InMemory/PG unifié, CLI & SDUI |
+| **89 · A/B Split Testing** | Expérimentations sans cookie (hash déterministe), variantes, impressions/conversions & lift, `ui.ab_variant`, Studio `/experiments` | 8 | 8 | 4 | **16.0** | Privacy-first sans tracking tiers ni SDK lourd, CLI & SDUI |
+| **90 · Syndication Sociale** | Canaux (Mastodon/Bluesky/LinkedIn/X/Webhook), posts planifiés, publish-now, flux public, `ui.social_feed`, Studio `/social` | 8 | 8 | 4 | **16.0** | Réécriture MIT légère sans LangChain/Mastra, CLI & SDUI |
+| **91 · Portail Client & Jalons** | Projets clients, jalons, livrables, approbation & feedback visiteur, `ui.client_portal`, Studio `/portal` | 9 | 7 | 4 | **15.75** | Intégré nativement au CMS/Canvas sans bloat Jira/Kanban |
+| **92 · Facturation & Devis-to-Invoice** | Factures multi-lignes, taxes bps, statut `draft/sent/paid/void`, rendu HTML imprimable, `ui.invoice_viewer`, Studio `/invoices` | 9 | 8 | 4 | **18.0** | Génération HTML pure échappée, zéro lib PDF lourde, CLI & SDUI |
+| **93 · OpenAPI/MCP & Hygiène** | Sync OpenAPI + outils MCP Phases 88–92, 5 specs E2E `90`–`94`, `ci:local` vert, `0` fichier `> 100L` | 10 | 10 | 2 | **50.0** | Boucle fermée `Testeur-Contrôleur <-> Workers` |
+
+### Rejets Anti-Bloat ($A < 5$)
+- **Moteur complet de sondes réseau multi-régions Docker/Steam (`uptime-kuma`) :** rejeté ($A=3$), hors ADN CMS ; on garde la Status Page, les composants, incidents et maintenances.
+- **Connecteurs Data Warehouse BigQuery/Snowflake/Databricks (`growthbook`) :** rejeté ($A=2$), inutilement lourd.
+- **Orchestrateur LLM multi-agents social (`postiz-app`) & Gantt/Sprints complets (`plane`) :** rejeté ($A=3$, plus contrainte `AGPL-3.0`) ; réécriture MIT ciblée sur la syndication et les jalons clients.
