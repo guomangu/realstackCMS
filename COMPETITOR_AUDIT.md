@@ -133,3 +133,19 @@
 
 ### Rejets Anti-Bloat ($A < 5$)
 * **Rejetés :** cluster ClickHouse dédié, enregistrement vidéo de session (*session replay*), trackers tiers ou librairies lourdes (`chart.js`). RealStack unifie stockage PG (`0024_cms_analytics.sql`) + barres SVG natives légères.
+
+
+---
+
+## Extension Concurrentielle Phase 50 — RealStack × Commerce Headless (Catalogue, Panier, Coupons, Commandes & Webhooks Paiement)
+
+> **Sources récoltées (`neon-github-harvester`):** `stripe/stripe-node` (`MIT`, `4.6k★`) & `medusajs/medusa` (`open-core`, `37.7k★`) — `vendurehq/vendure` (`GPLv3`, **zéro code copié**). Implémentation 100 % originale en TypeScript MIT (`<= 100L/fichier`).
+
+| Priorité | Capacité Commerce retenue | $I$ | $A$ | $E$ | Score ($S$) | Approche « Faire Mieux » (RealStack, `<= 100L`) |
+| :---: | :--- | :---: | :---: | :---: | :---: | :--- |
+| 1 | **Catalogue Produits, Panier Serveur & Coupons (`cms_products`, `cms_carts`)** | 10 | 10 | 3 | **33.3** | Prix & remises recalculés impérativement côté serveur (zéro confiance client), gestion de stock atomique |
+| 2 | **Checkout & Webhooks Paiement HMAC (`cms_orders`)** | 10 | 10 | 3 | **33.3** | Création de commande idempotente (`orderNumber`), webhook paiement signé `timingSafeEqual` & transitions d'état |
+| 3 | **Studio Commerce (`/studio/:site/commerce`) + Widget `ui.product_catalog` + CLI/SDUI** | 9 | 10 | 3 | **30.0** | Gestion produits/coupons/commandes TDAH-friendly, widget catalogue + panier en 1 clic, CLI `realstack commerce` & SDUI |
+
+### Rejets Anti-Bloat ($A < 5$)
+* **Rejetés :** moteur GraphQL parallèle, taxes multi-juridictions complexes, multi-entrepôts distribués. RealStack garde un cœur REST/Drizzle/PG unifié.
