@@ -42,7 +42,8 @@ Audit complet du dépôt (18 défauts `D01`–`D18`, 7 domaines), score de prior
 | 29 | Hygiène & Fil Tendance Communauté | **Phase 31 (`Vague #29`)** — Factorisation `public-doc-summary.ts` & fil tendance `ui.trending_feed` | 54.0 | ✅ terminé (`229` BE + `159` FE + `50` CLI + `51` SDUI + `36` E2E, `935` fichiers `<= 100L`) |
 | 30 | Annuaire Contributeurs & Récap Form | **Phase 32 (`Vague #30`)** — Widget `ui.contributors_grid` & récapitulatif post-soumission Webform | 56.0 | ✅ terminé (`230` BE + `161` FE + `51` CLI + `52` SDUI + `37` E2E, `940` fichiers `<= 100L`) |
 | 31 | Nuage `#hashtags` & Handles Normalisés | **Phase 33 (`Vague #31`)** — Widget `ui.tag_cloud` (`/tags`) & normalisation handles auteurs | 58.0 | ✅ terminé (`232` BE + `163` FE + `52` CLI + `53` SDUI + `38` E2E, `945` fichiers `<= 100L`) |
-| 32 | Navigation Voisins & Aperçu Webform | **Phase 34 (`Vague #32`)** — Widget `ui.doc_neighbors` (`/neighbors`) & aperçu interactif Studio Webforms | 60.0 | 🚧 planifié (prêt pour Vague #32) |
+| 32 | Navigation Voisins & Aperçu Webform | **Phase 34 (`Vague #32`)** — Widget `ui.doc_neighbors` (`/neighbors`) & aperçu interactif Studio Webforms | 60.0 | ✅ terminé (`234` BE + `165` FE + `53` CLI + `54` SDUI + `39` E2E, `950` fichiers `<= 100L`) |
+| 33 | Fil Chronologique Multi-Entités | **Phase 35 (`Vague #33`)** — Widget `ui.activity_feed` (`/activity` filtrable par type) | 62.0 | 🚧 planifié (prêt pour Vague #33) |
 
 ## 3. Jalons de validation par phase
 

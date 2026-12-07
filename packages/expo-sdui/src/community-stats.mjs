@@ -51,3 +51,22 @@ export function normalizeTagCloud(payload) {
   })).filter((item) => item.tag)
   return { siteSlug: typeof source.siteSlug === 'string' ? source.siteSlug : '', items }
 }
+
+const safeNeighborUrl = (value) => typeof value === 'string' && (/^\/(?!\/)/.test(value.trim()) || /^https:\/\//i.test(value.trim()))
+  && !/[\s<>"']/.test(value.trim())
+const neighbor = (value) => {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null
+  const url = value.url ?? value.href
+  return safeNeighborUrl(url) ? { ...value, url: url.trim() } : null
+}
+
+export function normalizeDocNeighbors(payload) {
+  const source = payload && typeof payload === 'object' && !Array.isArray(payload) ? payload : {}
+  return {
+    siteSlug: typeof source.siteSlug === 'string' ? source.siteSlug : '',
+    entityUid: typeof source.entityUid === 'string' ? source.entityUid : '',
+    slug: typeof source.slug === 'string' ? source.slug : '',
+    prev: neighbor(source.prev),
+    next: neighbor(source.next),
+  }
+}

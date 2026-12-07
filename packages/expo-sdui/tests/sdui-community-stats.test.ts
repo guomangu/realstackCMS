@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
-import { normalizeCommunityStats, normalizeTrendingFeed, normalizeContributorsGrid, normalizeTagCloud } from '../src/community-stats.mjs'
+import { normalizeCommunityStats, normalizeTrendingFeed, normalizeContributorsGrid, normalizeTagCloud, normalizeDocNeighbors } from '../src/community-stats.mjs'
 
 describe('normalizeCommunityStats', () => {
   it('returns the stable community stats shape with non-negative integers', () => {
@@ -24,6 +24,11 @@ describe('normalizeCommunityStats', () => {
   it('trims tag labels, removes hashes, and drops empty entries', () => {
     assert.deepEqual(normalizeTagCloud({ siteSlug: 'demo', items: [{ tag: ' ##news ', count: '3.9' }, { tag: '###', count: 2 }, { tag: ' tech ', count: -1 }] }), {
       siteSlug: 'demo', items: [{ tag: 'news', count: 3 }, { tag: 'tech', count: 0 }],
+    })
+  })
+  it('normalizes neighbors and rejects unsafe URLs', () => {
+    assert.deepEqual(normalizeDocNeighbors({ siteSlug: 'demo', entityUid: 'wiki', slug: 'start', prev: { title: 'Previous', url: '/wiki/prev' }, next: { title: 'Unsafe', url: 'javascript:alert(1)' } }), {
+      siteSlug: 'demo', entityUid: 'wiki', slug: 'start', prev: { title: 'Previous', url: '/wiki/prev' }, next: null,
     })
   })
 })

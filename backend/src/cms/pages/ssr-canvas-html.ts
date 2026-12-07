@@ -19,6 +19,7 @@ export function renderCanvasNodes(nodes: ResolvedCanvasNode[] = [], siteSlug?: s
     if (component === 'ui.trending_feed') return `<section data-widget="ui.trending_feed" data-entity="${esc(props.entityUid ?? '')}"><h2>${esc(props.title ?? 'Tendances')}</h2></section>`
     if (component === 'ui.contributors_grid') return `<section data-widget="ui.contributors_grid"><h2>${esc(props.title ?? 'Contributeurs')}</h2></section>`
     if (component === 'ui.tag_cloud') return `<section data-widget="ui.tag_cloud"><h2>${esc(props.title ?? 'Sujets populaires')}</h2></section>`
+    if (component === 'ui.doc_neighbors') return `<section data-widget="ui.doc_neighbors" data-entity="${esc(props.entityUid ?? '')}" data-slug="${esc(props.slug ?? '')}"><h2>${esc(props.title ?? 'Navigation')}</h2></section>`
     if (component === 'ui.wiki_backlinks') return `<section data-widget="ui.wiki_backlinks" data-slug="${esc(props.slug ?? '')}"><h2>${esc(props.title ?? 'Liens entrants')}</h2></section>`
     const tag = tags[component] ?? 'div', image = props.image ?? props.mediaUrl, safeImage = typeof image === 'string' && image.trim() && /^(https?:\/\/|\/)/i.test(image) ? `<img src="${esc(image)}" alt="${esc(props.alt ?? props.title ?? '')}" loading="lazy"/>` : ''
     const spacing = (v: unknown) => typeof v === 'number' && Number.isFinite(v) ? `${Math.max(0, Math.min(64, v))}px` : undefined

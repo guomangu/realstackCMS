@@ -19,6 +19,7 @@ const COMMUNITY = [
   { type: 'ui.community_stats', label: 'Statistiques communauté', category: 'Communauté', slots: [], props: { title: { type: 'string' } } },
   { type: 'ui.contributors_grid', label: 'Contributeurs', category: 'Communauté', slots: [], props: { limit: { type: 'number' }, title: { type: 'string' } } },
   { type: 'ui.tag_cloud', label: 'Nuage de tags', category: 'Communauté', slots: [], props: { limit: { type: 'number' }, title: { type: 'string' } } },
+  { type: 'ui.doc_neighbors', label: 'Page préc./suiv.', category: 'Communauté', slots: [], props: { entityUid: { type: 'string' }, slug: { type: 'string' }, title: { type: 'string' } } },
   { type: 'ui.trending_feed', label: 'Tendances', category: 'Communauté', slots: [], props: { entityUid: { type: 'string' }, limit: { type: 'number' }, title: { type: 'string' } } },
   { type: 'ui.author_profile', label: 'Profil auteur', category: 'Communauté', slots: [], props: { handle: { type: 'string' }, title: { type: 'string' } } },
 ];
