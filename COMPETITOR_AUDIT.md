@@ -178,3 +178,18 @@
 | **52 · Portail SaaS & Booking** | Services réservables, disponibilités temps réel sans double-réservation, jeton d'annulation, widget `ui.booking_calendar`, Studio `/bookings` | 10 | 10 | 3 | **33.3** | Anti-conflit créneau atomique PG/mémoire, 0 bloat calendrier externe, CLI `realstack bookings` & SDUI |
 | **53 · Fédération & Connecteurs** | Connecteurs `rss`/`json_feed`/`markdown_url`, garde SSRF stricte, déduplication `externalId`, runs d'import, widget `ui.federated_feed` | 10 | 9 | 3 | **30.0** | Zéro IP privée/loopback autorisée, historique `cms_import_runs`, Studio `/connectors`, CLI & SDUI |
 | **54 · Automatisations Event-Driven** | Règles `Si événement → Alors action` (`webhook`, `email`, `crm_tag`, `analytics_event`), garde anti-boucle, logs d'exécution | 10 | 10 | 3 | **33.3** | Évaluation pure sans `eval`, `maxDepth: 3`, Studio `/automations`, CLI `realstack automations` & SDUI |
+
+
+---
+
+## Extension Concurrentielle Phases 55–59 — Méga-Vague 5 Familles (Abonnements · LMS · Support Tickets · Sondages/Événements · Feature Flags/RGPD)
+
+> **Benchmarking continu (`MIT`/`Apache-2.0` concepts uniquement, réécriture 100 % TypeScript MIT `<= 100L/fichier`):** `medusajs/medusa`, `calcom/cal.com` (concepts), `formbricks` (concepts), `unleash/unleash` (`Apache-2.0`), `chatwoot` (concepts).
+
+| Phase / Famille | Capacités retenues ($A \ge 8$) | $I$ | $A$ | $E$ | Score ($S$) | Approche « Faire Mieux » (RealStack, `<= 100L`) |
+| :---: | :--- | :---: | :---: | :---: | :---: | :--- |
+| **55 · Abonnements & Factures** | Plans `month`/`year`, souscriptions, factures numérotées, `ui.pricing_table`, Studio `/subscriptions` | 10 | 10 | 3 | **33.3** | Zéro verrouillage SaaS externe, facturation structurée & CLI/SDUI |
+| **56 · LMS / Cours & Quiz** | Cours, leçons ordonnées, quiz corrigés serveur, progression & certificat, `ui.course_catalog` | 10 | 9 | 3 | **30.0** | Validation quiz côté serveur, zéro bloat SCORM, Studio `/courses` |
+| **57 · Support Desk & Tickets** | Tickets numérotés, fils de messages, priorités/SLA, `ui.support_portal`, Studio `/tickets` | 9 | 10 | 3 | **30.0** | Suivi public par jeton/numéro + triage TDAH-friendly |
+| **58 · Sondages Live & Événements RSVP** | Votes anti-doublon `voterHash`, événements à capacité bornée & RSVP, `ui.live_poll`, `ui.event_rsvp` | 9 | 10 | 3 | **30.0** | Comptage atomique & zéro cookie, Studio `/events` |
+| **59 · Feature Flags & RGPD** | Flags déterministes par site (`rolloutPct`), demandes export/effacement RGPD, Studio `/flags` | 10 | 10 | 3 | **33.3** | Évaluation pure rapide sans SDK lourd, conformité RGPD native |
