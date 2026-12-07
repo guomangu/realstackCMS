@@ -22,6 +22,7 @@ export function PageRenderer({ rendered }: { rendered: RenderedPage }) {
   const colors = { background: theme.background, surface: theme.surface, text: theme.text, border: theme.border, accent: theme.accent, ...siteTheme.colors };
   const templatesByUid = new Map<string, CmsCardTemplate>(cardTemplates.map((t) => [t.uid, t]));
   const canvasNodes = rendered.resolvedTree ?? rendered.canvasTree ?? (page as { tree?: CanvasNode[] } | null)?.tree ?? [];
+  const canvasData = [...(entity ? [{ ...entity.data, id: entity.id, entityUid: entity.entityUid, route_entity: { ...entity, ...entity.data, id: entity.id, entityUid: entity.entityUid } }] : []), ...Object.values(viewsData).flatMap((pageData) => pageData.items.map((item) => item.data))];
   const headerRegions = pickRegions(rendered.globalRegions, ['header', 'announcement']);
   const footerRegions = pickRegions(rendered.globalRegions, ['sidebar', 'footer']);
   // Menu du site (site.navigation) : entrées { label, path } gérées par le template / l'atelier Pages.
@@ -66,7 +67,7 @@ export function PageRenderer({ rendered }: { rendered: RenderedPage }) {
             </ThemedText>
           </View>
         ) : null}
-        {canvasNodes.length ? <CanvasRenderer nodes={canvasNodes} siteSlug={site.slug} data={Object.values(viewsData).flatMap((pageData) => pageData.items.map((item) => item.data))} /> : null}
+        {canvasNodes.length ? <CanvasRenderer nodes={canvasNodes} siteSlug={site.slug} data={canvasData} /> : null}
         {page?.pageKind === 'entity_detail' && entity && !(page.blocks ?? []).some((block) => block.type === 'entity_detail') ? <RecursiveCard doc={entity} template={templatesByUid.get(cardTemplates[0]?.uid ?? '') ?? cardTemplates[0]} templatesByUid={templatesByUid} depth={1} siteSlug={site.slug} /> : null}
         {(page?.blocks ?? []).map((block, index) => (
           <View

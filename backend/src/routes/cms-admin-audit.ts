@@ -3,12 +3,9 @@ import { allowAllAuthorizer, type Authorizer } from '../cms/auth/authorizer.js'
 import type { AuditStore } from '../cms/auth/audit-service.js'
 import type { SiteStore } from '../cms/admin/site-store.js'
 import { ApiError } from '../lib/errors.js'
+import { csvCell } from '../lib/csv.js'
 
-export function auditCsvCell(value: unknown): string {
-  let text = String(value ?? '')
-  if (/^[=+\-@\t\r]/.test(text)) text = `'${text}`
-  return `"${text.replace(/"/g, '""')}"`
-}
+export const auditCsvCell = csvCell
 export function createAdminAuditRouter(deps: { sites: SiteStore; audit: AuditStore; authorizer?: Authorizer }): Hono {
   const router = new Hono(), auth = deps.authorizer ?? allowAllAuthorizer
   const read = async (c: { req: { param: (key: string) => string; query: (key: string) => string | undefined } }) => {
@@ -23,7 +20,7 @@ export function createAdminAuditRouter(deps: { sites: SiteStore; audit: AuditSto
     const result = await read(c)
     if (c.req.query('format') === 'csv') {
       const rows = result.items.map((row) => [row.actorType, row.actorId, row.action, row.resourceType, row.resourceId, JSON.stringify(row.diffSummary ?? {})])
-      return c.text(['actorType,actorId,action,resourceType,resourceId,diffSummary', ...rows.map((r) => r.map(auditCsvCell).join(','))].join('\r\n'), 200, { 'content-type': 'text/csv; charset=utf-8' })
+      return c.text(['actorType,actorId,action,resourceType,resourceId,diffSummary', ...rows.map((r) => r.map(csvCell).join(','))].join('\r\n'), 200, { 'content-type': 'text/csv; charset=utf-8' })
     }
     return c.json(result)
   })

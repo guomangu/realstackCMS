@@ -1,4 +1,4 @@
-import { cmsGet, cmsSend } from './client-base';
+import { API_BASE_URL, cmsGet, cmsSend } from './client-base';
 export type FormCondition = { field: string; op: 'eq' | 'ne' | 'gt' | 'lt' | 'contains' | 'notEmpty' | 'in'; value?: unknown };
 export interface FormFieldDef { name: string; label: string; type: string; required?: boolean; stepId?: string; showIf?: FormCondition; requiredIf?: FormCondition; formula?: string; computed?: boolean; subFields?: FormFieldDef[]; options?: string[] }
 export interface FormDef {
@@ -21,4 +21,11 @@ export const cmsForms = {
   updateSubmissionPublic: (siteSlug: string, formUid: string, id: string, body: Record<string, unknown>, editToken?: string, signal?: AbortSignal) => cmsSend<{ ok: boolean; id: string; status: string; targetDocumentId?: string | null; editToken?: string; moderationStatus?: string }>('PATCH', `/api/v1/forms/${siteSlug}/${encodeURIComponent(formUid)}/submissions/${encodeURIComponent(id)}`, body, signal, editToken ? { 'x-edit-token': editToken } : undefined),
   moderateSubmission: (siteSlug: string, id: string, status: FormModerationStatus, note?: string, signal?: AbortSignal): Promise<{ ok: boolean; id: string; status: string; moderationStatus: FormModerationStatus; computed: Record<string, unknown>; targetDocumentId: string | null }> => cmsSend('POST', `/api/v1/admin/sites/${siteSlug}/submissions/${encodeURIComponent(id)}/moderate`, { status, note }, signal),
   bulkModerateSubmissions: (siteSlug: string, ids: string[], status: FormModerationStatus, note?: string) => cmsSend<{ updatedCount: number; ids: string[]; status: FormModerationStatus }>('POST', `/api/v1/admin/sites/${siteSlug}/submissions/bulk-moderate`, { ids, status, note }),
+  exportSubmissions: async (siteSlug: string, uid: string, format = 'csv', moderationStatus?: FormModerationStatus): Promise<string> => {
+    const query = new URLSearchParams({ format });
+    if (moderationStatus) query.set('moderationStatus', moderationStatus);
+    const response = await fetch(`${API_BASE_URL}/api/v1/admin/sites/${siteSlug}/forms/${encodeURIComponent(uid)}/submissions/export?${query}`, { credentials: 'include', headers: { accept: 'text/csv' } });
+    if (!response.ok) throw new Error(`Export impossible (${response.status}).`);
+    return response.text();
+  },
 };

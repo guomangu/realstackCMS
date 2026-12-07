@@ -12,6 +12,12 @@ const recipeCardSlots = (fields: Record<string, unknown>[]) => {
  return { ...(header ? { header: [field(header, 'title')] } : {}), ...(body ? { body: [field(body, 'paragraph')] } : {}), ...(tags.length ? { tags: tags.map((item) => field(item, 'tag_status')) } : {}) }
 }
 const recipeFormFields = (fields: Record<string, unknown>[], terms: string[]) => fields.map((f) => ({ name: String(f.name), label: String(f.label), type: f.fieldType === 'taxonomy' ? 'select' : f.fieldType === 'string' ? 'text' : f.fieldType === 'text' ? 'textarea' : String(f.fieldType), required: f.required === true, ...(f.fieldType === 'taxonomy' ? { options: terms } : {}) }))
+const detailTree = (entityUid: string, formUid: string, formTitle: string): any[] => [
+ { id: 'detail-title', type: 'ui.heading_text', props: { text: { source: 'route_entity', path: 'title' } } },
+ { id: 'detail-body', type: 'ui.rich_text', props: { text: { source: 'route_entity', path: 'body' } } },
+ { id: 'detail-reactions', type: 'ui.reaction_bar', props: { entityUid: { source: 'static', value: entityUid }, docId: { source: 'route_entity', path: 'id' }, likes: { source: 'route_entity', path: 'likes' } } },
+ { id: 'detail-form', type: 'ui.form_embed', props: { formUid: { source: 'static', value: formUid }, title: { source: 'static', value: formTitle } } },
+]
 export async function applyRecipe(deps: CmsContext & { taxonomies: TaxonomyStore; forms?: FormStore }, siteSlug: string, recipeId: string) {
  const recipe=RECIPE_CATALOG.find(x=>x.id===recipeId); if(!recipe) throw new ApiError(404,'RECIPE_NOT_FOUND','Recipe not found')
  const site=await deps.sites.findBySlug(siteSlug); if(!site) throw new ApiError(404,'SITE_NOT_FOUND','Site not found')
@@ -43,7 +49,10 @@ export async function applyRecipe(deps: CmsContext & { taxonomies: TaxonomyStore
  if (!site.navigation?.length) await deps.sites.update(site.id,{navigation:[{label:'Accueil',path:'/'}]})
  const pages=await deps.pages.listBySite(site.id), existingHome=pages.find(p=>p.path==='/'), existingDetail=pages.find(p=>p.path===recipe.path)
  const home=await deps.pages.upsert(site.id,existingHome?.id??null,{slug:'home',path:'/',title:recipe.title,status:'published',locale:site.defaultLocale,tree}); if(!existingHome)created.pages++
- await deps.pages.upsert(site.id,existingDetail?.id??null,{slug:recipe.entityUid,title:recipe.title,path:recipe.path,pageKind:'entity_detail',boundEntityUid:recipe.entityUid,status:'published',locale:site.defaultLocale,tree:[]}); if(!existingDetail)created.pages++
+ const interactiveUid = recipe.id === 'social-community' ? 'ajouter-commentaire' : 'proposer-edition'
+ const formTitle = String(recipe.secondary?.form.name ?? recipe.form?.name ?? 'Contribuer')
+ const detail = ['social-community', 'wiki-knowledge'].includes(recipe.id) ? detailTree(recipe.entityUid, interactiveUid, formTitle) : []
+ await deps.pages.upsert(site.id,existingDetail?.id??null,{slug:recipe.entityUid,title:recipe.title,path:recipe.path,pageKind:'entity_detail',boundEntityUid:recipe.entityUid,status:'published',locale:site.defaultLocale,tree:detail}); if(!existingDetail)created.pages++
  const regions=await deps.canvas.listRegions(site.id); if(!regions.some(r=>r.region==='header'||r.slug==='header')){await deps.canvas.saveRegion(site.id,null,{slug:'header',name:'Header',region:'header',enabled:true,tree:[{id:'hdr-badge',type:'ui.badge_chip',props:{text:recipe.title}}]});created.regions++}
  await deps.tagCache.invalidateTags([`site:${site.id}`]); await deps.audit?.log({siteId:site.id,actorType:'system',actorId:'recipe',action:'recipe.apply',resourceType:'recipe',resourceId:recipeId,diffSummary:created} as any)
  return {applied:true,recipeId,created,homePageId:home.id}

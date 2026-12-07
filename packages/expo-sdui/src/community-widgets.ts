@@ -56,3 +56,10 @@ export function normalizeCommentThread(postSlug: string, comments: Record<string
       }
     }).sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id))
 }
+
+export type SubmissionSummary = { id: string; formUid: string; moderationStatus: string; previewText: string; createdAt: string }
+export function serializeSubmissionSummary(sub: Record<string, unknown>): SubmissionSummary {
+  const form = sub.form && typeof sub.form === 'object' ? sub.form as Record<string, unknown> : {}
+  const preview = sub.previewText ?? sub.preview ?? sub.content ?? sub.text ?? ''
+  return { id: String(sub.id ?? sub._id ?? ''), formUid: String(sub.formUid ?? form.uid ?? ''), moderationStatus: String(sub.moderationStatus ?? sub.status ?? 'pending'), previewText: typeof preview === 'string' ? preview : JSON.stringify(preview), createdAt: String(sub.createdAt ?? sub.created_at ?? '') }
+}

@@ -25,7 +25,8 @@ Audit complet du dépôt (18 défauts `D01`–`D18`, 7 domaines), score de prior
 | 12 | Thème Multi-Modes, Variables Site & Apps | **Phases 13–14 (`Vagues #11–#12`)** — Modes Sombre/Mi-sombre/Clair + couleurs, Variables Site (image/vidéo fond), Recettes Réseau Social & Wiki (`social-community` / `wiki-knowledge` + `/react` + `wiki-toc`) | 32.0 | ✅ livrées (`Vagues #11–#12` vérifiées `ci:local` + PG + DOM-only) |
 | 13 | Embarquement Canvas, Recherche & Hygiène | **Phase 15 (`Vague #13`)** — Bloc Canvas `ui.form_embed` + `<FormWizardRenderer>`, recherche publique multi-entités & audit modularité `<= 100L` | 30.0 | ✅ livrée (`Vague #13` vérifiée `ci:local` + PG + DOM-only) |
 | 14 | Portail Membre & Fils Sociaux | **Phase 16 (`Vague #14`)** — Portail End-Users `/s/:site/compte`, commentaires liés & modération groupée | 30.0 | ✅ livrée (`Vague #14` vérifiée `ci:local` + PG + DOM-only) |
-| 15 | Export Webforms, Détails & Hygiène | **Phase 17 (`Vague #15`)** — Export CSV soumissions, réactions/commentaires sur pages détail & hygiène `<= 100L` | 29.0 | 🚧 planifié (prêt pour Vague #15) |
+| 15 | Export Webforms, Détails & Hygiène | **Phase 17 (`Vague #15`)** — Export CSV soumissions, réactions/commentaires sur pages détail & hygiène `<= 100L` | 29.0 | ✅ livrée (`Vague #15` vérifiée `ci:local` + PG + DOM-only) |
+| 16 | Commentaires Live, Transfert & Presets | **Phase 18 (`Vague #16`)** — `ui.comment_list` live, parité Data Transfer (`forms`/`siteVariables`) & présets palettes 1-clic | 29.0 | 🚧 planifié (prêt pour Vague #16) |
 
 ## 3. Jalons de validation par phase
 

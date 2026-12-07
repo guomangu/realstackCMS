@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { applyOptimisticReaction, buildWikiTree, normalizePublicSearchResults, normalizeCommentThread } from '../src/community-widgets.js'
+import { applyOptimisticReaction, buildWikiTree, normalizePublicSearchResults, normalizeCommentThread, serializeSubmissionSummary } from '../src/community-widgets.js'
 import { normalizeCanvasComponentType } from '../src/canvas-widgets.js'
 
 test('wiki docs form hierarchical taxonomy sections with a general fallback', () => {
@@ -40,4 +40,9 @@ test('comments are filtered by post and normalized in chronological order', () =
     { id: 'a', author: 'Ada', body: 'First', likes: 0, createdAt: '2024-01-01' },
     { id: 'b', author: 'Bea', body: 'Later', likes: 3, createdAt: '2024-02-01' },
   ])
+})
+test('submission summary serializes normalized moderation details', () => {
+  assert.deepEqual(serializeSubmissionSummary({ _id: 'sub-1', form: { uid: 'contact' }, status: 'pending', content: { name: 'Ada' }, created_at: '2024-01-01' }), {
+    id: 'sub-1', formUid: 'contact', moderationStatus: 'pending', previewText: '{"name":"Ada"}', createdAt: '2024-01-01',
+  })
 })

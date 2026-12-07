@@ -3,7 +3,7 @@ import { describe, it } from 'node:test'
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { formModerateCommand, formsBulkModerateCommand, formSubmissionsCommand, formsApplyCommand, formsExportCommand, formsListCommand } from '../src/commands/forms.mjs'
+import { formModerateCommand, formsBulkModerateCommand, formsExportSubmissionsCommand, formSubmissionsCommand, formsApplyCommand, formsExportCommand, formsListCommand } from '../src/commands/forms.mjs'
 
 describe('forms commands', () => {
   it('lists schemas and exports a form to JSON', async () => {
@@ -40,5 +40,15 @@ describe('forms commands', () => {
     const result = await formsBulkModerateCommand({ client, config: { siteSlug: 'demo' }, idsCsv: 'a, b,,c ', status: 'rejected' })
     assert.deepEqual(request, { path: '/api/v1/admin/sites/demo/submissions/bulk-moderate', body: { ids: ['a', 'b', 'c'], status: 'rejected' } })
     assert.deepEqual(result, request.body)
+  })
+  it('exports submissions as CSV or JSON to a file or stdout', async () => {
+    const calls = []
+    const client = { get: async (path) => { calls.push(path); return [{ id: '1', name: 'Ada' }] } }
+    let written
+    const saved = await formsExportSubmissionsCommand({ client, site: 'docs', uid: 'contact', format: 'csv', out: 'rows.csv', write: async (...args) => { written = args } })
+    assert.deepEqual(saved, { out: 'rows.csv' })
+    assert.deepEqual(written, ['rows.csv', '"id","name"\n"1","Ada"'])
+    assert.equal(await formsExportSubmissionsCommand({ client, config: { siteSlug: 'demo' }, uid: 'contact', format: 'json' }), '[\n  {\n    "id": "1",\n    "name": "Ada"\n  }\n]')
+    assert.deepEqual(calls, ['/api/v1/admin/sites/docs/forms/contact/submissions/export?format=csv', '/api/v1/admin/sites/demo/forms/contact/submissions/export?format=json'])
   })
 })

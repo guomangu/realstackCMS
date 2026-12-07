@@ -13,6 +13,7 @@ export const OPENAPI_SYSTEM_PATHS: Record<string, unknown> = {
   '/api/v1/admin/sites/{siteSlug}/forms/{uid}': { get: { summary: 'Lire un formulaire' }, patch: { summary: 'Modifier un formulaire' }, delete: { summary: 'Supprimer un formulaire' } },
   '/api/v1/admin/sites/{siteSlug}/forms/{uid}/duplicate': { post: { summary: 'Dupliquer un formulaire' } },
   '/api/v1/admin/sites/{siteSlug}/forms/{uid}/submissions': { get: { summary: 'Lister les soumissions', parameters: [{ name: 'moderationStatus', in: 'query', schema: { type: 'string', enum: ['draft', 'pending', 'published', 'rejected'] } }] } },
+  '/api/v1/admin/sites/{siteSlug}/forms/{uid}/submissions/export': { get: { summary: 'Exporter les soumissions CSV ou JSON', parameters: [{ name: 'format', in: 'query', schema: { type: 'string', enum: ['csv', 'json'] } }, { name: 'moderationStatus', in: 'query', schema: { type: 'string' } }] } },
   '/api/v1/admin/sites/{siteSlug}/submissions/{id}': { delete: { summary: 'Supprimer une soumission' } },
   '/api/v1/forms/{siteSlug}/{formUid}': { get: { summary: 'Lire un formulaire public' } },
   '/api/v1/forms/{siteSlug}/{formUid}/submissions': {

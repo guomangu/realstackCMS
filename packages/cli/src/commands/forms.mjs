@@ -28,6 +28,26 @@ export function formsBulkModerateCommand({ client, config, site, idsCsv, status 
   const ids = String(idsCsv ?? '').split(',').map((id) => id.trim()).filter(Boolean)
   return client.post(`/api/v1/admin/sites/${encodeURIComponent(slug)}/submissions/bulk-moderate`, { ids, status })
 }
+export async function formsExportSubmissionsCommand({ client, config, site, uid, format = 'json', out, write = writeFile }) {
+  const slug = site ?? config?.siteSlug ?? 'mon-site'
+  const path = `${endpoint(slug)}/${encodeURIComponent(uid)}/submissions/export?format=${encodeURIComponent(format)}`
+  if (format === 'csv' && typeof client.getText === 'function') {
+    const content = await client.getText(path)
+    if (out) { await write(out, content); return { out } }
+    return content
+  }
+  const payload = await client.get(path)
+  const rows = Array.isArray(payload) ? payload : payload?.data ?? payload?.submissions ?? []
+  const content = typeof payload === 'string' ? payload : format === 'csv' ? rowsToCsv(rows) : JSON.stringify(payload, null, 2)
+  if (out) { await write(out, content); return { out } }
+  return content
+}
+function rowsToCsv(rows) {
+  if (typeof rows === 'string') return rows
+  const keys = [...new Set(rows.flatMap((row) => Object.keys(row ?? {})))]
+  const quote = (value) => `"${String(value ?? '').replace(/"/g, '""')}"`
+  return [keys.map(quote).join(','), ...rows.map((row) => keys.map((key) => quote(row?.[key])).join(','))].join('\n')
+}
 
 export async function runFormsCommand({ client, config, sub, args, argValue }) {
   const site = argValue(args, '--site')
@@ -39,6 +59,7 @@ export async function runFormsCommand({ client, config, sub, args, argValue }) {
   else if (sub === 'submissions') result = await formSubmissionsCommand({ client, config, site, uid: file, status: argValue(args, '--status') })
   else if (sub === 'moderate') result = await formModerateCommand({ client, config, site, submissionId: file, status: argValue(args, '--status') })
   else if (sub === 'bulk-moderate') result = await formsBulkModerateCommand({ client, config, site, idsCsv: file, status: argValue(args, '--status') })
+  else if (sub === 'export-submissions') result = await formsExportSubmissionsCommand({ client, config, site, uid: file, format: argValue(args, '--format') ?? 'json', out: argValue(args, '--out') })
   else throw new Error(`Unknown forms command: ${sub ?? ''}`)
-  console.log(JSON.stringify(result, null, 2))
+  console.log(typeof result === 'string' ? result : JSON.stringify(result, null, 2))
 }
