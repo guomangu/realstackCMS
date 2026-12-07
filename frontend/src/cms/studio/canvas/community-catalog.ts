@@ -26,7 +26,8 @@ export const FORMS_DIRECTORY_WIDGET = { type: 'ui.forms_directory', label: 'Annu
 export const FORM_STATS_WIDGET = { type: 'ui.form_stats', label: 'Compteur formulaire', category: 'Communauté', slots: [], props: { uid: { type: 'string' }, title: { type: 'string' } } } as const;
 export const POPULAR_PAGES_WIDGET = { type: 'ui.popular_pages', label: 'Pages populaires', category: 'Communauté', slots: [], props: { limit: { type: 'number' } } } as const;
 export const PRODUCT_CATALOG_WIDGET = { type: 'ui.product_catalog', label: 'Catalogue produits', category: 'Commerce', slots: [], props: {} } as const;
-export const COMMUNITY_WIDGET_CATALOG = [...COMMUNITY_WIDGETS, BREADCRUMBS_WIDGET, BOOKMARK_WIDGET, MARKDOWN_EXPORT_WIDGET, SHARE_BAR_WIDGET, SITE_NAV_WIDGET, READING_STATS_WIDGET, CALLOUT_BOX_WIDGET, FORMS_DIRECTORY_WIDGET, FORM_STATS_WIDGET, POPULAR_PAGES_WIDGET, PRODUCT_CATALOG_WIDGET] as const;
+export const NEWSLETTER_SIGNUP_WIDGET = { type: 'ui.newsletter_signup', label: 'Inscription newsletter', category: 'Communauté', slots: [], props: {} } as const;
+export const COMMUNITY_WIDGET_CATALOG = [...COMMUNITY_WIDGETS, BREADCRUMBS_WIDGET, BOOKMARK_WIDGET, MARKDOWN_EXPORT_WIDGET, SHARE_BAR_WIDGET, SITE_NAV_WIDGET, READING_STATS_WIDGET, CALLOUT_BOX_WIDGET, FORMS_DIRECTORY_WIDGET, FORM_STATS_WIDGET, POPULAR_PAGES_WIDGET, PRODUCT_CATALOG_WIDGET, NEWSLETTER_SIGNUP_WIDGET] as const;
 export function explicitPropsForType(type: string): string[] {
   const widget = COMMUNITY_WIDGET_CATALOG.find(item => item.type === type);
   return widget ? Object.keys(widget.props) : [];

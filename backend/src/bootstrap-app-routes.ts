@@ -13,12 +13,14 @@ import { createRenderFeedsRouter } from './routes/cms-render-feeds.js'; import {
 import { createCmsBookmarksRouter, type BookmarkRouteDeps } from './routes/cms-bookmarks.js'; import { createCmsSiteHealthRouter } from './routes/cms-site-health.js'; import { mountAdminAppRoutes } from './bootstrap-admin-routes.js'
 import { createAnalyticsPublicRouter } from './routes/cms-analytics-public.js'; import { createAnalyticsAdminRouter } from './routes/cms-analytics-admin.js'
 import { createCommercePublicRouter } from './routes/cms-commerce-public.js'; import { createCommerceAdminRouter } from './routes/cms-commerce-admin.js'
+import { createCrmPublicRouter } from './routes/cms-crm-public.js'; import { createCrmAdminRouter } from './routes/cms-crm-admin.js'
 
 /** Monte l'ensemble des routeurs CMS, RBAC et plugins selon les dépendances injectées. */
 export function registerCmsAppRoutes(app: Hono, deps: AppDeps): void {
   const authorizer = deps.authorizer ?? deps.cms?.authorizer
   if (deps.analytics && deps.cms) { app.route('/', createAnalyticsPublicRouter({ analytics: deps.analytics, sites: deps.cms.sites })); app.route('/', createAnalyticsAdminRouter({ analytics: deps.analytics, sites: deps.cms.sites, authorizer })) }
   if (deps.commerce && deps.cms) { app.route('/', createCommercePublicRouter({ commerce: deps.commerce, sites: deps.cms.sites })); app.route('/', createCommerceAdminRouter({ commerce: deps.commerce, sites: deps.cms.sites, authorizer })) }
+  if (deps.crm && deps.cms) { app.route('/', createCrmPublicRouter({ crm: deps.crm, sites: deps.cms.sites })); app.route('/', createCrmAdminRouter({ crm: deps.crm, sites: deps.cms.sites, authorizer, email: deps.crmEmail })) }
   const notificationDeps = (deps as AppDeps & { notifications?: NotificationRouteDeps }).notifications
   if (notificationDeps) app.route('/', createCmsNotificationsRouter(notificationDeps))
   const bookmarkDeps = (deps as AppDeps & { bookmarks?: BookmarkRouteDeps }).bookmarks

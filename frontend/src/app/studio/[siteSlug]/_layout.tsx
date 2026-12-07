@@ -61,6 +61,7 @@ export default function StudioSiteLayout() {
         <Tabs.Screen name="plus" options={{ title: 'Plus', tabBarIcon: ({ color }) => <StudioTabIcon name="plus" color={color} /> }} />
         <Tabs.Screen name="analytics" options={{ title: 'Statistiques', href: null }} />
         <Tabs.Screen name="commerce" options={{ title: 'Commerce', href: null }} />
+        <Tabs.Screen name="crm" options={{ title: 'CRM & Newsletters', href: null }} />
         <Tabs.Screen name="content/[entityUid]" options={{ title: 'Contenus', href: null }} />
         <Tabs.Screen name="components" options={{ title: 'Composants', href: null }} />
         <Tabs.Screen name="releases" options={{ title: 'Releases', href: null }} />

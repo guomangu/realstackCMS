@@ -316,8 +316,8 @@
 - [x] **[tests-e2e]** Spec Playwright `e2e/specs/55-headless-commerce.spec.ts` (`<= 100L`, produit, coupon, panier, checkout, commandes admin & Studio `/studio/:siteSlug/commerce`).
 
 
-## Phase 51 — Newsletters, Segments CRM & Campagnes Automatisées (`Concepteur #3 — Vague 49`)
-- [ ] **[core-engine]** Migration SQL `0026_cms_crm_newsletters.sql` + schéma Drizzle `schema-crm.ts` + `CrmStore` (`InMemoryCrmStore` & `PgCrmStore`) + builtin `ui.newsletter_signup` (`builtin-components.ts`, `ssr-canvas-html.ts`) + CLI `realstack crm` (`packages/cli`) + helper SDUI `packages/expo-sdui/src/crm.mjs` & tests CLI/SDUI.
-- [ ] **[api-backend]** Routes publiques `POST /render/:siteSlug/newsletter/subscribe` & `GET /render/:siteSlug/newsletter/unsubscribe` (`cms-crm-public.ts`) + routes admin `/admin/sites/:siteSlug/crm/*` (`cms-crm-admin.ts`), câblage `AppDeps`/`bootstrap-deps.ts`/`bootstrap-app-routes.ts` & tests `crm-newsletters.test.ts`.
-- [ ] **[ui-frontend]** Client `cms-crm-client.ts`, écran Studio `/studio/[siteSlug]/crm` (`crm.tsx`, `crm-panel.tsx`, `plus-menu.ts`, `_layout.tsx`), widget `<NewsletterSignupWidget>` (`ui.newsletter_signup` dans `community-catalog.ts` & `community-widgets.tsx`) & tests `crm-studio-widget.test.tsx`.
-- [ ] **[tests-e2e]** Spec Playwright `e2e/specs/56-crm-newsletters.spec.ts` (`<= 100L`, inscription, contacts admin, campagne segmentée, désinscription & Studio `/studio/:siteSlug/crm`).
+## Phase 51 — Newsletters, Segments CRM & Campagnes Automatisées (`Concepteur #3 — Vague 49`) [LIVRÉ ✓]
+- [x] **[core-engine]** Migration SQL `0026_cms_crm_newsletters.sql` + schéma Drizzle `schema-crm.ts` + `CrmStore` (`InMemoryCrmStore` & `PgCrmStore`) + builtin `ui.newsletter_signup` (`builtin-components.ts`, `ssr-canvas-html.ts`) + CLI `realstack crm` (`packages/cli`) + helper SDUI `packages/expo-sdui/src/crm.mjs` & tests CLI/SDUI.
+- [x] **[api-backend]** Routes publiques `POST /render/:siteSlug/newsletter/subscribe` & `GET /render/:siteSlug/newsletter/unsubscribe` (`cms-crm-public.ts`) + routes admin `/admin/sites/:siteSlug/crm/*` (`cms-crm-admin.ts`), câblage `AppDeps`/`bootstrap-deps.ts`/`bootstrap-app-routes.ts` & tests `crm-newsletters.test.ts`.
+- [x] **[ui-frontend]** Client `cms-crm-client.ts`, écran Studio `/studio/[siteSlug]/crm` (`crm.tsx`, `crm-panel.tsx`, `plus-menu.ts`, `_layout.tsx`), widget `<NewsletterSignupWidget>` (`ui.newsletter_signup` dans `community-catalog.ts` & `community-widgets.tsx`) & tests `crm-studio-widget.test.tsx`.
+- [x] **[tests-e2e]** Spec Playwright `e2e/specs/56-crm-newsletters.spec.ts` (`<= 100L`, inscription, contacts admin, campagne segmentée, désinscription & Studio `/studio/:siteSlug/crm`).
