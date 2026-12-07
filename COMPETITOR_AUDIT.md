@@ -193,3 +193,18 @@
 | **57 · Support Desk & Tickets** | Tickets numérotés, fils de messages, priorités/SLA, `ui.support_portal`, Studio `/tickets` | 9 | 10 | 3 | **30.0** | Suivi public par jeton/numéro + triage TDAH-friendly |
 | **58 · Sondages Live & Événements RSVP** | Votes anti-doublon `voterHash`, événements à capacité bornée & RSVP, `ui.live_poll`, `ui.event_rsvp` | 9 | 10 | 3 | **30.0** | Comptage atomique & zéro cookie, Studio `/events` |
 | **59 · Feature Flags & RGPD** | Flags déterministes par site (`rolloutPct`), demandes export/effacement RGPD, Studio `/flags` | 10 | 10 | 3 | **33.3** | Évaluation pure rapide sans SDK lourd, conformité RGPD native |
+
+
+---
+
+## Extension Concurrentielle Phases 60–64 — Méga-Vague 5 Familles (Affiliés · Roadmap/Changelog · Job Board · Galeries Média · Clés API & Usage)
+
+> **Benchmarking continu (`MIT`/`Apache-2.0` concepts uniquement, réécriture 100 % TypeScript MIT `<= 100L/fichier`):** `dubinc/dub` (concepts), `fider/fider` (`MIT`), `plane` (concepts), `immich` (concepts), `unkeyed/unkey` (`MIT`).
+
+| Phase / Famille | Capacités retenues ($A \ge 8$) | $I$ | $A$ | $E$ | Score ($S$) | Approche « Faire Mieux » (RealStack, `<= 100L`) |
+| :---: | :--- | :---: | :---: | :---: | :---: | :--- |
+| **60 · Affiliés & Parrainage** | Codes uniques, suivi clics/conversions, commissions BPS, `ui.affiliate_portal`, Studio `/affiliates` | 10 | 9 | 3 | **30.0** | Calcul entier en points de base (zéro flottant), CLI & SDUI |
+| **61 · Roadmap & Changelog** | Votes anti-doublon `voterHash`, statuts roadmap, flux changelog, `ui.public_roadmap`, `ui.changelog_feed` | 10 | 10 | 3 | **33.3** | Zéro cookie, widgets Canvas natifs, Studio `/roadmap` |
+| **62 · Job Board & Candidatures** | Offres filtrables (`remote`, `category`), candidatures visiteur, triage admin, `ui.job_board` | 9 | 9 | 3 | **27.0** | Workflow recrutement léger intégré au Studio `/jobs` |
+| **63 · Galeries Média & Lightbox** | Galeries ordonnées, légendes/tags, `ui.media_gallery`, Studio `/galleries` | 9 | 10 | 3 | **30.0** | Rendu SSR + Expo Web/RN unifié, CLI & SDUI |
+| **64 · Clés API & Usage Multi-Tenant** | Clés SHA-256 (secret affiché 1 fois), compteurs d'usage mensuels, révocation, Studio `/api-keys` | 10 | 10 | 3 | **33.3** | Zéro stockage en clair, audit & CLI `realstack apikeys` |
