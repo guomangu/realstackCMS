@@ -29,3 +29,15 @@ export function applyOptimisticReaction<T extends Record<string, unknown>>(docDa
   const count = (value: unknown) => Math.max(0, (Number(value) || 0) + delta)
   return { ...docData, likes: type === 'like' ? count(docData.likes) : docData.likes, reactions: { ...reactions, [type]: count(reactions[type]) } } as T
 }
+
+export function normalizePublicSearchResults(payload: unknown): Record<string, unknown>[] {
+  const data = payload && typeof payload === 'object' ? payload as Record<string, unknown> : {}
+  const nested = data.data && typeof data.data === 'object' ? data.data as Record<string, unknown> : {}
+  const hits = data.hits && typeof data.hits === 'object' ? data.hits as Record<string, unknown> : {}
+  const hitRows = Array.isArray(data.hits) ? data.hits : hits.hits
+  const rows = Array.isArray(payload) ? payload : [data.results, data.items, data.matches, hitRows, nested.results, nested.items].find(Array.isArray) ?? []
+  return rows.filter((row): row is Record<string, unknown> => !!row && typeof row === 'object').map((row) => {
+    const item = row as Record<string, unknown>
+    return item._source && typeof item._source === 'object' ? { ...item._source as Record<string, unknown>, id: item.id ?? (item._source as Record<string, unknown>).id } : item
+  })
+}

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { applyOptimisticReaction, buildWikiTree } from '../src/community-widgets.js'
+import { applyOptimisticReaction, buildWikiTree, normalizePublicSearchResults } from '../src/community-widgets.js'
+import { normalizeCanvasComponentType } from '../src/canvas-widgets.js'
 
 test('wiki docs form hierarchical taxonomy sections with a general fallback', () => {
   const tree = buildWikiTree([{ uid: 'guide', title: 'Guide' }, { uid: 'setup', title: 'Setup', parentUid: 'guide' }], [
@@ -21,4 +22,12 @@ test('optimistic reactions update clamped aggregate and typed counters immutably
   assert.deepEqual(applyOptimisticReaction(source, 'like', -2), { likes: 0, reactions: { like: 0, bookmark: 0 } })
   assert.deepEqual(applyOptimisticReaction(source, 'bookmark'), { likes: 1, reactions: { like: 1, bookmark: 1 } })
   assert.equal(source.likes, 1)
+})
+test('public search payload wrappers and Canvas aliases normalize', () => {
+  assert.deepEqual(normalizePublicSearchResults({ results: [{ title: 'Guide' }] }), [{ title: 'Guide' }])
+  assert.deepEqual(normalizePublicSearchResults({ hits: [{ _source: { title: 'Wiki' }, id: '1' }] }), [{ title: 'Wiki', id: '1' }])
+  assert.deepEqual(normalizePublicSearchResults({ data: { results: [{ _source: { title: 'Wiki' }, id: '1' }] } }), [{ title: 'Wiki', id: '1' }])
+  assert.equal(normalizeCanvasComponentType('ui.form_embed'), 'FormEmbed')
+  assert.equal(normalizeCanvasComponentType('ui.reaction_bar'), 'ReactionBar')
+  assert.equal(normalizeCanvasComponentType('ui.wiki_toc'), 'WikiToc')
 })

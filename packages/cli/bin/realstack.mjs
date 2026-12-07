@@ -15,6 +15,7 @@ import { snapshotDiffCommand } from '../src/commands/snapshot.mjs'
 import { runFormsCommand } from '../src/commands/forms.mjs'
 import { runThemeCommand } from '../src/commands/theme.mjs'
 import { runContentCommand } from '../src/commands/content.mjs'
+import { searchCommand } from '../src/commands/search.mjs'
 const argValue = (args, flag) => args.indexOf(flag) >= 0 ? args[args.indexOf(flag) + 1] : undefined
 async function main() {
   const [cmd, sub, ...rest] = process.argv.slice(2)
@@ -55,6 +56,7 @@ async function main() {
   if (cmd === 'forms') return runFormsCommand({ client, config, sub, args, argValue })
   if (cmd === 'theme') return runThemeCommand({ client, config, sub, args, argValue })
   if (cmd === 'content') return runContentCommand({ client, config, sub, args, argValue })
+  if (cmd === 'search') return console.log(await searchCommand({ client, config, site: argValue(args, '--site'), query: rest.filter((value, index) => !value.startsWith('--') && !['--site', '--entity', '--limit'].includes(rest[index - 1])).join(' '), entity: argValue(args, '--entity'), limit: argValue(args, '--limit'), json: args.includes('--json') }))
   if (cmd === 'init') {
     const r = await initCommand({ cwd, force: args.includes('--force') })
     console.log(`✔ ${r.blueprintPath}\n✔ ${r.configPath}`)

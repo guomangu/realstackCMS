@@ -7,6 +7,9 @@ export function renderCanvasNodes(nodes: ResolvedCanvasNode[] = [], siteSlug?: s
     const component = n.component ?? n.type ?? 'div', props = n.resolvedProps ?? n.props ?? {}, child = renderCanvasNodes(n.children ?? [], siteSlug), text = props.text ?? props.title ?? props.label ?? ''
     if (props.codeTemplate && props.isPublished === true) return `<div data-canvas-code>${props.scopedCss || props.cssTemplate ? `<style>${sanitizeScopedCss(String(props.scopedCss ?? props.cssTemplate))}</style>` : ''}${renderCodeTemplate(String(props.codeTemplate), props)}</div>`
     if (component === 'core.visual_query' || component === 'VisualQueryList') return `<div class="visual-query">${renderCanvasNodes(n.slots.items ?? [], siteSlug)}</div>`
+    if (component === 'ui.form_embed') return `<section data-form-uid="${esc(props.formUid)}"><h2>${esc(props.title ?? 'Formulaire')}</h2><p>Formulaire : ${esc(props.formUid)}</p></section>`
+    if (component === 'ui.reaction_bar') return `<div class="rs-reactions" data-entity="${esc(props.entityUid)}" data-document="${esc(props.docId)}"><span class="rs-reaction-count">${esc(props.likes ?? 0)} réactions</span></div>`
+    if (component === 'ui.wiki_toc') return `<section class="rs-wiki-toc"><h2>${esc(props.title ?? 'Sommaire')}</h2></section>`
     const tag = tags[component] ?? 'div', image = props.image ?? props.mediaUrl, safeImage = typeof image === 'string' && image.trim() && /^(https?:\/\/|\/)/i.test(image) ? `<img src="${esc(image)}" alt="${esc(props.alt ?? props.title ?? '')}" loading="lazy"/>` : ''
     const spacing = (v: unknown) => typeof v === 'number' && Number.isFinite(v) ? `${Math.max(0, Math.min(64, v))}px` : undefined
     const align = props.align ?? props.alignItems

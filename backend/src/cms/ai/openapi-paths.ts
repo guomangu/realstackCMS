@@ -42,6 +42,7 @@ export const OPENAPI_SYSTEM_PATHS: Record<string, unknown> = {
   '/api/v1/cms/{siteSlug}/{entityUid}/semantic': { post: { summary: 'Recherche hybride sémantique pgvector + RRF', responses: { '200': { description: 'OK' } } } },
   '/api/v1/cms/{siteSlug}/{entityUid}/{docId}/react': { post: { summary: 'Ajouter ou retirer une réaction' } },
   '/api/v1/render/{siteSlug}/wiki-toc': { get: { summary: 'Table des matières du wiki' } },
+  '/api/v1/render/{siteSlug}/search': { get: { summary: 'Recherche publique multi-entités' } },
   '/api/v1/render/{siteSlug}/resolve': { get: { summary: 'Résout un chemin public (ETag/304)', responses: { '200': { description: 'Page hydratée' } } } },
   '/api/v1/ai/capabilities': { get: { summary: 'Manifeste des capacités IA', responses: { '200': { description: 'OK' } } } },
   '/api/v1/ai/blueprint': { post: { summary: 'Applique un blueprint (dryRun/apply)', responses: { '200': { description: 'OK' }, '400': { description: 'Blueprint invalide' } } } },

@@ -43,8 +43,8 @@ export function createDrizzleFormStore(): FormStore {
       return hydrateForm(row)
     },
     findFormByUid: async (siteId, uid) => {
-      const [row] = await db().select().from(cmsForms).where(eq(cmsForms.uid, uid)).limit(1)
-      return row && row.siteId === siteId ? hydrateForm(row) : null
+      const [row] = await db().select().from(cmsForms).where(and(eq(cmsForms.siteId, siteId), eq(cmsForms.uid, uid))).limit(1)
+      return row ? hydrateForm(row) : null
     },
     listForms: async (siteId) => (await db().select().from(cmsForms).where(eq(cmsForms.siteId, siteId))).map(hydrateForm),
     deleteForm: async (siteId, uid) => (await db().delete(cmsForms).where(and(eq(cmsForms.siteId, siteId), eq(cmsForms.uid, uid))).returning({ id: cmsForms.id })).length === 1,

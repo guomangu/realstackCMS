@@ -28,7 +28,7 @@ export const MCP_TOOL_NAMES = [
   'cms_semantic_search',
   'cms_blueprint_diff',
   'cms_list_canvas_components', 'cms_validate_canvas_tree', 'cms_save_page_tree',
-  'cms_apply_recipe', 'cms_generate_canvas_tree', 'cms_audit_links', 'cms_react_document',
+  'cms_apply_recipe', 'cms_generate_canvas_tree', 'cms_audit_links', 'cms_react_document', 'cms_public_search',
   'cms_list_forms', 'cms_upsert_form', 'cms_moderate_form_submission',
   'cms_update_site_theme',
 ] as const
@@ -92,7 +92,7 @@ const aiActor: ActorContext = { type: 'ai', id: 'mcp', scopes: ['*'] }
     case 'cms_semantic_search': return handleSemanticSearchTool(deps, args, aiActor)
     case 'cms_blueprint_diff': return handleBlueprintDiffTool(deps, args)
     case 'cms_list_canvas_components': case 'cms_validate_canvas_tree': case 'cms_save_page_tree': case 'cms_generate_canvas_tree': return callCanvasMcp(deps, name, args)
-    case 'cms_apply_recipe': case 'cms_audit_links': case 'cms_react_document': return callCanvasMcp(deps, name, args)
+    case 'cms_apply_recipe': case 'cms_audit_links': case 'cms_react_document': case 'cms_public_search': return callCanvasMcp(deps, name, args)
     case 'cms_list_forms': case 'cms_upsert_form': case 'cms_moderate_form_submission': return callFormsMcp(deps, name, args)
     default:
       throw new ApiError(400, 'UNKNOWN_TOOL', `Outil MCP inconnu : ${name}`)

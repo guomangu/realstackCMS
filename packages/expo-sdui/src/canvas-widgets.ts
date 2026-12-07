@@ -78,3 +78,13 @@ export function buildMediaTransformUrl(baseUrl: string, opts: { preset?: string;
   const query = params.toString()
   return `${path}${query ? `?${query}` : ''}${hash}`
 }
+
+const CANVAS_COMPONENTS: Record<string, string> = {
+  'ui.form_embed': 'FormEmbed', 'ui.reaction_bar': 'ReactionBar', 'ui.wiki_toc': 'WikiToc',
+  'ui.horizontal_carousel': 'HorizontalCarousel', 'core.visual_query': 'VisualQueryList', 'ui.content_card': 'ContentCard',
+  'ui.hero_banner': 'HeroBanner', 'ui.grid_container': 'Grid', 'ui.stack_container': 'Stack', 'ui.heading_text': 'HeadingText',
+  'ui.cta_button': 'CtaButton', 'ui.rich_text': 'RichText', 'ui.media_banner': 'MediaBanner', 'ui.badge_chip': 'BadgeChip',
+}
+export function normalizeCanvasComponentType(type: string): string {
+  return CANVAS_COMPONENTS[type] ?? type
+}

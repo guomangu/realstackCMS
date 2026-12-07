@@ -23,7 +23,8 @@ Audit complet du dépôt (18 défauts `D01`–`D18`, 7 domaines), score de prior
 | 10 | Drupal Canvas × Payload × Puck | **Phases 2–10 (`Vagues #1–#8`)** — AST Canvas récursif, Recipes, Pathauto, Filtres exposés, Code Lab, Fil d'Ariane, AI Generator, RSS/JSON Feed, Visibilité Régions, Audit liens, DLQ `replay-all`, Diff Snapshots & Présets Media (`<= 100L/fichier`) | 29.0 | ✅ livrées (`Vagues #1–#8` vérifiées `ci:local` + PG + DOM-only) |
 | 11 | Drupal Webform + Content Creator | **Phases 11–12 (`Vagues #9–#10`)** — CRUD Formulaires no-code, Wizards multi-étapes, Répétiteurs infinis, Calculs temps réel, Mapping Entités, Édition propriétaire & Modération | 31.0 | ✅ livrées (`Vagues #9–#10` vérifiées `ci:local` + PG + DOM-only) |
 | 12 | Thème Multi-Modes, Variables Site & Apps | **Phases 13–14 (`Vagues #11–#12`)** — Modes Sombre/Mi-sombre/Clair + couleurs, Variables Site (image/vidéo fond), Recettes Réseau Social & Wiki (`social-community` / `wiki-knowledge` + `/react` + `wiki-toc`) | 32.0 | ✅ livrées (`Vagues #11–#12` vérifiées `ci:local` + PG + DOM-only) |
-| 13 | Embarquement Canvas, Recherche & Hygiène | **Phase 15 (`Vague #13`)** — Bloc Canvas `ui.form_embed` + `<FormWizardRenderer>`, recherche publique multi-entités & audit modularité `<= 100L` | 30.0 | 🚧 planifié (prêt pour Vague #13) |
+| 13 | Embarquement Canvas, Recherche & Hygiène | **Phase 15 (`Vague #13`)** — Bloc Canvas `ui.form_embed` + `<FormWizardRenderer>`, recherche publique multi-entités & audit modularité `<= 100L` | 30.0 | ✅ livrée (`Vague #13` vérifiée `ci:local` + PG + DOM-only) |
+| 14 | Portail Membre & Fils Sociaux | **Phase 16 (`Vague #14`)** — Portail End-Users `/s/:site/compte`, commentaires liés & modération groupée | 30.0 | 🚧 planifié (prêt pour Vague #14) |
 
 ## 3. Jalons de validation par phase
 

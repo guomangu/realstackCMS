@@ -20,12 +20,8 @@ import { sitemapEntityPaths } from '../cms/pages/sitemap-entities.js'
 import { interpolateSiteVars, normalizeSiteTheme } from '../cms/pages/site-theme.js'
 import { createWikiTocRouter } from './cms-wiki-toc.js'
 import type { TaxonomyStore } from '../cms/canvas/taxonomy-store.js'
-export interface RenderRouterDeps extends RenderDeps { service: ReturnType<typeof createDocumentService>
-  redirects?: RedirectStore
-  previewToken?: string
-  authorizer?: Authorizer
-  taxonomies?: TaxonomyStore
-}
+import { createCmsRenderSearchRouter } from './cms-render-search.js'
+export interface RenderRouterDeps extends RenderDeps { service: ReturnType<typeof createDocumentService>; redirects?: RedirectStore; previewToken?: string; authorizer?: Authorizer; taxonomies?: TaxonomyStore }
 const ExecuteBodySchema = z.object({
   filters: z.record(z.string(), z.unknown()).optional(),
   sort: z.union([z.string(), z.array(z.string())]).optional(),
@@ -36,7 +32,7 @@ const ExecuteBodySchema = z.object({
 })
 /** API de rendu public : resolve, ex\u00e9cution de vues, sitemap (ETag/304). */
 export function createRenderRouter(deps: RenderRouterDeps): Hono {
-  const router = new Hono()
+  const router = new Hono(); router.route('/', createCmsRenderSearchRouter(deps))
   const auth = deps.authorizer ?? allowAllAuthorizer
   router.route('/', createWikiTocRouter(deps))
   router.get('/api/v1/render/:siteSlug/resolve', async (c) => {

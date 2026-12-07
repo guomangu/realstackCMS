@@ -7,10 +7,15 @@ import { CANVAS_COMPONENTS, newNode } from './catalog';
 import type { CanvasNode, CanvasPattern, ComponentContract } from '@/cms/types-canvas';
 import { cloneCanvasNode, SECTION_PRESETS } from './tree-ops';
 const COVERED = new Set(['ui.hero_banner', 'ui.grid_container', 'ui.stack_container', 'ui.horizontal_carousel', 'core.visual_query', 'ui.content_card']);
+const COMMUNITY = [
+  { type: 'ui.form_embed', label: 'Formulaire', category: 'Communauté', slots: [], props: { formUid: { type: 'string' }, title: { type: 'string' } } },
+  { type: 'ui.reaction_bar', label: 'Réactions', category: 'Communauté', slots: [], props: { title: { type: 'string' }, entityUid: { type: 'string' }, docId: { type: 'string' } } },
+  { type: 'ui.wiki_toc', label: 'Sommaire Wiki', category: 'Communauté', slots: [], props: { title: { type: 'string' } } },
+];
 export function CanvasPalette({ add, saved = [], patterns = [], allowed = [] }: { add: (node: CanvasNode) => void; saved?: ComponentContract[]; patterns?: CanvasPattern[]; allowed?: string[] }) {
   const [category, setCategory] = useState('Tout');
   const normalized = saved.filter((item) => !COVERED.has(item.type)).map((item) => ({ ...item, props: item.props ?? Object.fromEntries(Object.entries(item.propsSchema ?? {}).map(([k, t]) => [k, { type: String(t) }])) }));
-  const catalog = [...CANVAS_COMPONENTS, ...normalized];
+  const catalog = [...CANVAS_COMPONENTS, ...COMMUNITY, ...normalized];
   const visible = catalog.filter((item) => (!allowed.length || allowed.includes(item.type)) && (category === 'Tout' || item.category === category));
   return <View style={{ gap: 8 }}><ChoiceRow options={['Tout', ...new Set(catalog.map((item) => item.category))]} selected={category} onSelect={setCategory} />
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{SECTION_PRESETS.map((preset) => <StudioBtn key={preset.label} onPress={() => add(cloneCanvasNode(preset.node))}><ThemedText>+ {preset.label}</ThemedText></StudioBtn>)}{patterns.map((pattern) => <StudioBtn key={pattern.id} onPress={() => add({ id: `pattern-${Date.now()}`, type: 'Pattern', slots: { items: pattern.tree } })}><ThemedText>+ Pattern : {pattern.name}</ThemedText></StudioBtn>)}{visible.map((item) => <StudioBtn key={item.type} onPress={() => add(newNode(item.type))}><ThemedText>+ {item.label}</ThemedText></StudioBtn>)}</View>

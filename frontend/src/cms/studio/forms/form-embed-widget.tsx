@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { cmsForms, type FormDef, type FormFieldDef } from '@/cms/api/cms-forms-client';
 import { ChoiceRow } from '@/cms/studio/choice-row';
@@ -8,10 +8,10 @@ import { StudioBtn } from '@/cms/studio/studio-btn';
 import { ThemedText } from '@/components/themed-text';
 import type { FieldSlotBinding } from '@/cms/types';
 import { computeFormValues, evalFormCondition } from './form-runtime-logic';
-const buttonStyle = { gap: 10 };
-export function FormEmbedWidget({ binding, siteSlug: explicitSlug }: { binding?: FieldSlotBinding; siteSlug?: string }) {
+const buttonStyle = StyleSheet.flatten([{ gap: 10 }]);
+export function FormEmbedWidget({ binding, siteSlug: explicitSlug, formUid: explicitUid }: { binding?: FieldSlotBinding; siteSlug?: string; formUid?: string }) {
   const params = useLocalSearchParams<{ siteSlug?: string }>(), siteSlug = explicitSlug ?? String(params.siteSlug ?? '');
-  const formUid = String((binding as unknown as { meta?: Record<string, unknown> } | undefined)?.meta?.formUid ?? '');
+  const formUid = explicitUid ?? String((binding as unknown as { meta?: Record<string, unknown> } | undefined)?.meta?.formUid ?? '');
   const [form, setForm] = useState<FormDef | null>(null), [values, setValues] = useState<Record<string, unknown>>({}), [message, setMessage] = useState('');
   const [step, setStep] = useState(0), [submission, setSubmission] = useState<{ id: string; editToken?: string } | null>(null);
   useEffect(() => { if (!siteSlug || !formUid) return; let live = true; cmsForms.getPublic(siteSlug, formUid).then(schema => { if (live) { setForm(schema); setValues(computeFormValues(schema.fields, {})); } }).catch(e => live && setMessage(e instanceof Error ? e.message : 'Formulaire indisponible.')); return () => { live = false; }; }, [siteSlug, formUid]);

@@ -24,7 +24,7 @@ describe('Webform v2 runtime and builder', () => {
     fireEvent.change(screen.getByRole('textbox', { name: 'Nom' }), { target: { value: 'Contact' } }); fireEvent.change(screen.getByRole('textbox', { name: 'Identifiant UID' }), { target: { value: 'contact' } });
     fireEvent.click(screen.getByRole('button', { name: 'Nouveau formulaire' })); await screen.findByText('Contact — contact'); fireEvent.click(screen.getByRole('button', { name: '+ Texte' }));
     fireEvent.click(screen.getByRole('button', { name: /Création automatique d’entité/ })); fireEvent.click(screen.getByRole('button', { name: 'Article' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' })); await waitFor(() => expect(api.update).toHaveBeenCalled());
+    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' })); await waitFor(() => expect(api.update).toHaveBeenCalledWith('demo', 'contact', expect.anything())); await screen.findByText('Formulaire enregistré.');
     fireEvent.click(screen.getByRole('button', { name: 'Dupliquer' })); await waitFor(() => expect(api.duplicate).toHaveBeenCalledWith('demo', 'contact', { name: 'Contact (copie)' })); await screen.findByText('Contact — contact-copy');
     fireEvent.click(screen.getByRole('button', { name: 'Supprimer' })); await waitFor(() => expect(api.remove).toHaveBeenCalledWith('demo', 'contact-copy'));
   });
