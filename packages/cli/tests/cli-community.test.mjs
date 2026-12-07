@@ -3,7 +3,7 @@ import { describe, it } from 'node:test'
 import { contentReactCommand } from '../src/commands/content.mjs'
 import { recipeApplyCommand } from '../src/commands/recipes.mjs'
 import { searchCommand } from '../src/commands/search.mjs'
-import { communityStatsCommand, communityTrendingCommand, communityContributorsCommand, communityTagsCommand, communityNeighborsCommand, communityActivityCommand, communityCommentsCommand, communitySummaryCommand, runCommunityCommand } from '../src/commands/community.mjs'
+import { communityStatsCommand, communityTrendingCommand, communityContributorsCommand, communityTagsCommand, communityNeighborsCommand, communityActivityCommand, communityCommentsCommand, communitySummaryCommand, communityShareCommand, runCommunityCommand } from '../src/commands/community.mjs'
 
 describe('community recipe and content reactions', () => {
   it('fetches rendered community stats and wires the stats subcommand', async () => {
@@ -72,6 +72,7 @@ describe('community recipe and content reactions', () => {
     try { await runCommunityCommand({ client, sub: 'summary', args: ['demo'] }) } finally { console.log = original }
     assert.deepEqual(calls, ['/api/v1/render/demo%20site/summary', '/api/v1/render/demo/summary'])
   })
+  it('fetches share metadata with path and title filters', async () => { let path; await communityShareCommand({ client: { get: async (value) => { path = value } }, siteSlug: 'demo site', path: '/wiki/one', title: 'A guide' }); assert.equal(path, '/api/v1/render/demo%20site/share-meta?path=%2Fwiki%2Fone&title=A+guide') })
   it('applies the built-in social and wiki recipes', async () => {
     const calls = []
     const client = { post: async (path, body) => { calls.push([path, body]); return { applied: true } } }

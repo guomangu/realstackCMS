@@ -14,3 +14,4 @@ export { normalizeCommunityStats, normalizeTrendingFeed, normalizeContributorsGr
 export { normalizeCommentTree } from './comments-tree.mjs'
 export { filterModerationItems } from './moderation-filter.mjs'
 export { contrastRatio, normalizeSiteSummary } from './summary.mjs'
+export { normalizeShareBarNode } from './share-bar.mjs'

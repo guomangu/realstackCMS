@@ -36,6 +36,12 @@ export function communityCommentsCommand({ client, siteSlug, postSlug, entityUid
 export function communitySummaryCommand({ client, siteSlug }) {
   return client.get(`/api/v1/render/${encodeURIComponent(siteSlug)}/summary`)
 }
+export function communityShareCommand({ client, siteSlug, path, title }) {
+  const query = new URLSearchParams()
+  if (path) query.set('path', path)
+  if (title) query.set('title', title)
+  return client.get(`/api/v1/render/${encodeURIComponent(siteSlug)}/share-meta${query.size ? `?${query}` : ''}`)
+}
 
 export async function runCommunityCommand({ client, sub, args, argValue = (items, flag) => items.indexOf(flag) >= 0 ? items[items.indexOf(flag) + 1] : undefined }) {
   const [siteSlug] = args
@@ -47,6 +53,7 @@ export async function runCommunityCommand({ client, sub, args, argValue = (items
             : sub === 'activity' ? await communityActivityCommand({ client, siteSlug, kind: argValue(args, '--kind'), limit: argValue(args, '--limit') })
               : sub === 'comments' ? await communityCommentsCommand({ client, siteSlug, postSlug: argValue(args, '--post'), entityUid: argValue(args, '--entity') })
                 : sub === 'summary' ? await communitySummaryCommand({ client, siteSlug })
+                  : sub === 'share' ? await communityShareCommand({ client, siteSlug, path: argValue(args, '--path'), title: argValue(args, '--title') })
       : (() => { throw new Error(`Unknown community command: ${sub ?? ''}`) })()
   console.log(JSON.stringify(result, null, 2))
 }

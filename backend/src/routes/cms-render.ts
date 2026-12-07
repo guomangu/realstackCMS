@@ -20,7 +20,7 @@ import { sitemapEntityPaths } from '../cms/pages/sitemap-entities.js'
 import { interpolateSiteVars, normalizeSiteTheme } from '../cms/pages/site-theme.js'
 import { createWikiTocRouter } from './cms-wiki-toc.js'; import { createWikiHistoryRouter } from './cms-wiki-history.js'
 import { createCmsRenderSearchRouter } from './cms-render-search.js'
-import type { TaxonomyStore } from '../cms/canvas/taxonomy-store.js'; import { createCmsAuthorsRouter } from './cms-authors.js'; import { createWikiBacklinksRouter } from './cms-wiki-backlinks.js'; import { createCmsManifestRouter } from './cms-manifest.js'; import { createCmsCommunityStatsRouter } from './cms-community-stats.js'; import { createCmsTrendingRouter } from './cms-trending.js'; import { createCmsContributorsRouter } from './cms-contributors.js'; import { createCmsTagsRouter } from './cms-tags.js'; import { createCmsNeighborsRouter } from './cms-neighbors.js'; import { createCmsActivityRouter } from './cms-activity.js'; import { createCmsCommentsThreadRouter } from './cms-comments-thread.js'; import { createCmsSummaryRouter } from './cms-summary.js'; import { createCmsMarkdownRouter } from './cms-markdown.js'
+import type { TaxonomyStore } from '../cms/canvas/taxonomy-store.js'; import { createCmsAuthorsRouter } from './cms-authors.js'; import { createWikiBacklinksRouter } from './cms-wiki-backlinks.js'; import { createCmsManifestRouter } from './cms-manifest.js'; import { createCmsCommunityStatsRouter } from './cms-community-stats.js'; import { createCmsTrendingRouter } from './cms-trending.js'; import { createCmsContributorsRouter } from './cms-contributors.js'; import { createCmsTagsRouter } from './cms-tags.js'; import { createCmsNeighborsRouter } from './cms-neighbors.js'; import { createCmsActivityRouter } from './cms-activity.js'; import { createCmsCommentsThreadRouter } from './cms-comments-thread.js'; import { createCmsSummaryRouter } from './cms-summary.js'; import { createCmsMarkdownRouter } from './cms-markdown.js'; import { registerCmsShareRoutes } from './cms-share.js'
 export interface RenderRouterDeps extends RenderDeps { service: ReturnType<typeof createDocumentService>; redirects?: RedirectStore; previewToken?: string; authorizer?: Authorizer; taxonomies?: TaxonomyStore }
 const ExecuteBodySchema = z.object({
   filters: z.record(z.string(), z.unknown()).optional(),
@@ -32,7 +32,7 @@ const ExecuteBodySchema = z.object({
 })
 /** API de rendu public : resolve, ex\u00e9cution de vues, sitemap (ETag/304). */
 export function createRenderRouter(deps: RenderRouterDeps): Hono {
-  const router = new Hono(); router.route('/', createCmsRenderSearchRouter(deps))
+  const router = new Hono(); registerCmsShareRoutes(router, deps); router.route('/', createCmsRenderSearchRouter(deps))
   const auth = deps.authorizer ?? allowAllAuthorizer
   router.route('/', createWikiTocRouter(deps))
   router.route('/', createWikiHistoryRouter(deps))

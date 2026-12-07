@@ -26,6 +26,7 @@ Usage:
   realstack community activity <siteSlug> [--kind <kind>] [--limit <n>]
   realstack community comments <siteSlug> [--post <slug>] [--entity <uid>]
   realstack community summary <siteSlug>
+  realstack community share <siteSlug> [--path <path>] [--title <title>]
   realstack notifications list <siteSlug> [--handle <h>] [--unread]
   realstack notifications read <siteSlug> [--handle <h>] [--id <id>]
   realstack snapshot diff <snapshotId> [--json]
