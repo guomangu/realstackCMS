@@ -39,7 +39,8 @@ Audit complet du dépôt (18 défauts `D01`–`D18`, 7 domaines), score de prior
 | 26 | Repeater Reorder & Audit Routes Studio | **Phase 28 (`Vague #26`)** — Réordonnancement repeater/étapes & audit routes `ENABLED_PLUGINS=""` | 48.0 | ✅ terminé (`224` BE + `152` FE + `47` CLI + `46` SDUI + `33` E2E, `912` fichiers `<= 100L`) |
 | 27 | Manifeste App & Aperçu Live Thème | **Phase 29 (`Vague #27`)** — Manifeste `/manifest.json` (ETag) & `<ThemeLivePreviewCard>` Studio | 50.0 | ✅ terminé (`225` BE + `154` FE + `48` CLI + `48` SDUI + `34` E2E, `921` fichiers `<= 100L`) |
 | 28 | Télémétrie Communauté & Durcissement | **Phase 30 (`Vague #28`)** — Widget `ui.community_stats`, notice save persistante `theme.tsx` & durcissement Studio | 52.0 | ✅ terminé (`227` BE + `157` FE + `49` CLI + `50` SDUI + `35` E2E, `929` fichiers `<= 100L`) |
-| 29 | Hygiène & Fil Tendance Communauté | **Phase 31 (`Vague #29`)** — Factorisation `public-doc-summary.ts` & fil tendance `ui.trending_feed` | 54.0 | 🚧 planifié (prêt pour Vague #29) |
+| 29 | Hygiène & Fil Tendance Communauté | **Phase 31 (`Vague #29`)** — Factorisation `public-doc-summary.ts` & fil tendance `ui.trending_feed` | 54.0 | ✅ terminé (`229` BE + `159` FE + `50` CLI + `51` SDUI + `36` E2E, `935` fichiers `<= 100L`) |
+| 30 | Annuaire Contributeurs & Récap Form | **Phase 32 (`Vague #30`)** — Widget `ui.contributors_grid` & récapitulatif post-soumission Webform | 56.0 | 🚧 planifié (prêt pour Vague #30) |
 
 ## 3. Jalons de validation par phase
 

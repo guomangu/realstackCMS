@@ -3,6 +3,10 @@ type Diff = { changedFields: string[]; preview: Record<string, { before?: string
 type Revision = { id?: string; version?: number; createdAt?: string; publishedAt?: string; summary?: string; data?: Record<string, unknown>; diff?: Diff };
 type SearchItem = { id?: string; title?: string; name?: string; slug?: string; path?: string; url?: string; excerpt?: string; entityUid?: string; hashtags?: string[] };
 export const cmsCommunity = {
+ trendingFeed: (siteSlug: string, opts?: { entity?: string; limit?: number }) => {
+  const params=new URLSearchParams();if(opts?.entity)params.set('entity',opts.entity);if(opts?.limit)params.set('limit',String(opts.limit));
+  return cmsGet<{ items?: { id: string; title: string; excerpt?: string; url: string; author?: string; likes: number; pinned?: boolean }[] }>(`/api/v1/render/${encodeURIComponent(siteSlug)}/trending${params.size?`?${params}`:''}`);
+ },
  communityStats: (siteSlug: string) => cmsGet<{ siteSlug: string; publishedPosts: number; publishedWikiPages: number; publishedComments: number; totalLikes: number; contributorsCount: number }>(`/api/v1/render/${encodeURIComponent(siteSlug)}/community-stats`),
  manifest: (siteSlug: string) => cmsGet<{ version: number; site: { slug: string; name: string }; theme: unknown; pages: unknown[]; entities: unknown[] }>(`/api/v1/render/${encodeURIComponent(siteSlug)}/manifest.json`),
  wikiBacklinks: (siteSlug: string, slug: string, entityUid?: string) => {

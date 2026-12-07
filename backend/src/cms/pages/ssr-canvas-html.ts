@@ -16,6 +16,7 @@ export function renderCanvasNodes(nodes: ResolvedCanvasNode[] = [], siteSlug?: s
     if (component === 'ui.theme_switcher') return `<div data-widget="ui.theme_switcher">${esc(props.title ?? '')}</div>`
     if (component === 'ui.author_profile') return `<section data-widget="ui.author_profile" data-handle="${esc(props.handle ?? '')}"><h2>${esc(props.title ?? props.handle ?? 'Author')}</h2></section>`
     if (component === 'ui.community_stats') return `<section data-widget="ui.community_stats"><h2>${esc(props.title ?? 'Statistiques communauté')}</h2></section>`
+    if (component === 'ui.trending_feed') return `<section data-widget="ui.trending_feed" data-entity="${esc(props.entityUid ?? '')}"><h2>${esc(props.title ?? 'Tendances')}</h2></section>`
     if (component === 'ui.wiki_backlinks') return `<section data-widget="ui.wiki_backlinks" data-slug="${esc(props.slug ?? '')}"><h2>${esc(props.title ?? 'Liens entrants')}</h2></section>`
     const tag = tags[component] ?? 'div', image = props.image ?? props.mediaUrl, safeImage = typeof image === 'string' && image.trim() && /^(https?:\/\/|\/)/i.test(image) ? `<img src="${esc(image)}" alt="${esc(props.alt ?? props.title ?? '')}" loading="lazy"/>` : ''
     const spacing = (v: unknown) => typeof v === 'number' && Number.isFinite(v) ? `${Math.max(0, Math.min(64, v))}px` : undefined

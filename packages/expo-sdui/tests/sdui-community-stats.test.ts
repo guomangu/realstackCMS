@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
-import { normalizeCommunityStats } from '../src/community-stats.mjs'
+import { normalizeCommunityStats, normalizeTrendingFeed } from '../src/community-stats.mjs'
 
 describe('normalizeCommunityStats', () => {
   it('returns the stable community stats shape with non-negative integers', () => {
@@ -10,5 +10,10 @@ describe('normalizeCommunityStats', () => {
   })
   it('uses defaults for absent or invalid payloads', () => {
     assert.deepEqual(normalizeCommunityStats(null), { siteSlug: '', publishedPosts: 0, publishedWikiPages: 0, publishedComments: 0, totalLikes: 0, contributorsCount: 0 })
+  })
+  it('normalizes trending entries and removes unsafe URLs', () => {
+    assert.deepEqual(normalizeTrendingFeed({ siteSlug: 'demo', items: [{ title: 'Safe', url: 'https://example.test', likes: '2.7', pinned: 1 }, { title: 'Unsafe', url: 'javascript:alert(1)', likes: -4, pinned: true }] }), {
+      siteSlug: 'demo', items: [{ title: 'Safe', url: 'https://example.test', likes: 2, pinned: false }, { title: 'Unsafe', likes: 0, pinned: true }],
+    })
   })
 })

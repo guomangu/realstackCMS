@@ -15,3 +15,16 @@ export function normalizeCommunityStats(payload) {
     contributorsCount: integer(stats.contributorsCount),
   }
 }
+
+export function normalizeTrendingFeed(payload) {
+  const source = payload && typeof payload === 'object' && !Array.isArray(payload) ? payload : {}
+  const rows = Array.isArray(source.items) ? source.items : Array.isArray(source.data) ? source.data : []
+  const items = rows.filter((item) => item && typeof item === 'object' && !Array.isArray(item)).map((item) => {
+    const result = { ...item, likes: integer(item.likes), pinned: item.pinned === true }
+    for (const key of ['url', 'href', 'imageUrl', 'thumbnailUrl']) {
+      if (typeof result[key] === 'string' && !/^(https?:\/\/|\/|#)/i.test(result[key].trim())) delete result[key]
+    }
+    return result
+  })
+  return { siteSlug: typeof source.siteSlug === 'string' ? source.siteSlug : '', items }
+}

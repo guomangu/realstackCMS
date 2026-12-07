@@ -1,7 +1,7 @@
 import { Hono } from 'hono'
 import type { RenderRouterDeps } from './cms-render.js'
 import { ApiError } from '../lib/errors.js'
-import { redactPublicDocument } from '../cms/documents/document-public-redaction.js'
+import { summarizePublicDoc } from '../cms/documents/public-doc-summary.js'
 
 export function extractWikiReferences(input: unknown): string[] {
   const text = typeof input === 'string' ? input : JSON.stringify(input ?? '')
@@ -23,13 +23,9 @@ export function createWikiBacklinksRouter(deps: RenderRouterDeps): Hono {
     const schema = await deps.registry.getSchema(site.id), entity = schema.entityTypes.find((item) => item.uid === entityUid)
     if (!entity) throw new ApiError(404, 'ENTITY_NOT_FOUND', 'Type de contenu introuvable.')
     const result = await deps.service.documents(site.id, entityUid).findMany({ status: 'published', limit: 10000 })
-    const items = result.items.filter((raw) => raw.status === 'published' && raw.slug?.toLowerCase() !== targetSlug.toLowerCase()).map((raw) => redactPublicDocument(raw, entity))
+    const items = result.items.filter((raw) => raw.status === 'published' && raw.slug?.toLowerCase() !== targetSlug.toLowerCase()).map((raw) => summarizePublicDoc(raw, entity, 'wiki'))
       .filter((doc) => extractWikiReferences(doc.data).includes(targetSlug.toLowerCase()))
-      .map((doc) => {
-        const slug = doc.slug ?? '', data = doc.data, title = String(data.title ?? (entity.mainField ? data[entity.mainField] : undefined) ?? slug)
-        const url = entity.pathPattern ? entity.pathPattern.replace(':slug', encodeURIComponent(slug)) : `/wiki/${encodeURIComponent(slug)}`
-        return { id: doc.id, slug, title, url }
-      })
+      .map((doc) => ({ id: doc.id, slug: doc.slug, title: doc.title, url: doc.url }))
     return c.json({ siteSlug: site.slug, slug: targetSlug, total: items.length, items })
   })
   return router

@@ -18,6 +18,7 @@ Usage:
   realstack authors show <siteSlug> <handle>
   realstack manifest <siteSlug>
   realstack community stats <siteSlug>
+  realstack community trending <siteSlug> [--entity <uid>] [--limit <n>]
   realstack notifications list <siteSlug> [--handle <h>] [--unread]
   realstack notifications read <siteSlug> [--handle <h>] [--id <id>]
   realstack snapshot diff <snapshotId> [--json]

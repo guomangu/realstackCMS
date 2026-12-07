@@ -3,9 +3,18 @@ export function communityStatsCommand({ client, siteSlug }) {
   return client.get(`/api/v1/render/${encodeURIComponent(siteSlug)}/community-stats`)
 }
 
-export async function runCommunityCommand({ client, sub, args }) {
-  if (sub !== 'stats') throw new Error(`Unknown community command: ${sub ?? ''}`)
+export function communityTrendingCommand({ client, siteSlug, entity, limit }) {
+  const query = new URLSearchParams()
+  if (entity) query.set('entity', entity)
+  if (limit !== undefined) query.set('limit', String(limit))
+  const suffix = query.size ? `?${query}` : ''
+  return client.get(`/api/v1/render/${encodeURIComponent(siteSlug)}/trending${suffix}`)
+}
+
+export async function runCommunityCommand({ client, sub, args, argValue = (items, flag) => items.indexOf(flag) >= 0 ? items[items.indexOf(flag) + 1] : undefined }) {
   const [siteSlug] = args
-  const result = await communityStatsCommand({ client, siteSlug })
+  const result = sub === 'stats' ? await communityStatsCommand({ client, siteSlug })
+    : sub === 'trending' ? await communityTrendingCommand({ client, siteSlug, entity: argValue(args, '--entity'), limit: argValue(args, '--limit') })
+      : (() => { throw new Error(`Unknown community command: ${sub ?? ''}`) })()
   console.log(JSON.stringify(result, null, 2))
 }

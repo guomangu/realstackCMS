@@ -51,7 +51,7 @@ async function main() {
     console.log(await snapshotDiffCommand({ client, snapshotId: rest[0], json: args.includes('--json') }))
     return
   }
-  if (cmd === 'forms') return runFormsCommand({ client, config, sub, args, argValue }); if (cmd === 'community') return runCommunityCommand({ client, sub, args })
+  if (cmd === 'forms') return runFormsCommand({ client, config, sub, args, argValue }); if (cmd === 'community') return runCommunityCommand({ client, sub, args, argValue })
   if (cmd === 'authors') return runAuthorsCommand({ client, sub, args })
   if (cmd === 'manifest') return console.log(JSON.stringify(await manifestCommand({ client, siteSlug: sub }), null, 2))
   if (cmd === 'theme') return runThemeCommand({ client, config, sub, args, argValue })
