@@ -3,7 +3,7 @@ import { describe, it } from 'node:test'
 import { contentReactCommand } from '../src/commands/content.mjs'
 import { recipeApplyCommand } from '../src/commands/recipes.mjs'
 import { searchCommand } from '../src/commands/search.mjs'
-import { communityStatsCommand, communityTrendingCommand, communityContributorsCommand, communityTagsCommand, communityNeighborsCommand, communityActivityCommand, communityCommentsCommand, runCommunityCommand } from '../src/commands/community.mjs'
+import { communityStatsCommand, communityTrendingCommand, communityContributorsCommand, communityTagsCommand, communityNeighborsCommand, communityActivityCommand, communityCommentsCommand, communitySummaryCommand, runCommunityCommand } from '../src/commands/community.mjs'
 
 describe('community recipe and content reactions', () => {
   it('fetches rendered community stats and wires the stats subcommand', async () => {
@@ -62,6 +62,15 @@ describe('community recipe and content reactions', () => {
     await communityCommentsCommand({ client, siteSlug: 'demo site', postSlug: 'hello world', entityUid: 'wiki-page' })
     await runCommunityCommand({ client, sub: 'comments', args: ['demo'], argValue: (args, key) => args.indexOf(key) >= 0 ? args[args.indexOf(key) + 1] : undefined })
     assert.deepEqual(calls, ['/api/v1/render/demo%20site/comments?postSlug=hello+world&entity=wiki-page', '/api/v1/render/demo/comments'])
+  })
+  it('fetches and dispatches the public site summary', async () => {
+    const calls = []
+    const client = { get: async (path) => { calls.push(path); return { site: { slug: 'demo' } } } }
+    assert.deepEqual(await communitySummaryCommand({ client, siteSlug: 'demo site' }), { site: { slug: 'demo' } })
+    const original = console.log
+    console.log = () => {}
+    try { await runCommunityCommand({ client, sub: 'summary', args: ['demo'] }) } finally { console.log = original }
+    assert.deepEqual(calls, ['/api/v1/render/demo%20site/summary', '/api/v1/render/demo/summary'])
   })
   it('applies the built-in social and wiki recipes', async () => {
     const calls = []

@@ -3,6 +3,7 @@ type Diff = { changedFields: string[]; preview: Record<string, { before?: string
 type Revision = { id?: string; version?: number; createdAt?: string; publishedAt?: string; summary?: string; data?: Record<string, unknown>; diff?: Diff };
 type SearchItem = { id?: string; title?: string; name?: string; slug?: string; path?: string; url?: string; excerpt?: string; entityUid?: string; hashtags?: string[] };
 export const cmsCommunity = {
+ summary: (siteSlug: string) => cmsGet<Record<string, unknown>>(`/api/v1/render/${encodeURIComponent(siteSlug)}/summary`),
  commentsThread: (siteSlug: string, opts?: { postSlug?: string; entityUid?: string }) => {
   const params = new URLSearchParams(); if (opts?.postSlug) params.set('postSlug', opts.postSlug); if (opts?.entityUid) params.set('entity', opts.entityUid);
   return cmsGet<{ items?: { id: string; createdAt?: string; data?: Record<string, unknown>; author?: string; handle?: string | null; postSlug?: string | null; body?: string; replies?: { id: string; createdAt?: string; data?: Record<string, unknown>; author?: string; handle?: string | null; postSlug?: string | null; body?: string; replies?: unknown[] }[] }[] }>(`/api/v1/render/${encodeURIComponent(siteSlug)}/comments${params.size ? `?${params}` : ''}`);

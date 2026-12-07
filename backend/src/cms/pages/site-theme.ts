@@ -29,6 +29,16 @@ export function buildSiteThemeCss(theme: SiteTheme): string {
   const c = theme.colors
   return `:root{--rs-bg:${c.background};--rs-surface:${c.surface};--rs-text:${c.text};--rs-border:${c.border};--rs-accent:${c.accent}}`
 }
+export function contrastRatio(hexA: string, hexB: string): number {
+  const luminance = (hex: string): number | null => {
+    if (!/^#[0-9a-f]{6}$/i.test(hex)) return null
+    const channels = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+    return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2]
+  }
+  const a = luminance(hexA), b = luminance(hexB)
+  if (a === null || b === null) return 1
+  return Math.max(1, Math.round(((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)) * 100) / 100)
+}
 function escapeAttr(s: string): string { return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!) }
 export function renderSiteBackdrop(theme: SiteTheme): string {
   const video = safeMedia(theme.variables.backgroundVideoUrl), image = safeMedia(theme.variables.backgroundImageUrl)

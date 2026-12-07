@@ -21,6 +21,7 @@ export function renderCanvasNodes(nodes: ResolvedCanvasNode[] = [], siteSlug?: s
     if (component === 'ui.tag_cloud') return `<section data-widget="ui.tag_cloud"><h2>${esc(props.title ?? 'Sujets populaires')}</h2></section>`
     if (component === 'ui.doc_neighbors') return `<section data-widget="ui.doc_neighbors" data-entity="${esc(props.entityUid ?? '')}" data-slug="${esc(props.slug ?? '')}"><h2>${esc(props.title ?? 'Navigation')}</h2></section>`
     if (component === 'ui.activity_feed') return `<section data-widget="ui.activity_feed"><h2>${esc(props.title ?? 'Activité récente')}</h2></section>`
+    if (component === 'ui.breadcrumbs_bar') return `<nav data-widget="ui.breadcrumbs_bar" aria-label="${esc(props.title ?? "Fil d'Ariane")}">${esc(props.path ?? '')}</nav>`
     if (component === 'ui.wiki_backlinks') return `<section data-widget="ui.wiki_backlinks" data-slug="${esc(props.slug ?? '')}"><h2>${esc(props.title ?? 'Liens entrants')}</h2></section>`
     const tag = tags[component] ?? 'div', image = props.image ?? props.mediaUrl, safeImage = typeof image === 'string' && image.trim() && /^(https?:\/\/|\/)/i.test(image) ? `<img src="${esc(image)}" alt="${esc(props.alt ?? props.title ?? '')}" loading="lazy"/>` : ''
     const spacing = (v: unknown) => typeof v === 'number' && Number.isFinite(v) ? `${Math.max(0, Math.min(64, v))}px` : undefined

@@ -33,6 +33,9 @@ export function communityCommentsCommand({ client, siteSlug, postSlug, entityUid
   if (entityUid) query.set('entity', entityUid)
   return client.get(`/api/v1/render/${encodeURIComponent(siteSlug)}/comments${query.size ? `?${query}` : ''}`)
 }
+export function communitySummaryCommand({ client, siteSlug }) {
+  return client.get(`/api/v1/render/${encodeURIComponent(siteSlug)}/summary`)
+}
 
 export async function runCommunityCommand({ client, sub, args, argValue = (items, flag) => items.indexOf(flag) >= 0 ? items[items.indexOf(flag) + 1] : undefined }) {
   const [siteSlug] = args
@@ -43,6 +46,7 @@ export async function runCommunityCommand({ client, sub, args, argValue = (items
           : sub === 'neighbors' ? await communityNeighborsCommand({ client, siteSlug, entityUid: args[1], slug: args[2] })
             : sub === 'activity' ? await communityActivityCommand({ client, siteSlug, kind: argValue(args, '--kind'), limit: argValue(args, '--limit') })
               : sub === 'comments' ? await communityCommentsCommand({ client, siteSlug, postSlug: argValue(args, '--post'), entityUid: argValue(args, '--entity') })
+                : sub === 'summary' ? await communitySummaryCommand({ client, siteSlug })
       : (() => { throw new Error(`Unknown community command: ${sub ?? ''}`) })()
   console.log(JSON.stringify(result, null, 2))
 }

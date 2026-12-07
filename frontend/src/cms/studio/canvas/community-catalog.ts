@@ -15,7 +15,9 @@ export const COMMUNITY_WIDGETS = [
   { type: 'ui.trending_feed', label: 'Tendances', category: 'Communauté', slots: [], props: { entityUid: { type: 'string' }, limit: { type: 'number' }, title: { type: 'string' } } },
   { type: 'ui.author_profile', label: 'Profil auteur', category: 'Communauté', slots: [], props: { handle: { type: 'string' }, title: { type: 'string' } } },
 ] as const;
+export const BREADCRUMBS_WIDGET = { type: 'ui.breadcrumbs_bar', label: 'Fil d’Ariane', category: 'Communauté', slots: [], props: { path: { type: 'string' }, title: { type: 'string' } } } as const;
+export const COMMUNITY_WIDGET_CATALOG = [...COMMUNITY_WIDGETS, BREADCRUMBS_WIDGET] as const;
 export function explicitPropsForType(type: string): string[] {
-  const widget = COMMUNITY_WIDGETS.find(item => item.type === type);
+  const widget = COMMUNITY_WIDGET_CATALOG.find(item => item.type === type);
   return widget ? Object.keys(widget.props) : [];
 }
