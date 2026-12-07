@@ -11,7 +11,6 @@ import { StudioTabIcon } from '@/cms/studio/tab-icons';
  * 1. Entités (structure) → 2. Vues (logique) → 3. Cartes → 4. Pages (forme)
  * → 5. Médias (données) → 6. Plus (réglages groupés : diffusion, équipe, outils).
  * Max 6 entrées visibles (loi de Hick) ; les ateliers avancés restent atteignables
- * via router.push depuis l'écran « Plus » (href: null).
  * Tant que le routeur n'a pas fourni `siteSlug`, aucun écran enfant n'est monté :
  * les pages fetcheraient `/api/v1/admin/sites/undefined/...` (404). Si le paramètre
  * reste absent (URL invalide), retour au hub /studio.
@@ -87,6 +86,7 @@ export default function StudioSiteLayout() {
         <Tabs.Screen name="workflows" options={{ href: null }} />
         <Tabs.Screen name="api-mapper" options={{ href: null }} />
         <Tabs.Screen name="flows" options={{ href: null }} />
+        <Tabs.Screen name="graphql" options={{ href: null }} /><Tabs.Screen name="staging" options={{ href: null }} />
         <Tabs.Screen name="audit-logs" options={{ href: null }} />
         <Tabs.Screen name="transfer" options={{ href: null }} />
         <Tabs.Screen name="end-users" options={{ href: null }} />

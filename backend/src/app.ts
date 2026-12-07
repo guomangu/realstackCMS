@@ -78,6 +78,7 @@ export interface AppDeps {
   webhookPortal?: CmsContext['webhookPortal']; onboarding?: CmsContext['onboarding']; taskRunner?: CmsContext['taskRunner']; loyalty?: CmsContext['loyalty']; importers?: CmsContext['importers']
   apiMappings?: CmsContext['apiMappings']; visualFlows?: CmsContext['visualFlows']
   craft?: CmsContext['craft']
+  platform?: CmsContext['platform']
 }
 /** App Hono : sécurité, résolution de domaine (Host), CORS dynamique, routes cœur CMS, plugins. */
 export function createApp(deps: AppDeps = {}): Hono {

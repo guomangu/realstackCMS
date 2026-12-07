@@ -425,17 +425,29 @@
 
 ---
 
-## Phases 120–124 — Headless GraphQL, Content Staging, Inline Comments & Focal-Point CDN (`Concepteur #4 — Vague 63`) `[EN COURS]`
-- [ ] **[core-engine]** Migration SQL `0078_cms_graphql_staging_comments.sql` (`cms_persisted_queries`, `cms_staging_releases`, `cms_field_comments` avec `ON DELETE RESTRICT`) + schémas Drizzle (`schema-headless-collab.ts` ré-exporté dans `schema.ts`) + CLI `packages/cli/src/commands/graphql.mjs` & `staging.mjs` (`<= 100L`) + SDUI `packages/expo-sdui/src/focal-image.mjs` (`<= 100L`) + tests CLI/SDUI.
-- [ ] **[api-backend]** Routes & moteurs (`<= 100L/fichier`) :
+## Phases 120–124 — Headless GraphQL, Content Staging, Inline Comments & Focal-Point CDN (`Concepteur #4 — Vague 63`) `[LIVRÉ ✓]`
+- [x] **[core-engine]** Migration SQL `0078_cms_graphql_staging_comments.sql` (`cms_persisted_queries`, `cms_staging_releases`, `cms_field_comments` avec `ON DELETE RESTRICT`) + schémas Drizzle (`schema-headless-collab.ts` ré-exporté dans `schema.ts`) + CLI `packages/cli/src/commands/graphql.mjs` & `staging.mjs` (`<= 100L`) + SDUI `packages/expo-sdui/src/focal-image.mjs` (`<= 100L`) + tests CLI/SDUI.
+- [x] **[api-backend]** Routes & moteurs (`<= 100L/fichier`) :
   - `POST /api/v1/graphql/:siteSlug` (requêtes dynamiques sur entités/documents/matrix + persisted queries) & `/admin/sites/:siteSlug/persisted-queries`.
   - `/admin/sites/:siteSlug/staging/{environments,diff,promote}` (promotion sélective `staging -> production`).
   - `/admin/sites/:siteSlug/documents/:id/comments` (commentaires par champ + `@mentions` + résolution).
   - `/render/:siteSlug/media/:id/transform` (paramètres `w`, `h`, `fit`, `focalX`, `focalY`, `rotateDeg` + génération `srcset`).
   - Sync OpenAPI (`openapi-feature-paths-v6.ts`) & MCP (`cms-mcp-feature-tools-v7.ts`) + 4 suites de tests backend (`<= 100L`).
-- [ ] **[ui-frontend]** Écrans & intégrations Craft Studio (`<= 100L/fichier`, `craftTokens` + `CraftSidebar` + `Cmd+K` dans `plus-menu.ts`) :
+- [x] **[ui-frontend]** Écrans & intégrations Craft Studio (`<= 100L/fichier`, `craftTokens` + `CraftSidebar` + `Cmd+K` dans `plus-menu.ts`) :
   - `/studio/[siteSlug]/graphql` (Playground GraphQL + Persisted Queries).
   - `/studio/[siteSlug]/staging` (Environnements, diff & promotion 1-clic).
   - `FieldCommentsDrawer` intégré dans `DocEditForm` (commentaires par champ + `@mentions`) + badge notifications dans `CraftSidebar`.
   - `FocalSrcsetPreview` dans `MediaDetailModal` + client `cms-headless-collab-client.ts` + tests Vitest (`<= 100L`).
-- [ ] **[tests-e2e]** 4 specs Playwright `e2e/specs/{116-graphql-playground,117-content-staging,118-field-comments,119-focal-srcset}.spec.ts` (`<= 100L` chacun) + `docs/07_avancement_tests.md` + `npm run ci:local` 100 % vert & `0` fichier `> 100L`.
+- [x] **[tests-e2e]** 4 specs Playwright `e2e/specs/{116-graphql-playground,117-content-staging,118-field-comments,119-focal-srcset}.spec.ts` (`<= 100L` chacun) + `docs/07_avancement_tests.md` + `npm run ci:local` 100 % vert & `0` fichier `> 100L`.
+
+---
+
+## Phases 125–129 — Craft CMS 5 Control Panel Deep-Polish, Harmonisation Totale & Clôture Documentation (`Concepteur #4 — Vague Finale`) `[EN COURS]`
+- [ ] **[api-backend]** Correction VETO middleware `document-comments-routes.ts` (scoper `r.use('/api/v1/admin/sites/:siteSlug/documents/:id/comments*', ...)` au lieu de `r.use('*')` qui bloquait `/api/v1/auth/*`) + test de non-régression `auth-public-routes.test.ts` (`<= 100L`).
+- [ ] **[ui-frontend]** Craft CMS 5 Control Panel Deep-Polish & Harmonisation 100 % Studio (`<= 100L/fichier`, code formaté proprement) :
+  - Éditeur d'entrée à **2 colonnes** (`DocEditForm` + `EntryDetailsPane` à droite `320px` : Statut, Auteur, Date publication, Date expiration, Slug, Locale + barre d'actions sticky en haut).
+  - Modes d'affichage **Matrix** (*Blocs* / *Cartes* / *Index*) + **SlideOutDrawer** imbriqué avec fil d'Ariane.
+  - **CraftSidebar repliable** (`240px` ↔ `64px`) & **Element Index** avec bascule *Tableau* / *Cartes*.
+  - Harmonisation visuelle complète de tous les écrans Studio (`graphql.tsx`, `staging.tsx`, `flows.tsx`, `api-mapper.tsx`, `plus.tsx`, `entities.tsx`, `views.tsx`, `cards.tsx`, `pages.tsx`, `media.tsx`, `taxonomies.tsx`, `settings.tsx`, `team.tsx`, `theme.tsx`, `plugins.tsx`) sous `craftTokens` & `ScreenShell` + tests Vitest `craft-v5-polish.test.tsx`.
+- [ ] **[core-engine]** Audit final migrations `0077`–`0078`, schémas Drizzle, CLI & expo-sdui (`0` fichier `> 100L`).
+- [ ] **[tests-e2e]** Spec Playwright `e2e/specs/120-craft-v5-two-col-matrix-cards.spec.ts` (`<= 100L`) + mise à jour complète des docs (`docs/00_sommaire.md`, `docs/06_charte_ux_ui.md`, `docs/07_avancement_tests.md`) + `npm run ci:local` + `neon-prod-verify` 12/12 verts & QA live BrowserOS Neo DOM-only.

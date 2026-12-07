@@ -7,6 +7,8 @@ import { ThemedText } from '@/components/themed-text';
 import { craftTokens } from '@/constants/craft-tokens';
 import { craftSidebarGroups } from './craft-sidebar-data';
 import { CraftLauncher } from './craft-launcher';
+import { cmsHeadlessCollab } from '@/cms/api/cms-headless-collab-client';
+import { cmsAuth } from '@/cms/api/cms-auth-client';
 
 type Entity = { uid: string; displayName: string; name?: string };
 type SavedView = { id: string; name: string; entityUid?: string };
@@ -19,6 +21,7 @@ export function CraftSidebar({ slug }: { slug: string }) {
   const [entriesOpen, setEntriesOpen] = useState(true);
   const [entities, setEntities] = useState<Entity[]>([]);
   const [views, setViews] = useState<SavedView[]>([]);
+  const [mentions, setMentions] = useState(0);
   const groups = useMemo(() => craftSidebarGroups(slug), [slug]);
   useEffect(() => {
     let active = true;
@@ -27,6 +30,7 @@ export function CraftSidebar({ slug }: { slug: string }) {
       .catch(() => { if (active) { setEntities([]); setViews([]); } });
     return () => { active = false; };
   }, [slug]);
+  useEffect(() => { void cmsAuth.me().then(({ user }) => user ? cmsHeadlessCollab.unreadMentions(slug, user.id) : { items: [] }).then(result => setMentions(result.items.length)).catch(() => setMentions(0)); }, [slug]);
   useEffect(() => {
     const key = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
@@ -44,7 +48,7 @@ export function CraftSidebar({ slug }: { slug: string }) {
       <ThemedText>{open ? '×' : '☰'}</ThemedText>
     </Pressable>
     <View style={[styles.rail, mobile && !open && styles.hidden, mobile && styles.drawer]}>
-      <Pressable accessibilityRole="button" accessibilityLabel="Search Studio features" onPress={() => setLauncher(true)} style={styles.search}><ThemedText>⌕  Rechercher · ⌘K</ThemedText></Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel="Search Studio features" onPress={() => setLauncher(true)} style={styles.search}><ThemedText>⌕  Rechercher · ⌘K</ThemedText><ThemedText>Mentions · {mentions}</ThemedText></Pressable>
       <ScrollView>
         {groups.map(group => <View key={group.title}>
           {group.title === 'Entrées' ? <Pressable accessibilityRole="button" accessibilityState={{ expanded: entriesOpen }} onPress={() => setEntriesOpen(value => !value)}><ThemedText style={styles.group}>{entriesOpen ? '▾' : '▸'} {group.title}</ThemedText></Pressable> : <ThemedText accessibilityRole="header" style={styles.group}>{group.title}</ThemedText>}

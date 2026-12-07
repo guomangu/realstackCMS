@@ -8,7 +8,7 @@ import { DocCreateBubble } from '../src/cms/studio/doc-create-bubble';
 import { TemplateOptions } from '../src/cms/studio/template-options';
 
 vi.mock('../src/cms/api/cms-content-client', () => ({ cmsContent: { create: vi.fn() } }));
-vi.mock('../src/cms/api/cms-auth-client', () => ({ cmsAuth: { login: vi.fn(), register: vi.fn() } }));
+vi.mock('../src/cms/api/cms-auth-client', () => ({ cmsAuth: { login: vi.fn(), register: vi.fn(), me: vi.fn().mockResolvedValue({ user: null }) } }));
 vi.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 vi.mock('expo-router/head', () => ({ default: ({ children }: { children: React.ReactNode }) => children }));
 vi.mock('expo-router', () => ({ useRouter: () => ({ push: vi.fn(), back: vi.fn() }) }));
