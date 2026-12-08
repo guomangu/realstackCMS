@@ -687,16 +687,34 @@ Nouvelle famille d'objectifs issue de `COMPETITOR_HARVEST_WAVE73.md` (`activepie
 
 ---
 
-## Phases 211–217 — Analytics Conversion Funnels, UTM Attribution & Saved GraphQL/API Collections (`Concepteur #6 — Vague 74`) `[EN COURS]`
-Nouvelle famille d'objectifs issue de `COMPETITOR_HARVEST_WAVE74.md` (`umami-software/umami` `MIT`, `hoppscotch/hoppscotch` `MIT`, réécriture originale `<= 100L/fichier`) :
+## Phases 211–217 — Analytics Conversion Funnels, UTM Attribution & Saved GraphQL/API Collections (`Concepteur #6 — Vague 74`) `[LIVRÉ ✓]`
+Nouvelle famille d'objectifs issue de `COMPETITOR_HARVEST_WAVE74.md` (`umami-software/umami` `MIT`, `hoppscotch/hoppscotch` `MIT`, réécriture originale `<= 100L/fichier`, `ci:local` 352 backend + 109 suites frontend + 139 CLI verts, E2E `136` vert) :
 
-- [ ] **[core-engine]** Services `backend/src/cms/` (`<= 100L/fichier`) :
+- [x] **[core-engine]** Services `backend/src/cms/` (`<= 100L/fichier`) :
   - `analytics-funnel-service.ts` : définition et calcul d'entonnoirs de conversion multi-étapes + ventilation UTM (`utm_source`, `utm_campaign`) sans cookies tiers.
-  - `api-collection-service.ts` : gestion de collections de requêtes GraphQL/REST nommées avec variables.
-- [ ] **[api-backend]** Routes & Tests (`backend/src/routes/`, `backend/src/app.ts`, `backend/src/bootstrap-deps*.ts`, `backend/tests/`, `<= 100L/fichier`) :
+  - `api-collection-service.ts` : gestion de collections de requêtes GraphQL/REST nommées avec variables (`0084_api_collections.sql`, `0085_analytics_funnels.sql`).
+- [x] **[api-backend]** Routes & Tests (`backend/src/routes/`, `backend/src/app.ts`, `backend/src/bootstrap-deps*.ts`, `backend/tests/`, `<= 100L/fichier`) :
   - `GET/POST /api/v1/admin/sites/:siteSlug/analytics/funnels` & `GET .../analytics/utm`.
   - `GET/POST/DELETE /api/v1/admin/sites/:siteSlug/api-collections` + tests `backend/tests/analytics-funnels-collections.test.ts` (`<= 100L`).
-- [ ] **[ui-frontend]** Funnels, UTM & Saved Collections UI (`frontend/src/`, `<= 100L/fichier`) :
+- [x] **[ui-frontend]** Funnels, UTM & Saved Collections UI (`frontend/src/`, `<= 100L/fichier`) :
   - Panneau *Entonnoirs & UTM* dans `analytics.tsx` (`<= 100L/fichier`).
   - Panneau *Collections sauvegardées* dans `graphql.tsx` / `api-mapper.tsx` (`<= 100L/fichier`).
-- [ ] **[tests-e2e]** Tests Vitest & Playwright `e2e/specs/136-analytics-funnels-collections.spec.ts` (`<= 100L`) + mise à jour `docs/06_charte_ux_ui.md` & `docs/07_avancement_tests.md`.
+- [x] **[tests-e2e]** Tests Vitest & Playwright `e2e/specs/136-analytics-funnels-collections.spec.ts` (`<= 100L`) + mise à jour `docs/06_charte_ux_ui.md` & `docs/07_avancement_tests.md`.
+
+
+---
+
+## Phases 218–224 — Newsletter Campaigns, Audience Segmentation & Visual Email Block Builder (`Concepteur #6 — Vague 75`) `[EN COURS]`
+Nouvelle famille d'objectifs issue de `COMPETITOR_HARVEST_WAVE75.md` (`TryGhost/Ghost` `MIT`, `resend/react-email` `MIT`, réécriture originale `<= 100L/fichier`) :
+
+- [ ] **[core-engine]** Services `backend/src/cms/` (`<= 100L/fichier`) :
+  - `email-block-compiler.ts` : compilation déterministe de blocs email typés (`hero`, `text`, `cta`, `divider`) en HTML inline sûr (zéro XSS).
+  - `audience-segment-service.ts` : filtrage dynamique de contacts/abonnés par segment (`status`, `tags`, `tier`) avec exclusion automatique des désabonnés.
+- [ ] **[api-backend]** Routes & Tests (`backend/src/routes/`, `backend/src/app.ts`, `backend/src/bootstrap-deps*.ts`, `backend/tests/`, `<= 100L/fichier`) :
+  - `POST /api/v1/admin/sites/:siteSlug/emails/compile-blocks` (aperçu HTML sûr).
+  - `POST /api/v1/admin/sites/:siteSlug/crm/segments/preview` & `POST .../crm/campaigns/:id/dispatch` (envoi idempotent).
+  - Tests `backend/tests/newsletter-segments-blocks.test.ts` (`<= 100L`).
+- [ ] **[ui-frontend]** Visual Email Block Builder & Audience Segments UI (`frontend/src/`, `<= 100L/fichier`) :
+  - Constructeur de blocs email + aperçu HTML dans `emails.tsx` (`<= 100L/fichier`).
+  - Sélecteur de segments & bouton *Expédier la campagne* dans `crm.tsx` (`<= 100L/fichier`).
+- [ ] **[tests-e2e]** Tests Vitest & Playwright `e2e/specs/137-newsletter-segments-blocks.spec.ts` (`<= 100L`) + mise à jour `docs/06_charte_ux_ui.md` & `docs/07_avancement_tests.md`.

@@ -21,7 +21,7 @@ import { createApiMapperRouter } from './routes/cms-api-mapper-routes.js'; impor
 /** Monte l'ensemble des routeurs CMS, RBAC et plugins selon les dépendances injectées. */
 export function registerCmsAppRoutes(app: Hono, deps: AppDeps): void {
   const authorizer = deps.authorizer ?? deps.cms?.authorizer
-  if (deps.analytics && deps.cms) { app.route('/', createAnalyticsPublicRouter({ analytics: deps.analytics, sites: deps.cms.sites })); app.route('/', createAnalyticsAdminRouter({ analytics: deps.analytics, sites: deps.cms.sites, authorizer })) }
+  if (deps.analytics && deps.cms) { app.route('/', createAnalyticsPublicRouter({ analytics: deps.analytics, sites: deps.cms.sites })); if (deps.analyticsFunnels) app.route('/', createAnalyticsAdminRouter({ analytics: deps.analytics, analyticsFunnels: deps.analyticsFunnels, sites: deps.cms.sites, authorizer })) }
   if (deps.commerce && deps.cms) { app.route('/', createCommercePublicRouter({ commerce: deps.commerce, sites: deps.cms.sites })); app.route('/', createCommerceAdminRouter({ commerce: deps.commerce, sites: deps.cms.sites, authorizer })) }
   if (deps.crm && deps.cms) { app.route('/', createCrmPublicRouter({ crm: deps.crm, sites: deps.cms.sites })); app.route('/', createCrmAdminRouter({ crm: deps.crm, sites: deps.cms.sites, authorizer, email: deps.crmEmail })) }
   if (deps.bookings && deps.cms) { app.route('/', createBookingsPublicRouter({ bookings: deps.bookings, sites: deps.cms.sites })); app.route('/', createBookingsAdminRouter({ bookings: deps.bookings, sites: deps.cms.sites, authorizer })) }

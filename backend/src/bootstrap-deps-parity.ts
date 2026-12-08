@@ -4,6 +4,10 @@ import { createDrizzleCanvasStore } from './cms/canvas/canvas-store.drizzle.js'
 import { executeView } from './cms/views/view-executor.js'
 import { createDrizzleFormStore } from './cms/plugins/builtin/forms/forms-store.drizzle.js'
 import { ApiError } from './lib/errors.js'
+import { PgApiCollectionStore } from './cms/api-collections/api-collection-pg-store.js'
+import { createApiCollectionService } from './cms/api-collections/api-collection-service.js'
+import { getDb } from './db/client.js'
+import { PgAnalyticsFunnelStore } from './cms/analytics/analytics-funnel-store.js'
 export function transferDeps(cms: CmsContext) {
   return { sites: cms.sites, entities: cms.entities, schemaService: cms.schemaService, docs: cms.docStore, media: cms.media, forms: createDrizzleFormStore(), canvas: cms.canvas, pages: cms.pages, cards: cms.cards, views: cms.views,
     documentDeps: { store: cms.docStore, registry: cms.registry, tagCache: cms.tagCache, components: cms.components, events: cms.events } }
@@ -22,6 +26,8 @@ export const canvasDeps = (cms: CmsContext) => ({ taxonomies: { sites: cms.sites
   return (await cms.documents.documents(siteId, uid).findMany({ limit: Number(props.limit ?? 20), sort: typeof props.sort === 'string' ? props.sort : undefined, filters: props.filters as never, status: 'published' })).items.map((d) => ({ ...d, ...d.data, data: d.data, url: (entity?.pathPattern ? entity.pathPattern.replace(':slug', String(d.slug ?? d.id)) : null) ?? `/${uid}/${d.slug}` }))
 } } })
 export const recipeDeps = (cms: CmsContext) => ({ cms, sites: cms.sites, taxonomies: createDrizzleTaxonomyStore(), forms: createDrizzleFormStore() })
+export const apiCollectionsDeps = (cms: CmsContext, authorizer?: import('./cms/auth/authorizer.js').Authorizer) => ({ sites: cms.sites, authorizer, collections: createApiCollectionService(new PgApiCollectionStore(getDb())) })
+export const analyticsFunnelDeps = () => new PgAnalyticsFunnelStore(getDb())
 export const linkAuditDeps = (cms: CmsContext, redirects?: import('./cms/seo/redirect-store.js').RedirectStore) => ({ sites: cms.sites, registry: cms.registry, pages: cms.pages, service: cms.documents, redirects })
 export const featureStoreDeps = (cms: CmsContext) => ({ emailStudio: cms.emailTemplates, esign: cms.esign, redirectStore: cms.redirects, licenses: cms.licenses, podcasts: cms.podcasts, status: cms.status, experiments: cms.experiments, social: cms.social, portal: cms.portal, invoices: cms.invoices, geoLocator: cms.geoLocator, consent: cms.consent, feedback: cms.feedback, smartTables: cms.smartTables, brandKit: cms.brandKit, webhookPortal: cms.webhookPortal, onboarding: cms.onboarding, taskRunner: cms.taskRunner, loyalty: cms.loyalty, importers: cms.importers, apiMappings: cms.apiMappings, visualFlows: cms.visualFlows, craft: cms.craft, platform: cms.platform })
 

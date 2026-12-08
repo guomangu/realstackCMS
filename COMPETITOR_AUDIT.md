@@ -450,3 +450,13 @@
   1. **Analytics Conversion Funnels & Retention Cohorts (`umami-software/umami` pattern)** ($A=9, I=9, E=3 \Rightarrow S=27.0$) : définition d'entonnoirs multi-étapes (ex. `/ -> /pricing -> /checkout`) et calcul des taux de conversion/abandon par étape dans `analytics.tsx`.
   2. **Saved API & GraphQL Collections (`hoppscotch/hoppscotch` pattern)** ($A=9, I=8, E=3 \Rightarrow S=24.0$) : sauvegarde, partage et exécution en 1 clic de requêtes GraphQL/REST nommées avec variables d'environnement dans `graphql.tsx` / `api-mapper.tsx`.
   3. **Custom Goals & UTM Attribution Breakdown** ($A=8, I=8, E=2 \Rightarrow S=32.0$) : suivi des sources UTM (`utm_source`, `utm_campaign`) et objectifs personnalisés sans cookies tiers.
+
+
+---
+
+## Wave 75 — Newsletter Campaigns, Audience Segmentation & Visual Email Block Builder (`TryGhost/Ghost` MIT, `resend/react-email` MIT)
+- **Licence / DNA** : `realstackCMS` reste 100 % MIT (licences 100 % MIT ; réécriture originale TypeScript `<= 100L/fichier`).
+- **Candidats retenus ($S = (I \times A)/E$, $A \ge 5$)** :
+  1. **Audience Segmentation & Newsletter Campaign Dispatch (`TryGhost/Ghost` pattern)** ($A=9, I=9, E=3 \Rightarrow S=27.0$) : segments dynamiques d'abonnés (`status`, `tags`, `tier`), prévisualisation d'audience et envoi batch idempotent de campagnes newsletter dans `crm.tsx` / `emails.tsx`.
+  2. **Visual Email Block Compiler & Preview (`resend/react-email` pattern)** ($A=9, I=8, E=3 \Rightarrow S=24.0$) : compilation de blocs email typés (`hero`, `text`, `cta`, `divider`) en HTML inline responsive + aperçu temps réel dans `emails.tsx`.
+  3. **Bounce/Unsubscribe Guard & Campaign Metrics** ($A=8, I=8, E=2 \Rightarrow S=32.0$) : exclusion automatique des désabonnés/rebonds et suivi `sent`/`opened`/`clicked` par campagne.

@@ -13,6 +13,6 @@ describe('GraphQL playground', () => {
     fireEvent.change(screen.getByLabelText('GraphQL query'), { target: { value: '{ docs { id } }' } });
     fireEvent.click(screen.getByText('Run query'));
     await waitFor(() => expect((screen.getByLabelText('JSON result') as HTMLTextAreaElement).value).toContain('docs'));
-    expect(screen.getByText('Published docs')).toBeTruthy();
+    expect(screen.getAllByText('Published docs').length).toBeGreaterThan(0);
   });
 });
