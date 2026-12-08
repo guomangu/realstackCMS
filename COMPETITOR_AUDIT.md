@@ -430,3 +430,13 @@
   1. **Background Task Pipelines & Retry Runs (`triggerdotdev/trigger.dev` pattern)** ($A=9, I=9, E=3 \Rightarrow S=27.0$) : exécution multi-étapes dans `task-runner` avec journal d'étapes, statut granulaire et relance (*retry*) d'un run en échec.
   2. **Real-Time SSE Subscriptions (`pocketbase/pocketbase` pattern)** ($A=9, I=9, E=3 \Rightarrow S=27.0$) : flux SSE filtré par collection/entité (`/api/v1/render/:siteSlug/realtime?entity=...`) pour rafraîchir les listes/widgets Studio & Canvas sans polling lourd.
   3. **Site Backup Export & Restore Checkpoints (`utilities` / `transfer`)** ($A=8, I=8, E=3 \Rightarrow S=21.3$) : création, téléchargement et restauration vérifiée d'archives JSON horodatées depuis `utilities.tsx`.
+
+
+---
+
+## Wave 73 — Automation Step Branching, API Rate-Limit Analytics & Webhook Delivery Replay (`activepieces/activepieces` MIT, `unkeyed/unkey` MIT)
+- **Licence / DNA** : `realstackCMS` reste 100 % MIT (licences 100 % MIT ; réécriture originale TypeScript `<= 100L/fichier`).
+- **Candidats retenus ($S = (I \times A)/E$, $A \ge 5$)** :
+  1. **Automation Flow Branching & Dry-Run Test (`activepieces/activepieces` pattern)** ($A=9, I=9, E=3 \Rightarrow S=27.0$) : exécution pas-à-pas à blanc (*dry-run*) des flux d'automatisation avec conditions de branchement (`if/else`) et trace d'entrée/sortie par nœud.
+  2. **API Key Rate-Limit Quotas & Usage Analytics (`unkeyed/unkey` pattern)** ($A=9, I=8, E=3 \Rightarrow S=24.0$) : fenêtres de quota par clé API (`remaining`, `resetAt`, `blockedCount`) et graphiques/compteurs d'usage dans `api-keys.tsx`.
+  3. **Webhook Dead-Letter Queue & 1-Click Replay (`webhooks` / `webhook-portal`)** ($A=8, I=8, E=2 \Rightarrow S=32.0$) : inspection des livraisons échouées (code HTTP, latence, payload) et relance unitaire ou groupée.

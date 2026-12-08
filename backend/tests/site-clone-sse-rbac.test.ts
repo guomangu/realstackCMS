@@ -29,7 +29,7 @@ test('clones site data and canvas; duplicate slug conflicts', async () => {
 
 test('SSE feeds emit connected, isolate sites, and form submit publishes event', async () => {
   const events = createEventBus(), sites = { findBySlug: async (slug: string) => ({ id: slug, slug }) }, app = new Hono().route('/', createRealtimeFeedsRouter({ sites: sites as never, events }))
-  assert.match(await (await app.request('/api/v1/render/a/events?once=1')).text(), /connected/)
+  assert.match(await (await app.request('/api/v1/render/a/realtime/events?once=1')).text(), /connected/)
   assert.match(await (await app.request('/api/v1/admin/sites/a/forms/events?once=1')).text(), /connected/)
   assert.equal(isCommunityEvent('a', { type: 'document.created', siteId: 'b', occurredAt: '' }), false)
   assert.equal(isCommunityEvent('a', { type: 'document.created', siteId: 'a', occurredAt: '' }), true)

@@ -50,7 +50,7 @@ export async function buildAppDeps(cms: CmsContext): Promise<{ appDeps: AppDeps;
     auditLinks: linkAuditDeps(cmsFull, redirects), adminAudit: { sites: cms.sites, audit: cms.audit, authorizer, replay: async (siteId: string, id: string) => { const service = cms.audit as typeof cms.audit & { replay?: (siteId: string, id: string) => Promise<unknown> }; return service.replay ? service.replay(siteId, id) : { replayed: false, siteId, id } } },
     cms: cmsFull,
     entityGroups: { sites: cms.sites, groups: cms.entityGroups }, mediaFolders: { sites: cms.sites, folders: cms.mediaFolders }, mediaDam: { sites: cms.sites, media: cms.media, dam: cms.mediaDam, storage: createStorageDriver() }, workflows: { sites: cms.sites, workflows: cms.workflows, docs: cms.docStore },
-    plugins, roles: cms.roles, email, transfer: transferDeps(cms), endUsers: { sites: cms.sites, users: cms.endUsers, hasher: authDeps.hasher, secret: endUserSecret },
+    plugins, roles: cms.roles, email, transfer: { ...transferDeps(cms), snapshots: cms.snapshots }, endUsers: { sites: cms.sites, users: cms.endUsers, hasher: authDeps.hasher, secret: endUserSecret },
     forms: formsDeps,
     authorizer,
     tokens: { tokens: cms.tokens },

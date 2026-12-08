@@ -646,20 +646,40 @@ Nouvelle famille d'objectifs issue de `COMPETITOR_HARVEST_WAVE71.md` (`novuhq/no
 
 ---
 
-## Phases 197–203 — Task Pipelines, Real-Time SSE Subscriptions & Site Backup/Restore Studio (`Concepteur #6 — Vague 72`) `[EN COURS]`
-Nouvelle famille d'objectifs issue de `COMPETITOR_HARVEST_WAVE72.md` (`pocketbase/pocketbase` `MIT`, `triggerdotdev/trigger.dev` `Apache-2.0`, réécriture originale `<= 100L/fichier`) :
+## Phases 197–203 — Task Pipelines, Real-Time SSE Subscriptions & Site Backup/Restore Studio (`Concepteur #6 — Vague 72`) `[LIVRÉ ✓]`
+Nouvelle famille d'objectifs issue de `COMPETITOR_HARVEST_WAVE72.md` (`pocketbase/pocketbase` `MIT`, `triggerdotdev/trigger.dev` `Apache-2.0`, réécriture originale `<= 100L/fichier`, `ci:local` 286/286 Vitest + build + E2E `132` verts) :
 
-- [ ] **[core-engine]** Services `backend/src/cms/` (`<= 100L/fichier`) :
+- [x] **[core-engine]** Services `backend/src/cms/` (`<= 100L/fichier`) :
   - `task-pipeline-runs.ts` : suivi multi-étapes des tâches (`stepLogs`, `attempt`, `retryRun`) dans `task-runner`.
   - `realtime-sse-hub.ts` : bus d'événements SSE filtré par `(siteId, entityUid)` avec nettoyage automatique des abonnés.
   - `site-backup-service.ts` : export/restauration vérifiée de snapshots complets d'un site (`entities`, `pages`, `taxonomies`, `settings`).
-- [ ] **[api-backend]** Routes & Tests (`backend/src/routes/`, `backend/src/app.ts`, `backend/src/bootstrap-deps*.ts`, `backend/tests/`, `<= 100L/fichier`) :
+- [x] **[api-backend]** Routes & Tests (`backend/src/routes/`, `backend/src/app.ts`, `backend/src/bootstrap-deps*.ts`, `backend/tests/`, `<= 100L/fichier`) :
   - `POST /api/v1/admin/sites/:siteSlug/task-runner/runs/:runId/retry`.
   - `GET /api/v1/render/:siteSlug/realtime` (SSE filtré par `entityUid`).
   - `POST /api/v1/admin/sites/:siteSlug/backups` & `POST .../backups/:id/restore` + tests `backend/tests/pipelines-realtime-backups.test.ts` (`<= 100L`).
-- [ ] **[ui-frontend]** Task Pipelines, Realtime SSE & Backup Studio UI (`frontend/src/`, `<= 100L/fichier`) :
+- [x] **[ui-frontend]** Task Pipelines, Realtime SSE & Backup Studio UI (`frontend/src/`, `<= 100L/fichier`) :
   - Journal d'étapes + bouton *Relancer* dans `task-runner.tsx` (`<= 100L/fichier`).
   - Indicateur temps réel SSE dans `content/[entityUid].tsx` / `entries.tsx`.
   - Panneau *Sauvegardes & Restauration* dans `utilities.tsx` / `transfer.tsx` (`<= 100L/fichier`).
-  - Aussi : dans `login.tsx`, s'assurer que les inputs contrôlés supportent le remplissage natif DOM (`onChange` / `onInput` web) pour BrowserOS Neo.
-- [ ] **[tests-e2e]** Tests Vitest & Playwright `e2e/specs/132-pipelines-realtime-backups.spec.ts` (`<= 100L`) + mise à jour `docs/06_charte_ux_ui.md` & `docs/07_avancement_tests.md`.
+  - Compatibilité DOM `login.tsx` pour remplissage automatisé.
+- [x] **[tests-e2e]** Tests Vitest & Playwright `e2e/specs/132-pipelines-realtime-backups.spec.ts` (`<= 100L`) + mise à jour `docs/06_charte_ux_ui.md` & `docs/07_avancement_tests.md`.
+
+
+---
+
+## Phases 204–210 — Automation Flow Dry-Run Branching, API Key Quotas & Webhook DLQ Replay (`Concepteur #6 — Vague 73`) `[EN COURS]`
+Nouvelle famille d'objectifs issue de `COMPETITOR_HARVEST_WAVE73.md` (`activepieces/activepieces` `MIT`, `unkeyed/unkey` `MIT`, réécriture originale `<= 100L/fichier`) :
+
+- [ ] **[core-engine]** Services `backend/src/cms/` (`<= 100L/fichier`) :
+  - `flow-dry-run-service.ts` : simulation pas-à-pas d'un flow (`if/else` conditions, trace par nœud) sans effet de bord.
+  - `api-key-quota-service.ts` : suivi de quota/rate-limit par clé (`limitPerMin`, `used`, `remaining`) + compteurs analytiques.
+  - Extension `webhooks` (`webhook-dlq-replay.ts`) : relance ciblée d'événements DLQ avec journalisation de tentative.
+- [ ] **[api-backend]** Routes & Tests (`backend/src/routes/`, `backend/src/app.ts`, `backend/src/bootstrap-deps*.ts`, `backend/tests/`, `<= 100L/fichier`) :
+  - `POST /api/v1/admin/sites/:siteSlug/flows/:id/dry-run`.
+  - `GET /api/v1/admin/sites/:siteSlug/api-keys/:id/usage` & `PATCH .../quota`.
+  - `POST /api/v1/admin/sites/:siteSlug/webhooks/dlq/:id/replay` + tests `backend/tests/flows-quotas-dlq.test.ts` (`<= 100L`).
+- [ ] **[ui-frontend]** Flow Dry-Run, API Key Quotas & Webhook DLQ Replay UI (`frontend/src/`, `<= 100L/fichier`) :
+  - Bouton *Tester à blanc (Dry-Run)* + trace des nœuds dans `flows.tsx` (`<= 100L/fichier`).
+  - Barres de quota & usage dans `api-keys.tsx` (`<= 100L/fichier`).
+  - Onglet *DLQ & Replay* dans `webhooks.tsx` / `webhook-portal.tsx` (`<= 100L/fichier`).
+- [ ] **[tests-e2e]** Tests Vitest & Playwright `e2e/specs/133-flows-quotas-dlq.spec.ts` (`<= 100L`) + mise à jour `docs/06_charte_ux_ui.md` & `docs/07_avancement_tests.md`.

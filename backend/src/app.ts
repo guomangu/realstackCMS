@@ -67,7 +67,7 @@ export interface AppDeps {
   roles?: RoleStore
   endUsers?: { sites: AdminSitesDeps['sites']; users: EndUserStore; hasher: PasswordHasher; secret: string }
   email?: EmailService
-  transfer?: TransferDeps & { sites: AdminSitesDeps['sites'] }
+  transfer?: TransferDeps & { sites: AdminSitesDeps['sites']; snapshots?: import('./cms/ai/snapshot-store.js').SnapshotStore }
   taxonomies?: { sites: AdminSitesDeps['sites']; store: TaxonomyStore }
   canvas?: { sites: AdminSitesDeps['sites']; store: CanvasStore; entities?: EntityStore; preview?: (siteId: string, props: Record<string, unknown>, context: Record<string, unknown>) => Promise<Record<string, unknown>[]> }
   recipes?: { cms: CmsContext; sites: AdminSitesDeps['sites']; taxonomies: TaxonomyStore; forms?: FormStore; authorizer?: Authorizer }

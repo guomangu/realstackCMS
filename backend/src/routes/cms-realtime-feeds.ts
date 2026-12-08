@@ -9,14 +9,29 @@ import { ApiError } from '../lib/errors.js'
 
 export function createRealtimeFeedsRouter(deps: { sites: SiteStore; events: EventBus; authorizer?: Authorizer }): Hono {
   const router = new Hono(), auth = deps.authorizer ?? allowAllAuthorizer
-  router.get('/api/v1/render/:siteSlug/events', async (c) => {
+  router.get('/api/v1/render/:siteSlug/realtime/events', async (c) => {
     const site = await deps.sites.findBySlug(c.req.param('siteSlug'))
     if (!site) throw new ApiError(404, 'SITE_NOT_FOUND', 'Site introuvable.')
     return streamSSE(c, async (stream) => {
       await stream.writeSSE({ event: 'connected', data: JSON.stringify({ type: 'connected' }) })
       if (c.req.query('once') === '1') return
+      if (c.req.query('once') === '1') return
       const off = deps.events.on('*', (event) => {
         if (!isCommunityEvent(site.id, event)) return
+        void stream.writeSSE({ event: event.type, data: JSON.stringify({ type: event.type, entityUid: event.entityUid ?? null, documentId: event.documentId ?? null, occurredAt: event.occurredAt }) }).catch(() => {})
+      })
+      await waitForClose(c.req.raw.signal, off)
+    })
+  })
+  router.get('/api/v1/render/:siteSlug/realtime', async (c) => {
+    const site = await deps.sites.findBySlug(c.req.param('siteSlug'))
+    if (!site) throw new ApiError(404, 'SITE_NOT_FOUND', 'Site introuvable.')
+    const entityUid = c.req.query('entityUid')
+    return streamSSE(c, async (stream) => {
+      await stream.writeSSE({ event: 'connected', data: JSON.stringify({ type: 'connected', entityUid: entityUid ?? null }) })
+      if (c.req.query('once') === '1') return
+      const off = deps.events.on('*', (event) => {
+        if (!isCommunityEvent(site.id, event) || (entityUid && event.entityUid !== entityUid)) return
         void stream.writeSSE({ event: event.type, data: JSON.stringify({ type: event.type, entityUid: event.entityUid ?? null, documentId: event.documentId ?? null, occurredAt: event.occurredAt }) }).catch(() => {})
       })
       await waitForClose(c.req.raw.signal, off)
