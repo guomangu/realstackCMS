@@ -667,19 +667,36 @@ Nouvelle famille d'objectifs issue de `COMPETITOR_HARVEST_WAVE72.md` (`pocketbas
 
 ---
 
-## Phases 204–210 — Automation Flow Dry-Run Branching, API Key Quotas & Webhook DLQ Replay (`Concepteur #6 — Vague 73`) `[EN COURS]`
-Nouvelle famille d'objectifs issue de `COMPETITOR_HARVEST_WAVE73.md` (`activepieces/activepieces` `MIT`, `unkeyed/unkey` `MIT`, réécriture originale `<= 100L/fichier`) :
+## Phases 204–210 — Automation Flow Dry-Run Branching, API Key Quotas & Webhook DLQ Replay (`Concepteur #6 — Vague 73`) `[LIVRÉ ✓]`
+Nouvelle famille d'objectifs issue de `COMPETITOR_HARVEST_WAVE73.md` (`activepieces/activepieces` `MIT`, réécriture originale `<= 100L/fichier`, `ci:local` + build + E2E `134` & `135` verts) :
 
-- [ ] **[core-engine]** Services `backend/src/cms/` (`<= 100L/fichier`) :
+- [x] **[core-engine]** Services `backend/src/cms/` (`<= 100L/fichier`) :
   - `flow-dry-run-service.ts` : simulation pas-à-pas d'un flow (`if/else` conditions, trace par nœud) sans effet de bord.
-  - `api-key-quota-service.ts` : suivi de quota/rate-limit par clé (`limitPerMin`, `used`, `remaining`) + compteurs analytiques.
+  - `api-key-quota-service.ts` : suivi de quota/rate-limit par clé (`limitPerMin`, `used`, `remaining`) + compteurs analytiques persistants.
   - Extension `webhooks` (`webhook-dlq-replay.ts`) : relance ciblée d'événements DLQ avec journalisation de tentative.
-- [ ] **[api-backend]** Routes & Tests (`backend/src/routes/`, `backend/src/app.ts`, `backend/src/bootstrap-deps*.ts`, `backend/tests/`, `<= 100L/fichier`) :
+- [x] **[api-backend]** Routes & Tests (`backend/src/routes/`, `backend/src/app.ts`, `backend/src/bootstrap-deps*.ts`, `backend/tests/`, `<= 100L/fichier`) :
   - `POST /api/v1/admin/sites/:siteSlug/flows/:id/dry-run`.
   - `GET /api/v1/admin/sites/:siteSlug/api-keys/:id/usage` & `PATCH .../quota`.
   - `POST /api/v1/admin/sites/:siteSlug/webhooks/dlq/:id/replay` + tests `backend/tests/flows-quotas-dlq.test.ts` (`<= 100L`).
-- [ ] **[ui-frontend]** Flow Dry-Run, API Key Quotas & Webhook DLQ Replay UI (`frontend/src/`, `<= 100L/fichier`) :
+- [x] **[ui-frontend]** Flow Dry-Run, API Key Quotas & Webhook DLQ Replay UI (`frontend/src/`, `<= 100L/fichier`) :
   - Bouton *Tester à blanc (Dry-Run)* + trace des nœuds dans `flows.tsx` (`<= 100L/fichier`).
   - Barres de quota & usage dans `api-keys.tsx` (`<= 100L/fichier`).
   - Onglet *DLQ & Replay* dans `webhooks.tsx` / `webhook-portal.tsx` (`<= 100L/fichier`).
-- [ ] **[tests-e2e]** Tests Vitest & Playwright `e2e/specs/133-flows-quotas-dlq.spec.ts` (`<= 100L`) + mise à jour `docs/06_charte_ux_ui.md` & `docs/07_avancement_tests.md`.
+- [x] **[tests-e2e]** Tests Vitest & Playwright `e2e/specs/134-flows-quotas-dlq.spec.ts` (`<= 100L`) + `135-sitegu-flows-quotas-dlq-routes.spec.ts` + mise à jour `docs/06_charte_ux_ui.md` & `docs/07_avancement_tests.md`.
+
+
+---
+
+## Phases 211–217 — Analytics Conversion Funnels, UTM Attribution & Saved GraphQL/API Collections (`Concepteur #6 — Vague 74`) `[EN COURS]`
+Nouvelle famille d'objectifs issue de `COMPETITOR_HARVEST_WAVE74.md` (`umami-software/umami` `MIT`, `hoppscotch/hoppscotch` `MIT`, réécriture originale `<= 100L/fichier`) :
+
+- [ ] **[core-engine]** Services `backend/src/cms/` (`<= 100L/fichier`) :
+  - `analytics-funnel-service.ts` : définition et calcul d'entonnoirs de conversion multi-étapes + ventilation UTM (`utm_source`, `utm_campaign`) sans cookies tiers.
+  - `api-collection-service.ts` : gestion de collections de requêtes GraphQL/REST nommées avec variables.
+- [ ] **[api-backend]** Routes & Tests (`backend/src/routes/`, `backend/src/app.ts`, `backend/src/bootstrap-deps*.ts`, `backend/tests/`, `<= 100L/fichier`) :
+  - `GET/POST /api/v1/admin/sites/:siteSlug/analytics/funnels` & `GET .../analytics/utm`.
+  - `GET/POST/DELETE /api/v1/admin/sites/:siteSlug/api-collections` + tests `backend/tests/analytics-funnels-collections.test.ts` (`<= 100L`).
+- [ ] **[ui-frontend]** Funnels, UTM & Saved Collections UI (`frontend/src/`, `<= 100L/fichier`) :
+  - Panneau *Entonnoirs & UTM* dans `analytics.tsx` (`<= 100L/fichier`).
+  - Panneau *Collections sauvegardées* dans `graphql.tsx` / `api-mapper.tsx` (`<= 100L/fichier`).
+- [ ] **[tests-e2e]** Tests Vitest & Playwright `e2e/specs/136-analytics-funnels-collections.spec.ts` (`<= 100L`) + mise à jour `docs/06_charte_ux_ui.md` & `docs/07_avancement_tests.md`.

@@ -440,3 +440,13 @@
   1. **Automation Flow Branching & Dry-Run Test (`activepieces/activepieces` pattern)** ($A=9, I=9, E=3 \Rightarrow S=27.0$) : exécution pas-à-pas à blanc (*dry-run*) des flux d'automatisation avec conditions de branchement (`if/else`) et trace d'entrée/sortie par nœud.
   2. **API Key Rate-Limit Quotas & Usage Analytics (`unkeyed/unkey` pattern)** ($A=9, I=8, E=3 \Rightarrow S=24.0$) : fenêtres de quota par clé API (`remaining`, `resetAt`, `blockedCount`) et graphiques/compteurs d'usage dans `api-keys.tsx`.
   3. **Webhook Dead-Letter Queue & 1-Click Replay (`webhooks` / `webhook-portal`)** ($A=8, I=8, E=2 \Rightarrow S=32.0$) : inspection des livraisons échouées (code HTTP, latence, payload) et relance unitaire ou groupée.
+
+
+---
+
+## Wave 74 — Privacy-First Analytics Funnels & Interactive API/GraphQL Collections (`umami-software/umami` MIT, `hoppscotch/hoppscotch` MIT)
+- **Licence / DNA** : `realstackCMS` reste 100 % MIT (licences 100 % MIT ; réécriture originale TypeScript `<= 100L/fichier`).
+- **Candidats retenus ($S = (I \times A)/E$, $A \ge 5$)** :
+  1. **Analytics Conversion Funnels & Retention Cohorts (`umami-software/umami` pattern)** ($A=9, I=9, E=3 \Rightarrow S=27.0$) : définition d'entonnoirs multi-étapes (ex. `/ -> /pricing -> /checkout`) et calcul des taux de conversion/abandon par étape dans `analytics.tsx`.
+  2. **Saved API & GraphQL Collections (`hoppscotch/hoppscotch` pattern)** ($A=9, I=8, E=3 \Rightarrow S=24.0$) : sauvegarde, partage et exécution en 1 clic de requêtes GraphQL/REST nommées avec variables d'environnement dans `graphql.tsx` / `api-mapper.tsx`.
+  3. **Custom Goals & UTM Attribution Breakdown** ($A=8, I=8, E=2 \Rightarrow S=32.0$) : suivi des sources UTM (`utm_source`, `utm_campaign`) et objectifs personnalisés sans cookies tiers.

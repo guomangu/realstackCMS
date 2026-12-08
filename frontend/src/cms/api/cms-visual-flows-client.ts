@@ -6,4 +6,5 @@ export const cmsVisualFlows={
  list:(slug:string)=>cmsGet<{items:VisualFlow[];runs?:unknown[]}>(base(slug)),
  save:(slug:string,flow:Partial<VisualFlow>)=>cmsSend<VisualFlow>('POST',base(slug),flow),
  run:(slug:string,id:string,context:unknown)=>cmsSend<unknown>('POST',`${base(slug)}/${encodeURIComponent(id)}/run`,{context}),
+ dryRun:(slug:string,id:string,context:unknown)=>cmsSend<unknown>('POST',`${base(slug)}/${encodeURIComponent(id)}/dry-run`,{context}),
 };
