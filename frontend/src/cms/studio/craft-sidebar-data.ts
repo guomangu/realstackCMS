@@ -1,25 +1,16 @@
-import { buildPlusGroups } from './plus-menu';
-export type CraftLink = {
-    label: string;
-    route: string;
-    hint?: string;
-    viewId?: string;
-};
-export type CraftGroup = {
-    title: string;
-    items: CraftLink[];
-};
-export function craftSidebarGroups(slug: string): CraftGroup[] {
-    const core: CraftGroup[] = [
-        { title: 'Entrées', items: [] }, { title: 'Catégories', items: [{ label: 'Catégories', route: 'taxonomies' }] },
-        { title: 'Ressources', items: [{ label: 'Ressources / Assets', route: 'media' }] },
-        { title: 'Utilisateurs', items: [{ label: 'Équipe', route: 'team' }, { label: 'Utilisateurs finaux', route: 'end-users' }] },
-        { title: 'Modélisation', items: ['entities', 'views', 'cards', 'pages'].map((route, i) => ({ route, label: ['Types de contenu', 'Vues', 'Cartes', 'Pages'][i] })) },
-        { title: 'Outils & Extensions', items: [{ label: 'Lanceur rapide', route: 'plus' }, { label: 'API Mapper', route: 'api-mapper' }, { label: 'Visual flows', route: 'flows' }, { label: 'GraphQL Playground', route: 'graphql' }, { label: 'Content Staging', route: 'staging' }] },
-        { title: 'Paramètres', items: ['settings', 'domains', 'theme', 'plugins'].map((route, i) => ({ route, label: ['Paramètres', 'Domaines', 'Thème', 'Extensions'][i] })) },
-    ];
-    for (const group of buildPlusGroups(slug)) {
-        core.push({ title: group.title, items: group.items.map(item => ({ label: item.label, route: item.route.replace(`/studio/${slug}/`, ''), hint: item.hint })) });
-    }
-    return core;
+export type CraftLink = { label: string; route: string; hint?: string };
+export type CraftGroup = { title: string; items: CraftLink[] };
+const groups: [string, string][] = [
+ ['Tableau de bord','dashboard'], ['Entrées','entities,scheduler,workflows'], ['Catégories','taxonomies'],
+ ['Ressources / Assets','media,galleries,brand-kit'], ['Pages & Canvas','pages,canvas,views,cards,components,code-components'],
+ ['Commerce & Business','commerce,invoices,quotes,bookings,subscriptions,loyalty,affiliates'],
+ ['Audience & Marketing','crm,emails,forms,surveys,feedback,social,shortlinks,experiments,onboarding'],
+ ['Communauté & Portail','portal,tickets,courses,events,qa,chat,directory,classifieds,fundraisers,gamification,certificates,podcasts'],
+ ['Utilisateurs','team,end-users'], ['GraphQL','graphql'],
+ ['Extensions & Flux','plugins,connectors,api-mapper,flows,webhooks,webhook-portal,automations,esign,licenses'],
+ ['Utilitaires','utilities'], ['Réglages','settings'],
+];
+const labels: Record<string,string> = { dashboard:'Tableau de bord',entities:'Types de contenu',scheduler:'Calendrier éditorial',workflows:'Workflows',taxonomies:'Catégories',media:'Médiathèque',galleries:'Galeries','brand-kit':'Brand Kit',pages:'Pages',canvas:'Canvas',views:'Vues',cards:'Cartes',components:'Composants','code-components':'Code Components',crm:'CRM',emails:'E-mails',forms:'Formulaires',surveys:'Sondages',feedback:'Feedback',social:'Réseaux sociaux',shortlinks:'Liens courts',experiments:'Expériences',onboarding:'Onboarding',portal:'Portail',tickets:'Tickets',courses:'Cours',events:'Événements',qa:'Forum Q&A',chat:'Chat',directory:'Annuaire',team:'Équipe','end-users':'Utilisateurs finaux',graphql:'GraphQL',plugins:'Extensions',connectors:'Connecteurs','api-mapper':'API Mapper',flows:'Flows',webhooks:'Webhooks & Événements','webhook-portal':'Webhook Portal',automations:'Automatisations',esign:'E-signatures',licenses:'Licences',utilities:'Utilitaires',settings:'Réglages',commerce:'Commerce',invoices:'Factures',quotes:'Devis',bookings:'Réservations',subscriptions:'Abonnements',loyalty:'Fidélité',affiliates:'Affiliés'};
+export function craftSidebarGroups(_slug: string): CraftGroup[] {
+ return groups.map(([title, routes]) => ({ title, items: routes.split(',').filter(Boolean).map(route => ({ route, label: labels[route] ?? route })) }));
 }

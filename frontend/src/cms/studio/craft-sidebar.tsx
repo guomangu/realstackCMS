@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
-import { useRouter } from 'expo-router';
+import { usePathname, useRouter } from 'expo-router';
 import { cmsAdmin } from '@/cms/api/cms-admin-client';
 import { cmsCraft } from '@/cms/api/cms-craft-client';
 import { ThemedText } from '@/components/themed-text';
@@ -9,17 +9,23 @@ import { craftSidebarGroups } from './craft-sidebar-data';
 import { CraftLauncher } from './craft-launcher';
 import { cmsHeadlessCollab } from '@/cms/api/cms-headless-collab-client';
 import { cmsAuth } from '@/cms/api/cms-auth-client';
+import { listAdminTasks } from '@/cms/api/cms-task-runner-client';
+import { CraftSiteSwitcher } from './craft-site-switcher';
 
 type Entity = { uid: string; displayName: string; name?: string };
 type SavedView = { id: string; name: string; entityUid?: string };
 export function CraftSidebar({ slug }: { slug: string }) {
   const router = useRouter();
+  const pathname = usePathname();
   const { width } = useWindowDimensions();
   const mobile = width < 760;
   const [open, setOpen] = useState(false);
   const [collapsed,setCollapsed]=useState(false);
   const [launcher, setLauncher] = useState(false);
-  const [entriesOpen, setEntriesOpen] = useState(true);
+  const [closedGroups, setClosedGroups] = useState<string[]>([]);
+  const [tasks,setTasks]=useState<{id:string;name:string;status:string}[]>([]);
+  const [user,setUser]=useState('');
+  const [userMenuOpen,setUserMenuOpen]=useState(false);
   const [entities, setEntities] = useState<Entity[]>([]);
   const [views, setViews] = useState<SavedView[]>([]);
   const [mentions, setMentions] = useState(0);
@@ -31,7 +37,8 @@ export function CraftSidebar({ slug }: { slug: string }) {
       .catch(() => { if (active) { setEntities([]); setViews([]); } });
     return () => { active = false; };
   }, [slug]);
-  useEffect(() => { void cmsAuth.me().then(({ user }) => user ? cmsHeadlessCollab.unreadMentions(slug, user.id) : { items: [] }).then(result => setMentions(result.items.length)).catch(() => setMentions(0)); }, [slug]);
+  useEffect(() => { void cmsAuth.me().then(({user}) => { setUser(user?.displayName || user?.email || 'Profil'); return user ? cmsHeadlessCollab.unreadMentions(slug,user.id) : {items:[]}; }).then(result=>setMentions(result.items.length)).catch(()=>setMentions(0)); }, [slug]);
+  useEffect(()=>{let alive=true; const load=()=>void listAdminTasks(slug).then(r=>{if(alive)setTasks(r.items.slice(0,4))}).catch(()=>{});load();const timer=setInterval(load,15000);return()=>{alive=false;clearInterval(timer)}},[slug]);
   useEffect(() => {
     const key = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
@@ -50,16 +57,21 @@ export function CraftSidebar({ slug }: { slug: string }) {
       <ThemedText>{open ? '×' : '☰'}</ThemedText>
     </Pressable>
     <View style={[styles.rail, {width:collapsed?64:240}, mobile && !open && styles.hidden, mobile && styles.drawer]}>
+      <CraftSiteSwitcher slug={slug} />
       <Pressable accessibilityRole="button" accessibilityLabel="Toggle sidebar width" accessibilityState={{expanded:!collapsed}} onPress={toggleRail}><ThemedText>{collapsed?'→':'←'}</ThemedText></Pressable>
       <Pressable accessibilityRole="button" accessibilityLabel="Search Studio features" onPress={() => setLauncher(true)} style={styles.search}><ThemedText>{collapsed?'⌕':'⌕ Rechercher · ⌘K'}</ThemedText><ThemedText>{collapsed?mentions||'':'Mentions · '+mentions}</ThemedText></Pressable>
-      <ScrollView>
-        {groups.map(group => <View key={group.title}>
-          {group.title === 'Entrées' ? <Pressable accessibilityRole="button" accessibilityState={{ expanded: entriesOpen }} onPress={() => setEntriesOpen(value => !value)}><ThemedText style={styles.group}>{entriesOpen ? '▾' : '▸'} {collapsed?group.title[0]:group.title}</ThemedText></Pressable> : <ThemedText accessibilityRole="header" style={styles.group}>{collapsed?group.title[0]:group.title}</ThemedText>}
-          {group.title === 'Entrées' && entriesOpen && entities.map(entity => <Pressable accessibilityRole="link" accessibilityLabel={entity.displayName || entity.name || entity.uid} key={entity.uid} style={styles.link} onPress={() => go(`content/${entity.uid}`)}><ThemedText>{collapsed?(entity.displayName||entity.uid)[0]:entity.displayName || entity.name || entity.uid}</ThemedText></Pressable>)}
-          {group.title === 'Entrées' && entriesOpen && views.map(view => <Pressable accessibilityRole="link" accessibilityLabel={`Saved view ${view.name}`} key={view.id} style={styles.saved} onPress={() => go(`views?craftView=${encodeURIComponent(view.id)}`)}><ThemedText>{collapsed?'▤':`▤ ${view.name}`}</ThemedText></Pressable>)}
-          {group.items.map((item, index) => <Pressable accessibilityRole="link" accessibilityLabel={item.label} key={`${item.route}-${item.label}-${index}`} style={styles.link} onPress={() => go(item.route)}><ThemedText>{collapsed?item.label[0]:item.label}</ThemedText></Pressable>)}
-        </View>)}
+      <ScrollView style={{flex:1}}>
+        {groups.map(group => { const closed=closedGroups.includes(group.title); return <View key={group.title}>
+          <Pressable accessibilityRole="button" accessibilityLabel={group.title} accessibilityState={{expanded:!closed}} onPress={()=>setClosedGroups(v=>closed?v.filter(x=>x!==group.title):[...v,group.title])}><ThemedText style={styles.group}>{closed?'▸':'▾'} {collapsed?group.title.slice(0,2):group.title}</ThemedText></Pressable>
+          {!closed&&group.title==='Entrées'&&entities.map(entity=><Pressable key={entity.uid} accessibilityLabel={entity.displayName||entity.uid} style={styles.link} onPress={()=>go(`content/${entity.uid}`)}><ThemedText>{collapsed?'▧':entity.displayName||entity.name||entity.uid}</ThemedText></Pressable>)}
+          {!closed&&group.title==='Entrées'&&views.map(view=><Pressable key={view.id} accessibilityLabel={view.name} style={styles.saved} onPress={()=>go(`views?craftView=${encodeURIComponent(view.id)}`)}><ThemedText>{collapsed?'▤':`▤ ${view.name}`}</ThemedText></Pressable>)}
+          {!closed&&group.items.map((item,index)=>{const selected=pathname.endsWith(`/${item.route}`);return <Pressable key={`${item.route}-${index}`} accessibilityLabel={item.label} accessibilityRole="link" accessibilityState={{selected}} style={[styles.link,selected&&styles.active]} onPress={()=>go(item.route)}><ThemedText>{collapsed?item.label.slice(0,2):item.label}</ThemedText></Pressable>})}
+        </View>})}
       </ScrollView>
+      <View style={styles.footer}><ThemedText accessibilityRole="header" accessibilityLabel="Queue Monitor" style={styles.group}>Queue Monitor · {tasks.length}</ThemedText>{tasks.slice(0,2).map(task=><ThemedText key={task.id}>{collapsed?'•':`${task.name} · ${task.status}`}</ThemedText>)}
+      <Pressable accessibilityRole="button" accessibilityLabel="User menu" accessibilityState={{expanded:userMenuOpen}} onPress={()=>setUserMenuOpen(v=>!v)}><ThemedText>{collapsed?'●':`◉ ${user}`}</ThemedText></Pressable>
+      {userMenuOpen&&<View accessibilityRole="menu"><Pressable accessibilityRole="menuitem" onPress={()=>{setUserMenuOpen(false);router.push(`/studio/${slug}/settings` as never)}}><ThemedText>Profil et réglages</ThemedText></Pressable><Pressable accessibilityRole="menuitem" onPress={()=>void cmsAuth.logout().then(()=>router.replace('/login' as never))}><ThemedText>Déconnexion</ThemedText></Pressable></View>}
+      </View>
     </View>
     <CraftLauncher visible={launcher} slug={slug} onClose={() => setLauncher(false)} onSelect={go} />
   </View>;
@@ -67,5 +79,6 @@ export function CraftSidebar({ slug }: { slug: string }) {
 const styles = StyleSheet.create({
   rail: { position: 'absolute', zIndex: 5, left: 0, top: 0, bottom: 0, width: 240, padding: 16, backgroundColor: craftTokens.card, borderRightWidth: 1, borderColor: craftTokens.border },
   drawer: { top: 56 }, hidden: { display: 'none' }, hide: { display: 'none' }, menu: { position: 'absolute', zIndex: 7, top: 4, left: 8, minHeight: 40, justifyContent: 'center', paddingHorizontal: 10 },
+  footer: { paddingTop: 8, gap: 5, borderTopWidth: 1, borderColor: craftTokens.border }, active: { backgroundColor: '#e5422b20', borderRadius: 5 },
   search: { padding: 10, borderWidth: 1, borderColor: craftTokens.border }, group: { fontWeight: '700', marginTop: 16 }, link: { paddingVertical: 8, paddingLeft: 8 }, saved: { paddingVertical: 7, paddingLeft: 20 },
 });

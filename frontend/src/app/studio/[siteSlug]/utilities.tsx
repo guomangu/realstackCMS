@@ -1,0 +1,7 @@
+import { Pressable, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { ScreenShell } from '@/cms/studio/screen-shell';
+import { ThemedText } from '@/components/themed-text';
+import { useStudioSiteSlug } from '@/cms/studio/use-studio-site-slug';
+const utilities=[['Santé & Diagnostics','alerts'],['File d’attente & Tâches','task-runner'],['Journaux système','audit-logs'],['Staging & Redirections','redirects']];
+export default function Utilities() { const slug=useStudioSiteSlug(), router=useRouter(); return <ScreenShell title="Utilitaires"><View style={{flexDirection:'row',gap:24}}><View style={{gap:12}}>{utilities.map(([name,route])=><Pressable accessibilityRole="link" accessibilityLabel={name} key={route} onPress={()=>router.push(`/studio/${slug}/${route}` as never)}><ThemedText>{name}</ThemedText></Pressable>)}</View><ThemedText>Outils de diagnostic et d’exploitation du site.</ThemedText></View></ScreenShell>; }

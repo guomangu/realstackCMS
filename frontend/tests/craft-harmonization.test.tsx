@@ -5,7 +5,7 @@ import { cmsAdmin } from '../src/cms/api/cms-admin-client';
 import { cmsCraft } from '../src/cms/api/cms-craft-client';
 vi.spyOn(cmsAdmin, 'listEntityTypes').mockResolvedValue({ items: [{ uid: 'article', displayName: 'Articles' }] } as never);
 vi.spyOn(cmsCraft, 'listViews').mockResolvedValue({ items: [{ id: 'recent', name: 'Récents' }] });
-vi.mock('expo-router', () => ({ useRouter: () => ({ push: vi.fn() }) }));
+vi.mock('expo-router', () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }), usePathname: () => '/studio/demo/dashboard' }));
 import { CraftSidebar } from '../src/cms/studio/craft-sidebar';
 afterEach(cleanup);
 describe('Craft UI harmonization', () => {
@@ -22,6 +22,6 @@ describe('Craft UI harmonization', () => {
         await waitFor(() => expect(screen.getAllByText(/Commerce/).length).toBeGreaterThan(0));
     });
     it('uses the shared Craft editorial palette', () => {
-        expect(craftTokens).toMatchObject({ canvas: '#F4F5F7', card: '#FFFFFF', border: '#E2E5EB' });
+        expect(craftTokens).toMatchObject({ canvas: '#f3f5f8', card: '#ffffff', border: '#e2e5eb', accent: '#e5422b' });
     });
 });
