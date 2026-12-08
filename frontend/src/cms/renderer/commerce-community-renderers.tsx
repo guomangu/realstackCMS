@@ -24,6 +24,7 @@ import { PodcastPlayerWidget } from './podcast-player-widget';
 import { StatusBoardWidget } from './status-board-widget';
 import { AbVariantWidget } from './ab-variant-widget';
 import { SocialFeedWidget } from './social-feed-widget';
+import { InstagramFeedWidget } from './instagram-feed-widget';
 import { ClientPortalWidget } from './client-portal-widget';
 import { InvoiceViewerWidget } from './invoice-viewer-widget';
 import { MapLocatorWidget } from './map-locator-widget';
@@ -77,6 +78,7 @@ export const COMMERCE_COMMUNITY_RENDERERS:Record<string,Render>={
  'ui.status_board':(p,s)=>s?<StatusBoardWidget siteSlug={s} agentProps={p.agentProps as Record<string,unknown>}/>:null,
  'ui.ab_variant':(p,s)=>s?<AbVariantWidget siteSlug={s} experimentId={String(p.experimentId??'')} agentProps={p.agentProps as Record<string,unknown>}/>:null,
  'ui.social_feed':(p,s)=>s?<SocialFeedWidget siteSlug={s} agentProps={p.agentProps as Record<string,unknown>}/>:null,
+ 'ui.instagram_feed':(p,s)=>s?<InstagramFeedWidget siteSlug={s} agentProps={p.agentProps as Record<string,unknown>}/>:null,
  'ui.client_portal':(p,s)=>s?<ClientPortalWidget siteSlug={s} agentProps={p.agentProps as Record<string,unknown>}/>:null,
  'ui.invoice_viewer':(p,s)=>s?<InvoiceViewerWidget siteSlug={s} agentProps={p.agentProps as Record<string,unknown>}/>:null,
  'ui.map_locator':(p,s)=>s?<MapLocatorWidget siteSlug={s} agentProps={p.agentProps as Record<string,unknown>}/>:null,

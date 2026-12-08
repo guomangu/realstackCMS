@@ -37,13 +37,13 @@ export async function applyRecipe(deps: CmsContext & { taxonomies: TaxonomyStore
  const viewUid=`view-${recipe.entityUid}`, viewExists=await deps.views.findByUid(site.id,viewUid)
  await deps.views.upsert(site.id,{uid:viewUid,name:recipe.title,entityUid:recipe.entityUid,cardTemplateUid:recipe.card,displayMode:'carousel',filterLogic:'AND',viewMode:'card',paginationConfig:{mode:'limit',limit:6}}); if(!viewExists) created.views++
  const api:any=deps.documents.documents(site.id,recipe.entityUid)
- for(const sample of recipe.samples){const doc=await api.findOne(String(sample.slug),{status:'all'}).catch(()=>null);if(!doc){const createdDoc=await api.create({data:sample,slug:String(sample.slug),status:'published',locale:site.defaultLocale},actor);await api.publish(createdDoc.id,{},actor);created.documents++}}
+ for(const sample of recipe.samples){const doc=await api.findOne(String(sample.slug),{status:'all'});if(!doc){const createdDoc=await api.create({data:sample,slug:String(sample.slug),status:'published',locale:site.defaultLocale},actor);await api.publish(createdDoc.id,{},actor);created.documents++}}
  if (recipe.form && deps.forms) { const prior=await deps.forms.findFormByUid(site.id,String(recipe.form.uid)); await deps.forms.upsertForm({ ...recipe.form, siteId:site.id, status:'published', fields:recipeFormFields(recipe.fields,recipe.terms) } as never); if(!prior)created.forms++ }
  if (recipe.secondary) {
   const sec=recipe.secondary, secEntity=await deps.entities.findByUid(site.id,sec.entityUid)
   if(!secEntity){await deps.schemaService.createEntity(site.id,{uid:sec.entityUid,displayName:sec.title,singularName:sec.title,pluralName:sec.title,slugField:'slug',draftAndPublish:true,pathPattern:sec.path},sec.fields as any);created.entities++}
   const secApi:any=deps.documents.documents(site.id,sec.entityUid)
-  for(const sample of sec.samples){const doc=await secApi.findOne(String(sample.slug),{status:'all'}).catch(()=>null);if(!doc){const createdDoc=await secApi.create({data:sample,slug:String(sample.slug),status:'published',locale:site.defaultLocale},actor);await secApi.publish(createdDoc.id,{},actor);created.documents++}}
+  for(const sample of sec.samples){const doc=await secApi.findOne(String(sample.slug),{status:'all'});if(!doc){const createdDoc=await secApi.create({data:sample,slug:String(sample.slug),status:'published',locale:site.defaultLocale},actor);await secApi.publish(createdDoc.id,{},actor);created.documents++}}
   if(deps.forms){const prior=await deps.forms.findFormByUid(site.id,String(sec.form.uid));await deps.forms.upsertForm({...sec.form,siteId:site.id,fields:recipeFormFields(sec.fields,recipe.terms)} as never);if(!prior)created.forms++}
  }
  const field=recipe.titleField??(recipe.fields.some(f=>f.name==='name')?'name':'title'), summary=recipe.summaryField??String(recipe.fields.find(f=>f.fieldType==='text')?.name??'description')
