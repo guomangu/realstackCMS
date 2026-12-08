@@ -76,6 +76,7 @@ Une **unique couche de verre dépoli translucide** (faible opacité teintée + l
 - **Modules unifiés :** Commerce, CRM, Flows, Social, Utilities, Settings et GraphQL conservent `ScreenShell` et `CraftSidebar` comme chrome partagé ; chaque route doit afficher son contenu et rester sans erreur console, réseau ni hydratation.
 - **Édition visuelle & livraison :** les marqueurs click-to-edit ouvrent un overlay sans perdre le contexte de prévisualisation ; Releases Pro expose comparaison, publication/rollback ; le diff/sync de configuration projet doit rendre les écarts lisibles et confirmer les changements sans erreurs runtime/réseau.
 - **Commerce & intégrations :** paiement checkout, coupon appliqué et confirmation du total doivent rester explicites ; les Edge Hooks affichent leurs livraisons, et les clés API présentent leurs scopes avant création, usage et révocation.
+- **Notifications, connaissances & réservation :** signaler clairement le nombre non lu et l’accusé de lecture ; représenter les connaissances en arborescence parent/enfant navigable ; proposer des créneaux réservables avec date, heure et confirmation explicites.
 
 ## 7. Checklist UI avant Mise en Production
 

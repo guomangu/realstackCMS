@@ -420,3 +420,13 @@
   1. **Multi-Channel Notification Workflows & Digest (`novuhq/novu` MIT pattern)** ($A=9, I=9, E=3 \Rightarrow S=27.0$) : templates de notification multi-canaux (`in-app`, `email`, `webhook`), règles de regroupement (*digest*) et préférences par utilisateur.
   2. **Knowledge Base Tree & Instant Full-Text Search** ($A=9, I=8, E=3 \Rightarrow S=24.0$) : arborescence hiérarchique de pages de documentation (`knowledge.tsx`), temps de lecture estimé, et recherche instantanée côté public & Studio.
   3. **Bookings Availability Windows & Conflict Guard** ($A=8, I=8, E=3 \Rightarrow S=21.3$) : plages horaires disponibles par ressource/jour et blocage automatique des doubles réservations.
+
+
+---
+
+## Wave 72 — Background Task Pipelines, Real-Time SSE Subscriptions & Backup/Restore Studio (`pocketbase/pocketbase` MIT, `triggerdotdev/trigger.dev` Apache-2.0)
+- **Licence / DNA** : `realstackCMS` reste 100 % MIT (licences permissives MIT/Apache-2.0 ; réécriture originale TypeScript `<= 100L/fichier`).
+- **Candidats retenus ($S = (I \times A)/E$, $A \ge 5$)** :
+  1. **Background Task Pipelines & Retry Runs (`triggerdotdev/trigger.dev` pattern)** ($A=9, I=9, E=3 \Rightarrow S=27.0$) : exécution multi-étapes dans `task-runner` avec journal d'étapes, statut granulaire et relance (*retry*) d'un run en échec.
+  2. **Real-Time SSE Subscriptions (`pocketbase/pocketbase` pattern)** ($A=9, I=9, E=3 \Rightarrow S=27.0$) : flux SSE filtré par collection/entité (`/api/v1/render/:siteSlug/realtime?entity=...`) pour rafraîchir les listes/widgets Studio & Canvas sans polling lourd.
+  3. **Site Backup Export & Restore Checkpoints (`utilities` / `transfer`)** ($A=8, I=8, E=3 \Rightarrow S=21.3$) : création, téléchargement et restauration vérifiée d'archives JSON horodatées depuis `utilities.tsx`.

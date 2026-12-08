@@ -627,18 +627,39 @@ Nouvelle famille d'objectifs issue de `COMPETITOR_HARVEST_WAVE70.md` (`medusajs/
 
 ---
 
-## Phases 190–196 — Multi-Channel Notification Workflows, Knowledge Tree & Booking Availability Pro (`Concepteur #6 — Vague 71`) `[EN COURS]`
-Nouvelle famille d'objectifs issue de `COMPETITOR_HARVEST_WAVE71.md` (`novuhq/novu` `MIT`, réécriture originale `<= 100L/fichier`) :
+## Phases 190–196 — Multi-Channel Notification Workflows, Knowledge Tree & Booking Availability Pro (`Concepteur #6 — Vague 71`) `[LIVRÉ ✓]`
+Nouvelle famille d'objectifs issue de `COMPETITOR_HARVEST_WAVE71.md` (`novuhq/novu` `MIT`, réécriture originale `<= 100L/fichier`, `ci:local` + build + E2E `130` & `131` verts) :
 
-- [ ] **[core-engine]** Services `backend/src/cms/` (`<= 100L/fichier`) :
+- [x] **[core-engine]** Services `backend/src/cms/` (`<= 100L/fichier`) :
   - `notification-workflow-service.ts` : templates multi-canaux (`in-app`, `email`, `webhook`), règles de digest et préférences utilisateur.
   - Extension `knowledge` & `bookings` (`booking-availability-service.ts`) : arborescence hiérarchique + calcul de créneaux libres sans chevauchement.
-- [ ] **[api-backend]** Routes & Tests (`backend/src/routes/`, `backend/src/app.ts`, `backend/src/bootstrap-deps*.ts`, `backend/tests/`, `<= 100L/fichier`) :
+- [x] **[api-backend]** Routes & Tests (`backend/src/routes/`, `backend/src/app.ts`, `backend/src/bootstrap-deps*.ts`, `backend/tests/`, `<= 100L/fichier`) :
   - `GET/POST /api/v1/admin/sites/:siteSlug/notification-workflows` & `POST .../trigger`.
   - `GET /api/v1/admin/sites/:siteSlug/bookings/slots` & création de réservation avec vérification anti-conflit (`409`).
   - `GET /api/v1/admin/sites/:siteSlug/knowledge/tree` + tests `backend/tests/notifications-knowledge-bookings.test.ts` (`<= 100L`).
-- [ ] **[ui-frontend]** Notification Workflows, Knowledge Tree & Booking Slots UI (`frontend/src/`, `<= 100L/fichier`) :
+- [x] **[ui-frontend]** Notification Workflows, Knowledge Tree & Booking Slots UI (`frontend/src/`, `<= 100L/fichier`) :
   - Onglet *Workflows & Digest* dans `emails.tsx` / `alerts.tsx` (`ScreenShell` + `CraftSidebar`, `<= 100L/fichier`).
   - Vue arborescente + recherche instantanée dans `knowledge.tsx` (`<= 100L/fichier`).
   - Sélecteur de créneaux disponibles dans `bookings.tsx` (`<= 100L/fichier`).
-- [ ] **[tests-e2e]** Tests Vitest & Playwright `e2e/specs/130-notifications-knowledge-bookings.spec.ts` (`<= 100L`) + mise à jour `docs/06_charte_ux_ui.md` & `docs/07_avancement_tests.md`.
+- [x] **[tests-e2e]** Tests Vitest & Playwright `e2e/specs/130-notifications-knowledge-bookings.spec.ts` (`<= 100L`) + `131-studio-auth-routes.spec.ts` + mise à jour `docs/06_charte_ux_ui.md` & `docs/07_avancement_tests.md`.
+
+
+---
+
+## Phases 197–203 — Task Pipelines, Real-Time SSE Subscriptions & Site Backup/Restore Studio (`Concepteur #6 — Vague 72`) `[EN COURS]`
+Nouvelle famille d'objectifs issue de `COMPETITOR_HARVEST_WAVE72.md` (`pocketbase/pocketbase` `MIT`, `triggerdotdev/trigger.dev` `Apache-2.0`, réécriture originale `<= 100L/fichier`) :
+
+- [ ] **[core-engine]** Services `backend/src/cms/` (`<= 100L/fichier`) :
+  - `task-pipeline-runs.ts` : suivi multi-étapes des tâches (`stepLogs`, `attempt`, `retryRun`) dans `task-runner`.
+  - `realtime-sse-hub.ts` : bus d'événements SSE filtré par `(siteId, entityUid)` avec nettoyage automatique des abonnés.
+  - `site-backup-service.ts` : export/restauration vérifiée de snapshots complets d'un site (`entities`, `pages`, `taxonomies`, `settings`).
+- [ ] **[api-backend]** Routes & Tests (`backend/src/routes/`, `backend/src/app.ts`, `backend/src/bootstrap-deps*.ts`, `backend/tests/`, `<= 100L/fichier`) :
+  - `POST /api/v1/admin/sites/:siteSlug/task-runner/runs/:runId/retry`.
+  - `GET /api/v1/render/:siteSlug/realtime` (SSE filtré par `entityUid`).
+  - `POST /api/v1/admin/sites/:siteSlug/backups` & `POST .../backups/:id/restore` + tests `backend/tests/pipelines-realtime-backups.test.ts` (`<= 100L`).
+- [ ] **[ui-frontend]** Task Pipelines, Realtime SSE & Backup Studio UI (`frontend/src/`, `<= 100L/fichier`) :
+  - Journal d'étapes + bouton *Relancer* dans `task-runner.tsx` (`<= 100L/fichier`).
+  - Indicateur temps réel SSE dans `content/[entityUid].tsx` / `entries.tsx`.
+  - Panneau *Sauvegardes & Restauration* dans `utilities.tsx` / `transfer.tsx` (`<= 100L/fichier`).
+  - Aussi : dans `login.tsx`, s'assurer que les inputs contrôlés supportent le remplissage natif DOM (`onChange` / `onInput` web) pour BrowserOS Neo.
+- [ ] **[tests-e2e]** Tests Vitest & Playwright `e2e/specs/132-pipelines-realtime-backups.spec.ts` (`<= 100L`) + mise à jour `docs/06_charte_ux_ui.md` & `docs/07_avancement_tests.md`.
