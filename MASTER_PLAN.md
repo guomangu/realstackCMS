@@ -576,12 +576,31 @@ Analyse visuelle et DOM sur BrowserOS Neo de `https://craftcms.com/docs/5.x/syst
 
 ---
 
-## Phases 171–175 — Audit Visuel Direct Testeur-Contrôleur (BrowserOS Neo) & Intégration Complète des Fonctionnalités dans la Nouvelle Architecture Admin (`Concepteur #6 — Vague 68`) `[EN COURS]`
-Nouvelle méga-vague après activation de `browseros-neo` (avec captures visuelles autorisées) dans `testeur-controleur` : comparaison visuelle directe par le testeur entre Craft CMS 5.x Control Panel et toutes les vues de notre Studio, détection des dernières incohérences visuelles, et intégration unifiée de toutes les fonctionnalités du projet (Commerce, CRM, Flows, API Mapper, Portail, Communauté, Social, Utilities, Settings, GraphQL) dans la nouvelle architecture d'administration Craft 5.x.
+## Phases 171–175 — Audit Visuel Direct Testeur-Contrôleur (BrowserOS Neo) & Intégration Complète des Fonctionnalités dans la Nouvelle Architecture Admin (`Concepteur #6 — Vague 68`) `[LIVRÉ ✓]`
+Audit visuel direct par `testeur-controleur` sur BrowserOS Neo (`screenshot` + DOM) comparant `https://craftcms.com/docs/5.x/system/control-panel.html` à `sitegu` (Dashboard, Entries, Entry Editor, Assets, Taxonomies, Commerce, CRM, Flows, Social, GraphQL, Utilities, Settings, Portal, Canvas, site public), 0 erreur 4xx/5xx/console, `npm run ci:local` (276 frontend + 139 CLI) et E2E 125–127 verts.
 
-- [ ] **[ui-frontend]** Intégration unifiée de toutes les vues métiers du Studio dans le nouveau `ScreenShell` + `CraftSidebar` + Global Header/Breadcrumbs Craft 5.x et correction des dernières incohérences visuelles remontées par le testeur (`<= 100L/fichier`).
-- [ ] **[api-backend]** Vérification et alignement des routes admin/summary/navigation pour toutes les fonctionnalités intégrées (`<= 100L/fichier`, tests verts).
-- [ ] **[core-engine]** Vérification et alignement des services/modèles associés (`<= 100L/fichier`).
-- [ ] **[tests-e2e]** Couverture E2E étendue des vues intégrées + mise à jour `docs/06_charte_ux_ui.md` & `docs/07_avancement_tests.md` + audit visuel BrowserOS Neo par `testeur-controleur`.
+- [x] **[ui-frontend]** Intégration unifiée de toutes les vues métiers du Studio dans le nouveau `ScreenShell` + `CraftSidebar` + Global Header/Breadcrumbs Craft 5.x et correction des dernières incohérences visuelles remontées par le testeur (`<= 100L/fichier`).
+- [x] **[api-backend]** Vérification et alignement des routes admin/summary/navigation pour toutes les fonctionnalités intégrées (`<= 100L/fichier`, tests verts).
+- [x] **[core-engine]** Vérification et alignement des services/modèles associés (`<= 100L/fichier`).
+- [x] **[tests-e2e]** Couverture E2E étendue des vues intégrées + mise à jour `docs/06_charte_ux_ui.md` & `docs/07_avancement_tests.md` + audit visuel BrowserOS Neo par `testeur-controleur`.
 
 
+
+
+---
+
+## Phases 176–182 — Studio DX Pro (Visual Click-to-Edit Overlays, Content Releases Atomiques, Project Config Diff/Sync & Vague d'Hygiène) (`Concepteur #6 — Vague 69`) `[EN COURS]`
+Nouvelle famille d'objectifs issue de `COMPETITOR_HARVEST_WAVE69.md` (`sanity-io/sanity`, `strapi/strapi`, `payloadcms/payload`, réécriture originale `<= 100L/fichier`) :
+
+- [ ] **[core-engine]** Services `backend/src/cms/` (`<= 100L/fichier`) :
+  - `project-config-diff.ts` : génération de snapshot déclaratif Project Config (`entityTypes`, `taxonomies`, `routes`, `fieldLayouts`) + calcul de diff (`added`, `changed`, `removed`) + application idempotente.
+  - Extension `releases` (`release-publish-service.ts`) : validation de conflits et publication atomique de tous les éléments d'une Release.
+- [ ] **[api-backend]** Routes & Tests (`backend/src/routes/`, `backend/src/app.ts`, `backend/tests/`, `<= 100L/fichier`) :
+  - `GET /api/v1/admin/sites/:siteSlug/project-config` & `POST /api/v1/admin/sites/:siteSlug/project-config/diff` & `/apply`.
+  - `POST /api/v1/admin/sites/:siteSlug/releases/:id/publish` (publication atomique multi-documents) + tests unitaires/API.
+- [ ] **[ui-frontend]** Visual Click-to-Edit, Releases Pro & Project Config Diff UI (`frontend/src/`, `<= 100L/fichier`) :
+  - Mode *Visual Edit Overlays* dans `LivePreviewSplitPane` (`data-craft-field`, surbrillance & saut direct vers le champ dans `DocEditForm`).
+  - Écran `releases.tsx` enrichi (création/sélection de lots, aperçu conflits, bouton *Publier la Release*).
+  - Onglet *Project Config Diff & Sync* dans `utilities.tsx` / `staging.tsx` (aperçu diff `added`/`changed`/`removed` + bouton *Appliquer*).
+  - Passe d'hygiène & factorisation sur les composants/écrans Studio modifiés (`<= 100L/fichier`).
+- [ ] **[tests-e2e]** Tests Vitest & Playwright `e2e/specs/128-releases-presentation-config-diff.spec.ts` (`<= 100L`) + mise à jour `docs/06_charte_ux_ui.md` & `docs/07_avancement_tests.md`.

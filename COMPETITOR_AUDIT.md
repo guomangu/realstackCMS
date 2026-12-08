@@ -389,3 +389,14 @@
   1. **Craft CMS 5/6 Live Preview Split-Screen + Preview Targets + Viewport Presets** ($A=10, I=9, E=4 \Rightarrow S=22.5$) : aperçu temps réel côte à côte avec brouillon provisoire et lien de partage temporaire.
   2. **Craft Element Index Condition Builder + Footer Bulk Actions + Element Selector Modal** ($A=10, I=9, E=4 \Rightarrow S=22.5$) : filtrage logique `Tout/N'importe lequel`, actions groupées (*Activer / Désactiver / Exporter CSV-JSON / Supprimer*) et modale de sélection unifiée.
   3. **Unified Notification & Activity Inbox (`Novu` pattern)** ($A=8, I=8, E=3 \Rightarrow S=21.3$) : centre de notifications in-app intégré à l'en-tête Craft (mentions, workflows, formulaires, alertes file d'attente) avec *Marquer tout comme lu*.
+
+
+---
+
+## Wave 69 — Studio DX Pro (Sanity Presentation/Visual Editing × Strapi Releases × Craft Project Config Diff/Sync) (`sanity-io/sanity`, `strapi/strapi`, `payloadcms/payload`)
+- **Licence / DNA** : `realstackCMS` reste 100 % MIT (aucune copie de code ; réécriture originale TypeScript `<= 100L/fichier`).
+- **Candidats retenus ($S = (I \times A)/E$, $A \ge 5$)** :
+  1. **Sanity Presentation / Visual Click-to-Edit Overlays** ($A=10, I=9, E=3 \Rightarrow S=30.0$) : attributs `data-craft-field` + surbrillance interactive dans `LivePreviewSplitPane` pour sauter en 1 clic au champ cible dans `DocEditForm`.
+  2. **Strapi Content Releases (Publication Atomique Planifiée)** ($A=9, I=9, E=3 \Rightarrow S=27.0$) : regroupement de brouillons/pages dans une Release datée avec détection de conflits et publication atomique transactionnelle.
+  3. **Project Config Declarative Diff & Sync** ($A=9, I=9, E=3 \Rightarrow S=27.0$) : export, comparaison (`added`/`changed`/`removed`) et application dry-run/réelle des schémas (`sections`, `entityTypes`, `fieldLayouts`, `taxonomies`, `routes`) entre environnements.
+  4. **Vague d'Hygiène & Déduplication** ($A=8, I=8, E=2 \Rightarrow S=32.0$) : factorisation de helpers dupliqués, contrôle strict `<= 100` lignes/fichier et couverture E2E étendue.
