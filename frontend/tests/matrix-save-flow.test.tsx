@@ -16,7 +16,7 @@ describe('Matrix persistence flow', () => {
   it('saves edited matrix blocks inside the document data payload', async () => {
     render(<DocEditForm siteSlug="demo" entityUid="article" doc={{ id: 'doc-1', data: {}, status: 'draft' } as never} fields={[{ name: 'body', fieldType: 'matrix' } as never]} onSaved={() => {}} onClose={() => {}}/>);
     fireEvent.click(screen.getByText('+ heading_text'));
-    fireEvent.click(screen.getByText('Enregistrer'));
+    fireEvent.click(screen.getAllByText('Enregistrer')[0]);
     await waitFor(() => expect(cmsContent.update).toHaveBeenCalledWith('demo', 'article', 'doc-1', { data: { body: [expect.objectContaining({ type: 'heading_text' })] } }));
   });
 });

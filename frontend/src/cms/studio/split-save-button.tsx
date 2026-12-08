@@ -1,0 +1,3 @@
+import { Pressable, View } from 'react-native';
+import { ThemedText } from '@/components/themed-text';
+export function SplitSaveButton({ disabled, onSave, onContinue, onDraft }: { disabled?: boolean; onSave:()=>void; onContinue:()=>void; onDraft:()=>void }) { return <View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>{[['Enregistrer',onSave],['Enregistrer et continuer',onContinue],['Nouveau brouillon',onDraft]].map(([label,fn])=><Pressable accessibilityRole="button" key={label as string} disabled={disabled} onPress={fn as ()=>void} style={{padding:10,borderWidth:1,borderColor:'#e5422b',borderRadius:6}}><ThemedText>{label as string}</ThemedText></Pressable>)}</View>; }

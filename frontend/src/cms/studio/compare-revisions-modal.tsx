@@ -1,0 +1,6 @@
+import { Modal, Pressable, ScrollView, View } from 'react-native';
+import { ThemedText } from '@/components/themed-text';
+export function CompareRevisionsModal({ visible, left, right, onClose }: { visible:boolean; left:Record<string,unknown>; right:Record<string,unknown>; onClose:()=>void }) {
+ const keys=Array.from(new Set([...Object.keys(left),...Object.keys(right)]));
+ return <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}><View style={{flex:1,justifyContent:'center',padding:20,backgroundColor:'#0006'}}><View style={{backgroundColor:'#fff',padding:20,maxHeight:'85%'}}><ThemedText type="subtitle">Comparer les révisions</ThemedText><ScrollView><View style={{flexDirection:'row',gap:12}}><View style={{flex:1}}><ThemedText>Révision précédente</ThemedText>{keys.map(k=><ThemedText key={k}>{k}: {JSON.stringify(left[k])}</ThemedText>)}</View><View style={{flex:1}}><ThemedText>Révision actuelle</ThemedText>{keys.map(k=><ThemedText key={k} style={{fontWeight:left[k]===right[k]?'400':'700'}}>{k}: {JSON.stringify(right[k])}</ThemedText>)}</View></View></ScrollView><Pressable onPress={onClose}><ThemedText>Fermer</ThemedText></Pressable></View></View></Modal>;
+}

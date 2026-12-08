@@ -1,0 +1,10 @@
+import { useEffect, useState } from 'react';
+import { Modal, Pressable, ScrollView, View } from 'react-native';
+import { cmsAuthoringPro, type CpNotification } from '@/cms/api/cms-authoring-pro-client';
+import { ThemedText } from '@/components/themed-text';
+export function NotificationInboxDrawer({ siteSlug, visible, onClose }: { siteSlug:string; visible:boolean; onClose:()=>void }) {
+ const [items,setItems]=useState<CpNotification[]>([]),[error,setError]=useState('');
+ useEffect(()=>{if(!visible)return;let active=true;void cmsAuthoringPro.inbox(siteSlug).then(r=>{if(active)setItems(r.items)}).catch(()=>{if(active)setError('Notifications indisponibles.')});return()=>{active=false}},[siteSlug,visible]);
+ const read=async(id:string)=>{const result=await cmsAuthoringPro.markRead(siteSlug,id).catch(()=>null);if(result)setItems(v=>v.map(n=>n.id===id?{...n,readAt:new Date().toISOString()}:n))};
+ return <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}><View style={{flex:1,justifyContent:'flex-end',backgroundColor:'#0005'}}><View style={{backgroundColor:'#fff',padding:20,minHeight:'60%'}}><View style={{flexDirection:'row',justifyContent:'space-between'}}><ThemedText type="subtitle">Boîte de réception</ThemedText><Pressable accessibilityRole="button" accessibilityLabel="Fermer la boîte de réception" onPress={onClose}><ThemedText>Fermer ×</ThemedText></Pressable></View>{error?<ThemedText accessibilityRole="alert">{error}</ThemedText>:null}<ScrollView>{items.map(n=><Pressable accessibilityRole="button" key={n.id} onPress={()=>void read(n.id)}><ThemedText>{n.readAt?'○':'●'} {n.kind==='mention'?'Mention':n.kind}</ThemedText>{n.excerpt?<ThemedText>{n.excerpt}</ThemedText>:null}</Pressable>)}</ScrollView><Pressable accessibilityRole="button" onPress={()=>void cmsAuthoringPro.markAllRead(siteSlug).then(()=>setItems(v=>v.map(n=>({...n,readAt:new Date().toISOString()})))).catch(()=>undefined)}><ThemedText>Tout marquer comme lu</ThemedText></Pressable></View></View></Modal>;
+}

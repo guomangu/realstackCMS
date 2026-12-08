@@ -1,0 +1,8 @@
+import { useState } from 'react';
+import { Pressable, TextInput, View } from 'react-native';
+import { ThemedText } from '@/components/themed-text';
+export function LivePreviewSplitPane({ value, onShare }: { value: unknown; onShare?: () => void }) {
+ const [split,setSplit]=useState(false),[target,setTarget]=useState('Page dédiée'),[viewport,setViewport]=useState('Desktop');
+ const targets=['Page dédiée','Carte','Résultats'],sizes=['Desktop','Tablette','Mobile'];
+ return <View style={{gap:8}}><View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}><Pressable accessibilityRole="button" accessibilityLabel={split?"Fermer l’aperçu fractionné":"Activer l’aperçu fractionné"} onPress={()=>setSplit(!split)}><ThemedText>{split?'Fermer le split':'Activer le split-screen'}</ThemedText></Pressable>{targets.map(x=><Pressable key={x} accessibilityRole="button" accessibilityState={{selected:target===x}} onPress={()=>setTarget(x)}><ThemedText>{target===x?'● ':''}{x}</ThemedText></Pressable>)}{sizes.map(x=><Pressable key={x} accessibilityRole="button" accessibilityState={{selected:viewport===x}} onPress={()=>setViewport(x)}><ThemedText>{viewport===x?'● ':''}{x}</ThemedText></Pressable>)}<Pressable accessibilityRole="button" accessibilityLabel="Partager le lien" onPress={onShare}><ThemedText>Partager le lien</ThemedText></Pressable></View>{split&&<View style={{flexDirection:'row',gap:8}}><TextInput multiline editable={false} value={JSON.stringify(value,null,2)} style={{flex:1,minHeight:180}}/><View style={{flex:1,minHeight:180,padding:12,borderWidth:1,borderColor:'#dfe3e9'}}><ThemedText>{target} · {viewport}</ThemedText><ThemedText>{JSON.stringify(value)}</ThemedText></View></View>}</View>;
+}

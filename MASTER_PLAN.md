@@ -510,22 +510,22 @@ Alignement fidèle sur l'anatomie du Control Panel Craft CMS (esthétique « Inv
 
 ---
 
-## Phases 145–152 — Craft CMS 5/6 Deep Authoring (Live Preview Split-Screen, Condition Builder, Bulk Actions, Share Links) & Unified Notification Inbox (`Concepteur #5 — Vague 65`) `[EN COURS]`
+## Phases 145–152 — Craft CMS 5/6 Deep Authoring (Live Preview Split-Screen, Condition Builder, Bulk Actions, Share Links) & Unified Notification Inbox (`Concepteur #5 — Vague 65`) `[LIVRÉ ✓]`
 Contraintes strictes : `<= 100` lignes/fichier, zéro régression AppSec, réutilisation d'un unique groupe d'onglets BrowserOS Neo (DOM-only).
 
-- [ ] **[core-engine]** Services backend Share Preview Token, Bulk Actions & Unified Notifications (`backend/src/cms/` `<= 100L/fichier`) :
+- [x] **[core-engine]** Services backend Share Preview Token, Bulk Actions & Unified Notifications (`backend/src/cms/` `<= 100L/fichier`) :
   - `preview-token-service.ts` : génération/vérification HMAC de jetons de partage temporaires (`share-token`) pour prévisualiser un brouillon sans compte CMS.
   - `bulk-documents-service.ts` : actions groupées atomiques (`publish`, `unpublish`, `archive`, `exportCsv`, `exportJson`) sur une sélection d'IDs d'un même `siteId`.
   - Extension `notifications` : `markAllRead(siteId, userId)` + agrégation mentions/workflows/queue.
-- [ ] **[api-backend]** Routes & Tests (`backend/src/routes/`, `backend/src/app.ts`, `backend/tests/` `<= 100L/fichier`) :
+- [x] **[api-backend]** Routes & Tests (`backend/src/routes/`, `backend/src/app.ts`, `backend/tests/` `<= 100L/fichier`) :
   - `POST /api/v1/cms/:siteSlug/documents/:id/share-token` & `GET /api/v1/render/:siteSlug/preview/:token` (avec `X-Robots-Tag: noindex`).
   - `POST /api/v1/cms/:siteSlug/:entityUid/bulk` (RBAC `documents:write` / `documents:delete`).
   - `POST /api/v1/admin/sites/:siteSlug/notifications/read-all` & `GET /api/v1/admin/sites/:siteSlug/notifications`.
   - Tests unitaires/API `backend/tests/craft-authoring-bulk.test.ts` (`<= 100L`).
-- [ ] **[ui-frontend]** Craft Authoring Pro & Notification Inbox (`frontend/src/`, `frontend/tests/` `<= 100L/fichier`) :
+- [x] **[ui-frontend]** Craft Authoring Pro & Notification Inbox (`frontend/src/`, `frontend/tests/` `<= 100L/fichier`) :
   - `LivePreviewSplitPane` dans `DocEditForm` / `content/[entityUid]` : écran scindé formulaire + aperçu temps réel, **Preview Targets**, **Viewport Presets** (Desktop/Tablette/Mobile), `SplitSaveButton` (*Enregistrer*, *Enregistrer & continuer*, *Nouveau brouillon*), `CompareRevisionsModal`, et bouton *Partager* (lien temporaire).
   - `ConditionBuilder` (`Tout` / `N'importe lequel`), `FooterActionBar` (*Activer / Désactiver / Exporter / Supprimer*) dans l'index d'entrées, et `ElementSelectorModal` réutilisable.
   - `NotificationInboxDrawer` dans `CraftSidebar` / `CraftHeader` avec badge temps réel et « Marquer tout comme lu ».
   - Tests Vitest `frontend/tests/craft-authoring-pro.test.tsx` (`<= 100L`).
-- [ ] **[tests-e2e]** E2E Playwright & Docs (`e2e/specs/123-craft-live-preview-bulk-notifications.spec.ts`, `docs/07_avancement_tests.md`) :
+- [x] **[tests-e2e]** E2E Playwright & Docs (`e2e/specs/123-craft-live-preview-bulk-notifications.spec.ts`, `docs/07_avancement_tests.md`) :
   - Vérification E2E du Live Preview split-screen, Condition Builder, Footer Bulk Bar, et Notification Inbox sans erreur console.

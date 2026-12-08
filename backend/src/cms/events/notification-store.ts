@@ -8,6 +8,8 @@ export interface NotificationStore {
   createMany(items: NotificationInput[]): Promise<Notification[]>
   listForRecipient(siteId: string, handle: string, opts?: { unreadOnly?: boolean; limit?: number }): Promise<Notification[]>
   markRead(siteId: string, handle: string, id?: string): Promise<number>
+  markAllRead(siteId: string, userId?: string): Promise<number>
+  listForSite(siteId: string, limit?: number): Promise<Notification[]>
 }
 export function createMemoryNotificationStore(): NotificationStore {
   const rows: Notification[] = []
@@ -15,6 +17,8 @@ export function createMemoryNotificationStore(): NotificationStore {
     createMany: async (items) => { const created = items.map((item) => ({ ...item, id: randomUUID(), readAt: null, createdAt: new Date().toISOString() })); rows.push(...created); return created },
     listForRecipient: async (siteId, handle, opts = {}) => rows.filter((n) => n.siteId === siteId && n.recipientHandle === handle && (!opts.unreadOnly || !n.readAt)).sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, Math.min(10000, opts.limit ?? 50)),
     markRead: async (siteId, handle, id) => { let count = 0; for (const row of rows) if (row.siteId === siteId && row.recipientHandle === handle && !row.readAt && (!id || row.id === id)) { row.readAt = new Date().toISOString(); count++ } return count },
+    markAllRead: async (siteId, userId) => { let count = 0; for (const row of rows) if (row.siteId === siteId && (!userId || row.recipientHandle === userId) && !row.readAt) { row.readAt = new Date().toISOString(); count++ } return count },
+    listForSite: async (siteId, limit = 50) => rows.filter((row) => row.siteId === siteId).sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, Math.max(1, Math.min(10000, limit))),
   }
 }
 export function extractMentions(input: unknown): string[] {

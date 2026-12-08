@@ -17,6 +17,7 @@ import { agentProps } from '@/lib/agent-props';
 import { ScreenShell } from '@/cms/studio/screen-shell';
 import { ChoiceRow } from '@/cms/studio/choice-row';
 import { ContentTableView } from '@/cms/studio/content-table-view';
+import { ElementSelectorModal } from '@/cms/studio/element-selector-modal';
 
 /** Atelier Contenus : création de fiches + cartes + édition inline (verrou, workflow, révisions, i18n). */
 export default function ContentScreen() {
@@ -27,6 +28,7 @@ export default function ContentScreen() {
   const entityUid = String(params.entityUid);
   const [mode, setMode] = useState<StudioDisplayMode>('grid');
   const [creating, setCreating] = useState(false);
+  const [selector,setSelector]=useState(false);
 
   const entities = useCmsQuery(useCallback((s: AbortSignal) => cmsAdmin.listEntityTypes(slug, s), [slug]), `admin:${slug}:entities`);
   const entity = entities.data?.items.find((e) => e.uid === entityUid);
@@ -42,7 +44,7 @@ export default function ContentScreen() {
 
   return <ScreenShell title={`Contenus : ${entity?.displayName ?? entityUid}`}>
         <ChoiceRow options={(entities.data?.items ?? []).map((item) => `${item.kind === 'single' ? 'Fiche unique' : 'Collection'} · ${item.displayName}`)} selected={`${entity?.kind === 'single' ? 'Fiche unique' : 'Collection'} · ${entity?.displayName ?? entityUid}`} onSelect={(label) => { const selected = entities.data?.items.find((item) => `${item.kind === 'single' ? 'Fiche unique' : 'Collection'} · ${item.displayName}` === label); if (selected) router.push(`/studio/${slug}/content/${selected.uid}`); }} />
-        <View style={local.header}>
+        <View style={local.header}><Pressable onPress={()=>setSelector(true)}><ThemedText>Choisir un élément</ThemedText></Pressable><ElementSelectorModal visible={selector} elements={(docs.data?.items??[]).map(doc=>({id:doc.id,label:doc.slug??doc.id}))} onClose={()=>setSelector(false)} onSelect={id=>{const doc=docs.data?.items.find(d=>d.id===id);if(doc)docEditor.open(doc,'')}} />
           
           {entity && entity.kind !== 'single' ? (
             <Pressable accessibilityRole="button" onPress={() => setCreating((v) => !v)} {...agentProps('toggle-create-doc', entityUid)} style={[local.addBtn, { backgroundColor: theme.accent }]}>

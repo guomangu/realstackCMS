@@ -11,6 +11,7 @@ import { cmsHeadlessCollab } from '@/cms/api/cms-headless-collab-client';
 import { cmsAuth } from '@/cms/api/cms-auth-client';
 import { listAdminTasks } from '@/cms/api/cms-task-runner-client';
 import { CraftSiteSwitcher } from './craft-site-switcher';
+import { NotificationInboxDrawer } from './notification-inbox-drawer';
 
 type Entity = { uid: string; displayName: string; name?: string };
 type SavedView = { id: string; name: string; entityUid?: string };
@@ -25,6 +26,7 @@ export function CraftSidebar({ slug }: { slug: string }) {
   const [closedGroups, setClosedGroups] = useState<string[]>([]);
   const [tasks,setTasks]=useState<{id:string;name:string;status:string}[]>([]);
   const [user,setUser]=useState('');
+  const [inbox,setInbox]=useState(false);
   const [userMenuOpen,setUserMenuOpen]=useState(false);
   const [entities, setEntities] = useState<Entity[]>([]);
   const [views, setViews] = useState<SavedView[]>([]);
@@ -59,6 +61,7 @@ export function CraftSidebar({ slug }: { slug: string }) {
     <View style={[styles.rail, {width:collapsed?64:240}, mobile && !open && styles.hidden, mobile && styles.drawer]}>
       <CraftSiteSwitcher slug={slug} />
       <Pressable accessibilityRole="button" accessibilityLabel="Toggle sidebar width" accessibilityState={{expanded:!collapsed}} onPress={toggleRail}><ThemedText>{collapsed?'→':'←'}</ThemedText></Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel="Boîte de réception" onPress={()=>setInbox(true)}><ThemedText>{collapsed?'♧':'♧ Boîte de réception'}</ThemedText></Pressable>
       <Pressable accessibilityRole="button" accessibilityLabel="Search Studio features" onPress={() => setLauncher(true)} style={styles.search}><ThemedText>{collapsed?'⌕':'⌕ Rechercher · ⌘K'}</ThemedText><ThemedText>{collapsed?mentions||'':'Mentions · '+mentions}</ThemedText></Pressable>
       <ScrollView style={{flex:1}}>
         {groups.map(group => { const closed=closedGroups.includes(group.title); return <View key={group.title}>
@@ -73,6 +76,7 @@ export function CraftSidebar({ slug }: { slug: string }) {
       {userMenuOpen&&<View accessibilityRole="menu"><Pressable accessibilityRole="menuitem" onPress={()=>{setUserMenuOpen(false);router.push(`/studio/${slug}/settings` as never)}}><ThemedText>Profil et réglages</ThemedText></Pressable><Pressable accessibilityRole="menuitem" onPress={()=>void cmsAuth.logout().then(()=>router.replace('/login' as never))}><ThemedText>Déconnexion</ThemedText></Pressable></View>}
       </View>
     </View>
+    <NotificationInboxDrawer siteSlug={slug} visible={inbox} onClose={()=>setInbox(false)} />
     <CraftLauncher visible={launcher} slug={slug} onClose={() => setLauncher(false)} onSelect={go} />
   </View>;
 }

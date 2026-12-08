@@ -18,5 +18,11 @@ export function createDrizzleNotificationStore(): NotificationStore {
       if (id) filters.push(eq(cmsNotifications.id, id))
       return (await db().update(cmsNotifications).set({ readAt: new Date() }).where(and(...filters)).returning({ id: cmsNotifications.id })).length
     },
+    markAllRead: async (siteId, userId) => {
+      const filters = [eq(cmsNotifications.siteId, siteId), isNull(cmsNotifications.readAt)]
+      if (userId) filters.push(eq(cmsNotifications.recipientHandle, userId))
+      return (await db().update(cmsNotifications).set({ readAt: new Date() }).where(and(...filters)).returning({ id: cmsNotifications.id })).length
+    },
+    listForSite: async (siteId, limit = 50) => (await db().select().from(cmsNotifications).where(eq(cmsNotifications.siteId, siteId)).orderBy(desc(cmsNotifications.createdAt)).limit(Math.max(1, Math.min(10000, limit)))).map(hydrate),
   }
 }

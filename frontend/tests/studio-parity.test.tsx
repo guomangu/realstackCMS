@@ -45,6 +45,15 @@ describe('Studio parity interactions', () => {
     expect(screen.getByText('Hello')).toBeTruthy(); fireEvent.click(screen.getByRole('checkbox')); fireEvent.click(screen.getByText('Publier (1)')); expect(content.bulkPublish).toHaveBeenCalledWith('demo', 'article', ['doc-1']);
   });
 
+  it('selects an entry row and opens it without changing selection', () => {
+    const onOpen=vi.fn();
+    render(<ContentTableView siteSlug="demo" entityUid="article" documents={[document]} fields={entity.fields} site={null} onOpen={onOpen} onReload={vi.fn()} />);
+    fireEvent.click(screen.getByTestId('entry-row'));
+    expect(screen.getByText('1 sélectionné(s)')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button',{name:'Ouvrir hello'}));
+    expect(onOpen).toHaveBeenCalledWith(document);
+    expect(screen.getByText('1 sélectionné(s)')).toBeTruthy();
+  });
   it('shows every document field in the editor', () => {
     render(<DocEditForm siteSlug="demo" entityUid="article" doc={document} fields={entity.fields} onSaved={vi.fn()} onClose={vi.fn()} />);
     expect(screen.getByLabelText('Titre *')).toBeTruthy(); expect(screen.getByText('Enregistrer brouillon')).toBeTruthy();
