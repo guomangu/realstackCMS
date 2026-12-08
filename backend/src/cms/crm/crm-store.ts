@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-export type CrmContact = { id:string; siteId:string; email:string; name?:string|null; tags:string[]; status:'subscribed'|'unsubscribed'|'bounced'; unsubscribeToken:string; meta?:Record<string,unknown> }
+export type CrmContact = { id:string; siteId:string; email:string; name?:string|null; tags:string[]; tier?:string|null; status:'subscribed'|'unsubscribed'|'bounced'; unsubscribeToken:string; meta?:Record<string,unknown> }
 export type NewsletterCampaign = { id:string; siteId:string; subject:string; bodyMarkdown:string; segmentTag?:string|null; status:'draft'|'scheduled'|'sent'; sentCount:number; sentAt?:Date|null }
 export type EmailService = { send(input:{to:string;subject:string;bodyMarkdown:string;unsubscribeToken:string}):Promise<void> }
 export interface CrmStore { subscribe(contact:CrmContact):Promise<CrmContact>; unsubscribeByToken(token:string):Promise<boolean>; listContacts(siteId:string):Promise<CrmContact[]>; createCampaign(campaign:NewsletterCampaign):Promise<NewsletterCampaign>; listCampaigns(siteId:string):Promise<NewsletterCampaign[]>; sendCampaign(siteId:string,id:string,emailService?:EmailService):Promise<NewsletterCampaign|null> }

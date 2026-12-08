@@ -460,3 +460,13 @@
   1. **Audience Segmentation & Newsletter Campaign Dispatch (`TryGhost/Ghost` pattern)** ($A=9, I=9, E=3 \Rightarrow S=27.0$) : segments dynamiques d'abonnés (`status`, `tags`, `tier`), prévisualisation d'audience et envoi batch idempotent de campagnes newsletter dans `crm.tsx` / `emails.tsx`.
   2. **Visual Email Block Compiler & Preview (`resend/react-email` pattern)** ($A=9, I=8, E=3 \Rightarrow S=24.0$) : compilation de blocs email typés (`hero`, `text`, `cta`, `divider`) en HTML inline responsive + aperçu temps réel dans `emails.tsx`.
   3. **Bounce/Unsubscribe Guard & Campaign Metrics** ($A=8, I=8, E=2 \Rightarrow S=32.0$) : exclusion automatique des désabonnés/rebonds et suivi `sent`/`opened`/`clicked` par campagne.
+
+
+---
+
+## Wave 76 — Conditional Form Branching, Abandoned Cart Recovery & Gift Vouchers (`vendure-ecommerce/vendure` MIT, `formkit/formkit` MIT)
+- **Licence / DNA** : `realstackCMS` reste 100 % MIT (licences 100 % MIT ; réécriture originale TypeScript `<= 100L/fichier`).
+- **Candidats retenus ($S = (I \times A)/E$, $A \ge 5$)** :
+  1. **Conditional Form Step Branching (`formkit/formkit` pattern)** ($A=9, I=9, E=3 \Rightarrow S=27.0$) : règles conditionnelles d'affichage/saut d'étapes (`showIf`, `skipTo`) dans `forms` / `webform-wizard` évaluées côté client et validées côté serveur.
+  2. **Abandoned Cart Recovery & Reminder Trigger (`vendure-ecommerce/vendure` pattern)** ($A=9, I=8, E=3 \Rightarrow S=24.0$) : détection de paniers abandonnés > X minutes et génération idempotente de rappels avec lien de reprise.
+  3. **Gift Cards / Store Credit Balance Ledger** ($A=8, I=8, E=3 \Rightarrow S=21.3$) : émission de cartes cadeaux (`code`, `initialBalanceCents`, `remainingCents`) et déduction atomique lors du checkout.

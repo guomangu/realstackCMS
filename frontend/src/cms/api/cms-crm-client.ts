@@ -1,4 +1,4 @@
-import { cmsGet, cmsSend } from './client-base';
+import { cmsGet, cmsSend, idempotencyKey } from './client-base';
 const enc = encodeURIComponent;
 export type CrmContact = { id: string; email: string; name?: string; tags?: string[] };
 export type Campaign = { id: string; subject: string; segmentTag?: string; bodyMarkdown?: string; status?: string };
@@ -7,4 +7,4 @@ export const listCrmContacts = (siteSlug: string, tag?: string) => cmsGet<{ item
 export const addCrmContact = (siteSlug: string, body: { email: string; name?: string; tags?: string[] }) => cmsSend<unknown>('POST', `/api/v1/admin/sites/${enc(siteSlug)}/crm/contacts`, body);
 export const listCampaigns = (siteSlug: string) => cmsGet<{ items: Campaign[] }>(`/api/v1/admin/sites/${enc(siteSlug)}/crm/campaigns`);
 export const createCampaign = (siteSlug: string, body: Partial<Campaign>) => cmsSend<Campaign>('POST', `/api/v1/admin/sites/${enc(siteSlug)}/crm/campaigns`, body);
-export const sendCampaign = (siteSlug: string, campaignId: string) => cmsSend<unknown>('POST', `/api/v1/admin/sites/${enc(siteSlug)}/crm/campaigns/${enc(campaignId)}/send`);
+export const sendCampaign = (siteSlug: string, campaignId: string) => cmsSend<unknown>('POST', `/api/v1/admin/sites/${enc(siteSlug)}/crm/campaigns/${enc(campaignId)}/dispatch`, { idempotencyKey: idempotencyKey() });

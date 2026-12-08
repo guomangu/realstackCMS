@@ -8,6 +8,7 @@ import { PgApiCollectionStore } from './cms/api-collections/api-collection-pg-st
 import { createApiCollectionService } from './cms/api-collections/api-collection-service.js'
 import { getDb } from './db/client.js'
 import { PgAnalyticsFunnelStore } from './cms/analytics/analytics-funnel-store.js'
+import { PgCampaignDispatchStore } from './cms/crm/campaign-dispatch-pg-store.js'
 export function transferDeps(cms: CmsContext) {
   return { sites: cms.sites, entities: cms.entities, schemaService: cms.schemaService, docs: cms.docStore, media: cms.media, forms: createDrizzleFormStore(), canvas: cms.canvas, pages: cms.pages, cards: cms.cards, views: cms.views,
     documentDeps: { store: cms.docStore, registry: cms.registry, tagCache: cms.tagCache, components: cms.components, events: cms.events } }
@@ -28,6 +29,7 @@ export const canvasDeps = (cms: CmsContext) => ({ taxonomies: { sites: cms.sites
 export const recipeDeps = (cms: CmsContext) => ({ cms, sites: cms.sites, taxonomies: createDrizzleTaxonomyStore(), forms: createDrizzleFormStore() })
 export const apiCollectionsDeps = (cms: CmsContext, authorizer?: import('./cms/auth/authorizer.js').Authorizer) => ({ sites: cms.sites, authorizer, collections: createApiCollectionService(new PgApiCollectionStore(getDb())) })
 export const analyticsFunnelDeps = () => new PgAnalyticsFunnelStore(getDb())
+export const campaignDispatchDeps = () => new PgCampaignDispatchStore(getDb())
 export const linkAuditDeps = (cms: CmsContext, redirects?: import('./cms/seo/redirect-store.js').RedirectStore) => ({ sites: cms.sites, registry: cms.registry, pages: cms.pages, service: cms.documents, redirects })
 export const featureStoreDeps = (cms: CmsContext) => ({ emailStudio: cms.emailTemplates, esign: cms.esign, redirectStore: cms.redirects, licenses: cms.licenses, podcasts: cms.podcasts, status: cms.status, experiments: cms.experiments, social: cms.social, portal: cms.portal, invoices: cms.invoices, geoLocator: cms.geoLocator, consent: cms.consent, feedback: cms.feedback, smartTables: cms.smartTables, brandKit: cms.brandKit, webhookPortal: cms.webhookPortal, onboarding: cms.onboarding, taskRunner: cms.taskRunner, loyalty: cms.loyalty, importers: cms.importers, apiMappings: cms.apiMappings, visualFlows: cms.visualFlows, craft: cms.craft, platform: cms.platform })
 

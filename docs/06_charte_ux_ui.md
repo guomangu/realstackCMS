@@ -80,6 +80,7 @@ Une **unique couche de verre dépoli translucide** (faible opacité teintée + l
 - **Pipelines, temps réel & sauvegardes :** afficher chaque étape de pipeline avec statut et résultat explicites ; les flux SSE doivent signaler la connexion et se fermer au démontage ; les snapshots de sauvegarde doivent permettre prévisualisation du diff et restauration contrôlée.
 - **Flows, quotas & DLQ :** un dry-run distingue clairement simulation et exécution réelle ; les quotas de clés API exposent utilisé/restant ; le rejeu DLQ indique le nombre d’éléments et conserve une action de reprise explicite.
 - **Analytics & collections :** les funnels distinguent étapes et conversions ; l’attribution UTM reste lisible par source, support et campagne ; les collections sauvegardées ont un nom clair et un résultat de réouverture vérifiable.
+- **Email & audiences :** construire les campagnes par blocs ordonnés accessibles, avec aperçu cohérent ; les segments indiquent leurs critères (tags/statut) avant envoi et le nombre ciblé reste explicite.
 
 ## 7. Checklist UI avant Mise en Production
 

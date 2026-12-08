@@ -704,17 +704,47 @@ Nouvelle famille d'objectifs issue de `COMPETITOR_HARVEST_WAVE74.md` (`umami-sof
 
 ---
 
-## Phases 218–224 — Newsletter Campaigns, Audience Segmentation & Visual Email Block Builder (`Concepteur #6 — Vague 75`) `[EN COURS]`
-Nouvelle famille d'objectifs issue de `COMPETITOR_HARVEST_WAVE75.md` (`TryGhost/Ghost` `MIT`, `resend/react-email` `MIT`, réécriture originale `<= 100L/fichier`) :
+## Phases 218–224 — Newsletter Campaigns, Audience Segmentation & Visual Email Block Builder (`Concepteur #6 — Vague 75`) `[LIVRÉ ✓]`
+Nouvelle famille d'objectifs issue de `COMPETITOR_HARVEST_WAVE75.md` (`TryGhost/Ghost` `MIT`, `resend/react-email` `MIT`, réécriture originale `<= 100L/fichier`, `COMPLETE` par `testeur-controleur`) :
 
-- [ ] **[core-engine]** Services `backend/src/cms/` (`<= 100L/fichier`) :
+- [x] **[core-engine]** Services `backend/src/cms/` (`<= 100L/fichier`) :
   - `email-block-compiler.ts` : compilation déterministe de blocs email typés (`hero`, `text`, `cta`, `divider`) en HTML inline sûr (zéro XSS).
   - `audience-segment-service.ts` : filtrage dynamique de contacts/abonnés par segment (`status`, `tags`, `tier`) avec exclusion automatique des désabonnés.
-- [ ] **[api-backend]** Routes & Tests (`backend/src/routes/`, `backend/src/app.ts`, `backend/src/bootstrap-deps*.ts`, `backend/tests/`, `<= 100L/fichier`) :
+- [x] **[api-backend]** Routes & Tests (`backend/src/routes/`, `backend/src/app.ts`, `backend/src/bootstrap-deps*.ts`, `backend/tests/`, `<= 100L/fichier`) :
   - `POST /api/v1/admin/sites/:siteSlug/emails/compile-blocks` (aperçu HTML sûr).
   - `POST /api/v1/admin/sites/:siteSlug/crm/segments/preview` & `POST .../crm/campaigns/:id/dispatch` (envoi idempotent).
   - Tests `backend/tests/newsletter-segments-blocks.test.ts` (`<= 100L`).
-- [ ] **[ui-frontend]** Visual Email Block Builder & Audience Segments UI (`frontend/src/`, `<= 100L/fichier`) :
+- [x] **[ui-frontend]** Visual Email Block Builder & Audience Segments UI (`frontend/src/`, `<= 100L/fichier`) :
   - Constructeur de blocs email + aperçu HTML dans `emails.tsx` (`<= 100L/fichier`).
   - Sélecteur de segments & bouton *Expédier la campagne* dans `crm.tsx` (`<= 100L/fichier`).
-- [ ] **[tests-e2e]** Tests Vitest & Playwright `e2e/specs/137-newsletter-segments-blocks.spec.ts` (`<= 100L`) + mise à jour `docs/06_charte_ux_ui.md` & `docs/07_avancement_tests.md`.
+- [x] **[tests-e2e]** Tests Vitest & Playwright `e2e/specs/137-newsletter-segments-blocks.spec.ts` (`<= 100L`) + mise à jour `docs/06_charte_ux_ui.md` & `docs/07_avancement_tests.md`.
+
+
+---
+
+## Phases 225–231 — Conditional Form Branching, Abandoned Cart Recovery & Gift Cards Ledger (`Concepteur #6 — Vague 76`) `[EN COURS]`
+Nouvelle famille d'objectifs issue de `COMPETITOR_HARVEST_WAVE76.md` (`vendure-ecommerce/vendure` `MIT`, `formkit/formkit` `MIT`, réécriture originale `<= 100L/fichier`) :
+
+- [ ] **[core-engine]** Services `backend/src/cms/` (`<= 100L/fichier`) :
+  - `form-branching-eval.ts` : évaluation déterministe des règles `showIf` / `skipTo` sur les étapes/champs de formulaires.
+  - `abandoned-cart-service.ts` : détection des paniers abandonnés et déclenchement de relance idempotente.
+  - `gift-card-service.ts` : création, consultation de solde et débit atomique de cartes cadeaux dans le checkout.
+- [ ] **[api-backend]** Routes & Tests (`backend/src/routes/`, `backend/src/app.ts`, `backend/src/bootstrap-deps*.ts`, `backend/tests/`, `<= 100L/fichier`) :
+  - `POST /api/v1/render/:siteSlug/forms/:id/evaluate-branching`.
+  - `GET /api/v1/admin/sites/:siteSlug/commerce/abandoned-carts` & `POST .../recover`.
+  - `GET/POST /api/v1/admin/sites/:siteSlug/commerce/gift-cards` + tests `backend/tests/forms-carts-giftcards.test.ts` (`<= 100L`).
+- [ ] **[ui-frontend]** Conditional Branching, Abandoned Carts & Gift Cards UI (`frontend/src/`, `<= 100L/fichier`) :
+  - Règles conditionnelles dans `forms.tsx` (`<= 100L/fichier`).
+  - Onglets *Paniers abandonnés* & *Cartes cadeaux* dans `commerce.tsx` (`<= 100L/fichier`).
+- [ ] **[tests-e2e]** Tests Vitest & Playwright `e2e/specs/138-forms-carts-giftcards.spec.ts` (`<= 100L`) + mise à jour `docs/06_charte_ux_ui.md` & `docs/07_avancement_tests.md`.
+
+
+---
+
+## Phases 232–238 — Audit Exhaustif Page-par-Page du Studio (~70 Routes) vs Craft CMS 5.x Control Panel & Intégration Zéro-Défaut (`Concepteur #6 — Vague 77`) `[EN COURS]`
+Contrôle systématique page par page de **toutes** les routes `/studio/:siteSlug/*` par rapport à `https://craftcms.com/docs/5.x/system/control-panel.html` (Global Sidebar, Global Header, Breadcrumbs, Page Header, Secondary Nav / Sources, Cards & Tables, Action Menus, Slideouts, Dark Mode, responsive, libellés français cohérents, 0 erreur console/hydratation/réseau 4xx-5xx) et intégration harmonieuse de toutes nos fonctionnalités étendues dans l'architecture d'administration Craft CMS 5.x :
+
+- [ ] **[ui-frontend]** Audit & correction page-par-page de toutes les routes `frontend/src/app/studio/[siteSlug]/*.tsx` (Commerce, CRM, Flows, Social, Analytics, Emails, Bookings, Knowledge, Task Runner, Webhooks, API Keys, Releases, Utilities, Settings, GraphQL, Portal, Community, etc.) pour garantir 100 % de cohérence visuelle/structurelle Craft 5.x (`ScreenShell` + `breadcrumb` + cartes + `StyleSheet.flatten` + `<= 100L/fichier`).
+- [ ] **[api-backend]** Correction de tout endpoint manquant ou 4xx/5xx détecté lors du sweep exhaustif des ~70 pages Studio (`<= 100L/fichier`, tests verts).
+- [ ] **[core-engine]** Ajustements de services/stores si des incohérences de contrat apparaissent lors du sweep exhaustif (`<= 100L/fichier`).
+- [ ] **[tests-e2e]** Sweep Playwright exhaustif de toutes les routes Studio (`e2e/specs/139-studio-all-pages-craft-audit.spec.ts` `<= 100L`, 0 erreur console/pageerror/4xx-5xx) + mise à jour complète et cohérente de `docs/06_charte_ux_ui.md` & `docs/07_avancement_tests.md`.
