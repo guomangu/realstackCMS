@@ -400,3 +400,13 @@
   2. **Strapi Content Releases (Publication Atomique Planifiée)** ($A=9, I=9, E=3 \Rightarrow S=27.0$) : regroupement de brouillons/pages dans une Release datée avec détection de conflits et publication atomique transactionnelle.
   3. **Project Config Declarative Diff & Sync** ($A=9, I=9, E=3 \Rightarrow S=27.0$) : export, comparaison (`added`/`changed`/`removed`) et application dry-run/réelle des schémas (`sections`, `entityTypes`, `fieldLayouts`, `taxonomies`, `routes`) entre environnements.
   4. **Vague d'Hygiène & Déduplication** ($A=8, I=8, E=2 \Rightarrow S=32.0$) : factorisation de helpers dupliqués, contrôle strict `<= 100` lignes/fichier et couverture E2E étendue.
+
+
+---
+
+## Wave 70 — Commerce Checkout Pro & Multi-Tenant Edge Hooks (`medusajs/medusa` MIT, `appwrite/appwrite` BSD-3-Clause)
+- **Licence / DNA** : `realstackCMS` reste 100 % MIT (aucun emprunt `AGPL`, `twentyhq/twenty` écarté ; réécriture originale TypeScript `<= 100L/fichier`).
+- **Candidats retenus ($S = (I \times A)/E$, $A \ge 5$)** :
+  1. **Commerce Cart, Promo Codes & Checkout Flow (`medusajs/medusa` pattern)** ($A=9, I=9, E=3 \Rightarrow S=27.0$) : paniers persistants, codes promo/remises calculés serveur, calcul de taxes/livraison et finalisation idempotente de commande.
+  2. **Event-Driven Edge Hooks & Audit Explorer (`appwrite/appwrite` pattern)** ($A=9, I=9, E=3 \Rightarrow S=27.0$) : déclencheurs événementiels sécurisés (`entry.published`, `order.created`, `user.invited`) avec filtrage des logs d'audit et replay 1-clic.
+  3. **API Keys Scope Matrix & Usage Quotas** ($A=8, I=8, E=2 \Rightarrow S=32.0$) : matrice granulaire de permissions par clé API (`read`/`write`/`publish`) avec compteur d'appels et révocation instantanée.

@@ -74,6 +74,7 @@ Une **unique couche de verre dépoli translucide** (faible opacité teintée + l
 - **Parité Control Panel 5.x :** vérifier sidebar réduite/étendue, sous-navigation, fil d'Ariane, Sources, actions d'index, tiroirs latéraux et thème sombre au clavier ; aucun écran de contrôle ne doit générer d'erreur console ou d'hydratation.
 - **Validation navigateur :** utiliser le compte administrateur E2E provisionné (`NEON_TESTER_ADMIN_EMAIL` / `NEON_TESTER_ADMIN_PASSWORD`) pour les parcours authentifiés ; journaliser et faire échouer le contrôle sur erreurs runtime, console ou réseau inattendues.
 - **Modules unifiés :** Commerce, CRM, Flows, Social, Utilities, Settings et GraphQL conservent `ScreenShell` et `CraftSidebar` comme chrome partagé ; chaque route doit afficher son contenu et rester sans erreur console, réseau ni hydratation.
+- **Édition visuelle & livraison :** les marqueurs click-to-edit ouvrent un overlay sans perdre le contexte de prévisualisation ; Releases Pro expose comparaison, publication/rollback ; le diff/sync de configuration projet doit rendre les écarts lisibles et confirmer les changements sans erreurs runtime/réseau.
 
 ## 7. Checklist UI avant Mise en Production
 

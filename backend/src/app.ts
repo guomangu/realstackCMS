@@ -49,7 +49,7 @@ import type { CmsPlugin } from './cms/plugins/plugin.types.js'
 import type { FormStore } from './cms/plugins/builtin/forms/forms-store.js'
 import { createDomainResolverMiddleware, siteOriginOf } from './cms/domains/domain-resolver.js'
 import type { DomainStore } from './cms/domains/domain-store.js'
-import { registerCmsAppRoutes } from './bootstrap-app-routes.js'; import { createCmsCpSummaryRouter } from './routes/cms-cp-summary.js'; import { createCmsAuthoringProRouter, resolveCmsShareSecret } from './routes/cms-authoring-pro.js'; import { createCmsCraftProOpsRouter } from './routes/cms-craft-pro-ops.js'
+import { registerCmsAppRoutes } from './bootstrap-app-routes.js'; import { createCmsCpSummaryRouter } from './routes/cms-cp-summary.js'; import { createCmsAuthoringProRouter, resolveCmsShareSecret } from './routes/cms-authoring-pro.js'; import { createCmsCraftProOpsRouter } from './routes/cms-craft-pro-ops.js'; import { createProjectConfigRouter, type ProjectConfigDeps } from './routes/cms-project-config.js'
 export interface AppDeps {
   health?: HealthDeps; corsOrigins?: string[]; cms?: CmsContext; plugins?: CmsPlugin[]
   domainResolver?: { domains: DomainStore }; internalTls?: InternalTlsDeps
@@ -78,7 +78,7 @@ export interface AppDeps {
   webhookPortal?: CmsContext['webhookPortal']; onboarding?: CmsContext['onboarding']; taskRunner?: CmsContext['taskRunner']; loyalty?: CmsContext['loyalty']; importers?: CmsContext['importers']
   apiMappings?: CmsContext['apiMappings']; visualFlows?: CmsContext['visualFlows']
   craft?: CmsContext['craft']
-  platform?: CmsContext['platform']
+  platform?: CmsContext['platform']; projectConfig?: ProjectConfigDeps; pageReleases?: ReleasesDeps['pageReleases']
 }
 /** App Hono : sécurité, résolution de domaine (Host), CORS dynamique, routes cœur CMS, plugins. */ export function createApp(deps: AppDeps = {}): Hono {
   const app = new Hono()
@@ -94,7 +94,7 @@ export interface AppDeps {
   }))
   app.get('/', (c) => c.json({ name: 'universal-stack-api', status: 'running', health: '/health', studio: '/studio', ...(deps.plugins?.length ? { plugins: deps.plugins.map((p) => p.name) } : {}) }))
   app.route('/', createHealthRouter(deps.health ?? { checkDb: checkDatabaseHealth, checkRedis: checkRedisHealth }))
-  if (deps.documents && deps.mediaDam) app.route('/', createCmsCraftProOpsRouter({ ...deps.documents, mediaDam: deps.mediaDam, authorizer: deps.documents.authorizer ?? deps.authorizer })); if (deps.documents) app.route('/', createCmsAuthoringProRouter({ ...deps.documents, notifications: deps.documents.notifications, shareSecret: resolveCmsShareSecret(process.env.CMS_SHARE_TOKEN_SECRET, process.env.AUTH_SECRET), authorizer: deps.documents.authorizer ?? deps.authorizer })); if (deps.craft && deps.cms) app.route('/', createCmsCpSummaryRouter({ craft: deps.craft, sites: deps.cms.sites, authorizer: deps.authorizer })); registerCmsAppRoutes(app, deps)
+  if (deps.documents && deps.mediaDam) app.route('/', createCmsCraftProOpsRouter({ ...deps.documents, mediaDam: deps.mediaDam, authorizer: deps.documents.authorizer ?? deps.authorizer })); if (deps.documents) app.route('/', createCmsAuthoringProRouter({ ...deps.documents, notifications: deps.documents.notifications, shareSecret: resolveCmsShareSecret(process.env.CMS_SHARE_TOKEN_SECRET, process.env.AUTH_SECRET), authorizer: deps.documents.authorizer ?? deps.authorizer })); if (deps.craft && deps.cms) app.route('/', createCmsCpSummaryRouter({ craft: deps.craft, sites: deps.cms.sites, authorizer: deps.authorizer })); if (deps.projectConfig) app.route('/', createProjectConfigRouter(deps.projectConfig)); if (deps.releases && deps.pageReleases) deps.releases.pageReleases = deps.pageReleases; registerCmsAppRoutes(app, deps)
   registerErrorHandlers(app)
   return app
 }

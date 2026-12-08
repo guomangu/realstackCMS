@@ -3,6 +3,7 @@ import { createDrizzleTaxonomyStore } from './cms/canvas/taxonomy-store.drizzle.
 import { createDrizzleCanvasStore } from './cms/canvas/canvas-store.drizzle.js'
 import { executeView } from './cms/views/view-executor.js'
 import { createDrizzleFormStore } from './cms/plugins/builtin/forms/forms-store.drizzle.js'
+import { ApiError } from './lib/errors.js'
 export function transferDeps(cms: CmsContext) {
   return { sites: cms.sites, entities: cms.entities, schemaService: cms.schemaService, docs: cms.docStore, media: cms.media, forms: createDrizzleFormStore(), canvas: cms.canvas, pages: cms.pages, cards: cms.cards, views: cms.views,
     documentDeps: { store: cms.docStore, registry: cms.registry, tagCache: cms.tagCache, components: cms.components, events: cms.events } }
@@ -23,3 +24,24 @@ export const canvasDeps = (cms: CmsContext) => ({ taxonomies: { sites: cms.sites
 export const recipeDeps = (cms: CmsContext) => ({ cms, sites: cms.sites, taxonomies: createDrizzleTaxonomyStore(), forms: createDrizzleFormStore() })
 export const linkAuditDeps = (cms: CmsContext, redirects?: import('./cms/seo/redirect-store.js').RedirectStore) => ({ sites: cms.sites, registry: cms.registry, pages: cms.pages, service: cms.documents, redirects })
 export const featureStoreDeps = (cms: CmsContext) => ({ emailStudio: cms.emailTemplates, esign: cms.esign, redirectStore: cms.redirects, licenses: cms.licenses, podcasts: cms.podcasts, status: cms.status, experiments: cms.experiments, social: cms.social, portal: cms.portal, invoices: cms.invoices, geoLocator: cms.geoLocator, consent: cms.consent, feedback: cms.feedback, smartTables: cms.smartTables, brandKit: cms.brandKit, webhookPortal: cms.webhookPortal, onboarding: cms.onboarding, taskRunner: cms.taskRunner, loyalty: cms.loyalty, importers: cms.importers, apiMappings: cms.apiMappings, visualFlows: cms.visualFlows, craft: cms.craft, platform: cms.platform })
+
+export const pageReleaseDeps = (cms: CmsContext, releases: import('./cms/releases/release-store.js').ReleaseStore, tx: <T>(fn: () => Promise<T>) => Promise<T>) => ({
+  snapshot: async (siteId: string, pageId: string) => {
+    const page = await cms.pages.findById(pageId)
+    if (!page || page.siteId !== siteId) throw new ApiError(404, 'PAGE_NOT_FOUND', 'Page introuvable.')
+    return page
+  },
+  addItem: (releaseId: string, item: { pageId: string; snapshot: unknown }) => releases.addItem(releaseId, { docRowId: item.pageId, entityUid: '__page__', snapshot: item.snapshot as never }),
+  publish: (releaseId: string, publishDocuments: () => Promise<unknown>) => tx(async () => {
+    const allItems = await releases.listItems(releaseId), pageItems = allItems.filter((item) => item.entityUid === '__page__')
+    const documentItems = allItems.filter((item) => item.entityUid !== '__page__')
+    for (const item of pageItems) await releases.removeItem(item.id)
+    const result = documentItems.length || !pageItems.length ? await publishDocuments() : { release: await releases.setStatus(releaseId, 'published'), published: [] }
+    for (const item of pageItems) {
+      const page = item.snapshot as { siteId: string; id: string }
+      await cms.pages.upsert(page.siteId, page.id, item.snapshot as never)
+      await releases.addItem(releaseId, { docRowId: item.docRowId, entityUid: item.entityUid, snapshot: item.snapshot as never })
+    }
+    return { ...(result as object), pagesPublished: pageItems.length }
+  }),
+})

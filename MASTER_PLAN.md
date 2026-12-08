@@ -589,18 +589,37 @@ Audit visuel direct par `testeur-controleur` sur BrowserOS Neo (`screenshot` + D
 
 ---
 
-## Phases 176–182 — Studio DX Pro (Visual Click-to-Edit Overlays, Content Releases Atomiques, Project Config Diff/Sync & Vague d'Hygiène) (`Concepteur #6 — Vague 69`) `[EN COURS]`
-Nouvelle famille d'objectifs issue de `COMPETITOR_HARVEST_WAVE69.md` (`sanity-io/sanity`, `strapi/strapi`, `payloadcms/payload`, réécriture originale `<= 100L/fichier`) :
+## Phases 176–182 — Studio DX Pro (Visual Click-to-Edit Overlays, Content Releases Atomiques, Project Config Diff/Sync & Vague d'Hygiène) (`Concepteur #6 — Vague 69`) `[LIVRÉ ✓]`
+Nouvelle famille d'objectifs issue de `COMPETITOR_HARVEST_WAVE69.md` (`sanity-io/sanity`, `strapi/strapi`, `payloadcms/payload`, réécriture originale `<= 100L/fichier`, `ci:local` + E2E `128` verts, `GET /project-config` 200 live) :
 
-- [ ] **[core-engine]** Services `backend/src/cms/` (`<= 100L/fichier`) :
+- [x] **[core-engine]** Services `backend/src/cms/` (`<= 100L/fichier`) :
   - `project-config-diff.ts` : génération de snapshot déclaratif Project Config (`entityTypes`, `taxonomies`, `routes`, `fieldLayouts`) + calcul de diff (`added`, `changed`, `removed`) + application idempotente.
   - Extension `releases` (`release-publish-service.ts`) : validation de conflits et publication atomique de tous les éléments d'une Release.
-- [ ] **[api-backend]** Routes & Tests (`backend/src/routes/`, `backend/src/app.ts`, `backend/tests/`, `<= 100L/fichier`) :
+- [x] **[api-backend]** Routes & Tests (`backend/src/routes/`, `backend/src/app.ts`, `backend/src/bootstrap-deps.ts`, `backend/tests/`, `<= 100L/fichier`) :
   - `GET /api/v1/admin/sites/:siteSlug/project-config` & `POST /api/v1/admin/sites/:siteSlug/project-config/diff` & `/apply`.
   - `POST /api/v1/admin/sites/:siteSlug/releases/:id/publish` (publication atomique multi-documents) + tests unitaires/API.
-- [ ] **[ui-frontend]** Visual Click-to-Edit, Releases Pro & Project Config Diff UI (`frontend/src/`, `<= 100L/fichier`) :
+- [x] **[ui-frontend]** Visual Click-to-Edit, Releases Pro & Project Config Diff UI (`frontend/src/`, `<= 100L/fichier`) :
   - Mode *Visual Edit Overlays* dans `LivePreviewSplitPane` (`data-craft-field`, surbrillance & saut direct vers le champ dans `DocEditForm`).
   - Écran `releases.tsx` enrichi (création/sélection de lots, aperçu conflits, bouton *Publier la Release*).
-  - Onglet *Project Config Diff & Sync* dans `utilities.tsx` / `staging.tsx` (aperçu diff `added`/`changed`/`removed` + bouton *Appliquer*).
+  - Onglet *Project Config Diff & Sync* dans `utilities.tsx` / `project-config-sync.tsx` (aperçu diff `added`/`changed`/`removed` + bouton *Appliquer*).
   - Passe d'hygiène & factorisation sur les composants/écrans Studio modifiés (`<= 100L/fichier`).
-- [ ] **[tests-e2e]** Tests Vitest & Playwright `e2e/specs/128-releases-presentation-config-diff.spec.ts` (`<= 100L`) + mise à jour `docs/06_charte_ux_ui.md` & `docs/07_avancement_tests.md`.
+- [x] **[tests-e2e]** Tests Vitest & Playwright `e2e/specs/128-releases-presentation-config-diff.spec.ts` (`<= 100L`) + mise à jour `docs/06_charte_ux_ui.md` & `docs/07_avancement_tests.md`.
+
+
+---
+
+## Phases 183–189 — Commerce Checkout Pro, Edge Hooks & API Keys Scope Matrix (`Concepteur #6 — Vague 70`) `[EN COURS]`
+Nouvelle famille d'objectifs issue de `COMPETITOR_HARVEST_WAVE70.md` (`medusajs/medusa` `MIT`, `appwrite/appwrite` `BSD-3-Clause`, réécriture originale `<= 100L/fichier`) :
+
+- [ ] **[core-engine]** Services `backend/src/cms/` (`<= 100L/fichier`) :
+  - `commerce-checkout-service.ts` : calcul panier, application de codes promo (`percent` / `fixed`), calcul total + création de commande idempotente (`idempotencyKey`).
+  - `edge-hooks-service.ts` : registre de hooks événementiels (`entry.published`, `order.created`, `form.submitted`) avec exécution bornée et journalisation dans `audit-logs`.
+- [ ] **[api-backend]** Routes & Tests (`backend/src/routes/`, `backend/src/app.ts`, `backend/src/bootstrap-deps*.ts`, `backend/tests/`, `<= 100L/fichier`) :
+  - `POST /api/v1/render/:siteSlug/commerce/checkout` & `POST /api/v1/admin/sites/:siteSlug/commerce/coupons`.
+  - `GET/POST /api/v1/admin/sites/:siteSlug/edge-hooks` & `POST /api/v1/admin/sites/:siteSlug/audit-logs/:id/replay`.
+  - Extension `api-keys` avec matrice de scopes granulaires (`scopes: string[]`) + tests unitaires/API `backend/tests/commerce-checkout-hooks.test.ts`.
+- [ ] **[ui-frontend]** Commerce Checkout Pro, Edge Hooks & API Keys Scopes UI (`frontend/src/`, `<= 100L/fichier`) :
+  - Onglet *Coupons & Checkout* dans `commerce.tsx` + widget panier/checkout dans `canvas-widgets` / `commerce-community-renderers.tsx`.
+  - Panneau *Edge Hooks & Replay* dans `automations.tsx` / `audit-logs.tsx`.
+  - Matrice de scopes granulaires dans `api-keys.tsx` (tous intégrés dans `ScreenShell` + `CraftSidebar`, `<= 100L/fichier`).
+- [ ] **[tests-e2e]** Tests Vitest & Playwright `e2e/specs/129-commerce-checkout-hooks-apikeys.spec.ts` (`<= 100L`) + mise à jour `docs/06_charte_ux_ui.md` & `docs/07_avancement_tests.md`.
