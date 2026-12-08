@@ -752,15 +752,43 @@ Contrôle systématique de **toutes les 84 routes** `/studio/:siteSlug/*` par ra
 
 ---
 
-## Phases 239–245 — Smart Data Tables Pro, Command Palette ⌘K Pro & Vague d'Hygiène Finale (`Concepteur #6 — Vague 78`) `[EN COURS]`
-Nouvelle famille d'objectifs issue de `COMPETITOR_HARVEST_WAVE77.md` (`shadcn-ui/ui` `MIT`, `tanstack/table` `MIT`, réécriture originale `<= 100L/fichier`) :
+## Phases 239–245 — Smart Data Tables Pro, Command Palette ⌘K Pro & Vague d'Hygiène Finale (`Concepteur #6 — Vague 78`) `[LIVRÉ ✓]`
+Nouvelle famille d'objectifs issue de `COMPETITOR_HARVEST_WAVE77.md` (`shadcn-ui/ui` `MIT`, `tanstack/table` `MIT`, réécriture originale `<= 100L/fichier`, `COMPLETE` par `testeur-controleur`, `ci:local` 297 frontend tests + E2E 139 & 140 verts) :
 
-- [ ] **[core-engine]** Services `backend/src/cms/` (`<= 100L/fichier`) :
-  - `smart-table-query-service.ts` : tri multi-colonnes, filtrage typé et export CSV déterministe des vues Smart Tables.
-- [ ] **[api-backend]** Routes & Tests (`backend/src/routes/`, `backend/src/app.ts`, `backend/src/bootstrap-deps*.ts`, `backend/tests/`, `<= 100L/fichier`) :
+- [x] **[core-engine]** Services `backend/src/cms/` (`<= 100L/fichier`) :
+  - `smart-table-query-service.ts` : tri multi-colonnes, filtrage typé et export CSV formula-safe des vues Smart Tables.
+- [x] **[api-backend]** Routes & Tests (`backend/src/routes/`, `backend/src/app.ts`, `backend/src/bootstrap-deps*.ts`, `backend/tests/`, `<= 100L/fichier`) :
   - `POST /api/v1/admin/sites/:siteSlug/smart-tables/:id/query` & `GET .../export.csv` + tests `backend/tests/smart-tables-pro.test.ts` (`<= 100L`).
-- [ ] **[ui-frontend]** Smart Tables Pro, Command Palette ⌘K Pro & Hygiène (`frontend/src/`, `<= 100L/fichier`) :
+- [x] **[ui-frontend]** Smart Tables Pro, Command Palette ⌘K Pro & Hygiène (`frontend/src/`, `<= 100L/fichier`) :
   - Tri multi-colonnes, épinglage de colonnes et export CSV filtré dans `smart-tables.tsx` (`<= 100L/fichier`).
   - Command Palette `⌘K` Pro dans `craft-launcher.tsx` (index complet des 84 routes Studio + actions rapides).
   - Passe d'hygiène/déduplication sur les composants Studio (`<= 100L/fichier`).
-- [ ] **[tests-e2e]** Tests Vitest & Playwright `e2e/specs/140-smart-tables-command-palette.spec.ts` (`<= 100L`) + mise à jour `docs/06_charte_ux_ui.md` & `docs/07_avancement_tests.md`.
+- [x] **[tests-e2e]** Tests Vitest & Playwright `e2e/specs/140-smart-tables-command-palette.spec.ts` (`<= 100L`) + mise à jour `docs/06_charte_ux_ui.md` & `docs/07_avancement_tests.md`.
+
+
+---
+
+## Phases 246–252 — Refonte Visuelle Globale du Studio (Boutons/Termes Cliquables, Formulaires, Cartes Imbriquées, Contrastes AA, Recherche ⌘K & Boîte de Réception) (`Concepteur #6 — Vague 79`) `[EN COURS]`
+Amélioration esthétique et ergonomique globale de toutes les pages du Studio selon les directives utilisateur :
+
+- [ ] **[ui-frontend]** Refonte UI/UX globale sur les 84 écrans Studio & composants partagés (`frontend/src/`, `<= 100L/fichier`) :
+  - **Contrastes boutons AA** : éliminer tout texte sombre sur fond sombre dans les boutons (light & dark mode) via des tokens/variantes de boutons unifiées (`primary`, `secondary`, `ghost`, `danger`).
+  - **Formulaires soignés** : uniformiser labels, inputs, focus rings, espacements, états d'erreur/validation et alignement des boutons de soumission.
+  - **Cartes & sous-cartes imbriquées** (max 3 niveaux selon `docs/06_charte_ux_ui.md`) : structurer chaque page du Studio dans des cartes lisibles avec sous-cartes dédiées.
+  - **Barre de recherche (`CraftLauncher` `⌘K`) & Boîte de réception (`NotificationInboxDrawer`)** : refonte visuelle complète (cartes, contrastes, filtres, états vides/chargement, raccourcis).
+  - **Boutons & termes cliquables** : vérifier que chaque bouton, lien et terme interactif dispose d'un `onPress`/`href`, `cursor: pointer`, état hover/focus et réponse réelle.
+- [ ] **[api-backend]** Ajustements éventuels des endpoints de recherche/notifications/formulaires si nécessaire (`<= 100L/fichier`, tests verts).
+- [ ] **[core-engine]** Ajustements éventuels des services associés (`<= 100L/fichier`).
+- [ ] **[tests-e2e]** Tests Vitest & Playwright `e2e/specs/141-studio-ui-cards-forms-contrast.spec.ts` (`<= 100L`, vérification contrastes/cartes/formulaires/recherche/inbox/boutons cliquables sur toutes les vues Studio) + mise à jour `docs/06_charte_ux_ui.md` & `docs/07_avancement_tests.md`.
+
+
+---
+
+## Phases 253–262 — Audit Holistique `documentation_d_audit_et_de_correction_webV2.md` (Studio & Site Public) & Corrections Priorité 1→7 (`Concepteur #6 — Vague 80`) `[À FAIRE]`
+Audit systématique complet du projet selon les 11 sections de `documentation_d_audit_et_de_correction_webV2.md`, consigné dans `AUDIT_REPORT.md` et corrigé par priorité stricte (1. AppSec & Multi-Tenant/CSV/XSS/SSRF/RBAC, 2. Stabilité/Async/`AbortController`, 3. Intégrité Métier E-commerce/CMS, 4. Perf BDD/Index/Pagination, 5. UI 4 états & Responsive, 6. a11y & SEO Technique, 7. Qualité de code & DevOps).
+
+- [ ] **[core-engine]** Audit & durcissement AppSec/Intégrité/DB (`AUDIT_REPORT.md`, priorités 1–4, `<= 100L/fichier`).
+- [ ] **[api-backend]** Audit & durcissement routes/DTO/Rate-limit/Headers/Pagination (`<= 100L/fichier`, tests verts).
+- [ ] **[ui-frontend]** Audit & correction 4 états obligatoires (Loading/Empty/Error/Feedback), `AbortController`, Responsive `320px–1280px`, a11y & SEO (`<= 100L/fichier`).
+- [ ] **[tests-e2e]** Tests de non-régression holistiques `e2e/specs/142-holistic-audit-v2.spec.ts` (`<= 100L`) + `AUDIT_REPORT.md` + `docs/07_avancement_tests.md`.
+

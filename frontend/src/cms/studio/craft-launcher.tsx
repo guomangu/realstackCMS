@@ -1,14 +1,24 @@
 import { Modal, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useMemo, useState } from 'react';
 import { ThemedText } from '@/components/themed-text';
+import { useTheme } from '@/hooks/use-theme';
 import { craftSidebarGroups } from './craft-sidebar-data';
-export function CraftLauncher({ visible, slug, onClose, onSelect }: {
-    visible: boolean;
-    slug: string;
-    onClose: () => void;
-    onSelect: (route: string) => void;
-}) {
-    const [query, setQuery] = useState('');
-    const links = useMemo(() => craftSidebarGroups(slug).flatMap(group => group.items.map(item => ({ ...item, group: group.title })).filter(item => `${item.label} ${item.group} ${item.hint ?? ''}`.toLowerCase().includes(query.toLowerCase()))), [slug, query]);
-    return <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}><View style={{ flex: 1, justifyContent: 'flex-start', paddingTop: 80, backgroundColor: '#0005' }}><View role={'dialog' as never} accessibilityLabel="Search Studio features" style={{ marginHorizontal: 'auto', width: '70%', maxHeight: '80%', padding: 20, gap: 12, backgroundColor: '#fff', borderWidth: 1, borderColor: '#E2E5EB' }}><TextInput autoFocus accessibilityLabel="Search Studio features" placeholder="Search all Studio features…" value={query} onChangeText={setQuery}/><ScrollView>{links.map((item, index) => <Pressable accessibilityRole="link" accessibilityLabel={`${item.label} ${item.group}`} key={`${item.route}-${index}`} onPress={() => { onSelect(item.route); onClose(); }}><ThemedText>{item.label} · {item.group}</ThemedText></Pressable>)}</ScrollView></View></View></Modal>;
+
+const allRoutes = 'affiliates,ai,alerts,analytics,api-keys,api-mapper,audit-logs,automations,bookings,brand-kit,canvas,cards,certificates,chat,classifieds,code-components,commerce,components,consent,connectors,courses,crm,dashboard,directory,domains,emails,end-users,entries,entities,esign,events,experiments,feedback,flags,flows,forms,fundraisers,galleries,gamification,geo-locator,graphql,importers,invoices,jobs,knowledge,licenses,loyalty,media,mobile,onboarding,pages,plugins,podcasts,plus,portal,qa,quotes,redirects,releases,roadmap,scheduler,seo-audit,settings,shortlinks,smart-tables,social,staging,status-page,subscriptions,surveys,task-runner,taxonomies,team,theme,tickets,transfer,utilities,vault,views,webhook-portal,webhooks,workflows'.split(',');
+const routeLabels: Record<string, string> = { affiliates:'Affiliés',ai:'Assistant IA',alerts:'Alertes système',analytics:'Statistiques', 'api-keys':'Clés API','api-mapper':'Correspondance API','audit-logs':'Journal d’activité',automations:'Automatisations',bookings:'Réservations','brand-kit':'Identité visuelle',canvas:'Éditeur visuel',cards:'Cartes',certificates:'Certificats',chat:'Messagerie',classifieds:'Petites annonces','code-components':'Composants de code',commerce:'Commerce',components:'Composants',consent:'Consentement',connectors:'Connecteurs',courses:'Cours',crm:'CRM',dashboard:'Tableau de bord',directory:'Annuaire',domains:'Domaines',emails:'E-mails','end-users':'Utilisateurs finaux',entries:'Entrées',entities:'Types de contenu',esign:'Signature électronique',events:'Événements',experiments:'Expériences',feedback:'Avis',flags:'Confidentialité',flows:'Flux visuels',forms:'Formulaires',fundraisers:'Collectes',galleries:'Galeries',gamification:'Ludification','geo-locator':'Géolocalisation',graphql:'API GraphQL',importers:'Importations',invoices:'Factures',jobs:'Emplois',knowledge:'Base de connaissances',licenses:'Licences',loyalty:'Fidélité',media:'Médiathèque',mobile:'Application mobile',onboarding:'Prise en main',pages:'Pages',plugins:'Extensions',podcasts:'Podcasts',plus:'Réglages avancés',portal:'Portail client',qa:'Forum questions-réponses',quotes:'Devis',redirects:'Redirections',releases:'Versions',roadmap:'Feuille de route',scheduler:'Calendrier éditorial','seo-audit':'Audit SEO',settings:'Réglages',shortlinks:'Liens courts','smart-tables':'Tables intelligentes',social:'Réseaux sociaux',staging:'Préproduction','status-page':'Page de statut',subscriptions:'Abonnements',surveys:'Sondages','task-runner':'File des tâches',taxonomies:'Catégories',team:'Équipe',theme:'Thème',tickets:'Demandes',transfer:'Sauvegarde et restauration',utilities:'Utilitaires',vault:'Coffre sécurisé',views:'Vues','webhook-portal':'Portail webhook',webhooks:'Webhooks',workflows:'Circuits de validation' };
+type Item = { route: string; label: string; group: string };
+const actions: Item[] = [{ route: '__new_entry', label: 'Nouvelle entrée', group: 'Actions rapides' }, { route: '__toggle_theme', label: 'Basculer le thème clair / sombre', group: 'Actions rapides' }];
+export function CraftLauncher({ visible, slug, onClose, onSelect }: { visible: boolean; slug: string; onClose: () => void; onSelect: (route: string) => void }) {
+  const [query, setQuery] = useState(''); const theme = useTheme();
+  const items = useMemo(() => {
+    const indexed = new Map<string, Item>();
+    craftSidebarGroups(slug).forEach((group) => group.items.forEach((item) => indexed.set(item.route, { route: item.route, label: routeLabels[item.route] ?? item.label, group: group.title })));
+    allRoutes.forEach((route) => indexed.set(route, { route, label: routeLabels[route], group: 'Studio' }));
+    const needle = query.trim().toLowerCase();
+    return [...actions, ...indexed.values()].filter((item) => !needle || `${item.label} ${item.group} ${item.route}`.toLowerCase().includes(needle));
+  }, [slug, query]);
+  return <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}><View style={{ flex: 1, justifyContent: 'flex-start', paddingTop: 80, backgroundColor: '#0008' }}><View role={'dialog' as never} accessibilityLabel="Search Studio features" style={{ alignSelf: 'center', width: '92%', maxWidth: 720, maxHeight: '80%', padding: 20, gap: 12, backgroundColor: theme.backgroundElement, borderWidth: 1, borderColor: theme.border, borderRadius: 12 }}>
+    <TextInput autoFocus accessibilityLabel="Search Studio features" placeholder="Rechercher une page ou une action…" placeholderTextColor={theme.textSecondary} value={query} onChangeText={setQuery} style={{ color: theme.text, borderWidth: 1, borderColor: theme.border, padding: 12 }} />
+    <ScrollView keyboardShouldPersistTaps="handled">{items.map((item) => <Pressable key={item.route} accessibilityRole="button" accessibilityLabel={`${item.label} · ${item.group}`} onPress={() => { onSelect(item.route); onClose(); }} style={{ padding: 10 }}><ThemedText>{item.label} · {item.group}</ThemedText></Pressable>)}</ScrollView>
+  </View></View></Modal>;
 }

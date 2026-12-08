@@ -14,7 +14,6 @@ import { CraftSiteSwitcher } from './craft-site-switcher';
 import { NotificationInboxDrawer } from './notification-inbox-drawer';
 import { ThemeOverrideContext } from '@/hooks/theme-override-context';
 import { useColorScheme } from '@/hooks/use-color-scheme';
-
 type Entity = { uid: string; displayName: string; name?: string };
 type SavedView = { id: string; name: string; entityUid?: string };
 export function CraftSidebar({ slug }: { slug: string }) {
@@ -38,8 +37,13 @@ export function CraftSidebar({ slug }: { slug: string }) {
   const [mentions, setMentions] = useState(0);
   const groups = useMemo(() => craftSidebarGroups(slug), [slug]);
   const go = useCallback((route: string) => {
-    router.push(`/studio/${slug}/${route}` as never); setOpen(false); setLauncher(false);
-  }, [router, slug]);
+    if (route === '__toggle_theme') { const current = typeof window === 'undefined' ? 'light' : localStorage.getItem('craft-theme-mode') ?? 'system', next = current === 'dark' ? 'light' : 'dark';
+      if (typeof window !== 'undefined') { localStorage.setItem('craft-theme-mode', next); window.dispatchEvent(new CustomEvent('craft-theme-mode', { detail: next })); }
+    } else if (route === '__new_entry') {
+      const entity = entities.find((item) => item.uid && (item as Entity & { kind?: string }).kind !== 'single') ?? entities[0]; router.push(entity ? `/studio/${slug}/content/${entity.uid}` as never : `/studio/${slug}/entities` as never);
+    } else router.push(`/studio/${slug}/${route}` as never);
+    setOpen(false); setLauncher(false);
+  }, [router, slug, entities]);
   useEffect(() => {
     let active = true;
     Promise.all([cmsAdmin.listEntityTypes(slug), cmsCraft.listViews(slug)])
@@ -62,10 +66,10 @@ export function CraftSidebar({ slug }: { slug: string }) {
   const toggleRail=()=>setCollapsed(value=>{const next=!value;if(typeof window!=='undefined')window.dispatchEvent(new CustomEvent('craft-sidebar-width',{detail:next?64:240}));return next});
   const override=themeMode==='Dark'?{background:craftTokens.dark.canvas,backgroundElement:craftTokens.dark.card,surface:craftTokens.dark.card,border:craftTokens.dark.border,text:craftTokens.dark.text,textSecondary:craftTokens.dark.muted,accent:craftTokens.dark.accent}:themeMode==='Light'?{background:craftTokens.canvas,backgroundElement:craftTokens.card,surface:craftTokens.card,border:craftTokens.border,text:craftTokens.text,textSecondary:craftTokens.muted,accent:craftTokens.accent}:null;
   return <ThemeOverrideContext.Provider value={override}><View testID="craft-sidebar" pointerEvents="box-none" style={styles.viewport}>
-    <Pressable accessibilityRole="button" accessibilityLabel="Toggle Studio navigation" style={[styles.menu, !mobile && styles.hide]} onPress={() => setOpen(value => !value)}>
+    <Pressable accessibilityRole="button" accessibilityLabel="Toggle Studio navigation" style={StyleSheet.flatten([styles.menu, !mobile && styles.hide])} onPress={() => setOpen(value => !value)}>
       <ThemedText>{open ? '×' : '☰'}</ThemedText>
     </Pressable>
-    <View role={'navigation' as never} aria-label="Navigation Studio" style={[styles.rail, dark&&{backgroundColor:craftTokens.dark.card,borderColor:craftTokens.dark.border}, {width:collapsed?64:240}, mobile && !open && styles.hidden, mobile && styles.drawer]}>
+    <View role={'navigation' as never} aria-label="Navigation Studio" style={StyleSheet.flatten([styles.rail, dark&&{backgroundColor:craftTokens.dark.card,borderColor:craftTokens.dark.border}, {width:collapsed?64:240}, mobile && !open && styles.hidden, mobile && styles.drawer])}>
       <CraftSiteSwitcher slug={slug} />
       <Pressable accessibilityRole="button" accessibilityLabel="Boîte de réception" onPress={()=>setInbox(true)}><ThemedText>{collapsed?'♧':'♧ Boîte de réception'}</ThemedText></Pressable>
       <Pressable accessibilityRole="button" accessibilityLabel="Search Studio features" onPress={() => setLauncher(true)} style={styles.search}><ThemedText>{collapsed?'⌕':'⌕ Rechercher · ⌘K'}</ThemedText><ThemedText>{collapsed?mentions||'':'Mentions · '+mentions}</ThemedText></Pressable>
@@ -74,7 +78,7 @@ export function CraftSidebar({ slug }: { slug: string }) {
           <Pressable accessibilityRole="button" accessibilityLabel={group.a11yTitle ?? group.title} accessibilityState={{expanded:!closed}} onPress={()=>setClosedGroups(v=>closed?v.filter(x=>x!==group.title):[...v,group.title])}><ThemedText style={styles.group}>{closed?'▸':'▾'} {collapsed?group.title.slice(0,2):group.title}</ThemedText></Pressable>
           {!closed&&group.title==='Entrées'&&entities.map(entity=><Pressable key={entity.uid} accessibilityLabel={entity.displayName||entity.uid} style={styles.link} onPress={()=>go(`content/${entity.uid}`)}><ThemedText>{collapsed?'▧':entity.displayName||entity.name||entity.uid}</ThemedText></Pressable>)}
           {!closed&&group.title==='Entrées'&&views.map(view=><Pressable key={view.id} accessibilityLabel={view.name} style={styles.saved} onPress={()=>go(`views?craftView=${encodeURIComponent(view.id)}`)}><ThemedText>{collapsed?'▤':`▤ ${view.name}`}</ThemedText></Pressable>)}
-          {!closed&&group.items.map((item,index)=>{const selected=activeRoute(item.route);return <Pressable key={`${item.route}-${index}`} accessibilityLabel={item.label} accessibilityRole="link" accessibilityState={{selected}} style={[styles.link,selected&&styles.active]} onPress={()=>go(item.route)}><ThemedText>{collapsed?item.label.slice(0,2):item.label}</ThemedText></Pressable>})}
+          {!closed&&group.items.map((item,index)=>{const selected=activeRoute(item.route);return <Pressable key={`${item.route}-${index}`} accessibilityLabel={item.label} accessibilityRole="link" accessibilityState={{selected}} style={StyleSheet.flatten([styles.link,selected&&styles.active])} onPress={()=>go(item.route)}><ThemedText>{collapsed?item.label.slice(0,2):item.label}</ThemedText></Pressable>})}
         </View>})}
       </ScrollView>
       <View style={styles.footer}><ThemedText accessibilityRole="header" accessibilityLabel="Queue Monitor" style={styles.group}>Queue Monitor · {tasks.length}</ThemedText>{tasks.slice(0,2).map(task=><ThemedText key={task.id}>{collapsed?'•':`${task.name} · ${task.status}`}</ThemedText>)}

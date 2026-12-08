@@ -83,6 +83,7 @@ Une **unique couche de verre dépoli translucide** (faible opacité teintée + l
 - **Email & audiences :** construire les campagnes par blocs ordonnés accessibles, avec aperçu cohérent ; les segments indiquent leurs critères (tags/statut) avant envoi et le nombre ciblé reste explicite.
 - **Formulaires, panier & cartes cadeaux :** les embranchements expliquent les champs conditionnels et leurs validations ; le panier confirme les quantités et le total avant paiement ; une carte cadeau affiche solde avant/après utilisation.
 - **Audit Craft CMS 5.x :** chaque route Studio conserve `CraftSidebar`, `ScreenShell`, titre `h1` et fil d’Ariane ; l’audit de toutes les routes authentifiées doit rester sans erreur console, runtime ou API 4xx/5xx.
+- **Smart Tables & palette :** les tables exposent tri/requête et export CSV lisible ; le lanceur `Cmd/Ctrl+K` s’ouvre au clavier, filtre les destinations et conserve le focus dans une boîte de dialogue accessible.
 
 ## 7. Checklist UI avant Mise en Production
 
