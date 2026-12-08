@@ -17,6 +17,12 @@ export class PgCommerceStore implements CommerceStore {
   async createCoupon(coupon: CouponRecord): Promise<CouponRecord> {
     return (await this.db.insert(cmsCoupons).values(coupon).returning())[0]
   }
+  async getCoupon(siteId: string, code: string): Promise<CouponRecord | null> {
+    return (await this.db.select().from(cmsCoupons).where(and(eq(cmsCoupons.siteId, siteId), eq(cmsCoupons.code, code), eq(cmsCoupons.active, true))))[0] ?? null
+  }
+  async findOrderByIdempotencyKey(siteId: string, key: string): Promise<OrderRecord | null> {
+    return (await this.db.select().from(cmsOrders).where(and(eq(cmsOrders.siteId, siteId), eq(cmsOrders.idempotencyKey, key))))[0] ?? null
+  }
   async getCart(siteId: string, token: string): Promise<CartRecord | null> {
     const [cart] = await this.db.select().from(cmsCarts)
       .where(and(eq(cmsCarts.siteId, siteId), eq(cmsCarts.cartToken, token)))
@@ -34,8 +40,9 @@ export class PgCommerceStore implements CommerceStore {
     if (old) return (await this.db.update(cmsCarts).set(values).where(eq(cmsCarts.id, old.id)).returning())[0]
     return (await this.db.insert(cmsCarts).values({ siteId, cartToken: token, ...values }).returning())[0]
   }
-  async createOrder(siteId: string, token: string, email: string): Promise<OrderRecord> {
+  async createOrder(siteId: string, token: string, email: string, idempotencyKey?: string): Promise<OrderRecord> {
     return this.db.transaction(async (tx: any) => {
+      if (idempotencyKey) { const [prior] = await tx.select().from(cmsOrders).where(and(eq(cmsOrders.siteId, siteId), eq(cmsOrders.idempotencyKey, idempotencyKey))); if (prior) return prior }
       const [storedCart] = await tx.select().from(cmsCarts)
         .where(and(eq(cmsCarts.siteId, siteId), eq(cmsCarts.cartToken, token)))
       if (!storedCart || storedCart.status !== 'active') throw new Error('Cart not found or converted')
@@ -57,9 +64,9 @@ export class PgCommerceStore implements CommerceStore {
       const subtotalCents = items.reduce((sum, item) => sum + item.priceCents * item.quantity, 0)
       const [coupon] = cart.couponCode ? await tx.select().from(cmsCoupons)
         .where(and(eq(cmsCoupons.siteId, siteId), eq(cmsCoupons.code, cart.couponCode), eq(cmsCoupons.active, true))) : []
-      const discountCents = coupon ? Math.floor(subtotalCents * coupon.percentOff / 100) : 0
+      const discountCents = coupon ? coupon.discountType === 'fixed' ? Math.min(subtotalCents, coupon.discountValue ?? coupon.percentOff) : Math.floor(subtotalCents * (coupon.discountValue ?? coupon.percentOff) / 100) : 0
       const order: OrderRecord = {
-        id: randomUUID(), siteId, orderNumber: String(Date.now()), cartId: cart.id, customerEmail: email,
+        id: randomUUID(), siteId, orderNumber: String(Date.now()), cartId: cart.id, idempotencyKey: idempotencyKey ?? null, customerEmail: email,
         items, subtotalCents, discountCents, totalCents: subtotalCents - discountCents,
         currency: cart.currency, paymentProvider: 'manual', paymentStatus: 'pending', status: 'pending',
       }

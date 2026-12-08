@@ -7,6 +7,6 @@ export const mutatePublicCart = (siteSlug: string, body: unknown) => cmsSend<unk
 export const checkoutPublicCart = (siteSlug: string, body: unknown) => cmsSend<unknown>('POST', `/api/v1/render/${enc(siteSlug)}/checkout`, body);
 export const listAdminProducts = (siteSlug: string) => cmsGet<{ items: Product[] }>(`/api/v1/admin/sites/${enc(siteSlug)}/commerce/products`);
 export const upsertAdminProduct = (siteSlug: string, body: Partial<Product>) => cmsSend<unknown>('POST', `/api/v1/admin/sites/${enc(siteSlug)}/commerce/products`, body);
-export const createAdminCoupon = (siteSlug: string, body: { code: string; percentOff: number }) => cmsSend<unknown>('POST', `/api/v1/admin/sites/${enc(siteSlug)}/commerce/coupons`, body);
+export const createAdminCoupon = (siteSlug: string, body: { code: string; percentOff?: number; discountType?: 'percent' | 'fixed'; discountValue?: number; active?: boolean }) => cmsSend<unknown>('POST', `/api/v1/admin/sites/${enc(siteSlug)}/commerce/coupons`, body);
 export const listAdminOrders = (siteSlug: string) => cmsGet<{ items: CommerceOrder[] }>(`/api/v1/admin/sites/${enc(siteSlug)}/commerce/orders`);
 export const updateAdminOrderStatus = (siteSlug: string, orderId: string, status: string) => cmsSend<unknown>('PATCH', `/api/v1/admin/sites/${enc(siteSlug)}/commerce/orders/${enc(orderId)}`, { status });

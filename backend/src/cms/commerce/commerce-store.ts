@@ -1,11 +1,10 @@
 import { randomUUID } from 'node:crypto'
-
 export type ProductRecord = {
   id: string; siteId: string; slug: string; title: string; description?: string | null
   priceCents: number; currency: string; stock: number; sku?: string | null
   status: 'draft' | 'published'; meta?: Record<string, unknown>
 }
-export type CouponRecord = { id: string; siteId: string; code: string; percentOff: number; active: boolean }
+export type CouponRecord = { id: string; siteId: string; code: string; percentOff: number; discountType?: 'percent' | 'fixed'; discountValue?: number; active: boolean }
 export type CartItem = { productId: string; quantity: number; priceCents: number; title: string }
 export type CartRecord = {
   id: string; siteId: string; cartToken: string; currency: string; couponCode?: string | null
@@ -16,15 +15,15 @@ export type OrderRecord = {
   items: CartItem[]; subtotalCents: number; discountCents: number; totalCents: number
   currency: string; paymentProvider: string; paymentStatus: 'pending' | 'paid' | 'refunded' | 'failed'
   status: 'pending' | 'confirmed' | 'fulfilled' | 'cancelled'
+  idempotencyKey?: string | null
 }
 export interface CommerceStore {
-  listProducts(siteId: string): Promise<ProductRecord[]>
-  upsertProduct(product: ProductRecord): Promise<ProductRecord>
-  createCoupon(coupon: CouponRecord): Promise<CouponRecord>
+  listProducts(siteId: string): Promise<ProductRecord[]>; upsertProduct(product: ProductRecord): Promise<ProductRecord>
+  createCoupon(coupon: CouponRecord): Promise<CouponRecord>; getCoupon(siteId: string, code: string): Promise<CouponRecord | null>
   getCart(siteId: string, token: string): Promise<CartRecord | null>
   mutateCart(siteId: string, token: string, items: { productId: string; quantity: number }[], couponCode?: string): Promise<CartRecord>
-  createOrder(siteId: string, token: string, email: string): Promise<OrderRecord>
-  listOrders(siteId: string): Promise<OrderRecord[]>
+  createOrder(siteId: string, token: string, email: string, idempotencyKey?: string): Promise<OrderRecord>
+  findOrderByIdempotencyKey(siteId: string, key: string): Promise<OrderRecord | null>; listOrders(siteId: string): Promise<OrderRecord[]>
   updateOrderStatus(siteId: string, id: string, status: OrderRecord['status']): Promise<OrderRecord | null>
   recordPaymentWebhook(orderId: string, status: OrderRecord['paymentStatus'], siteId?: string): Promise<void>
 }
@@ -40,6 +39,8 @@ export class InMemoryCommerceStore implements CommerceStore {
     return product
   }
   async createCoupon(coupon: CouponRecord) { this.coupons.push(coupon); return coupon }
+  async getCoupon(siteId: string, code: string) { return this.coupons.find((c) => c.siteId === siteId && c.code.toLowerCase() === code.toLowerCase() && c.active) ?? null }
+  async findOrderByIdempotencyKey(siteId: string, key: string) { return this.orders.find((o) => o.siteId === siteId && o.idempotencyKey === key) ?? null }
   async getCart(siteId: string, token: string) {
     return this.carts.find((cart) => cart.siteId === siteId && cart.cartToken === token) ?? null
   }
@@ -57,7 +58,8 @@ export class InMemoryCommerceStore implements CommerceStore {
     cart.couponCode = couponCode
     return cart
   }
-  async createOrder(siteId: string, token: string, email: string) {
+  async createOrder(siteId: string, token: string, email: string, idempotencyKey?: string) {
+    if (idempotencyKey) { const prior = await this.findOrderByIdempotencyKey(siteId, idempotencyKey); if (prior) return prior }
     const cart = await this.getCart(siteId, token)
     if (!cart || cart.status !== 'active' || !cart.items.length) throw new Error('Cart is empty or converted')
     const requested = new Map<string, number>()
@@ -74,10 +76,10 @@ export class InMemoryCommerceStore implements CommerceStore {
     })
     for (const [productId, quantity] of requested) products.get(productId)!.stock -= quantity
     const subtotalCents = items.reduce((sum, item) => sum + item.priceCents * item.quantity, 0)
-    const coupon = this.coupons.find((row) => row.siteId === siteId && row.code === cart.couponCode && row.active)
-    const discountCents = coupon ? Math.floor(subtotalCents * coupon.percentOff / 100) : 0
+    const coupon = cart.couponCode ? await this.getCoupon(siteId, cart.couponCode) : null
+    const discountCents = coupon ? coupon.discountType === 'fixed' ? Math.min(subtotalCents, coupon.discountValue ?? coupon.percentOff) : Math.floor(subtotalCents * (coupon.discountValue ?? coupon.percentOff) / 100) : 0
     const order: OrderRecord = {
-      id: randomUUID(), siteId, orderNumber: String(Date.now()), cartId: cart.id,
+      id: randomUUID(), siteId, orderNumber: String(Date.now()), cartId: cart.id, idempotencyKey: idempotencyKey ?? null,
       customerEmail: email, items, subtotalCents, discountCents, totalCents: subtotalCents - discountCents,
       currency: cart.currency, paymentProvider: 'manual', paymentStatus: 'pending', status: 'pending',
     }

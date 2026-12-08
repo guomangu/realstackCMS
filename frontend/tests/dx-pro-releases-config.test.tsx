@@ -31,11 +31,11 @@ describe('Studio DX, releases and project configuration', () => {
     vi.stubGlobal('fetch', fetchMock)
     const root = '/api/v1/admin/sites/demo/project-config'
     const snapshot = { environment: 'staging', values: { theme: 'dark' } }
-    await fetch(`${root}/snapshot`, { method: 'POST', body: JSON.stringify(snapshot) })
+    await fetch(root, { method: 'GET' })
     await fetch(`${root}/diff`, { method: 'POST', body: JSON.stringify(snapshot) })
-    await fetch(`${root}/sync`, { method: 'POST', body: JSON.stringify(snapshot) })
-    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([`${root}/snapshot`, `${root}/diff`, `${root}/sync`])
-    expect(fetchMock.mock.calls.every(([, init]) => init.method === 'POST')).toBe(true)
+    await fetch(`${root}/apply`, { method: 'POST', body: JSON.stringify(snapshot) })
+    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([root, `${root}/diff`, `${root}/apply`])
+    expect(fetchMock.mock.calls.map(([, init]) => init.method)).toEqual(['GET', 'POST', 'POST'])
     expect(JSON.parse(fetchMock.mock.calls[2][1].body)).toEqual(snapshot)
   })
 })

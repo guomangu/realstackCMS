@@ -44,8 +44,10 @@ import { LiveChatWidget } from './live-chat-widget';
 import { ExternalEntityListWidget } from './external-entity-list-widget';
 import { FlowTriggerWidget } from './flow-trigger-widget';
 import { WebformWizardWidget } from './webform-wizard-widget';
+import { CheckoutWidget } from './checkout-widget';
 type Props=Record<string,unknown>;type Render=(p:Props,s?:string)=>ReactNode;
 export const COMMERCE_COMMUNITY_RENDERERS:Record<string,Render>={
+ 'ui.checkout':(p,s)=>s?<CheckoutWidget siteSlug={s} title={String(p.title??'Checkout')}/>:null,
  'ui.external_entity_list':(p,s)=>s?<ExternalEntityListWidget siteSlug={s} source={String(p.source??'')} agentProps={p.agentProps as Record<string,unknown>}/>:null,
  'ui.flow_trigger_button':(p,s)=>s?<FlowTriggerWidget siteSlug={s} flowId={String(p.flowId??'')} agentProps={p.agentProps as Record<string,unknown>}/>:null,
  'ui.webform_wizard':(p)=> <WebformWizardWidget steps={p.steps as string[]} agentProps={p.agentProps as Record<string,unknown>} /> ,

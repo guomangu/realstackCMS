@@ -410,3 +410,13 @@
   1. **Commerce Cart, Promo Codes & Checkout Flow (`medusajs/medusa` pattern)** ($A=9, I=9, E=3 \Rightarrow S=27.0$) : paniers persistants, codes promo/remises calculés serveur, calcul de taxes/livraison et finalisation idempotente de commande.
   2. **Event-Driven Edge Hooks & Audit Explorer (`appwrite/appwrite` pattern)** ($A=9, I=9, E=3 \Rightarrow S=27.0$) : déclencheurs événementiels sécurisés (`entry.published`, `order.created`, `user.invited`) avec filtrage des logs d'audit et replay 1-clic.
   3. **API Keys Scope Matrix & Usage Quotas** ($A=8, I=8, E=2 \Rightarrow S=32.0$) : matrice granulaire de permissions par clé API (`read`/`write`/`publish`) avec compteur d'appels et révocation instantanée.
+
+
+---
+
+## Wave 71 — Multi-Channel Notification Workflows & Knowledge/Booking Pro (`novuhq/novu` MIT)
+- **Licence / DNA** : `realstackCMS` reste 100 % MIT (aucun emprunt `AGPL`/`BSL`, `calcom/cal.com` et `outline/outline` écartés ; réécriture originale TypeScript `<= 100L/fichier`).
+- **Candidats retenus ($S = (I \times A)/E$, $A \ge 5$)** :
+  1. **Multi-Channel Notification Workflows & Digest (`novuhq/novu` MIT pattern)** ($A=9, I=9, E=3 \Rightarrow S=27.0$) : templates de notification multi-canaux (`in-app`, `email`, `webhook`), règles de regroupement (*digest*) et préférences par utilisateur.
+  2. **Knowledge Base Tree & Instant Full-Text Search** ($A=9, I=8, E=3 \Rightarrow S=24.0$) : arborescence hiérarchique de pages de documentation (`knowledge.tsx`), temps de lecture estimé, et recherche instantanée côté public & Studio.
+  3. **Bookings Availability Windows & Conflict Guard** ($A=8, I=8, E=3 \Rightarrow S=21.3$) : plages horaires disponibles par ressource/jour et blocage automatique des doubles réservations.

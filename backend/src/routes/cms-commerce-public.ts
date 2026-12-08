@@ -3,6 +3,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto'
 import { z } from 'zod'
 import type { CommerceStore } from '../cms/commerce/commerce-store.js'
 import type { SiteStore } from '../cms/admin/site-store.js'
+import { checkout } from '../cms/commerce/commerce-checkout-service.js'
 import { ApiError } from '../lib/errors.js'
 
 const Cart = z.object({ cartToken: z.string().min(1), items: z.array(z.object({ productId: z.string(), quantity: z.number().int().positive() })), couponCode: z.string().optional() })
@@ -24,11 +25,14 @@ export function createCommercePublicRouter(d: { commerce: CommerceStore; sites: 
     const subtotalCents = cart.items.reduce((n, i) => n + i.priceCents * i.quantity, 0)
     return c.json({ cart, subtotalCents, totalCents: subtotalCents, currency: cart.currency })
   })
-  r.post('/api/v1/render/:siteSlug/checkout', async c => {
-    const s = await site(c.req.param('siteSlug'))
-    const b = z.object({ cartToken: z.string(), email: z.string().email() }).parse(await c.req.json())
-    return c.json(await d.commerce.createOrder(s.id, b.cartToken, b.email), 201)
-  })
+  const createCheckout = async (siteSlug: string, body: unknown) => {
+    const s = await site(siteSlug)
+    const b = z.object({ cartToken: z.string().min(1), email: z.string().email(), idempotencyKey: z.string().min(1).max(200).optional() }).parse(body)
+    try { return checkout({ store: d.commerce }, { siteId: s.id, ...b, idempotencyKey: b.idempotencyKey ?? `cart:${b.cartToken}` }) }
+    catch (error) { throw new ApiError(400, 'CHECKOUT_INVALID', error instanceof Error ? error.message : 'Checkout invalide.') }
+  }
+  r.post('/api/v1/render/:siteSlug/checkout', async c => c.json(await createCheckout(c.req.param('siteSlug'), await c.req.json()), 201))
+  r.post('/api/v1/render/:siteSlug/commerce/checkout', async c => c.json(await createCheckout(c.req.param('siteSlug'), await c.req.json()), 201))
   r.post('/api/v1/render/:siteSlug/webhooks/payment', async c => {
     const raw = await c.req.text(), sig = c.req.header('x-commerce-signature') || ''
     const secret = process.env.COMMERCE_WEBHOOK_SECRET || (process.env.NODE_ENV === 'test' ? 'test-commerce-secret' : '')

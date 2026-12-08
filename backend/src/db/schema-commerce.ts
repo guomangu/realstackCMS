@@ -16,6 +16,7 @@ export const cmsCoupons = pgTable('cms_coupons', {
   id: uuid('id').defaultRandom().primaryKey(),
   siteId: uuid('site_id').notNull().references(() => cmsSites.id, { onDelete: 'restrict' }),
   code: text('code').notNull(), percentOff: integer('percent_off').notNull(),
+  discountType: text('discount_type').notNull().default('percent'), discountValue: integer('discount_value'),
   active: boolean('active').notNull().default(true),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 }, (table) => ({ siteCode: uniqueIndex('cms_coupons_site_code_uq').on(table.siteId, table.code) }))
@@ -34,6 +35,7 @@ export const cmsOrders = pgTable('cms_orders', {
   id: uuid('id').defaultRandom().primaryKey(),
   siteId: uuid('site_id').notNull().references(() => cmsSites.id, { onDelete: 'restrict' }),
   orderNumber: text('order_number').notNull(),
+  idempotencyKey: text('idempotency_key'),
   cartId: uuid('cart_id').references(() => cmsCarts.id, { onDelete: 'restrict' }),
   customerEmail: text('customer_email').notNull(), items: jsonb('items').notNull().default([]),
   subtotalCents: integer('subtotal_cents').notNull(), discountCents: integer('discount_cents').notNull().default(0),
@@ -42,4 +44,4 @@ export const cmsOrders = pgTable('cms_orders', {
   paymentStatus: text('payment_status').notNull().default('pending'), status: text('status').notNull().default('pending'),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
-}, (table) => ({ siteStatus: index('cms_orders_site_status_idx').on(table.siteId, table.status) }))
+}, (table) => ({ siteStatus: index('cms_orders_site_status_idx').on(table.siteId, table.status), idempotency: uniqueIndex('cms_orders_site_idempotency_uq').on(table.siteId, table.idempotencyKey) }))
