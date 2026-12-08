@@ -18,6 +18,7 @@ import { generateSdk } from '../cms/ai/sdk-generator.js'
 import { handleMcpRequest, type McpDeps } from '../mcp/cms-mcp-handler.js'
 import { ApiError } from '../lib/errors.js'
 import { registerSnapshotDiff } from './cms-ai-snapshot-diff.js'
+import { registerAiControlRoutes } from './cms-ai-control-routes.js'
 export type CmsAiDeps = Partial<ApplierDeps> & Partial<SnapshotServiceDeps> & McpDeps & {
   sites: SiteStore
   registry: SchemaRegistry
@@ -31,6 +32,7 @@ export function createCmsAiRouter(deps: CmsAiDeps): Hono {
   const router = new Hono()
   const auth = deps.authorizer ?? allowAllAuthorizer
   registerSnapshotDiff(router, deps as SnapshotServiceDeps, auth)
+  registerAiControlRoutes(router, deps, auth)
   router.get('/api/v1/ai/llms.txt', (c) => c.text(generateLlmsDoc(), 200, { 'content-type': 'text/markdown; charset=utf-8' }))
   router.get('/api/v1/ai/schema-pack', (c) => c.json({ fieldTypes: ['string','text','richtext','number','boolean','date','datetime','email','url','relation','media','json','geo_point'], recipes: RECIPE_CATALOG.map(recipe => recipe.id), canvasBlocks: ['ui.text','ui.image','ui.button','ui.card','ui.form_embed','ui.reaction_bar'], macroSchema: { required: ['blueprint.site.slug','blueprint.site.name'], optional: ['idempotencyKey','dryRun','strategy','blueprint.entityTypes','blueprint.cardTemplates','blueprint.views','blueprint.pages','blueprint.forms'] } }))
   router.post('/api/v1/ai/blueprint/macro', async (c) => {

@@ -31,6 +31,6 @@ export const cmsAi = {
     return cmsGet(`/api/v1/ai/snapshots?siteSlug=${siteSlug}`, signal);
   },
   mcp(body: unknown, signal?: AbortSignal): Promise<unknown> {
-    return cmsSend('POST', '/api/v1/mcp', body, signal);
+    return cmsSend('POST', '/api/v1/ai/mcp', body, signal);
   },
 };

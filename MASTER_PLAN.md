@@ -825,15 +825,31 @@ Nouvelle famille d'objectifs issue de `COMPETITOR_HARVEST_WAVE78.md` (`vercel/ai
 
 ---
 
-## Phases 275–281 — Native AI MCP Server Bridge (`/api/v1/ai/mcp`) & Incremental Compact Patch DSL (`Concepteur #6 — Vague 83`) `[EN COURS]`
-Nouvelle famille d'objectifs issue de `COMPETITOR_HARVEST_WAVE79.md` (`modelcontextprotocol/typescript-sdk` `MIT`, `supabase/supabase` `Apache-2.0`, réécriture originale `<= 100L/fichier`) :
+## Phases 275–281 — Native AI MCP Server Bridge (`/api/v1/ai/mcp`) & Incremental Compact Patch DSL (`Concepteur #6 — Vague 83`) `[LIVRÉ ✓]`
+Nouvelle famille d'objectifs issue de `COMPETITOR_HARVEST_WAVE79.md` (`modelcontextprotocol/typescript-sdk` `MIT`, `supabase/supabase` `Apache-2.0`, réécriture originale `<= 100L/fichier`, `COMPLETE` par `testeur-controleur`, `ci:local` + E2E `144` verts) :
 
-- [ ] **[core-engine]** Services `backend/src/cms/ai/` (`<= 100L/fichier`) :
+- [x] **[core-engine]** Services `backend/src/cms/ai/` (`<= 100L/fichier`) :
   - `ai-patch-compact.ts` : DSL de patch incrémental ultra-compact (upsert/remove entités, champs, pages, blocs Canvas, navigation) avec retour `summary` minimal.
   - `ai-mcp-bridge.ts` : dispatch JSON-RPC 2.0 (`initialize`, `tools/list`, `tools/call`) pour `cms_llms_txt`, `cms_schema_pack`, `cms_macro_blueprint`, `cms_patch_compact`, `cms_site_verify`.
-- [ ] **[api-backend]** Routes & Tests (`backend/src/routes/`, `backend/src/app.ts`, `backend/tests/`, `<= 100L/fichier`) :
+- [x] **[api-backend]** Routes & Tests (`backend/src/routes/`, `backend/src/app.ts`, `backend/tests/`, `<= 100L/fichier`) :
   - `POST /api/v1/ai/mcp` (RBAC `sites:read` / `sites:write`) & `POST /api/v1/ai/blueprint/patch-compact`.
   - Tests `backend/tests/ai-mcp-patch-compact.test.ts` (`<= 100L`).
-- [ ] **[ui-frontend]** Studio AI MCP & Patch Compact UI (`frontend/src/`, `<= 100L/fichier`) :
+- [x] **[ui-frontend]** Studio AI MCP & Patch Compact UI (`frontend/src/`, `<= 100L/fichier`) :
   - Carte *MCP Endpoint & Incremental Patch* dans `frontend/src/app/studio/[siteSlug]/ai.tsx` (`<= 100L/fichier`).
-- [ ] **[tests-e2e]** Doc IA MCP (`docs/AI_MCP_TOOLS.md` `<= 100L`), Vitest `frontend/tests/ai-mcp-patch.test.tsx`, Playwright `e2e/specs/144-ai-mcp-patch-compact.spec.ts` (`<= 100L`), mise à jour `docs/07_avancement_tests.md`.
+- [x] **[tests-e2e]** Doc IA MCP (`docs/AI_MCP_TOOLS.md` `<= 100L`), Vitest `frontend/tests/ai-mcp-patch.test.tsx`, Playwright `e2e/specs/144-ai-mcp-patch-compact.spec.ts` (`<= 100L`), mise à jour `docs/07_avancement_tests.md`.
+
+
+---
+
+## Phases 282–288 — Ultra-Compact AI Site Preset Compiler (< 100 Tokens) & Public `llms.txt` Discovery (`Concepteur #6 — Vague 84`) `[EN COURS]`
+Nouvelle famille d'objectifs issue de `COMPETITOR_HARVEST_WAVE80.md` (`assistant-ui/assistant-ui` `MIT`, `drizzle-team/drizzle-orm` `Apache-2.0`, réécriture originale `<= 100L/fichier`) :
+
+- [ ] **[core-engine]** Services `backend/src/cms/ai/` (`<= 100L/fichier`) :
+  - `ai-site-preset-compiler.ts` : expansion déterministe de presets ultra-compacts (`ecommerce`, `saas`, `community`, `blog`, `portfolio`, `directory`) en macro-blueprint complet + seed optionnel.
+  - `ai-public-manifest.ts` : génération du `llms.txt` public & `ai-manifest.json` d'un site publié (pages publiées, entités publiques, routes).
+- [ ] **[api-backend]** Routes & Tests (`backend/src/routes/`, `backend/src/app.ts`, `backend/tests/`, `<= 100L/fichier`) :
+  - `POST /api/v1/ai/site-presets/compile` (RBAC `sites:write`) & `GET /api/v1/render/:siteSlug/llms.txt` + `GET .../ai-manifest.json`.
+  - Exposition dans `ai-mcp-bridge.ts` (`cms_preset_compile`) + tests `backend/tests/ai-preset-public-llms.test.ts` (`<= 100L`).
+- [ ] **[ui-frontend]** Studio AI Preset Compiler & Public `llms.txt` UI (`frontend/src/`, `<= 100L/fichier`) :
+  - Carte *Générateur Preset < 100 tokens* & aperçu `/render/:siteSlug/llms.txt` dans `ai.tsx` (`<= 100L/fichier`).
+- [ ] **[tests-e2e]** Mise à jour `docs/AI_CMS_QUICKSTART.md`, `docs/AI_MCP_TOOLS.md`, `docs/07_avancement_tests.md`, Vitest `frontend/tests/ai-preset-llms.test.tsx`, Playwright `e2e/specs/145-ai-preset-public-llms.spec.ts` (`<= 100L`).

@@ -500,3 +500,13 @@
   1. **Native CMS MCP Endpoint (`POST /api/v1/ai/mcp`)** ($A=10, I=10, E=3 \Rightarrow S=33.3$) : pont JSON-RPC 2.0 (`tools/list`, `tools/call`) exposant `cms_llms_txt`, `cms_schema_pack`, `cms_macro_blueprint`, `cms_patch_compact` et `cms_site_verify` pour piloter le CMS depuis n'importe quel client MCP.
   2. **Incremental Compact Patch DSL (`POST /api/v1/ai/blueprint/patch-compact`)** ($A=9, I=9, E=3 \Rightarrow S=27.0$) : mutations ciblées atomiques (ajout/édition d'entité, champ, page ou bloc Canvas) sans ré-émettre le blueprint complet.
   3. **AI-Optimized MCP Reference (`docs/AI_MCP_TOOLS.md`) & Studio Tester (`ai.tsx`)** ($A=9, I=8, E=2 \Rightarrow S=36.0$).
+
+
+---
+
+## Wave 80 — Ultra-Compact AI Site Preset Compiler (< 100 Tokens) & Public `llms.txt` Discovery (`assistant-ui/assistant-ui` MIT, `drizzle-team/drizzle-orm` Apache-2.0)
+- **Licence / DNA** : `realstackCMS` reste 100 % MIT (licences permissives MIT / Apache-2.0 ; réécriture originale TypeScript `<= 100L/fichier`).
+- **Candidats retenus ($S = (I \times A)/E$, $A \ge 5$)** :
+  1. **100-Token AI Site Preset Compiler (`POST /api/v1/ai/site-presets/compile`)** ($A=10, I=10, E=2 \Rightarrow S=50.0$) : génère un site complet (entités, pages, Canvas, navigation, brand-kit, données d'exemple) depuis un JSON minimal (`{ preset, slug, name, brandColor, locales }`) en **< 100 tokens**.
+  2. **Public Site AI Discovery (`GET /s/:siteSlug/llms.txt` & `/api/v1/render/:siteSlug/ai-manifest.json`)** ($A=9, I=9, E=2 \Rightarrow S=40.5$) : expose automatiquement le plan lisible par IA de tout site publié.
+  3. **Studio 1-Click Preset Builder & Doc IA Finale (`ai.tsx`, `docs/AI_CMS_QUICKSTART.md`)** ($A=9, I=8, E=2 \Rightarrow S=36.0$).
