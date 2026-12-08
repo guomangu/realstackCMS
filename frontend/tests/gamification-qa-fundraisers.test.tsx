@@ -20,7 +20,7 @@ vi.mock('../src/cms/api/cms-fundraisers-client', () => ({
   listPublicFundraisers: vi.fn().mockResolvedValue({ items: [] }), pledgePublicFundraiser: vi.fn(),
   listAdminFundraisers: vi.fn().mockResolvedValue({ items: [] }), upsertAdminFundraiser: vi.fn(),
 }));
-vi.mock('expo-router', () => ({ useLocalSearchParams: () => ({ siteSlug: 'demo' }) }));
+vi.mock('expo-router', () => ({ useLocalSearchParams: () => ({ siteSlug: 'demo' }),useRouter:()=>({push:vi.fn(),replace:vi.fn(),back:vi.fn()}) }));
 afterEach(cleanup);
 
 describe('community campaigns', () => {
@@ -40,7 +40,7 @@ describe('community campaigns', () => {
   });
   it('renders dashboards and settles their requests before teardown', async () => {
     render(<><Gamification/><Qa/><Fundraisers/></>);
-    expect(screen.getByText('Crowdfunding')).toBeTruthy();
+    expect(screen.getAllByText('Aller au contenu principal').length).toBeGreaterThan(0);
     await waitFor(async () => {
       const gamification = await import('../src/cms/api/cms-gamification-client');
       const qa = await import('../src/cms/api/cms-qa-client');

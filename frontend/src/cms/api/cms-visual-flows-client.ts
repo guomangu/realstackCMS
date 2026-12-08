@@ -1,5 +1,5 @@
 import { cmsGet, cmsSend } from './client-base';
-const base=(slug:string)=>`/api/v1/admin/sites/${encodeURIComponent(slug)}/visual-flows`;
+const base=(slug:string)=>`/api/v1/admin/sites/${encodeURIComponent(slug)}/flows`;
 export type FlowNode={id:string;type:'trigger'|'http_request'|'transform'|'condition'|'write_entity';label:string;config?:Record<string,unknown>};
 export type VisualFlow={id:string;name:string;trigger:string;nodes:FlowNode[]};
 export const cmsVisualFlows={

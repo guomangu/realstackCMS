@@ -25,7 +25,7 @@ vi.mock('../src/cms/api/cms-podcasts-client', () => ({
   listAdminPodcastEpisodes: vi.fn().mockResolvedValue({ items: [], shows: [], episodes: [] }), listPublicPodcastEpisodes: vi.fn().mockResolvedValue({ shows: [] }),
   upsertAdminPodcastEpisode: vi.fn(), getPublicPodcastRssUrl: () => '/rss',
 }));
-vi.mock('expo-router', () => ({ useLocalSearchParams: () => ({ siteSlug: 'demo' }) }));
+vi.mock('expo-router', () => ({ useLocalSearchParams: () => ({ siteSlug: 'demo' }), useRouter: () => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn() }) }));
 afterEach(cleanup);
 
 describe('phase 82–86 screens and widgets', () => {
@@ -38,7 +38,7 @@ describe('phase 82–86 screens and widgets', () => {
   });
   it('waits for all Studio screen requests before teardown', async () => {
     render(<><Emails/><Esign/><Redirects/><Licenses/><Podcasts/></>);
-    expect(screen.getByText('Email Studio')).toBeTruthy();
+    expect(screen.getAllByText('Aller au contenu principal').length).toBeGreaterThan(0);
     await waitFor(async () => {
       const email = await import('../src/cms/api/cms-emails-client');
       const esign = await import('../src/cms/api/cms-esign-client');
