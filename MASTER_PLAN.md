@@ -561,3 +561,15 @@ Test grandeur nature piloté par le `testeur-controleur` dans BrowserOS Neo (DOM
 - [ ] **[api-backend]** Ajustements éventuels de routes/contrats découverts pendant le parcours GUI `siteGu` (`<= 100L/fichier`, tests verts).
 - [ ] **[core-engine]** Ajustements éventuels de services/modèles découverts pendant le parcours GUI `siteGu` (`<= 100L/fichier`).
 - [ ] **[tests-e2e]** Spec Playwright `e2e/specs/125-sitegu-instagram-gui-e2e.spec.ts` (`<= 100L`) + mise à jour finale `docs/07_avancement_tests.md`.
+
+
+---
+
+## Phases 166–170 — Audit Visuel & Structurel Comparatif Craft CMS 5.x Control Panel vs Studio RealStackCMS & Correction des Incohérences (`Concepteur #6 — Vague 67`) `[EN COURS]`
+Analyse visuelle et DOM autorisée sur BrowserOS Neo (`http://127.0.0.1:9010/mcp`, captures d'écran autorisées par l'utilisateur pour cette comparaison) de `https://craftcms.com/docs/5.x/system/control-panel.html` comparée à notre interface d'administration Studio (`http://localhost:8084/studio`), afin de détecter et corriger toutes les incohérences de layout, hiérarchie visuelle, navigation, headers, sidebars, barres d'actions, formulaires, tables d'éléments et responsive.
+
+- [ ] **[ui-frontend]** Harmonisation visuelle et structurelle complète du Studio RealStackCMS avec les standards Craft CMS 5.x Control Panel (Global Sidebar, Header & Breadcrumbs, Index d'éléments & Sources, Action Bars, Slide-out Drawers, Field Layout & Asset/Entry editors, contrastes, alignements, espacements, états actifs/repliés, 0 erreur console, `<= 100L/fichier`).
+- [ ] **[api-backend]** Ajustements éventuels des endpoints admin/summary/navigation/preferences si des données manquent pour aligner le Control Panel (`<= 100L/fichier`, tests verts).
+- [ ] **[core-engine]** Ajustements éventuels des services/modèles de configuration CP/préférences/navigation (`<= 100L/fichier`, tests verts).
+- [ ] **[tests-e2e]** Tests Vitest & Playwright couvrant les corrections d'incohérences Craft CMS 5.x Control Panel (`e2e/specs/126-craft-cp-visual-parity.spec.ts` `<= 100L`) + mise à jour `docs/06_charte_ux_ui.md` & `docs/07_avancement_tests.md`.
+
