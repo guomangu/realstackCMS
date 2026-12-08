@@ -17,6 +17,8 @@ The macro returns an applied-site result; store its site slug/IDs. Replay the sa
 ## Learn the platform
 - `GET /api/v1/ai/schema-pack` — compact field, relation, card, page and form contracts; use kebab-case field UIDs.
 - `GET /api/v1/ai/llms.txt` — agent entrypoint, routes and docs map.
+- Public `GET /llms.txt` — discoverable, unauthenticated agent entrypoint.
+- `POST /api/v1/ai/blueprint/preset` — apply a named starter preset with a compact request (<100 tokens); provide a unique `slug` and `preset` (for example `{"slug":"help-center","preset":"wiki-knowledge"}`) instead of sending a full blueprint. Use `Idempotency-Key` for retries.
 - Before applying a hand-built full schema, `POST /api/v1/ai/blueprint` with `{"dryRun":true,"blueprint":{...}}`; fix errors, then apply with an idempotency key.
 - Verify with `GET /api/v1/ai/export/<slug>` and public `GET /s/<slug>/`; use `/studio/<slug>/ai` for human review.
 

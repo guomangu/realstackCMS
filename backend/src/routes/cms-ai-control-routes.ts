@@ -8,6 +8,8 @@ import type { Authorizer } from '../cms/auth/authorizer.js'
 import type { McpDeps } from '../mcp/cms-mcp-handler.js'
 import { handleMcpRequest } from '../mcp/cms-mcp-handler.js'
 import type { ApplierDeps } from '../cms/ai/blueprint-applier.js'
+import { compileMacroBlueprint } from '../cms/ai/ai-macro-blueprint.js'
+import { expandSitePreset } from '../cms/ai/ai-site-preset-compiler.js'
 
 type Deps = McpDeps & Partial<ApplierDeps>
 const Rpc = z.object({ jsonrpc: z.literal('2.0'), id: z.union([z.string(), z.number(), z.null()]).optional(), method: z.string(), params: z.record(z.string(), z.unknown()).optional() })
@@ -36,6 +38,7 @@ export function registerAiControlRoutes(router: Hono, deps: Deps, auth: Authoriz
     if (body.method === 'tools/list') {
       const [legacy, extra] = await Promise.all([handleMcpRequest(deps, body), dispatchMcp(bridge, body)])
       const result = legacy as Record<string, any>, additions = (extra as Record<string, any>).result?.tools ?? []
+      additions.push({ name: 'cms_preset_compile', description: 'Compile a compact site preset.', inputSchema: { type: 'object', properties: { blueprint: { type: 'object' }, dryRun: { type: 'boolean' } } } })
       result.result.tools.push(...additions.filter((tool: any) => !result.result.tools.some((x: any) => x.name === tool.name)))
       return c.json(result)
     }
@@ -47,6 +50,10 @@ export function registerAiControlRoutes(router: Hono, deps: Deps, auth: Authoriz
         if (result) return c.json({ jsonrpc: '2.0', id: body.id ?? null, result: { content: [{ type: 'text', text: JSON.stringify(result) }] } })
         return c.json(await dispatchMcp(bridge, body))
       } catch (error) { return c.json(rpcError(body.id, error)) }
+    }
+    if (body.method === 'tools/call' && name === 'cms_preset_compile') {
+      const compiled = compileMacroBlueprint(expandSitePreset(args ?? {}))
+      return c.json({ jsonrpc: '2.0', id: body.id ?? null, result: { content: [{ type: 'text', text: JSON.stringify(compiled) }], ...(compiled.ok ? {} : { isError: true }) } })
     }
     return c.json(await handleMcpRequest(deps, body))
   })

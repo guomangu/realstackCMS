@@ -21,6 +21,9 @@ export const cmsAi = {
   applyBlueprint(body: Record<string, unknown>, signal?: AbortSignal): Promise<unknown> {
     return cmsSend('POST', '/api/v1/ai/blueprint', body, signal);
   },
+  compileSitePreset(payload: { preset: string; slug: string; name: string; brandColor: string; locales: string[]; seedCount: number; dryRun: boolean }, signal?: AbortSignal): Promise<unknown> {
+    return cmsSend('POST', '/api/v1/ai/site-presets/compile', payload, signal);
+  },
   exportSite(siteSlug: string, includeDocuments = false, signal?: AbortSignal): Promise<unknown> {
     return cmsGet(`/api/v1/ai/export/${siteSlug}?includeDocuments=${includeDocuments}`, signal);
   },

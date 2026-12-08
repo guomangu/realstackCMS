@@ -9,6 +9,7 @@ import type { PageStore } from '../cms/pages/page-repo.js'
 import { BlueprintRequestSchema } from '../cms/ai/blueprint.schema.js'
 import { RECIPE_CATALOG } from '../cms/canvas/recipe-catalog.js'
 import { compileMacroBlueprint } from '../cms/ai/ai-macro-blueprint.js'
+import { expandSitePreset } from '../cms/ai/ai-site-preset-compiler.js'
 import { generateLlmsDoc } from '../cms/ai/ai-llms-doc.js'
 import { applyBlueprint, type ApplierDeps } from '../cms/ai/blueprint-applier.js'
 import { exportBlueprint, rollbackSnapshot, type SnapshotServiceDeps } from '../cms/ai/snapshot-service.js'
@@ -29,8 +30,7 @@ export type CmsAiDeps = Partial<ApplierDeps> & Partial<SnapshotServiceDeps> & Mc
 }
 /** AI Control Plane : capabilities, OpenAPI, blueprint, snapshots/rollback, export, MCP. */
 export function createCmsAiRouter(deps: CmsAiDeps): Hono {
-  const router = new Hono()
-  const auth = deps.authorizer ?? allowAllAuthorizer
+  const router = new Hono(), auth = deps.authorizer ?? allowAllAuthorizer
   registerSnapshotDiff(router, deps as SnapshotServiceDeps, auth)
   registerAiControlRoutes(router, deps, auth)
   router.get('/api/v1/ai/llms.txt', (c) => c.text(generateLlmsDoc(), 200, { 'content-type': 'text/markdown; charset=utf-8' }))
@@ -43,6 +43,11 @@ export function createCmsAiRouter(deps: CmsAiDeps): Hono {
     const summary = result.summary ?? {}
     return c.json({ applied: result.applied, dryRun: req.dryRun ?? false, replayed: result.replayed ?? false, siteSlug: result.siteSlug, snapshotId: result.snapshotId, summary: { created: summary.created ?? 0, updated: summary.updated ?? 0, skipped: summary.skipped ?? 0 } }, req.dryRun ? 200 : 201)
   })
+  router.post('/api/v1/ai/site-presets/compile', async c => {
+    const raw = await c.req.json().catch(() => ({})) as Record<string, unknown>, dryRun = Boolean(raw.dryRun)
+    await auth.authorize(c, 'sites:write'); const expanded = expandSitePreset(raw), result = compileMacroBlueprint(expanded)
+    if (!result.ok) throw new ApiError(400, 'PRESET_INVALID', 'Preset invalide.', { errors: result.errors })
+    return c.json({ compiled: true, dryRun, request: result.request, summary: result.summary }) })
   router.get('/api/v1/ai/capabilities', async (c) => {
     const actor = await auth.authorize(c, 'ai:read')
     void actor
@@ -91,6 +96,5 @@ export function createCmsAiRouter(deps: CmsAiDeps): Hono {
     await auth.authorize(c, 'ai:read')
     const body = z.union([z.record(z.string(), z.unknown()), z.array(z.record(z.string(), z.unknown()))]).parse(await c.req.json().catch(() => ({})))
     return c.json(await handleMcpRequest(deps as McpDeps, body))
-  })
-  return router
+  }); return router
 }

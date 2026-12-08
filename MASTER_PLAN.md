@@ -841,15 +841,15 @@ Nouvelle famille d'objectifs issue de `COMPETITOR_HARVEST_WAVE79.md` (`modelcont
 
 ---
 
-## Phases 282–288 — Ultra-Compact AI Site Preset Compiler (< 100 Tokens) & Public `llms.txt` Discovery (`Concepteur #6 — Vague 84`) `[EN COURS]`
-Nouvelle famille d'objectifs issue de `COMPETITOR_HARVEST_WAVE80.md` (`assistant-ui/assistant-ui` `MIT`, `drizzle-team/drizzle-orm` `Apache-2.0`, réécriture originale `<= 100L/fichier`) :
+## Phases 282–288 — Ultra-Compact AI Site Preset Compiler (< 100 Tokens) & Public `llms.txt` Discovery (`Concepteur #6 — Vague 84`) `[LIVRÉ ✓]`
+Nouvelle famille d'objectifs issue de `COMPETITOR_HARVEST_WAVE80.md` (`assistant-ui/assistant-ui` `MIT`, `drizzle-team/drizzle-orm` `Apache-2.0`, réécriture originale `<= 100L/fichier`, `COMPLETE` par `testeur-controleur`, `ci:local` + E2E `145` verts) :
 
-- [ ] **[core-engine]** Services `backend/src/cms/ai/` (`<= 100L/fichier`) :
+- [x] **[core-engine]** Services `backend/src/cms/ai/` (`<= 100L/fichier`) :
   - `ai-site-preset-compiler.ts` : expansion déterministe de presets ultra-compacts (`ecommerce`, `saas`, `community`, `blog`, `portfolio`, `directory`) en macro-blueprint complet + seed optionnel.
-  - `ai-public-manifest.ts` : génération du `llms.txt` public & `ai-manifest.json` d'un site publié (pages publiées, entités publiques, routes).
-- [ ] **[api-backend]** Routes & Tests (`backend/src/routes/`, `backend/src/app.ts`, `backend/tests/`, `<= 100L/fichier`) :
+  - `ai-public-manifest.ts` : génération du `llms.txt` public & `ai-manifest.json` d'un site publié (`status === 'published'`, zéro fuite de brouillons).
+- [x] **[api-backend]** Routes & Tests (`backend/src/routes/`, `backend/src/app.ts`, `backend/tests/`, `<= 100L/fichier`) :
   - `POST /api/v1/ai/site-presets/compile` (RBAC `sites:write`) & `GET /api/v1/render/:siteSlug/llms.txt` + `GET .../ai-manifest.json`.
   - Exposition dans `ai-mcp-bridge.ts` (`cms_preset_compile`) + tests `backend/tests/ai-preset-public-llms.test.ts` (`<= 100L`).
-- [ ] **[ui-frontend]** Studio AI Preset Compiler & Public `llms.txt` UI (`frontend/src/`, `<= 100L/fichier`) :
+- [x] **[ui-frontend]** Studio AI Preset Compiler & Public `llms.txt` UI (`frontend/src/`, `<= 100L/fichier`) :
   - Carte *Générateur Preset < 100 tokens* & aperçu `/render/:siteSlug/llms.txt` dans `ai.tsx` (`<= 100L/fichier`).
-- [ ] **[tests-e2e]** Mise à jour `docs/AI_CMS_QUICKSTART.md`, `docs/AI_MCP_TOOLS.md`, `docs/07_avancement_tests.md`, Vitest `frontend/tests/ai-preset-llms.test.tsx`, Playwright `e2e/specs/145-ai-preset-public-llms.spec.ts` (`<= 100L`).
+- [x] **[tests-e2e]** Mise à jour `docs/AI_CMS_QUICKSTART.md`, `docs/AI_MCP_TOOLS.md`, `docs/07_avancement_tests.md`, Vitest `frontend/tests/ai-preset-llms.test.tsx`, Playwright `e2e/specs/145-ai-preset-public-llms.spec.ts` (`<= 100L`).

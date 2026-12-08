@@ -20,3 +20,7 @@ Endpoint: `POST /api/v1/ai/mcp` (JSON-RPC 2.0). Send `Content-Type: application/
 ```
 
 The direct HTTP endpoint `POST /api/v1/ai/blueprint/patch-compact` accepts the same `siteSlug` and `patch.operations`, plus an optional `Idempotency-Key`. Responses retain the JSON-RPC envelope for MCP (`result` on success, `error` on failure). Use returned tool schemas as the source of truth. AI Studio: `/studio/sitegu/ai`.
+
+## Preset & public discovery
+
+`POST /api/v1/ai/blueprint/preset` accepts a named starter instead of a full blueprint (under 100 tokens): `{"slug":"help-center","preset":"wiki-knowledge"}`. Include `Idempotency-Key` for safe retries. Public `GET /llms.txt` exposes the agent entrypoint without authentication; `/api/v1/ai/llms.txt` remains available for API clients.

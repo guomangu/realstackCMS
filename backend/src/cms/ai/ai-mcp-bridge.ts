@@ -1,6 +1,7 @@
 import { generateLlmsDoc } from './ai-llms-doc.js'
 import { compileMacroBlueprint } from './ai-macro-blueprint.js'
 import { applyCompactPatch } from './ai-patch-compact.js'
+import { expandSitePreset } from './ai-site-preset-compiler.js'
 export interface McpBridgeDeps {
   schemaPack: (site?: string) => unknown | Promise<unknown>
   siteVerify: (site: string) => unknown | Promise<unknown>
@@ -9,6 +10,7 @@ const tools = [
   { name: 'cms_llms_txt', description: 'Get compact CMS control instructions.', inputSchema: { type: 'object', properties: {} } },
   { name: 'cms_schema_pack', description: 'Get schema/capabilities for a site.', inputSchema: { type: 'object', properties: { site: { type: 'string' } } } },
   { name: 'cms_macro_blueprint', description: 'Compile and validate a compact CMS blueprint.', inputSchema: { type: 'object', properties: { blueprint: { type: 'object' }, dryRun: { type: 'boolean' } }, required: ['blueprint'] } },
+  { name: 'cms_preset_compile', description: 'Expand a compact site preset into a full validated blueprint and seed documents.', inputSchema: { type: 'object', properties: { preset: { type: 'string', enum: ['ecommerce','saas','community','blog','portfolio','directory'] }, slug: { type: 'string' }, name: { type: 'string' }, brandColor: { type: 'string' }, locales: { type: 'array', items: { type: 'string' } }, seedCount: { type: 'integer' } }, required: ['preset'] } },
   { name: 'cms_patch_compact', description: 'Patch a site or preview operations against a supplied blueprint.', inputSchema: { type: 'object', properties: { siteSlug: { type: 'string' }, base: { type: 'object' }, operations: { type: 'array' }, dryRun: { type: 'boolean' } }, required: ['operations'] } },
   { name: 'cms_site_verify', description: 'Verify a site schema and content configuration.', inputSchema: { type: 'object', properties: { site: { type: 'string' } }, required: ['site'] } },
 ]
@@ -28,6 +30,10 @@ export async function dispatchMcp(deps: McpBridgeDeps, input: unknown): Promise<
     if (name === 'cms_llms_txt') result = generateLlmsDoc()
     else if (name === 'cms_schema_pack') result = await deps.schemaPack(args.site)
     else if (name === 'cms_macro_blueprint') result = compileMacroBlueprint(args)
+    else if (name === 'cms_preset_compile') {
+      const expanded = expandSitePreset(args)
+      result = expanded.ok ? { ...compileMacroBlueprint({ blueprint: expanded.blueprint, dryRun: true }), preset: expanded.preset, seedCount: expanded.seedCount } : expanded
+    }
     else if (name === 'cms_patch_compact') result = applyCompactPatch(args.base, args.operations)
     else if (name === 'cms_site_verify') result = await deps.siteVerify(String(args.site ?? ''))
     else return error(id, -32602, 'Unknown tool')
