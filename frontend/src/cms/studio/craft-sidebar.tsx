@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { usePathname, useRouter } from 'expo-router';
 import { cmsAdmin } from '@/cms/api/cms-admin-client';
 import { cmsCraft } from '@/cms/api/cms-craft-client';
@@ -28,10 +28,14 @@ export function CraftSidebar({ slug }: { slug: string }) {
   const [user,setUser]=useState('');
   const [inbox,setInbox]=useState(false);
   const [userMenuOpen,setUserMenuOpen]=useState(false);
+  const [themeMode,setThemeMode]=useState<'System'|'Light'|'Dark'>(()=>typeof window==='undefined'?'System':((localStorage.getItem('craft-theme-mode')??'system').replace(/^./,m=>m.toUpperCase()) as 'System'|'Light'|'Dark'));
   const [entities, setEntities] = useState<Entity[]>([]);
   const [views, setViews] = useState<SavedView[]>([]);
   const [mentions, setMentions] = useState(0);
   const groups = useMemo(() => craftSidebarGroups(slug), [slug]);
+  const go = useCallback((route: string) => {
+    router.push(`/studio/${slug}/${route}` as never); setOpen(false); setLauncher(false);
+  }, [router, slug]);
   useEffect(() => {
     let active = true;
     Promise.all([cmsAdmin.listEntityTypes(slug), cmsCraft.listViews(slug)])
@@ -43,22 +47,20 @@ export function CraftSidebar({ slug }: { slug: string }) {
   useEffect(()=>{let alive=true; const load=()=>void listAdminTasks(slug).then(r=>{if(alive)setTasks(r.items.slice(0,4))}).catch(()=>{});load();const timer=setInterval(load,15000);return()=>{alive=false;clearInterval(timer)}},[slug]);
   useEffect(() => {
     const key = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
-        event.preventDefault(); setLauncher(value => !value);
-      }
+      if (!(event.metaKey || event.ctrlKey)) return;
+      if(event.key.toLowerCase()==='k'){event.preventDefault();setLauncher(value=>!value)}
+      if(event.key.toLowerCase()==='i'){event.preventDefault();go('ai')}
     };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
-  }, []);
-  const go = (route: string) => {
-    router.push(`/studio/${slug}/${route}` as never); setOpen(false); setLauncher(false);
-  };
+  }, [go]);
+  const chooseTheme=(mode:'System'|'Light'|'Dark')=>{setThemeMode(mode);if(typeof window!=='undefined'){localStorage.setItem('craft-theme-mode',mode.toLowerCase());window.dispatchEvent(new CustomEvent('craft-theme-mode',{detail:mode.toLowerCase()}))}};
   const toggleRail=()=>setCollapsed(value=>{const next=!value;if(typeof window!=='undefined')window.dispatchEvent(new CustomEvent('craft-sidebar-width',{detail:next?64:240}));return next});
   return <View testID="craft-sidebar">
     <Pressable accessibilityRole="button" accessibilityLabel="Toggle Studio navigation" style={[styles.menu, !mobile && styles.hide]} onPress={() => setOpen(value => !value)}>
       <ThemedText>{open ? '×' : '☰'}</ThemedText>
     </Pressable>
-    <View style={[styles.rail, {width:collapsed?64:240}, mobile && !open && styles.hidden, mobile && styles.drawer]}>
+    <View style={[styles.rail, themeMode==='Dark'&&{backgroundColor:craftTokens.dark.card,borderColor:craftTokens.dark.border}, {width:collapsed?64:240}, mobile && !open && styles.hidden, mobile && styles.drawer]}>
       <CraftSiteSwitcher slug={slug} />
       <Pressable accessibilityRole="button" accessibilityLabel="Toggle sidebar width" accessibilityState={{expanded:!collapsed}} onPress={toggleRail}><ThemedText>{collapsed?'→':'←'}</ThemedText></Pressable>
       <Pressable accessibilityRole="button" accessibilityLabel="Boîte de réception" onPress={()=>setInbox(true)}><ThemedText>{collapsed?'♧':'♧ Boîte de réception'}</ThemedText></Pressable>
@@ -73,7 +75,7 @@ export function CraftSidebar({ slug }: { slug: string }) {
       </ScrollView>
       <View style={styles.footer}><ThemedText accessibilityRole="header" accessibilityLabel="Queue Monitor" style={styles.group}>Queue Monitor · {tasks.length}</ThemedText>{tasks.slice(0,2).map(task=><ThemedText key={task.id}>{collapsed?'•':`${task.name} · ${task.status}`}</ThemedText>)}
       <Pressable accessibilityRole="button" accessibilityLabel="User menu" accessibilityState={{expanded:userMenuOpen}} onPress={()=>setUserMenuOpen(v=>!v)}><ThemedText>{collapsed?'●':`◉ ${user}`}</ThemedText></Pressable>
-      {userMenuOpen&&<View accessibilityRole="menu"><Pressable accessibilityRole="menuitem" onPress={()=>{setUserMenuOpen(false);router.push(`/studio/${slug}/settings` as never)}}><ThemedText>Profil et réglages</ThemedText></Pressable><Pressable accessibilityRole="menuitem" onPress={()=>void cmsAuth.logout().then(()=>router.replace('/login' as never))}><ThemedText>Déconnexion</ThemedText></Pressable></View>}
+      {userMenuOpen&&<View accessibilityRole="menu"><ThemedText>Thème</ThemedText>{(['System','Light','Dark'] as const).map(mode=><Pressable key={mode} accessibilityRole="menuitem" accessibilityState={{selected:themeMode===mode}} onPress={()=>chooseTheme(mode)}><ThemedText>{themeMode===mode?'● ':''}{mode}</ThemedText></Pressable>)}<Pressable accessibilityRole="menuitem" onPress={()=>{setUserMenuOpen(false);router.push(`/studio/${slug}/settings` as never)}}><ThemedText>Profil et réglages</ThemedText></Pressable><Pressable accessibilityRole="menuitem" onPress={()=>void cmsAuth.logout().then(()=>router.replace('/login' as never))}><ThemedText>Déconnexion</ThemedText></Pressable></View>}
       </View>
     </View>
     <NotificationInboxDrawer siteSlug={slug} visible={inbox} onClose={()=>setInbox(false)} />

@@ -69,6 +69,8 @@ Une **unique couche de verre dépoli translucide** (faible opacité teintée + l
 - **Matrix :** offrir les modes `Blocs`, `Cartes` et `Index` sur le même contenu ; réordonner, réduire et éditer les blocs sans perdre leurs valeurs. `SlideOutDrawer` porte les éditions imbriquées et revient à l'éditeur parent à la fermeture.
 - **Element Index :** vues `Tableau` et `Cartes` conservent filtres, sélection et personnalisation des colonnes. Les bascules d'affichage doivent être explicites, persistantes et accessibles au clavier.
 - **Menus Control Panel & hubs :** le tableau de bord Craft regroupe `Recent Entries`, `Quick Post` et `Queue Monitor` avec le menu utilisateur. La `CraftSidebar` garde une largeur repère de `240px` (compacte `64px`), état actif visible et groupes repliables ; elle ne doit jamais recouvrir le contenu. `Utilities` et `Settings` présentent des outils regroupés en blocs cohérents, avec sous-routes explicites et navigation sans 404.
+- **Sources, Inline & Assets :** l'index d'entrées expose la provenance (`Sources`) et permet de passer entre `Structure` et `Inline` sans perdre les sélections. Le concepteur de Field Layout présente clairement tabs, champs, largeurs et règles conditionnelles ; l'éditeur d'image Assets s'ouvre en modal/tiroir et conserve les métadonnées au retour.
+- **Dark Mode :** le basculement Craft utilise les tokens sémantiques de surface/texte/focus, persiste la préférence et garde les états actifs, modales et contrôles conformes AA ; ne jamais inverser les couleurs avec des filtres CSS globaux.
 
 ## 7. Checklist UI avant Mise en Production
 
