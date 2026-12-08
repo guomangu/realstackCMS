@@ -30,7 +30,7 @@ export function createGiftCardService(store: GiftCardStore) {
     },
     balance: async (siteId: string, code: string) => store.balance(siteId, hash(code)),
     debitForCheckout: async (siteId: string, code: string, amountCents: number, orderId: string, idempotencyKey: string) => {
-      if (!idempotencyKey || !orderId) throw new Error('Checkout idempotency and order are required')
+      if (!idempotencyKey || !orderId || !Number.isInteger(amountCents) || amountCents <= 0) throw new Error('Valid checkout amount, idempotency, and order are required')
       return store.debit(siteId, hash(code), amountCents, orderId, idempotencyKey)
     },
   }

@@ -45,7 +45,7 @@ export default function ApiMapper() {
     }
     void run(() => cmsApiMapper.sync(slug, mappingId, items as Record<string, unknown>[]), value => setResult(JSON.stringify(value, null, 2)));
   };
-  return <ScreenShell title="API mapper">
+  return <ScreenShell title="Correspondance API">
     <ThemedText>JSON source tree</ThemedText>
     <TextInput accessibilityLabel="Source identifier" value={config.source} onChangeText={source => update({ source })} placeholder="Source name or endpoint" />
     <ThemedText>{JSON.stringify(query.data?.items ?? [], null, 2)}</ThemedText>

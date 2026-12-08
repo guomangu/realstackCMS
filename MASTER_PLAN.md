@@ -722,29 +722,45 @@ Nouvelle famille d'objectifs issue de `COMPETITOR_HARVEST_WAVE75.md` (`TryGhost/
 
 ---
 
-## Phases 225–231 — Conditional Form Branching, Abandoned Cart Recovery & Gift Cards Ledger (`Concepteur #6 — Vague 76`) `[EN COURS]`
-Nouvelle famille d'objectifs issue de `COMPETITOR_HARVEST_WAVE76.md` (`vendure-ecommerce/vendure` `MIT`, `formkit/formkit` `MIT`, réécriture originale `<= 100L/fichier`) :
+## Phases 225–231 — Conditional Form Branching, Abandoned Cart Recovery & Gift Cards Ledger (`Concepteur #6 — Vague 76`) `[LIVRÉ ✓]`
+Nouvelle famille d'objectifs issue de `COMPETITOR_HARVEST_WAVE76.md` (`vendure-ecommerce/vendure` `MIT`, `formkit/formkit` `MIT`, réécriture originale `<= 100L/fichier`, `COMPLETE` par `testeur-controleur`) :
 
-- [ ] **[core-engine]** Services `backend/src/cms/` (`<= 100L/fichier`) :
+- [x] **[core-engine]** Services `backend/src/cms/` (`<= 100L/fichier`) :
   - `form-branching-eval.ts` : évaluation déterministe des règles `showIf` / `skipTo` sur les étapes/champs de formulaires.
   - `abandoned-cart-service.ts` : détection des paniers abandonnés et déclenchement de relance idempotente.
-  - `gift-card-service.ts` : création, consultation de solde et débit atomique de cartes cadeaux dans le checkout.
-- [ ] **[api-backend]** Routes & Tests (`backend/src/routes/`, `backend/src/app.ts`, `backend/src/bootstrap-deps*.ts`, `backend/tests/`, `<= 100L/fichier`) :
+  - `gift-card-service.ts` + `gift-card-pg-store.ts` (`0087_gift_card_ledger.sql`) : création, consultation de solde et débit atomique de cartes cadeaux dans le checkout.
+- [x] **[api-backend]** Routes & Tests (`backend/src/routes/`, `backend/src/app.ts`, `backend/src/bootstrap-deps*.ts`, `backend/tests/`, `<= 100L/fichier`) :
   - `POST /api/v1/render/:siteSlug/forms/:id/evaluate-branching`.
   - `GET /api/v1/admin/sites/:siteSlug/commerce/abandoned-carts` & `POST .../recover`.
   - `GET/POST /api/v1/admin/sites/:siteSlug/commerce/gift-cards` + tests `backend/tests/forms-carts-giftcards.test.ts` (`<= 100L`).
-- [ ] **[ui-frontend]** Conditional Branching, Abandoned Carts & Gift Cards UI (`frontend/src/`, `<= 100L/fichier`) :
-  - Règles conditionnelles dans `forms.tsx` (`<= 100L/fichier`).
-  - Onglets *Paniers abandonnés* & *Cartes cadeaux* dans `commerce.tsx` (`<= 100L/fichier`).
-- [ ] **[tests-e2e]** Tests Vitest & Playwright `e2e/specs/138-forms-carts-giftcards.spec.ts` (`<= 100L`) + mise à jour `docs/06_charte_ux_ui.md` & `docs/07_avancement_tests.md`.
+- [x] **[ui-frontend]** Conditional Branching, Abandoned Carts & Gift Cards UI (`frontend/src/`, `<= 100L/fichier`) :
+  - Règles conditionnelles dans `forms.tsx` / `form-branching-editor.tsx` (`<= 100L/fichier`).
+  - Onglets *Paniers abandonnés* & *Cartes cadeaux* dans `commerce-panel.tsx` (`<= 100L/fichier`).
+- [x] **[tests-e2e]** Tests Vitest & Playwright `e2e/specs/138-forms-carts-giftcards.spec.ts` (`<= 100L`) + mise à jour `docs/06_charte_ux_ui.md` & `docs/07_avancement_tests.md`.
 
 
 ---
 
-## Phases 232–238 — Audit Exhaustif Page-par-Page du Studio (~70 Routes) vs Craft CMS 5.x Control Panel & Intégration Zéro-Défaut (`Concepteur #6 — Vague 77`) `[EN COURS]`
-Contrôle systématique page par page de **toutes** les routes `/studio/:siteSlug/*` par rapport à `https://craftcms.com/docs/5.x/system/control-panel.html` (Global Sidebar, Global Header, Breadcrumbs, Page Header, Secondary Nav / Sources, Cards & Tables, Action Menus, Slideouts, Dark Mode, responsive, libellés français cohérents, 0 erreur console/hydratation/réseau 4xx-5xx) et intégration harmonieuse de toutes nos fonctionnalités étendues dans l'architecture d'administration Craft CMS 5.x :
+## Phases 232–238 — Audit Exhaustif Page-par-Page du Studio (84 Routes) vs Craft CMS 5.x Control Panel & Intégration Zéro-Défaut (`Concepteur #6 — Vague 77`) `[LIVRÉ ✓]`
+Contrôle systématique de **toutes les 84 routes** `/studio/:siteSlug/*` par rapport à `https://craftcms.com/docs/5.x/system/control-panel.html` (`ScreenShell`, `CraftSidebar`, Global Header, Breadcrumbs, Cards & Tables, Dark Mode, libellés français, 0 erreur console/hydratation, 0 erreur API 4xx/5xx) :
 
-- [ ] **[ui-frontend]** Audit & correction page-par-page de toutes les routes `frontend/src/app/studio/[siteSlug]/*.tsx` (Commerce, CRM, Flows, Social, Analytics, Emails, Bookings, Knowledge, Task Runner, Webhooks, API Keys, Releases, Utilities, Settings, GraphQL, Portal, Community, etc.) pour garantir 100 % de cohérence visuelle/structurelle Craft 5.x (`ScreenShell` + `breadcrumb` + cartes + `StyleSheet.flatten` + `<= 100L/fichier`).
-- [ ] **[api-backend]** Correction de tout endpoint manquant ou 4xx/5xx détecté lors du sweep exhaustif des ~70 pages Studio (`<= 100L/fichier`, tests verts).
-- [ ] **[core-engine]** Ajustements de services/stores si des incohérences de contrat apparaissent lors du sweep exhaustif (`<= 100L/fichier`).
-- [ ] **[tests-e2e]** Sweep Playwright exhaustif de toutes les routes Studio (`e2e/specs/139-studio-all-pages-craft-audit.spec.ts` `<= 100L`, 0 erreur console/pageerror/4xx-5xx) + mise à jour complète et cohérente de `docs/06_charte_ux_ui.md` & `docs/07_avancement_tests.md`.
+- [x] **[ui-frontend]** Audit & correction page-par-page de toutes les 84 routes `frontend/src/app/studio/[siteSlug]/*.tsx` (`consent.tsx`, `plugin/[name].tsx`, `dashboard.tsx`, `transfer.tsx`, `flows.tsx`, `releases.tsx`, `api-mapper.tsx`, `domains.tsx`, `graphql.tsx`, `media.tsx`, `mobile.tsx`, `plus.tsx`, `social.tsx`, `team.tsx`, `views.tsx`, `webhooks.tsx`, `workflows.tsx`, `seoaudit-panel.tsx`, `<= 100L/fichier`).
+- [x] **[api-backend]** Ajout et alignement des endpoints admin manquants découverts lors du sweep des 84 pages (`courses`, `onboarding`, `qa`, `seoaudit`, `connectors`, `alerts`, `flags`, `<= 100L/fichier`, tests verts).
+- [x] **[core-engine]** Alignement des stores & services (`course-pg-store.ts`, `course-store.ts`, `<= 100L/fichier`).
+- [x] **[tests-e2e]** Sweep Playwright exhaustif des 84 écrans Studio (`e2e/specs/139-studio-all-pages-craft-audit.spec.ts` `<= 100L`, 0 erreur console/pageerror/4xx-5xx) + mise à jour unifiée de `docs/06_charte_ux_ui.md`, `docs/07_avancement_tests.md` & `docs/10_cms_cartes_studio.md`.
+
+
+---
+
+## Phases 239–245 — Smart Data Tables Pro, Command Palette ⌘K Pro & Vague d'Hygiène Finale (`Concepteur #6 — Vague 78`) `[EN COURS]`
+Nouvelle famille d'objectifs issue de `COMPETITOR_HARVEST_WAVE77.md` (`shadcn-ui/ui` `MIT`, `tanstack/table` `MIT`, réécriture originale `<= 100L/fichier`) :
+
+- [ ] **[core-engine]** Services `backend/src/cms/` (`<= 100L/fichier`) :
+  - `smart-table-query-service.ts` : tri multi-colonnes, filtrage typé et export CSV déterministe des vues Smart Tables.
+- [ ] **[api-backend]** Routes & Tests (`backend/src/routes/`, `backend/src/app.ts`, `backend/src/bootstrap-deps*.ts`, `backend/tests/`, `<= 100L/fichier`) :
+  - `POST /api/v1/admin/sites/:siteSlug/smart-tables/:id/query` & `GET .../export.csv` + tests `backend/tests/smart-tables-pro.test.ts` (`<= 100L`).
+- [ ] **[ui-frontend]** Smart Tables Pro, Command Palette ⌘K Pro & Hygiène (`frontend/src/`, `<= 100L/fichier`) :
+  - Tri multi-colonnes, épinglage de colonnes et export CSV filtré dans `smart-tables.tsx` (`<= 100L/fichier`).
+  - Command Palette `⌘K` Pro dans `craft-launcher.tsx` (index complet des 84 routes Studio + actions rapides).
+  - Passe d'hygiène/déduplication sur les composants Studio (`<= 100L/fichier`).
+- [ ] **[tests-e2e]** Tests Vitest & Playwright `e2e/specs/140-smart-tables-command-palette.spec.ts` (`<= 100L`) + mise à jour `docs/06_charte_ux_ui.md` & `docs/07_avancement_tests.md`.

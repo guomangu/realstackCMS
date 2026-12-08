@@ -2,6 +2,7 @@ import {eq,and} from 'drizzle-orm';import {cmsCourses,cmsLessons,cmsEnrollments}
 export class PgCourseStore implements CourseStore{
  constructor(private db:any){}
  async listCourses(s:string):Promise<Course[]>{return this.db.select().from(cmsCourses).where(eq(cmsCourses.siteId,s))}
+ async listEnrollments(s:string):Promise<Enrollment[]>{return this.db.select().from(cmsEnrollments).where(eq(cmsEnrollments.siteId,s))}
  async upsertCourse(c:Course):Promise<Course>{const old=await this.db.select().from(cmsCourses).where(and(eq(cmsCourses.siteId,c.siteId),eq(cmsCourses.slug,c.slug)));if(old[0])return(await this.db.update(cmsCourses).set(c).where(eq(cmsCourses.id,old[0].id)).returning())[0];return(await this.db.insert(cmsCourses).values(c).returning())[0]}
  async addLesson(l:Lesson):Promise<Lesson>{return(await this.db.insert(cmsLessons).values(l).returning())[0]}
  async listLessons(id:string):Promise<Lesson[]>{return this.db.select().from(cmsLessons).where(eq(cmsLessons.courseId,id)).orderBy(cmsLessons.sortOrder)}

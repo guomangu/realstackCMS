@@ -1,6 +1,6 @@
 import { useCallback,useEffect,useState } from 'react';
 import { useLocalSearchParams } from 'expo-router';
-import { TextInput,View } from 'react-native';
+import { TextInput, View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { GlassSurface } from '@/components/glass-surface';
 import { StudioBtn } from '@/cms/studio/studio-btn';

@@ -470,3 +470,13 @@
   1. **Conditional Form Step Branching (`formkit/formkit` pattern)** ($A=9, I=9, E=3 \Rightarrow S=27.0$) : règles conditionnelles d'affichage/saut d'étapes (`showIf`, `skipTo`) dans `forms` / `webform-wizard` évaluées côté client et validées côté serveur.
   2. **Abandoned Cart Recovery & Reminder Trigger (`vendure-ecommerce/vendure` pattern)** ($A=9, I=8, E=3 \Rightarrow S=24.0$) : détection de paniers abandonnés > X minutes et génération idempotente de rappels avec lien de reprise.
   3. **Gift Cards / Store Credit Balance Ledger** ($A=8, I=8, E=3 \Rightarrow S=21.3$) : émission de cartes cadeaux (`code`, `initialBalanceCents`, `remainingCents`) et déduction atomique lors du checkout.
+
+
+---
+
+## Wave 77 — Craft Data Tables Pro, Command Palette ⌘K Pro & Hygiène Finale (`shadcn-ui/ui` MIT, `tanstack/table` MIT)
+- **Licence / DNA** : `realstackCMS` reste 100 % MIT (licences 100 % MIT ; réécriture originale TypeScript `<= 100L/fichier`).
+- **Candidats retenus ($S = (I \times A)/E$, $A \ge 5$)** :
+  1. **Smart Data Tables Pro (`tanstack/table` pattern)** ($A=9, I=9, E=3 \Rightarrow S=27.0$) : épinglage de colonnes, tri multi-colonnes, sélection par plage (`Shift+clic`), export CSV filtré et vues enregistrées dans `smart-tables.tsx` & `entries.tsx`.
+  2. **Command Palette `⌘K` Pro & Raccourcis Clavier (`shadcn-ui/ui` pattern)** ($A=9, I=8, E=2 \Rightarrow S=36.0$) : navigation instantanée vers toutes les 84 pages Studio, création rapide d'entrée/site et bascule thème clair/sombre depuis `CraftLauncher`.
+  3. **Vague d'Hygiène & Déduplication Finale** ($A=9, I=8, E=2 \Rightarrow S=36.0$) : factorisation des patterns Studio répétés, contrôle `<= 100` lignes/fichier et vérification visuelle BrowserOS Neo finale vs Craft CMS 5.x.
