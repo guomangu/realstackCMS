@@ -379,3 +379,13 @@
 | **122 · Inline Field Comments & @Mentions** | Commentaires ancrés par champ dans `DocEditForm` + `@mentions` + boîte de notifications dans `CraftSidebar`, résolution 1-clic | 9 | 10 | 3 | **30.0** | Collaboration éditoriale native sans outil externe |
 | **123 · Focal-Point Asset Srcset & Transforms** | Générateur `srcset` / `<picture>` & URLs `/render/:siteSlug/media/:id/transform?w=...&h=...&fit=crop` utilisant `focal_x`/`focal_y`/`rotate_deg` | 9 | 10 | 2 | **45.0** | Exploite directement l'éditeur de point focal Craft (Phase 116) |
 | **124 · OpenAPI/MCP, CLI/SDUI, E2E & QA Live** | Sync OpenAPI/MCP, CLI `graphql`/`staging`, SDUI `focal-image.mjs`, 4 specs E2E `116`–`119` (`<= 100L`), `ci:local` vert | 10 | 10 | 2 | **50.0** | Boucle fermée `Testeur-Contrôleur <-> Workers` |
+
+
+---
+
+## Wave 65 — Craft CMS 5/6 Deep Authoring + Unified Inbox (`twentyhq/twenty`, `novuhq/novu`, `outline/outline`)
+- **Licence / DNA** : `realstackCMS` reste 100 % MIT (aucune copie de code ; inspiration purement architecturale).
+- **Candidats retenus ($S = (I \times A)/E$, $A \ge 5$)** :
+  1. **Craft CMS 5/6 Live Preview Split-Screen + Preview Targets + Viewport Presets** ($A=10, I=9, E=4 \Rightarrow S=22.5$) : aperçu temps réel côte à côte avec brouillon provisoire et lien de partage temporaire.
+  2. **Craft Element Index Condition Builder + Footer Bulk Actions + Element Selector Modal** ($A=10, I=9, E=4 \Rightarrow S=22.5$) : filtrage logique `Tout/N'importe lequel`, actions groupées (*Activer / Désactiver / Exporter CSV-JSON / Supprimer*) et modale de sélection unifiée.
+  3. **Unified Notification & Activity Inbox (`Novu` pattern)** ($A=8, I=8, E=3 \Rightarrow S=21.3$) : centre de notifications in-app intégré à l'en-tête Craft (mentions, workflows, formulaires, alertes file d'attente) avec *Marquer tout comme lu*.
