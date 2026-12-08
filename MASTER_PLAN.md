@@ -529,3 +529,24 @@ Contraintes strictes : `<= 100` lignes/fichier, zéro régression AppSec, réuti
   - Tests Vitest `frontend/tests/craft-authoring-pro.test.tsx` (`<= 100L`).
 - [x] **[tests-e2e]** E2E Playwright & Docs (`e2e/specs/123-craft-live-preview-bulk-notifications.spec.ts`, `docs/07_avancement_tests.md`) :
   - Vérification E2E du Live Preview split-screen, Condition Builder, Footer Bulk Bar, et Notification Inbox sans erreur console.
+
+
+---
+
+## Phases 153–160 — Finition Craft CMS 5/6 Quasi-Parfaite (Sources, Bulk Inline Edit, Field Layout Designer, Assets Image Editor & Dark Mode) (`Concepteur #5 — Vague 66`) `[EN COURS]`
+Préparation complète de l'interface Craft CMS 5/6 avant le test navigateur final de création de `siteGu` (`<= 100` lignes/fichier, zéro régression AppSec).
+
+- [ ] **[core-engine]** Support Backend Sources, Structure Order & Image Edit (`backend/src/cms/` `<= 100L/fichier`) :
+  - `structure-reorder-service.ts` : réordonnancement hiérarchique (`sortOrder`, `parentId`) et édition inline rapide des champs de base d'un document.
+  - Extension `media-service.ts` / `media-transform-meta.ts` : stockage des métadonnées d'édition d'image (`crop`, `rotateDeg`, `flipH`, `flipV`, `altText`) et remplacement de fichier en conservant l'ID.
+- [ ] **[api-backend]** Routes & Tests (`backend/src/routes/`, `backend/src/app.ts`, `backend/tests/` `<= 100L/fichier`) :
+  - `PATCH /api/v1/cms/:siteSlug/:entityUid/documents/:id/inline` & `POST /api/v1/cms/:siteSlug/:entityUid/reorder`.
+  - `POST /api/v1/cms/:siteSlug/media/:mediaId/edit-meta` & `PUT /api/v1/cms/:siteSlug/media/:mediaId/replace`.
+  - Tests `backend/tests/craft-sources-media-edit.test.ts` (`<= 100L`).
+- [ ] **[ui-frontend]** Craft 5/6 UI Finition (`frontend/src/`, `frontend/tests/` `<= 100L/fichier`) :
+  - **Index d'éléments Pro** : colonne *Sources* (*Toutes les entrées*, *Singles*, *Channels*, *Structures*, *Sources personnalisées*), *Vue Structure* (arborescence réordonnable), *Bulk Inline Editing* dans le tableau, et roue crantée de personnalisation des colonnes.
+  - **Field Layout Designer Pro** (`entities.tsx` / `field-layout-designer`) : ajout d'éléments UI (*Titre de section*, *Filet*, *Conseil/Avertissement*), badges d'état sur champs (`*`, conditionnel, carte), et *Card Designer* aperçu.
+  - **Assets & Image Editor** (`media.tsx`) : arborescence Dossiers/Volumes, zone Drag & Drop multi-upload, modale *Image Editor* (recadrage/rotation/retournement), et bouton *Remplacer le fichier*.
+  - **Craft 6 Dark Mode, Skip Link, ARIA Live & Raccourcis** : bascule thème Clair/Sombre/Système dans le menu utilisateur, lien d'évitement a11y, pastilles de statut avec formes daltonisme, et raccourci `⌘I` (*Ask AI*).
+  - Tests Vitest `frontend/tests/craft-v6-finish.test.tsx` (`<= 100L`).
+- [ ] **[tests-e2e]** E2E Playwright & Docs (`e2e/specs/124-craft-sources-field-layout-assets-editor.spec.ts`, `docs/06_charte_ux_ui.md`, `docs/07_avancement_tests.md`).
