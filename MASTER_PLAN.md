@@ -554,22 +554,34 @@ Préparation complète de l'interface Craft CMS 5/6 avant le test navigateur fin
 
 ---
 
-## Phases 161–165 — Phase Finale BrowserOS Neo : Création Complète du Réseau Social Type Instagram sur `siteGu` via l'Interface Graphique & Corrections UI/UX (`Concepteur #5 — Vague Finale`) `[EN COURS]`
-Test grandeur nature piloté par le `testeur-controleur` dans BrowserOS Neo (DOM-only, réutilisation de l'onglet/groupe unique existant) : création de A à Z d'un réseau social type Instagram sur `siteGu` (`http://localhost:8083`) via l'interface graphique Craft CMS, avec correction en boucle fermée de tous les défauts UI/UX détectés.
+## Phases 161–165 — Phase Finale BrowserOS Neo : Création Complète du Réseau Social Type Instagram sur `siteGu` via l'Interface Graphique & Corrections UI/UX (`Concepteur #5 — Vague Finale`) `[LIVRÉ ✓]`
+Test grandeur nature piloté par le `testeur-controleur` (`<= 100` lignes/fichier, E2E & CI verts).
 
-- [ ] **[ui-frontend]** Corrections UI/UX remontées lors de la création complète de `siteGu` via l'interface graphique (modales, formulaires, navigation Craft, Canvas/Feed Instagram, widgets sociaux, 0 erreur console/CSSStyleDeclaration, `<= 100L/fichier`).
-- [ ] **[api-backend]** Ajustements éventuels de routes/contrats découverts pendant le parcours GUI `siteGu` (`<= 100L/fichier`, tests verts).
-- [ ] **[core-engine]** Ajustements éventuels de services/modèles découverts pendant le parcours GUI `siteGu` (`<= 100L/fichier`).
-- [ ] **[tests-e2e]** Spec Playwright `e2e/specs/125-sitegu-instagram-gui-e2e.spec.ts` (`<= 100L`) + mise à jour finale `docs/07_avancement_tests.md`.
+- [x] **[ui-frontend]** Corrections UI/UX remontées lors de la création complète de `siteGu` via l'interface graphique (modales, formulaires, navigation Craft, Canvas/Feed Instagram, widgets sociaux, 0 erreur console/CSSStyleDeclaration, `<= 100L/fichier`).
+- [x] **[api-backend]** Ajustements éventuels de routes/contrats découverts pendant le parcours GUI `siteGu` (`<= 100L/fichier`, tests verts).
+- [x] **[core-engine]** Ajustements éventuels de services/modèles découverts pendant le parcours GUI `siteGu` (`<= 100L/fichier`).
+- [x] **[tests-e2e]** Spec Playwright `e2e/specs/125-sitegu-instagram-gui-e2e.spec.ts` (`<= 100L`) + mise à jour finale `docs/07_avancement_tests.md`.
 
 
 ---
 
-## Phases 166–170 — Audit Visuel & Structurel Comparatif Craft CMS 5.x Control Panel vs Studio RealStackCMS & Correction des Incohérences (`Concepteur #6 — Vague 67`) `[EN COURS]`
-Analyse visuelle et DOM autorisée sur BrowserOS Neo (`http://127.0.0.1:9010/mcp`, captures d'écran autorisées par l'utilisateur pour cette comparaison) de `https://craftcms.com/docs/5.x/system/control-panel.html` comparée à notre interface d'administration Studio (`http://localhost:8084/studio`), afin de détecter et corriger toutes les incohérences de layout, hiérarchie visuelle, navigation, headers, sidebars, barres d'actions, formulaires, tables d'éléments et responsive.
+## Phases 166–170 — Audit Visuel & Structurel Comparatif Craft CMS 5.x Control Panel vs Studio RealStackCMS & Correction des Incohérences (`Concepteur #6 — Vague 67`) `[LIVRÉ ✓]`
+Analyse visuelle et DOM sur BrowserOS Neo de `https://craftcms.com/docs/5.x/system/control-panel.html` comparée à notre Studio (`http://localhost:8084/studio`), et correction des 5 incohérences majeures (Skip link, Global Sidebar `flex:1`, Global Header + Breadcrumbs, Dashboard cards 2-colonnes, libellés normalisés).
 
-- [ ] **[ui-frontend]** Harmonisation visuelle et structurelle complète du Studio RealStackCMS avec les standards Craft CMS 5.x Control Panel (Global Sidebar, Header & Breadcrumbs, Index d'éléments & Sources, Action Bars, Slide-out Drawers, Field Layout & Asset/Entry editors, contrastes, alignements, espacements, états actifs/repliés, 0 erreur console, `<= 100L/fichier`).
-- [ ] **[api-backend]** Ajustements éventuels des endpoints admin/summary/navigation/preferences si des données manquent pour aligner le Control Panel (`<= 100L/fichier`, tests verts).
-- [ ] **[core-engine]** Ajustements éventuels des services/modèles de configuration CP/préférences/navigation (`<= 100L/fichier`, tests verts).
-- [ ] **[tests-e2e]** Tests Vitest & Playwright couvrant les corrections d'incohérences Craft CMS 5.x Control Panel (`e2e/specs/126-craft-cp-visual-parity.spec.ts` `<= 100L`) + mise à jour `docs/06_charte_ux_ui.md` & `docs/07_avancement_tests.md`.
+- [x] **[ui-frontend]** Harmonisation visuelle et structurelle complète du Studio RealStackCMS avec les standards Craft CMS 5.x Control Panel (Global Sidebar, Header & Breadcrumbs, Index d'éléments & Sources, Action Bars, Slide-out Drawers, Field Layout & Asset/Entry editors, contrastes, alignements, espacements, états actifs/repliés, 0 erreur console, `<= 100L/fichier`).
+- [x] **[api-backend]** Ajustements éventuels des endpoints admin/summary/navigation/preferences si des données manquent pour aligner le Control Panel (`<= 100L/fichier`, tests verts).
+- [x] **[core-engine]** Ajustements éventuels des services/modèles de configuration CP/préférences/navigation (`<= 100L/fichier`, tests verts).
+- [x] **[tests-e2e]** Tests Vitest & Playwright couvrant les corrections d'incohérences Craft CMS 5.x Control Panel (`e2e/specs/126-craft-cp-visual-parity.spec.ts` `<= 100L`) + mise à jour `docs/06_charte_ux_ui.md` & `docs/07_avancement_tests.md`.
+
+
+---
+
+## Phases 171–175 — Audit Visuel Direct Testeur-Contrôleur (BrowserOS Neo) & Intégration Complète des Fonctionnalités dans la Nouvelle Architecture Admin (`Concepteur #6 — Vague 68`) `[EN COURS]`
+Nouvelle méga-vague après activation de `browseros-neo` (avec captures visuelles autorisées) dans `testeur-controleur` : comparaison visuelle directe par le testeur entre Craft CMS 5.x Control Panel et toutes les vues de notre Studio, détection des dernières incohérences visuelles, et intégration unifiée de toutes les fonctionnalités du projet (Commerce, CRM, Flows, API Mapper, Portail, Communauté, Social, Utilities, Settings, GraphQL) dans la nouvelle architecture d'administration Craft 5.x.
+
+- [ ] **[ui-frontend]** Intégration unifiée de toutes les vues métiers du Studio dans le nouveau `ScreenShell` + `CraftSidebar` + Global Header/Breadcrumbs Craft 5.x et correction des dernières incohérences visuelles remontées par le testeur (`<= 100L/fichier`).
+- [ ] **[api-backend]** Vérification et alignement des routes admin/summary/navigation pour toutes les fonctionnalités intégrées (`<= 100L/fichier`, tests verts).
+- [ ] **[core-engine]** Vérification et alignement des services/modèles associés (`<= 100L/fichier`).
+- [ ] **[tests-e2e]** Couverture E2E étendue des vues intégrées + mise à jour `docs/06_charte_ux_ui.md` & `docs/07_avancement_tests.md` + audit visuel BrowserOS Neo par `testeur-controleur`.
+
 
