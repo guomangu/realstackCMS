@@ -11,10 +11,11 @@ export interface CpSummaryDeps {
   taskRunner?: { listDefinitions(siteId: string): Promise<any[]>; listRuns(definitionId: string): Promise<any[]> }
 }
 export interface CpSummary {
-  recentEntries: { id: string; title: string; entityUid: string; status: string; updatedAt: Date | string }[]
+  recentEntries: { id: string; title: string; label: string; entityLabel: string; entityUid: string; status: string; updatedAt: Date | string }[]
   counts: { entities: number; pages: number; media: number; documents: number }
   queue: { recentRuns: any[]; runningCount: number; failedCount: number }
   unreadMentions: number
+  inboxCount: number
 }
 
 export async function getCpSummary(deps: CpSummaryDeps, siteId: string, userId?: string): Promise<CpSummary> {
@@ -26,7 +27,7 @@ export async function getCpSummary(deps: CpSummaryDeps, siteId: string, userId?:
   if (deps.docStore) for (const entity of entities) {
     const result = await deps.docStore.queryDocuments({ siteId, entityUid: entity.uid, status: 'all', sort: [{ field: 'updatedAt', dir: 'desc' }], limit: 8, offset: 0, fieldByName: new Map(entity.fields.map((field) => [field.name, field])) })
     documents += result.total
-    rows.push(...result.items.map((row) => ({ id: row.id, title: String(row.data?.title ?? row.data?.name ?? row.slug ?? row.id), entityUid: row.entityUid, status: row.status, updatedAt: row.updatedAt })))
+    rows.push(...result.items.map((row) => { const title = String(row.data?.title ?? row.data?.name ?? row.slug ?? row.id); return { id: row.id, title, label: title, entityLabel: entity.displayName, entityUid: row.entityUid, status: row.status, updatedAt: row.updatedAt } }))
   }
   const runs: any[] = []
   if (deps.taskRunner) for (const definition of await deps.taskRunner.listDefinitions(siteId)) runs.push(...await deps.taskRunner.listRuns(definition.id))
@@ -37,5 +38,6 @@ export async function getCpSummary(deps: CpSummaryDeps, siteId: string, userId?:
     counts: { entities: entities.length, pages: pages.length, media: media.length, documents },
     queue: { recentRuns: runs.slice(0, 8), runningCount: runs.filter((run) => run.status === 'running').length, failedCount: runs.filter((run) => run.status === 'failed').length },
     unreadMentions: mentions.length,
+    inboxCount: mentions.length,
   }
 }

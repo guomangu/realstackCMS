@@ -768,18 +768,18 @@ Nouvelle famille d'objectifs issue de `COMPETITOR_HARVEST_WAVE77.md` (`shadcn-ui
 
 ---
 
-## Phases 246–252 — Refonte Visuelle Globale du Studio (Boutons/Termes Cliquables, Formulaires, Cartes Imbriquées, Contrastes AA, Recherche ⌘K & Boîte de Réception) (`Concepteur #6 — Vague 79`) `[EN COURS]`
-Amélioration esthétique et ergonomique globale de toutes les pages du Studio selon les directives utilisateur :
+## Phases 246–252 — Refonte Visuelle Globale du Studio (Boutons/Termes Cliquables, Formulaires, Cartes Imbriquées, Contrastes AA, Recherche ⌘K & Boîte de Réception) (`Concepteur #6 — Vague 79`) `[LIVRÉ ✓]`
+Amélioration esthétique et ergonomique globale de toutes les pages du Studio selon les directives utilisateur (`COMPLETE` par `testeur-controleur`, `ci:local` + E2E `139` & `141` verts, `<= 100L/fichier`) :
 
-- [ ] **[ui-frontend]** Refonte UI/UX globale sur les 84 écrans Studio & composants partagés (`frontend/src/`, `<= 100L/fichier`) :
+- [x] **[ui-frontend]** Refonte UI/UX globale sur les 84 écrans Studio & composants partagés (`frontend/src/`, `<= 100L/fichier`) :
   - **Contrastes boutons AA** : éliminer tout texte sombre sur fond sombre dans les boutons (light & dark mode) via des tokens/variantes de boutons unifiées (`primary`, `secondary`, `ghost`, `danger`).
   - **Formulaires soignés** : uniformiser labels, inputs, focus rings, espacements, états d'erreur/validation et alignement des boutons de soumission.
   - **Cartes & sous-cartes imbriquées** (max 3 niveaux selon `docs/06_charte_ux_ui.md`) : structurer chaque page du Studio dans des cartes lisibles avec sous-cartes dédiées.
   - **Barre de recherche (`CraftLauncher` `⌘K`) & Boîte de réception (`NotificationInboxDrawer`)** : refonte visuelle complète (cartes, contrastes, filtres, états vides/chargement, raccourcis).
   - **Boutons & termes cliquables** : vérifier que chaque bouton, lien et terme interactif dispose d'un `onPress`/`href`, `cursor: pointer`, état hover/focus et réponse réelle.
-- [ ] **[api-backend]** Ajustements éventuels des endpoints de recherche/notifications/formulaires si nécessaire (`<= 100L/fichier`, tests verts).
-- [ ] **[core-engine]** Ajustements éventuels des services associés (`<= 100L/fichier`).
-- [ ] **[tests-e2e]** Tests Vitest & Playwright `e2e/specs/141-studio-ui-cards-forms-contrast.spec.ts` (`<= 100L`, vérification contrastes/cartes/formulaires/recherche/inbox/boutons cliquables sur toutes les vues Studio) + mise à jour `docs/06_charte_ux_ui.md` & `docs/07_avancement_tests.md`.
+- [x] **[api-backend]** Ajustements éventuels des endpoints de recherche/notifications/formulaires si nécessaire (`<= 100L/fichier`, tests verts).
+- [x] **[core-engine]** Ajustements éventuels des services associés (`<= 100L/fichier`).
+- [x] **[tests-e2e]** Tests Vitest & Playwright `e2e/specs/141-studio-ui-cards-forms-contrast.spec.ts` (`<= 100L`, vérification contrastes/cartes/formulaires/recherche/inbox/boutons cliquables sur toutes les vues Studio) + mise à jour `docs/06_charte_ux_ui.md` & `docs/07_avancement_tests.md`.
 
 
 ---

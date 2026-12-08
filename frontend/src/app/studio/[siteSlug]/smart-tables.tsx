@@ -12,13 +12,13 @@ type Sort = { column: string; direction: 'asc' | 'desc' };
 export default function SmartTablesScreen() {
   const { siteSlug } = useLocalSearchParams<{ siteSlug: string }>(); const theme = useTheme();
   const [items, setItems] = useState<SmartTable[]>([]); const [selectedId, setSelectedId] = useState('');
-  const [rows, setRows] = useState<{ key: string; data: Record<string, unknown> }[]>([]);
+  const [queryResult, setQueryResult] = useState<{ tableId: string; rows: { key: string; data: Record<string, unknown> }[] }>({ tableId: '', rows: [] });
   const [name, setName] = useState(''); const [columnsInput, setColumnsInput] = useState('Nom, Statut');
   const [filter, setFilter] = useState(''); const [sorts, setSorts] = useState<Sort[]>([]); const [pinned, setPinned] = useState<string[]>([]);
   const load = () => listAdminTables(siteSlug).then((result) => { const tables = result.items ?? []; setItems(tables); setSelectedId((id) => id || tables[0]?.id || ''); }).catch(() => {});
   useEffect(() => { void load(); }, [siteSlug]);
-  useEffect(() => { if (!selectedId) { setRows([]); return; } void queryAdminTableRows(siteSlug, selectedId, { sort: sorts.map(({ column, direction }) => ({ field: column, direction })), limit: 10000 }).then((result) => setRows(result.rows)).catch(() => setRows([])); }, [siteSlug, selectedId, sorts]);
-  const selected = items.find((table) => table.id === selectedId); const columns = selected?.columns ?? [];
+  useEffect(() => { if (!selectedId) return; void queryAdminTableRows(siteSlug, selectedId, { sort: sorts.map(({ column, direction }) => ({ field: column, direction })), limit: 10000 }).then((result) => setQueryResult({ tableId: selectedId, rows: result.rows })).catch(() => setQueryResult({ tableId: selectedId, rows: [] })); }, [siteSlug, selectedId, sorts]);
+  const selected = items.find((table) => table.id === selectedId); const columns = selected?.columns ?? [], rows = queryResult.tableId === selectedId ? queryResult.rows : [];
   const filteredRows = useMemo(() => {
     const needle = filter.trim().toLowerCase(); const matched = needle ? rows.filter(({ data }) => columns.some((column) => String(data[column] ?? '').toLowerCase().includes(needle))) : rows;
     return matched;

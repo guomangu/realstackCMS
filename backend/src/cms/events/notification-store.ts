@@ -1,9 +1,10 @@
 import type { EventBus } from './event-bus.js'
 import { randomUUID } from 'node:crypto'
 import { extractSocialTokens } from './social-tokens.js'
+import { notificationLabel } from './notification-presentation.js'
 
-export interface Notification { id: string; siteId: string; recipientHandle: string; actorHandle: string | null; kind: string; entityUid: string | null; documentId: string | null; excerpt: string; readAt: string | null; createdAt: string }
-export type NotificationInput = Omit<Notification, 'id' | 'readAt' | 'createdAt'>
+export interface Notification { id: string; siteId: string; recipientHandle: string; actorHandle: string | null; kind: string; label: string; entityUid: string | null; documentId: string | null; excerpt: string; readAt: string | null; createdAt: string }
+export type NotificationInput = Omit<Notification, 'id' | 'label' | 'readAt' | 'createdAt'>
 export interface NotificationStore {
   createMany(items: NotificationInput[]): Promise<Notification[]>
   listForRecipient(siteId: string, handle: string, opts?: { unreadOnly?: boolean; limit?: number }): Promise<Notification[]>
@@ -14,7 +15,7 @@ export interface NotificationStore {
 export function createMemoryNotificationStore(): NotificationStore {
   const rows: Notification[] = []
   return {
-    createMany: async (items) => { const created = items.map((item) => ({ ...item, id: randomUUID(), readAt: null, createdAt: new Date().toISOString() })); rows.push(...created); return created },
+    createMany: async (items) => { const created = items.map((item) => ({ ...item, label: notificationLabel(item.kind), id: randomUUID(), readAt: null, createdAt: new Date().toISOString() })); rows.push(...created); return created },
     listForRecipient: async (siteId, handle, opts = {}) => rows.filter((n) => n.siteId === siteId && n.recipientHandle === handle && (!opts.unreadOnly || !n.readAt)).sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, Math.min(10000, opts.limit ?? 50)),
     markRead: async (siteId, handle, id) => { let count = 0; for (const row of rows) if (row.siteId === siteId && row.recipientHandle === handle && !row.readAt && (!id || row.id === id)) { row.readAt = new Date().toISOString(); count++ } return count },
     markAllRead: async (siteId, userId) => { let count = 0; for (const row of rows) if (row.siteId === siteId && (!userId || row.recipientHandle === userId) && !row.readAt) { row.readAt = new Date().toISOString(); count++ } return count },

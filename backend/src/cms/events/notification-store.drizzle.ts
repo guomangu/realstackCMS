@@ -2,8 +2,9 @@ import { and, desc, eq, isNull } from 'drizzle-orm'
 import { getDb } from '../../db/client.js'
 import { cmsNotifications } from '../../db/schema/notifications.js'
 import type { Notification, NotificationInput, NotificationStore } from './notification-store.js'
+import { notificationLabel } from './notification-presentation.js'
 
-const hydrate = (row: typeof cmsNotifications.$inferSelect): Notification => ({ ...row, readAt: row.readAt?.toISOString() ?? null, createdAt: row.createdAt.toISOString() })
+const hydrate = (row: typeof cmsNotifications.$inferSelect): Notification => ({ ...row, label: notificationLabel(row.kind), readAt: row.readAt?.toISOString() ?? null, createdAt: row.createdAt.toISOString() })
 export function createDrizzleNotificationStore(): NotificationStore {
   const db = () => getDb()
   return {
