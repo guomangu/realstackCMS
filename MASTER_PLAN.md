@@ -550,3 +550,14 @@ Préparation complète de l'interface Craft CMS 5/6 avant le test navigateur fin
   - **Craft 6 Dark Mode, Skip Link, ARIA Live & Raccourcis** : bascule thème Clair/Sombre/Système dans le menu utilisateur, lien d'évitement a11y, pastilles de statut avec formes daltonisme, et raccourci `⌘I` (*Ask AI*).
   - Tests Vitest `frontend/tests/craft-v6-finish.test.tsx` (`<= 100L`).
 - [x] **[tests-e2e]** E2E Playwright & Docs (`e2e/specs/124-craft-sources-field-layout-assets-editor.spec.ts`, `docs/06_charte_ux_ui.md`, `docs/07_avancement_tests.md`).
+
+
+---
+
+## Phases 161–165 — Phase Finale BrowserOS Neo : Création Complète du Réseau Social Type Instagram sur `siteGu` via l'Interface Graphique & Corrections UI/UX (`Concepteur #5 — Vague Finale`) `[EN COURS]`
+Test grandeur nature piloté par le `testeur-controleur` dans BrowserOS Neo (DOM-only, réutilisation de l'onglet/groupe unique existant) : création de A à Z d'un réseau social type Instagram sur `siteGu` (`http://localhost:8083`) via l'interface graphique Craft CMS, avec correction en boucle fermée de tous les défauts UI/UX détectés.
+
+- [ ] **[ui-frontend]** Corrections UI/UX remontées lors de la création complète de `siteGu` via l'interface graphique (modales, formulaires, navigation Craft, Canvas/Feed Instagram, widgets sociaux, 0 erreur console/CSSStyleDeclaration, `<= 100L/fichier`).
+- [ ] **[api-backend]** Ajustements éventuels de routes/contrats découverts pendant le parcours GUI `siteGu` (`<= 100L/fichier`, tests verts).
+- [ ] **[core-engine]** Ajustements éventuels de services/modèles découverts pendant le parcours GUI `siteGu` (`<= 100L/fichier`).
+- [ ] **[tests-e2e]** Spec Playwright `e2e/specs/125-sitegu-instagram-gui-e2e.spec.ts` (`<= 100L`) + mise à jour finale `docs/07_avancement_tests.md`.
