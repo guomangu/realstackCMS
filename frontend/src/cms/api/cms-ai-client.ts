@@ -1,8 +1,13 @@
 import type { CmsCapabilities } from '../types';
-import { cmsGet, cmsSend } from './client-base';
+import { API_BASE_URL, cmsGet, cmsSend } from './client-base';
 
 /** Client AI Control Plane : capabilities, blueprint, snapshots, export, MCP. */
 export const cmsAi = {
+  async llms(signal?: AbortSignal): Promise<string> {
+    const response = await fetch(`${API_BASE_URL}/api/v1/ai/llms.txt`, { signal });
+    if (!response.ok) throw new Error('Guide indisponible.');
+    return response.text();
+  },
   diffSnapshot: (snapshotId: string) => cmsGet<Record<string, unknown>>(`/api/v1/ai/snapshots/${encodeURIComponent(snapshotId)}/diff`),
   auditLinks: (siteSlug: string) => cmsGet<{ brokenCount: number; checkedCount: number; issues: { target: string; reason: string }[] }>(`/api/v1/admin/sites/${siteSlug}/audit/links`),
   capabilities(siteSlug?: string, signal?: AbortSignal): Promise<CmsCapabilities> {

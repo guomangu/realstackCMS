@@ -6,7 +6,7 @@ vi.hoisted(() => { Object.assign(globalThis, { __DEV__: false }); });
 vi.mock('expo-router', () => ({ Link: ({ children }: { children: React.ReactElement }) => children, useLocalSearchParams: () => ({ siteSlug: 'demo' }) }));
 vi.mock('@/cms/hooks/use-cms-query', () => ({ useCmsQuery: () => ({ data: null, reload: vi.fn() }) }));
 vi.mock('@/cms/api/cms-canvas-client', () => ({ cmsCanvas: { saveRegion: mocks.saveRegion, preview: vi.fn(), validate: vi.fn(), savePattern: vi.fn(), generateCanvas: vi.fn() } }));
-vi.mock('@/cms/api/cms-ai-client', () => ({ cmsAi: { auditLinks: mocks.auditLinks, capabilities: vi.fn() } }));
+vi.mock('@/cms/api/cms-ai-client', () => ({ cmsAi: { auditLinks: mocks.auditLinks, capabilities: vi.fn(), llms: vi.fn().mockResolvedValue('AI guide') } }));
 vi.mock('@/cms/studio/media-picker-modal', () => ({ MediaPickerModal: () => null }));
 vi.mock('@/cms/studio/screen-shell', () => ({ ScreenShell: ({ children }: { children: React.ReactNode }) => <>{children}</> }));
 vi.mock('@/cms/studio/token-create-panel', () => ({ TokenCreatePanel: () => null }));

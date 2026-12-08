@@ -490,3 +490,13 @@
   1. **Token-Minimal Macro-Blueprint & Patch API (`POST /api/v1/ai/blueprint` & `/patch`)** ($A=10, I=10, E=3 \Rightarrow S=33.3$) : création/mise à jour complète d'un site complexe (entités, field layouts, taxonomies, pages, blocs Canvas, navigation, brand-kit, recettes commerce/CRM/social/workflows) en **1 seul appel JSON compact** avec alias courts, valeurs par défaut intelligentes, `dryRun` diff et erreurs Zod ultra-concises.
   2. **AI-Optimized `llms.txt` & Compact Schema Pack (`GET /api/v1/ai/llms.txt` & `/schema-pack`)** ($A=10, I=10, E=2 \Rightarrow S=50.0$) : documentation ultra-dense (< 2 000 tokens) servie en `text/markdown` et JSON compressé pour qu'une IA maîtrise l'intégralité de l'API de contrôle CMS dès le premier appel.
   3. **Studio AI Control & Token-Budget Preview (`ai.tsx`)** ($A=9, I=9, E=2 \Rightarrow S=40.5$) : panneau dans le Studio affichant le `llms.txt` live, un testeur de Macro-Blueprint (`dryRun` + estimation de tokens) et l'export compact d'un site existant.
+
+
+---
+
+## Wave 79 — Native AI MCP Server Bridge & Ultra-Compact Incremental Patch DSL (`modelcontextprotocol/typescript-sdk` MIT, `supabase/supabase` Apache-2.0)
+- **Licence / DNA** : `realstackCMS` reste 100 % MIT (licences permissives MIT / Apache-2.0 ; réécriture originale TypeScript `<= 100L/fichier`).
+- **Candidats retenus ($S = (I \times A)/E$, $A \ge 5$)** :
+  1. **Native CMS MCP Endpoint (`POST /api/v1/ai/mcp`)** ($A=10, I=10, E=3 \Rightarrow S=33.3$) : pont JSON-RPC 2.0 (`tools/list`, `tools/call`) exposant `cms_llms_txt`, `cms_schema_pack`, `cms_macro_blueprint`, `cms_patch_compact` et `cms_site_verify` pour piloter le CMS depuis n'importe quel client MCP.
+  2. **Incremental Compact Patch DSL (`POST /api/v1/ai/blueprint/patch-compact`)** ($A=9, I=9, E=3 \Rightarrow S=27.0$) : mutations ciblées atomiques (ajout/édition d'entité, champ, page ou bloc Canvas) sans ré-émettre le blueprint complet.
+  3. **AI-Optimized MCP Reference (`docs/AI_MCP_TOOLS.md`) & Studio Tester (`ai.tsx`)** ($A=9, I=8, E=2 \Rightarrow S=36.0$).

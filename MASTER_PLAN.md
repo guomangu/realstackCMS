@@ -808,16 +808,32 @@ Correction directe du défaut signalé par l'utilisateur sur `/studio/:siteSlug/
 
 ---
 
-## Phases 267–274 — Optimisation IA Token-Minimale de l'API de Contrôle CMS & Documentation IA (`llms.txt`, Macro-Blueprints) (`Concepteur #6 — Vague 82`) `[EN COURS]`
-Nouvelle famille d'objectifs issue de `COMPETITOR_HARVEST_WAVE78.md` (`vercel/ai` `Apache-2.0`, `modelcontextprotocol/servers` `MIT`, réécriture originale `<= 100L/fichier`) permettant à toute IA de créer des sites complets et complexes avec un minimum de tokens :
+## Phases 267–274 — Optimisation IA Token-Minimale de l'API de Contrôle CMS & Documentation IA (`llms.txt`, Macro-Blueprints) (`Concepteur #6 — Vague 82`) `[LIVRÉ ✓]`
+Nouvelle famille d'objectifs issue de `COMPETITOR_HARVEST_WAVE78.md` (`vercel/ai` `Apache-2.0`, `modelcontextprotocol/servers` `MIT`, réécriture originale `<= 100L/fichier`, `COMPLETE` par `testeur-controleur`, `ci:local` + E2E `143` verts) permettant à toute IA de créer des sites complets et complexes avec un minimum de tokens :
 
-- [ ] **[core-engine]** Services `backend/src/cms/ai/` (`<= 100L/fichier`) :
+- [x] **[core-engine]** Services `backend/src/cms/ai/` (`<= 100L/fichier`) :
   - `ai-llms-doc.ts` : générateur de documentation ultra-compacte `llms.txt` (< 2 000 tokens) couvrant l'API de contrôle CMS, les types de champs, les presets de recettes, les widgets Canvas et un exemple complet 1-shot.
   - `ai-macro-blueprint.ts` : extension/optimisation du compilateur de blueprint & patch compact (défauts intelligents, création multi-entités/pages/taxonomies/navigation/brand-kit/recettes en 1 appel, messages d'erreur courts ciblés par chemin).
-- [ ] **[api-backend]** Routes & Tests (`backend/src/routes/`, `backend/src/app.ts`, `backend/src/bootstrap-deps*.ts`, `backend/tests/`, `<= 100L/fichier`) :
+- [x] **[api-backend]** Routes & Tests (`backend/src/routes/`, `backend/src/app.ts`, `backend/src/bootstrap-deps*.ts`, `backend/tests/`, `<= 100L/fichier`) :
   - `GET /api/v1/ai/llms.txt` (public/auth `text/markdown; charset=utf-8` ultra-compact) & `GET /api/v1/ai/schema-pack` (catalogue JSON minimal pour IA).
   - `POST /api/v1/ai/blueprint/macro` (ou extension compacte `/api/v1/ai/blueprint` + `/patch` avec retour `summary` ultra-léger en tokens).
   - Tests `backend/tests/ai-token-minimal-api.test.ts` (`<= 100L`).
-- [ ] **[ui-frontend]** Studio AI Control & Token-Budget UI (`frontend/src/`, `<= 100L/fichier`) :
+- [x] **[ui-frontend]** Studio AI Control & Token-Budget UI (`frontend/src/`, `<= 100L/fichier`) :
   - Enrichissement de `frontend/src/app/studio/[siteSlug]/ai.tsx` (onglets *Doc IA `llms.txt`*, *Testeur Macro-Blueprint Dry-Run*, *Export Compact*, intégrés dans `ScreenShell` + cartes Craft 5.x, `<= 100L/fichier`).
-- [ ] **[tests-e2e]** Documentation IA & Tests (`docs/AI_CMS_QUICKSTART.md`, `frontend/tests/ai-token-minimal.test.tsx`, `e2e/specs/143-ai-token-minimal-api.spec.ts` `<= 100L`, mise à jour `docs/07_avancement_tests.md`).
+- [x] **[tests-e2e]** Documentation IA & Tests (`docs/AI_CMS_QUICKSTART.md`, `frontend/tests/ai-token-minimal.test.tsx`, `e2e/specs/143-ai-token-minimal-api.spec.ts` `<= 100L`, mise à jour `docs/07_avancement_tests.md`).
+
+
+---
+
+## Phases 275–281 — Native AI MCP Server Bridge (`/api/v1/ai/mcp`) & Incremental Compact Patch DSL (`Concepteur #6 — Vague 83`) `[EN COURS]`
+Nouvelle famille d'objectifs issue de `COMPETITOR_HARVEST_WAVE79.md` (`modelcontextprotocol/typescript-sdk` `MIT`, `supabase/supabase` `Apache-2.0`, réécriture originale `<= 100L/fichier`) :
+
+- [ ] **[core-engine]** Services `backend/src/cms/ai/` (`<= 100L/fichier`) :
+  - `ai-patch-compact.ts` : DSL de patch incrémental ultra-compact (upsert/remove entités, champs, pages, blocs Canvas, navigation) avec retour `summary` minimal.
+  - `ai-mcp-bridge.ts` : dispatch JSON-RPC 2.0 (`initialize`, `tools/list`, `tools/call`) pour `cms_llms_txt`, `cms_schema_pack`, `cms_macro_blueprint`, `cms_patch_compact`, `cms_site_verify`.
+- [ ] **[api-backend]** Routes & Tests (`backend/src/routes/`, `backend/src/app.ts`, `backend/tests/`, `<= 100L/fichier`) :
+  - `POST /api/v1/ai/mcp` (RBAC `sites:read` / `sites:write`) & `POST /api/v1/ai/blueprint/patch-compact`.
+  - Tests `backend/tests/ai-mcp-patch-compact.test.ts` (`<= 100L`).
+- [ ] **[ui-frontend]** Studio AI MCP & Patch Compact UI (`frontend/src/`, `<= 100L/fichier`) :
+  - Carte *MCP Endpoint & Incremental Patch* dans `frontend/src/app/studio/[siteSlug]/ai.tsx` (`<= 100L/fichier`).
+- [ ] **[tests-e2e]** Doc IA MCP (`docs/AI_MCP_TOOLS.md` `<= 100L`), Vitest `frontend/tests/ai-mcp-patch.test.tsx`, Playwright `e2e/specs/144-ai-mcp-patch-compact.spec.ts` (`<= 100L`), mise à jour `docs/07_avancement_tests.md`.
