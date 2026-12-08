@@ -784,11 +784,23 @@ Amélioration esthétique et ergonomique globale de toutes les pages du Studio s
 
 ---
 
-## Phases 253–262 — Audit Holistique `documentation_d_audit_et_de_correction_webV2.md` (Studio & Site Public) & Corrections Priorité 1→7 (`Concepteur #6 — Vague 80`) `[À FAIRE]`
-Audit systématique complet du projet selon les 11 sections de `documentation_d_audit_et_de_correction_webV2.md`, consigné dans `AUDIT_REPORT.md` et corrigé par priorité stricte (1. AppSec & Multi-Tenant/CSV/XSS/SSRF/RBAC, 2. Stabilité/Async/`AbortController`, 3. Intégrité Métier E-commerce/CMS, 4. Perf BDD/Index/Pagination, 5. UI 4 états & Responsive, 6. a11y & SEO Technique, 7. Qualité de code & DevOps).
+## Phases 253–262 — Audit Holistique `documentation_d_audit_et_de_correction_webV2.md` (Studio & Site Public) & Corrections Priorité 1→7 (`Concepteur #6 — Vague 80`) `[LIVRÉ ✓]`
+Audit systématique complet du projet selon les 11 sections de `documentation_d_audit_et_de_correction_webV2.md`, consigné dans `docs/AUDIT_REPORT.md` et corrigé par priorité stricte (AppSec/Multi-Tenant/CSV/XSS/SSRF/RBAC/Rate-Limit, Stabilité/Async, Intégrité Métier E-commerce/CMS, Perf BDD/Cache, UI/a11y/SEO, `<= 100L/fichier`) :
 
-- [ ] **[core-engine]** Audit & durcissement AppSec/Intégrité/DB (`AUDIT_REPORT.md`, priorités 1–4, `<= 100L/fichier`).
-- [ ] **[api-backend]** Audit & durcissement routes/DTO/Rate-limit/Headers/Pagination (`<= 100L/fichier`, tests verts).
-- [ ] **[ui-frontend]** Audit & correction 4 états obligatoires (Loading/Empty/Error/Feedback), `AbortController`, Responsive `320px–1280px`, a11y & SEO (`<= 100L/fichier`).
-- [ ] **[tests-e2e]** Tests de non-régression holistiques `e2e/specs/142-holistic-audit-v2.spec.ts` (`<= 100L`) + `AUDIT_REPORT.md` + `docs/07_avancement_tests.md`.
+- [x] **[core-engine]** Audit & durcissement AppSec/Intégrité/DB (`bulk-documents-service.ts`, `commerce-checkout-service.ts`, `flow-runner.ts`, `variant-cache.ts`, `structure-reorder-service.ts`, `<= 100L/fichier`).
+- [x] **[api-backend]** Audit & durcissement routes/DTO/Rate-limit/Headers/Pagination (`cms-public-rate-limit.ts`, `cms-auth-admin.ts`, `cms-documents.ts`, `cms-media-dam.ts`, `<= 100L/fichier`).
+- [x] **[ui-frontend]** Audit & correction Stabilité/SEO/a11y (`_layout.tsx`, `page-renderer.tsx`, `<= 100L/fichier`).
+- [x] **[tests-e2e]** Tests de non-régression holistiques `backend/tests/holistic-audit-v2.test.ts`, `frontend/tests/holistic-audit-v2.test.tsx`, `e2e/specs/142-holistic-audit-v2.spec.ts` (`<= 100L`) + `docs/AUDIT_REPORT.md` + `docs/07_avancement_tests.md`.
+
+
+---
+
+## Phases 263–266 — Polish Visuel `FieldLayoutDesigner` (`/studio/:siteSlug/entities`) & Élimination Finale des Textes/Formulaires Bruts (`Concepteur #6 — Vague 81`) `[EN COURS]`
+Correction directe du défaut signalé par l'utilisateur sur `/studio/:siteSlug/entities` (`FieldLayoutDesigner` : onglets `Contenu / SEO & Partage / Relations & API`, boutons `25%/50%/75%/100%`, `+ Titre de section / + Filet horizontal / + Conseil / + Avertissement Markdown`, cases `□ * obligatoire / □ Conditionnel / □ Vignette / □ Visible sur carte`) et vérification visuelle BrowserOS Neo sur l'ensemble des pages du Studio.
+
+- [ ] **[ui-frontend]** Habillage Craft 5.x complet de `entities.tsx`, `field-layout-designer*`, `entity-create-bubble.tsx` et de tout formulaire/bouton/case à cocher encore brut dans `frontend/src/` (`<= 100L/fichier`).
+- [ ] **[core-engine]** Vérification finale des contrats backend associés (`<= 100L/fichier`).
+- [ ] **[api-backend]** Vérification finale `cd backend && npm run typecheck && npm test` (`<= 100L/fichier`).
+- [ ] **[tests-e2e]** Vérification E2E (`139`, `141`, `142`), `npm run ci:local` et contrôle visuel BrowserOS Neo sur `/studio/sitegu/entities` et le Studio complet.
+
 

@@ -12,7 +12,7 @@ const sites = { findBySlug: async (slug: string) => ({ id: slug, slug }) } as ne
 const json = (body: unknown) => ({ method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
 
 test('checkout and coupons routes return API success contracts', async () => {
-  const commerce = { createOrder: async (siteId: string, cartToken: string, email: string) => ({ siteId, cartToken, email }), createCoupon: async (c: unknown) => c, listCoupons: async () => [], getCart: async () => ({ status: 'active', items: [{ productId: 'p', quantity: 1 }] }), getCoupon: async () => null, listProducts: async () => [{ id: 'p', title: 'P', priceCents: 500, stock: 1, status: 'published' }], findOrderByIdempotencyKey: async () => null }
+  const commerce = { createOrder: async (siteId: string, cartToken: string, email: string) => ({ siteId, cartToken, email }), createCoupon: async (c: unknown) => c, listCoupons: async () => [], getCart: async () => ({ status: 'active', items: [{ productId: 'p', quantity: 1 }] }), getCoupon: async () => null, listProducts: async () => [{ id: 'p', siteId: 'sitegu', title: 'P', priceCents: 500, stock: 1, status: 'published' }], findOrderByIdempotencyKey: async () => null }
   const app = new Hono(); app.route('/', createCommercePublicRouter({ commerce: commerce as never, sites })); app.route('/', createCommerceAdminRouter({ commerce: commerce as never, sites })); registerErrorHandlers(app)
   assert.equal((await app.request('/api/v1/render/sitegu/commerce/checkout', json({ cartToken: 'cart', email: 'buyer@example.com' }))).status, 201)
   assert.deepEqual(await (await app.request('/api/v1/admin/sites/sitegu/commerce/coupons')).json(), { items: [] })

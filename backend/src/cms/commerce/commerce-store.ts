@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto'
+import { randomUUID } from 'node:crypto'; import { calculateCouponDiscount } from './commerce-checkout-service.js'
 export type ProductRecord = {
   id: string; siteId: string; slug: string; title: string; description?: string | null
   priceCents: number; currency: string; stock: number; sku?: string | null
@@ -34,11 +34,12 @@ export class InMemoryCommerceStore implements CommerceStore {
   orders: OrderRecord[] = []
   async listProducts(siteId: string) { return this.products.filter((product) => product.siteId === siteId) }
   async upsertProduct(product: ProductRecord) {
+    if (!Number.isSafeInteger(product.priceCents) || product.priceCents < 0 || !Number.isSafeInteger(product.stock) || product.stock < 0) throw new Error('Invalid product price or stock')
     this.products = this.products.filter((item) => item.siteId !== product.siteId || item.slug !== product.slug)
     this.products.push(product)
     return product
   }
-  async createCoupon(coupon: CouponRecord) { this.coupons.push(coupon); return coupon }
+  async createCoupon(coupon: CouponRecord) { calculateCouponDiscount(0, coupon); this.coupons.push(coupon); return coupon }
   async getCoupon(siteId: string, code: string) { return this.coupons.find((c) => c.siteId === siteId && c.code.toLowerCase() === code.toLowerCase() && c.active) ?? null }
   async findOrderByIdempotencyKey(siteId: string, key: string) { return this.orders.find((o) => o.siteId === siteId && o.idempotencyKey === key) ?? null }
   async getCart(siteId: string, token: string) {
@@ -67,7 +68,7 @@ export class InMemoryCommerceStore implements CommerceStore {
     const products = new Map<string, ProductRecord>()
     for (const [productId, quantity] of requested) {
       const product = this.products.find((row) => row.id === productId && row.siteId === siteId && row.status === 'published')
-      if (!product || quantity > product.stock) throw new Error('Product unavailable')
+      if (!product || !Number.isSafeInteger(product.priceCents) || product.priceCents < 0 || quantity > product.stock) throw new Error('Product unavailable')
       products.set(productId, product)
     }
     const items = cart.items.map((item) => {
@@ -77,7 +78,9 @@ export class InMemoryCommerceStore implements CommerceStore {
     for (const [productId, quantity] of requested) products.get(productId)!.stock -= quantity
     const subtotalCents = items.reduce((sum, item) => sum + item.priceCents * item.quantity, 0)
     const coupon = cart.couponCode ? await this.getCoupon(siteId, cart.couponCode) : null
-    const discountCents = coupon ? coupon.discountType === 'fixed' ? Math.min(subtotalCents, coupon.discountValue ?? coupon.percentOff) : Math.floor(subtotalCents * (coupon.discountValue ?? coupon.percentOff) / 100) : 0
+    if (cart.couponCode && !coupon) throw new Error('Coupon is invalid or inactive')
+    if (!Number.isSafeInteger(subtotalCents)) throw new Error('Cart total is invalid')
+    const discountCents = calculateCouponDiscount(subtotalCents, coupon)
     const order: OrderRecord = {
       id: randomUUID(), siteId, orderNumber: String(Date.now()), cartId: cart.id, idempotencyKey: idempotencyKey ?? null,
       customerEmail: email, items, subtotalCents, discountCents, totalCents: subtotalCents - discountCents,
@@ -88,11 +91,7 @@ export class InMemoryCommerceStore implements CommerceStore {
     return order
   }
   async listOrders(siteId: string) { return this.orders.filter((order) => order.siteId === siteId) }
-  async updateOrderStatus(siteId: string, id: string, status: OrderRecord['status']) {
-    const order = this.orders.find((row) => row.siteId === siteId && row.id === id)
-    if (order) order.status = status
-    return order ?? null
-  }
+  async updateOrderStatus(siteId: string, id: string, status: OrderRecord['status']) { const order = this.orders.find((row) => row.siteId === siteId && row.id === id); if (order) order.status = status; return order ?? null }
   async recordPaymentWebhook(orderId: string, status: OrderRecord['paymentStatus'], siteId?: string) {
     const order = this.orders.find((row) => row.id === orderId && (!siteId || row.siteId === siteId))
     if (order) order.paymentStatus = status

@@ -85,6 +85,7 @@ Une **unique couche de verre dépoli translucide** (faible opacité teintée + l
 - **Audit Craft CMS 5.x :** chaque route Studio conserve `CraftSidebar`, `ScreenShell`, titre `h1` et fil d’Ariane ; l’audit de toutes les routes authentifiées doit rester sans erreur console, runtime ou API 4xx/5xx.
 - **Smart Tables & palette :** les tables exposent tri/requête et export CSV lisible ; le lanceur `Cmd/Ctrl+K` s’ouvre au clavier, filtre les destinations et conserve le focus dans une boîte de dialogue accessible.
 - **Qualité des écrans Studio :** boutons contrastés AA et visibles, termes/breadcrumbs réellement cliquables, cartes imbriquées bornées, formulaires utilisables au clavier ; la recherche `⌘K` et l’Inbox Notifications doivent s’ouvrir sans erreur réseau ou runtime.
+- **Audit Web V2 :** pages publiques conservent leurs métadonnées SEO ; routes Studio restent `noindex` ; absences retournent 404 ; vérifier le reflow à 375/768/1280 px et les quatre états chargement/succès/vide/erreur, sans erreur console/API.
 
 ## 7. Checklist UI avant Mise en Production
 

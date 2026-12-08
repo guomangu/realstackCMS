@@ -19,8 +19,8 @@ export function createCmsNotificationsRouter(deps: NotificationRouteDeps): Hono 
   }
   const siteOf = async (slug: string) => { const site = await deps.sites.findBySlug(slug); if (!site) throw new ApiError(404, 'SITE_NOT_FOUND', 'Site introuvable.'); return site }
   router.get('/api/v1/public/:siteSlug/notifications', async (c) => {
-    const site = await siteOf(c.req.param('siteSlug')), handle = await resolve(c, site.id), limit = Number(c.req.query('limit')) || 50
-    const items = await deps.store.listForRecipient(site.id, handle, { limit }), unreadCount = (await deps.store.listForRecipient(site.id, handle, { unreadOnly: true, limit: 10000 })).length
+    const site = await siteOf(c.req.param('siteSlug')), handle = await resolve(c, site.id), requested = Number(c.req.query('limit') ?? 50), limit = Math.max(1, Math.min(200, Math.trunc(Number.isFinite(requested) ? requested : 50)))
+    const items = await deps.store.listForRecipient(site.id, handle, { limit }), unreadCount = (await deps.store.listForRecipient(site.id, handle, { unreadOnly: true, limit: 200 })).length
     return c.json({ items, unreadCount })
   })
   router.post('/api/v1/public/:siteSlug/notifications/read', async (c) => {
