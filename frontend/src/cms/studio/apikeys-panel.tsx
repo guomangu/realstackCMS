@@ -3,6 +3,7 @@ import { Pressable, ScrollView, TextInput, View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { useTheme } from '@/hooks/use-theme';
 import { ApiKey, createAdminApiKey, getAdminApiKeyUsage, listAdminApiKeys, revokeAdminApiKey, setAdminApiKeyQuota } from '@/cms/api/cms-apikeys-client';
+import { StudioBtn } from './studio-btn';
 
 export function ApiKeysPanel({ siteSlug }: { siteSlug: string }) {
   const theme = useTheme();
@@ -21,7 +22,7 @@ export function ApiKeysPanel({ siteSlug }: { siteSlug: string }) {
   const requests = usage.requests ?? 0; const quota = usage.quota ?? usage.limit ?? usage.monthlyQuota ?? 1000;
   return <ScrollView contentContainerStyle={{ padding: 16, gap: 8 }}><ThemedText type="subtitle">Clés API</ThemedText>
     <TextInput value={name} onChangeText={setName} placeholder="Nom de la clé" /><ThemedText type="subtitle">Autorisations</ThemedText>
-    {options.map((scope) => <Pressable key={scope} accessibilityRole="checkbox" accessibilityState={{ checked: scopes.includes(scope) }} onPress={() => setScopes((old) => old.includes(scope) ? old.filter((item) => item !== scope) : [...old, scope])}><ThemedText>{scopes.includes(scope) ? '☑' : '□'} {scope}</ThemedText></Pressable>)}
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{options.map((scope) => <StudioBtn key={scope} accessibilityRole="checkbox" accessibilityState={{ checked: scopes.includes(scope) }} variant={scopes.includes(scope) ? 'primary' : 'secondary'} onPress={() => setScopes((old) => old.includes(scope) ? old.filter((item) => item !== scope) : [...old, scope])}><ThemedText style={{ color: scopes.includes(scope) ? '#fff' : theme.text }}>{scopes.includes(scope) ? '✓ ' : ''}{scope}</ThemedText></StudioBtn>)}</View>
     <Pressable onPress={() => void createAdminApiKey(siteSlug, { name, scopes }).then((result) => { setSecret(result.secret); load(); })} style={{ padding: 8, backgroundColor: theme.surface }}><ThemedText>Créer une clé</ThemedText></Pressable>
     {secret ? <ThemedText>Copiez maintenant : {secret}</ThemedText> : null}
     {items.map((item) => <View key={item.id} style={{gap:6}}><ThemedText>{item.name} · {item.prefix} · {usage[item.id]??0} requêtes</ThemedText><TextInput accessibilityLabel={`Quota par minute ${item.name}`} keyboardType="number-pad" value={quotas[item.id]??''} onChangeText={(value)=>setQuotas((old)=>({...old,[item.id]:value}))} placeholder="Quota / minute" /><Pressable onPress={()=>void setAdminApiKeyQuota(siteSlug,item.id,quotas[item.id]?Number(quotas[item.id]):null).then(load)}><ThemedText>Enregistrer le quota</ThemedText></Pressable><Pressable onPress={() => void revokeAdminApiKey(siteSlug, item.id).then(load)}><ThemedText>Révoquer la clé</ThemedText></Pressable></View>)}

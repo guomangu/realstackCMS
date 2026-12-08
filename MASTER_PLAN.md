@@ -795,12 +795,29 @@ Audit systématique complet du projet selon les 11 sections de `documentation_d_
 
 ---
 
-## Phases 263–266 — Polish Visuel `FieldLayoutDesigner` (`/studio/:siteSlug/entities`) & Élimination Finale des Textes/Formulaires Bruts (`Concepteur #6 — Vague 81`) `[EN COURS]`
-Correction directe du défaut signalé par l'utilisateur sur `/studio/:siteSlug/entities` (`FieldLayoutDesigner` : onglets `Contenu / SEO & Partage / Relations & API`, boutons `25%/50%/75%/100%`, `+ Titre de section / + Filet horizontal / + Conseil / + Avertissement Markdown`, cases `□ * obligatoire / □ Conditionnel / □ Vignette / □ Visible sur carte`) et vérification visuelle BrowserOS Neo sur l'ensemble des pages du Studio.
+## Phases 263–266 — Polish Visuel `FieldLayoutDesigner` (`/studio/:siteSlug/entities`) & Élimination Finale des Textes/Formulaires Bruts (`Concepteur #6 — Vague 81`) `[LIVRÉ ✓]`
+Correction directe du défaut signalé par l'utilisateur sur `/studio/:siteSlug/entities` (`FieldLayoutDesigner` : onglets `Contenu / SEO & Partage / Relations & API`, boutons `25%/50%/75%/100%`, `+ Titre de section / + Filet horizontal / + Conseil / + Avertissement Markdown`, cases `□ * obligatoire / □ Conditionnel / □ Vignette / □ Visible sur carte`) et vérification visuelle BrowserOS Neo (`COMPLETE` par `testeur-controleur`, `ci:local` + E2E `139`, `141`, `142` verts, `<= 100L/fichier`).
 
-- [ ] **[ui-frontend]** Habillage Craft 5.x complet de `entities.tsx`, `field-layout-designer*`, `entity-create-bubble.tsx` et de tout formulaire/bouton/case à cocher encore brut dans `frontend/src/` (`<= 100L/fichier`).
-- [ ] **[core-engine]** Vérification finale des contrats backend associés (`<= 100L/fichier`).
-- [ ] **[api-backend]** Vérification finale `cd backend && npm run typecheck && npm test` (`<= 100L/fichier`).
-- [ ] **[tests-e2e]** Vérification E2E (`139`, `141`, `142`), `npm run ci:local` et contrôle visuel BrowserOS Neo sur `/studio/sitegu/entities` et le Studio complet.
+- [x] **[ui-frontend]** Habillage Craft 5.x complet de `entities.tsx`, `field-layout-designer*`, `entity-create-bubble.tsx` et de tout formulaire/bouton/case à cocher encore brut dans `frontend/src/` (`<= 100L/fichier`).
+- [x] **[core-engine]** Vérification finale des contrats backend associés (`<= 100L/fichier`).
+- [x] **[api-backend]** Vérification finale `cd backend && npm run typecheck && npm test` (`<= 100L/fichier`).
+- [x] **[tests-e2e]** Vérification E2E (`139`, `141`, `142`), `npm run ci:local` et contrôle visuel BrowserOS Neo sur `/studio/sitegu/entities` et le Studio complet.
 
 
+
+
+---
+
+## Phases 267–274 — Optimisation IA Token-Minimale de l'API de Contrôle CMS & Documentation IA (`llms.txt`, Macro-Blueprints) (`Concepteur #6 — Vague 82`) `[EN COURS]`
+Nouvelle famille d'objectifs issue de `COMPETITOR_HARVEST_WAVE78.md` (`vercel/ai` `Apache-2.0`, `modelcontextprotocol/servers` `MIT`, réécriture originale `<= 100L/fichier`) permettant à toute IA de créer des sites complets et complexes avec un minimum de tokens :
+
+- [ ] **[core-engine]** Services `backend/src/cms/ai/` (`<= 100L/fichier`) :
+  - `ai-llms-doc.ts` : générateur de documentation ultra-compacte `llms.txt` (< 2 000 tokens) couvrant l'API de contrôle CMS, les types de champs, les presets de recettes, les widgets Canvas et un exemple complet 1-shot.
+  - `ai-macro-blueprint.ts` : extension/optimisation du compilateur de blueprint & patch compact (défauts intelligents, création multi-entités/pages/taxonomies/navigation/brand-kit/recettes en 1 appel, messages d'erreur courts ciblés par chemin).
+- [ ] **[api-backend]** Routes & Tests (`backend/src/routes/`, `backend/src/app.ts`, `backend/src/bootstrap-deps*.ts`, `backend/tests/`, `<= 100L/fichier`) :
+  - `GET /api/v1/ai/llms.txt` (public/auth `text/markdown; charset=utf-8` ultra-compact) & `GET /api/v1/ai/schema-pack` (catalogue JSON minimal pour IA).
+  - `POST /api/v1/ai/blueprint/macro` (ou extension compacte `/api/v1/ai/blueprint` + `/patch` avec retour `summary` ultra-léger en tokens).
+  - Tests `backend/tests/ai-token-minimal-api.test.ts` (`<= 100L`).
+- [ ] **[ui-frontend]** Studio AI Control & Token-Budget UI (`frontend/src/`, `<= 100L/fichier`) :
+  - Enrichissement de `frontend/src/app/studio/[siteSlug]/ai.tsx` (onglets *Doc IA `llms.txt`*, *Testeur Macro-Blueprint Dry-Run*, *Export Compact*, intégrés dans `ScreenShell` + cartes Craft 5.x, `<= 100L/fichier`).
+- [ ] **[tests-e2e]** Documentation IA & Tests (`docs/AI_CMS_QUICKSTART.md`, `frontend/tests/ai-token-minimal.test.tsx`, `e2e/specs/143-ai-token-minimal-api.spec.ts` `<= 100L`, mise à jour `docs/07_avancement_tests.md`).
