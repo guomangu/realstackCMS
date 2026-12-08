@@ -81,6 +81,8 @@ Une **unique couche de verre dépoli translucide** (faible opacité teintée + l
 - **Flows, quotas & DLQ :** un dry-run distingue clairement simulation et exécution réelle ; les quotas de clés API exposent utilisé/restant ; le rejeu DLQ indique le nombre d’éléments et conserve une action de reprise explicite.
 - **Analytics & collections :** les funnels distinguent étapes et conversions ; l’attribution UTM reste lisible par source, support et campagne ; les collections sauvegardées ont un nom clair et un résultat de réouverture vérifiable.
 - **Email & audiences :** construire les campagnes par blocs ordonnés accessibles, avec aperçu cohérent ; les segments indiquent leurs critères (tags/statut) avant envoi et le nombre ciblé reste explicite.
+- **Formulaires, panier & cartes cadeaux :** les embranchements expliquent les champs conditionnels et leurs validations ; le panier confirme les quantités et le total avant paiement ; une carte cadeau affiche solde avant/après utilisation.
+- **Audit Craft CMS 5.x :** chaque route Studio conserve `CraftSidebar`, `ScreenShell`, titre `h1` et fil d’Ariane ; l’audit de toutes les routes authentifiées doit rester sans erreur console, runtime ou API 4xx/5xx.
 
 ## 7. Checklist UI avant Mise en Production
 
