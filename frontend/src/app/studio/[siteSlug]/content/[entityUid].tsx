@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useStudioSiteSlug } from '@/cms/studio/use-studio-site-slug';
@@ -23,6 +23,7 @@ import { IndexSourcesPanel } from '@/cms/studio/index-sources-panel';
 /** Atelier Contenus : création de fiches + cartes + édition inline (verrou, workflow, révisions, i18n). */
 export default function ContentScreen() {
   const theme = useTheme();
+  const { width } = useWindowDimensions();
   const params = useLocalSearchParams<{ siteSlug: string; entityUid: string }>();
   const slug = useStudioSiteSlug();
   const router = useRouter();
@@ -44,7 +45,7 @@ export default function ContentScreen() {
   useEffect(() => { const doc = docs.data?.items[0]; if (entity?.kind === 'single' && doc && openedSingle.current !== doc.id) { openedSingle.current = doc.id; openDocument(doc, ''); } }, [entity?.kind, docs.data?.items, openDocument]);
 
   return <ScreenShell title={`Contenus : ${entity?.displayName ?? entityUid}`}>
-    <View style={{flexDirection:'row',alignItems:'flex-start',gap:12}}><IndexSourcesPanel active={entityUid} sources={(entities.data?.items??[]).map(item=>({uid:item.uid,label:item.displayName,kind:(item.kind==='single'?'single':(['channel','structure','custom'].includes((item as unknown as {kind:string}).kind)?(item as unknown as {kind:'channel'|'structure'|'custom'}).kind:'channel'))}))} onSelect={uid=>router.push(`/studio/${slug}/content/${uid}` as never)}/><View style={{flex:1,minWidth:0,gap:12}}>
+    <View style={{flexDirection:width<760?'column':'row',alignItems:'flex-start',gap:12}}><IndexSourcesPanel active={entityUid} sources={(entities.data?.items??[]).map(item=>({uid:item.uid,label:item.displayName,kind:(item.kind==='single'?'single':(['channel','structure','custom'].includes((item as unknown as {kind:string}).kind)?(item as unknown as {kind:'channel'|'structure'|'custom'}).kind:'channel'))}))} onSelect={uid=>router.push(`/studio/${slug}/content/${uid}` as never)}/><View style={{flex:1,minWidth:0,gap:12}}>
         <ChoiceRow options={(entities.data?.items ?? []).map((item) => `${item.kind === 'single' ? 'Fiche unique' : 'Collection'} · ${item.displayName}`)} selected={`${entity?.kind === 'single' ? 'Fiche unique' : 'Collection'} · ${entity?.displayName ?? entityUid}`} onSelect={(label) => { const selected = entities.data?.items.find((item) => `${item.kind === 'single' ? 'Fiche unique' : 'Collection'} · ${item.displayName}` === label); if (selected) router.push(`/studio/${slug}/content/${selected.uid}`); }} />
         <View style={local.header}><Pressable onPress={()=>setSelector(true)}><ThemedText>Choisir un élément</ThemedText></Pressable><ElementSelectorModal visible={selector} elements={(docs.data?.items??[]).map(doc=>({id:doc.id,label:doc.slug??doc.id}))} onClose={()=>setSelector(false)} onSelect={id=>{const doc=docs.data?.items.find(d=>d.id===id);if(doc)docEditor.open(doc,'')}} />
           
