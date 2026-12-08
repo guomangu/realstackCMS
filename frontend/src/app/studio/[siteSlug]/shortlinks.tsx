@@ -1,1 +1,4 @@
-import{useLocalSearchParams}from'expo-router';import{View}from'react-native';import{ThemedText}from'@/components/themed-text';import{useTheme}from'@/hooks/use-theme';import{ShortlinksPanel}from'@/cms/studio/shortlinks-panel';export default function ShortlinksScreen(){const{siteSlug}=useLocalSearchParams<{siteSlug:string}>(),t=useTheme();return <View style={{flex:1,backgroundColor:t.background}}><ThemedText type="title" style={{padding:16}}>Liens courts & QR</ThemedText><ShortlinksPanel siteSlug={siteSlug}/></View>;}
+import { useLocalSearchParams } from 'expo-router';
+import { ScreenShell } from '@/cms/studio/screen-shell';
+import { ShortlinksPanel } from '@/cms/studio/shortlinks-panel';
+export default function ShortlinksScreen() { const { siteSlug } = useLocalSearchParams<{ siteSlug: string }>(); return <ScreenShell title="Liens courts"><ShortlinksPanel siteSlug={siteSlug} /></ScreenShell>; }

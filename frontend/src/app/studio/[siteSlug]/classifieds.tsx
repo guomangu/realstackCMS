@@ -1,1 +1,4 @@
-import{useLocalSearchParams}from'expo-router';import{View}from'react-native';import{ThemedText}from'@/components/themed-text';import{useTheme}from'@/hooks/use-theme';import{ClassifiedsPanel}from'@/cms/studio/classifieds-panel';export default function ClassifiedsScreen(){const{siteSlug}=useLocalSearchParams<{siteSlug:string}>(),t=useTheme();return <View style={{flex:1,backgroundColor:t.background}}><ThemedText type="title" style={{padding:16}}>Petites annonces</ThemedText><ClassifiedsPanel siteSlug={siteSlug}/></View>;}
+import { useLocalSearchParams } from 'expo-router';
+import { ScreenShell } from '@/cms/studio/screen-shell';
+import { ClassifiedsPanel } from '@/cms/studio/classifieds-panel';
+export default function ClassifiedsScreen() { const { siteSlug } = useLocalSearchParams<{ siteSlug: string }>(); return <ScreenShell title="Petites annonces"><ClassifiedsPanel siteSlug={siteSlug} /></ScreenShell>; }

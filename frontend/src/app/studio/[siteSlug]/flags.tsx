@@ -1,2 +1,4 @@
-import {useLocalSearchParams} from 'expo-router';import{View}from'react-native';import{ThemedText}from'@/components/themed-text';import{useTheme}from'@/hooks/use-theme';import{FlagsPanel}from'@/cms/studio/flags-panel';
-export default function FlagsScreen(){const{siteSlug}=useLocalSearchParams<{siteSlug:string}>(),t=useTheme();return <View style={{flex:1,backgroundColor:t.background}}><ThemedText type="title" style={{padding:16}}>Flags & GDPR</ThemedText><FlagsPanel siteSlug={siteSlug}/></View>;}
+import { useLocalSearchParams } from 'expo-router';
+import { ScreenShell } from '@/cms/studio/screen-shell';
+import { FlagsPanel } from '@/cms/studio/flags-panel';
+export default function FlagsScreen() { const { siteSlug } = useLocalSearchParams<{ siteSlug: string }>(); return <ScreenShell title="Drapeaux"><FlagsPanel siteSlug={siteSlug} /></ScreenShell>; }

@@ -1,2 +1,4 @@
-import {useLocalSearchParams} from 'expo-router';import{View}from'react-native';import{ThemedText}from'@/components/themed-text';import{useTheme}from'@/hooks/use-theme';import{SubscriptionsPanel}from'@/cms/studio/subscriptions-panel';
-export default function SubscriptionsScreen(){const{siteSlug}=useLocalSearchParams<{siteSlug:string}>(),t=useTheme();return <View style={{flex:1,backgroundColor:t.background}}><ThemedText type="title" style={{padding:16}}>Abonnements</ThemedText><SubscriptionsPanel siteSlug={siteSlug}/></View>;}
+import { useLocalSearchParams } from 'expo-router';
+import { ScreenShell } from '@/cms/studio/screen-shell';
+import { SubscriptionsPanel } from '@/cms/studio/subscriptions-panel';
+export default function SubscriptionsScreen() { const { siteSlug } = useLocalSearchParams<{ siteSlug: string }>(); return <ScreenShell title="Abonnements"><SubscriptionsPanel siteSlug={siteSlug} /></ScreenShell>; }

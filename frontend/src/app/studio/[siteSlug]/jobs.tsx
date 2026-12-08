@@ -1,2 +1,4 @@
-import{useLocalSearchParams}from'expo-router';import{View}from'react-native';import{ThemedText}from'@/components/themed-text';import{useTheme}from'@/hooks/use-theme';import{JobsPanel}from'@/cms/studio/jobs-panel';
-export default function JobsScreen(){const{siteSlug}=useLocalSearchParams<{siteSlug:string}>(),t=useTheme();return <View style={{flex:1,backgroundColor:t.background}}><ThemedText type="title" style={{padding:16}}>Offres d’emploi</ThemedText><JobsPanel siteSlug={siteSlug}/></View>;}
+import { useLocalSearchParams } from 'expo-router';
+import { ScreenShell } from '@/cms/studio/screen-shell';
+import { JobsPanel } from '@/cms/studio/jobs-panel';
+export default function JobsScreen() { const { siteSlug } = useLocalSearchParams<{ siteSlug: string }>(); return <ScreenShell title="Tâches en arrière-plan"><JobsPanel siteSlug={siteSlug} /></ScreenShell>; }

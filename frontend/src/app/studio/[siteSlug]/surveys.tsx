@@ -1,1 +1,4 @@
-import{useLocalSearchParams}from'expo-router';import{View}from'react-native';import{ThemedText}from'@/components/themed-text';import{useTheme}from'@/hooks/use-theme';import{SurveysPanel}from'@/cms/studio/surveys-panel';export default function SurveysScreen(){const{siteSlug}=useLocalSearchParams<{siteSlug:string}>(),t=useTheme();return <View style={{flex:1,backgroundColor:t.background}}><ThemedText type="title" style={{padding:16}}>Sondages NPS</ThemedText><SurveysPanel siteSlug={siteSlug}/></View>;}
+import { useLocalSearchParams } from 'expo-router';
+import { ScreenShell } from '@/cms/studio/screen-shell';
+import { SurveysPanel } from '@/cms/studio/surveys-panel';
+export default function SurveysScreen() { const { siteSlug } = useLocalSearchParams<{ siteSlug: string }>(); return <ScreenShell title="Sondages"><SurveysPanel siteSlug={siteSlug} /></ScreenShell>; }

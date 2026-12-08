@@ -1,1 +1,4 @@
-import{useLocalSearchParams}from'expo-router';import{View}from'react-native';import{ThemedText}from'@/components/themed-text';import{useTheme}from'@/hooks/use-theme';import{FundraisersPanel}from'@/cms/studio/fundraisers-panel';export default function FundraisersScreen(){const{siteSlug}=useLocalSearchParams<{siteSlug:string}>(),t=useTheme();return <View style={{flex:1,backgroundColor:t.background}}><ThemedText type="title" style={{padding:16}}>Crowdfunding</ThemedText><FundraisersPanel siteSlug={siteSlug}/></View>;}
+import { useLocalSearchParams } from 'expo-router';
+import { ScreenShell } from '@/cms/studio/screen-shell';
+import { FundraisersPanel } from '@/cms/studio/fundraisers-panel';
+export default function FundraisersScreen() { const { siteSlug } = useLocalSearchParams<{ siteSlug: string }>(); return <ScreenShell title="Collectes"><FundraisersPanel siteSlug={siteSlug} /></ScreenShell>; }

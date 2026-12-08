@@ -28,6 +28,12 @@ test('Craft 5 Control Panel visual parity interactions remain clean', async ({ p
     await page.getByPlaceholder('••••••••').fill(password)
     await page.getByRole('button', { name: 'Se connecter' }).click()
     await expect(page).toHaveURL(/\/studio/)
+    for (const module of ['commerce', 'crm', 'flows', 'social', 'utilities', 'settings', 'graphql']) {
+      await page.goto(`/studio/${slug}/${module}`)
+      await expect(page.getByTestId('craft-sidebar')).toBeVisible()
+      await expect(page.locator('main').first()).toBeVisible()
+      await expect(page.locator('h1').first()).toBeVisible()
+    }
     await page.goto(`/studio/${slug}/entities`)
     const sidebar = page.getByTestId('craft-sidebar')
     await expect(sidebar).toBeVisible()

@@ -73,6 +73,7 @@ Une **unique couche de verre dépoli translucide** (faible opacité teintée + l
 - **Dark Mode :** le basculement Craft utilise les tokens sémantiques de surface/texte/focus, persiste la préférence et garde les états actifs, modales et contrôles conformes AA ; ne jamais inverser les couleurs avec des filtres CSS globaux.
 - **Parité Control Panel 5.x :** vérifier sidebar réduite/étendue, sous-navigation, fil d'Ariane, Sources, actions d'index, tiroirs latéraux et thème sombre au clavier ; aucun écran de contrôle ne doit générer d'erreur console ou d'hydratation.
 - **Validation navigateur :** utiliser le compte administrateur E2E provisionné (`NEON_TESTER_ADMIN_EMAIL` / `NEON_TESTER_ADMIN_PASSWORD`) pour les parcours authentifiés ; journaliser et faire échouer le contrôle sur erreurs runtime, console ou réseau inattendues.
+- **Modules unifiés :** Commerce, CRM, Flows, Social, Utilities, Settings et GraphQL conservent `ScreenShell` et `CraftSidebar` comme chrome partagé ; chaque route doit afficher son contenu et rester sans erreur console, réseau ni hydratation.
 
 ## 7. Checklist UI avant Mise en Production
 

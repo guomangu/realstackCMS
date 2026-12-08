@@ -1,1 +1,4 @@
-import{useLocalSearchParams}from'expo-router';import{View}from'react-native';import{ThemedText}from'@/components/themed-text';import{useTheme}from'@/hooks/use-theme';import{VaultPanel}from'@/cms/studio/vault-panel';export default function VaultScreen(){const{siteSlug}=useLocalSearchParams<{siteSlug:string}>(),t=useTheme();return <View style={{flex:1,backgroundColor:t.background}}><ThemedText type="title" style={{padding:16}}>Coffre sécurisé</ThemedText><VaultPanel siteSlug={siteSlug}/></View>;}
+import { useLocalSearchParams } from 'expo-router';
+import { ScreenShell } from '@/cms/studio/screen-shell';
+import { VaultPanel } from '@/cms/studio/vault-panel';
+export default function VaultScreen() { const { siteSlug } = useLocalSearchParams<{ siteSlug: string }>(); return <ScreenShell title="Coffre sécurisé"><VaultPanel siteSlug={siteSlug} /></ScreenShell>; }

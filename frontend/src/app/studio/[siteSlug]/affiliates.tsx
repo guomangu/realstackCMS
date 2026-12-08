@@ -1,2 +1,4 @@
-import{useLocalSearchParams}from'expo-router';import{View}from'react-native';import{ThemedText}from'@/components/themed-text';import{useTheme}from'@/hooks/use-theme';import{AffiliatesPanel}from'@/cms/studio/affiliates-panel';
-export default function AffiliatesScreen(){const{siteSlug}=useLocalSearchParams<{siteSlug:string}>(),t=useTheme();return <View style={{flex:1,backgroundColor:t.background}}><ThemedText type="title" style={{padding:16}}>Affiliés</ThemedText><AffiliatesPanel siteSlug={siteSlug}/></View>;}
+import { useLocalSearchParams } from 'expo-router';
+import { ScreenShell } from '@/cms/studio/screen-shell';
+import { AffiliatesPanel } from '@/cms/studio/affiliates-panel';
+export default function AffiliatesScreen() { const { siteSlug } = useLocalSearchParams<{ siteSlug: string }>(); return <ScreenShell title="Affiliés"><AffiliatesPanel siteSlug={siteSlug} /></ScreenShell>; }
