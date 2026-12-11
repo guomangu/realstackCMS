@@ -102,7 +102,7 @@ Sur l’hôte de validation, Podman rootless `5.8.11`, `podman-compose` `1.6.0` 
 1. **Adaptateurs réels :** implémenter SIRENE, Open Data SNCF ou OSM Overpass ; garder `HARVESTER_ENABLE_EXAMPLE=0`.
 2. **Hydratation enfants & optimisations API :** `entity_relations`, `provider_sync_state`, indicateurs `complete`/`partial`/`stale`.
 3. **Frontend SPA complet & Offline :** groupe `(tabs)`, `entity/[type]/[slug]`, cache persistant `AsyncStorage`, file de mutations hors-ligne, SEO (OG, JSON-LD).
-4. **Studio visuel :** FAIT (lot 4.1, aperçu live + click-to-edit `data-rs-source`) ; reste cosmétique : `animated-icon*.tsx` >100 lignes (exception historique). Les 3 warnings « unused vars » sont corrigés (`mobile.tsx`, `plugins.tsx`, `richtext-editor.tsx`).
+4. **Studio visuel :** FAIT (lot 4.1, aperçu live + click-to-edit `data-rs-source`) ; l’exception historique `animated-icon*.tsx` >100 lignes est close (68 et 66 lignes). Les 3 warnings « unused vars » sont corrigés (`mobile.tsx`, `plugins.tsx`, `richtext-editor.tsx`).
 5. **Tests bout-en-bout & UX :** intégration réelle API → Redis → Harvester → PostGIS, vérif rootless `/etc/subuid`, tests rendu/a11y à 200 % de zoom.
 ## 4. Points d'attention opérationnels
 - **iOS sous Linux :** simulateur macOS requis → utiliser `eas build --platform ios`.
