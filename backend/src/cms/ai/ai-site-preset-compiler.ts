@@ -1,3 +1,5 @@
+import { UID_REGEX } from '../registry/registry.types.js'
+
 type Preset = { uid: string; label: string; fields: [string, string][]; title: string; path: string; taxonomy?: { uid: string; terms: string[] } }
 const presets: Record<string, Preset> = {
   ecommerce: { uid: 'product', label: 'Product', fields: [['name','string'],['description','text'],['price','number'],['category','taxonomy'],['image','media']], title: 'Products', path: '/products', taxonomy: { uid: 'categories', terms: ['accessories','apparel','home'] } },
@@ -13,7 +15,7 @@ export function expandSitePreset(input: unknown) {
   const x = input && typeof input === 'object' ? input as Record<string, any> : {}, p = presets[String(x.preset)]
   if (!p) return { ok: false as const, errors: ['preset: expected ecommerce|saas|community|blog|portfolio|directory'] }
   const slug = String(x.slug ?? x.preset).toLowerCase(), name = String(x.name ?? title(String(x.preset)))
-  if (!/^[a-z][a-z0-9-]{0,62}$/.test(slug)) return { ok: false as const, errors: ['slug: invalid site slug'] }
+  if (!UID_REGEX.test(slug)) return { ok: false as const, errors: ['slug: invalid site slug'] }
   const locales = Array.isArray(x.locales) && x.locales.length ? x.locales : ['en']
   const count = Math.max(0, Math.min(50, Math.floor(Number(x.seedCount ?? 3) || 0)))
   const taxonomyTerms = p.taxonomy?.terms ?? []
