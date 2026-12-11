@@ -1,5 +1,5 @@
 # Étape 1 : build de l'export statique web (Expo Router → dist/)
-FROM docker.io/node:20-alpine AS build
+FROM docker.io/node:22-alpine AS build
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci --no-audit --no-fund
