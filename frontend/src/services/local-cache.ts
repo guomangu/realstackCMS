@@ -4,9 +4,10 @@ import { storageGet, storageGetAllKeys, storageRemove, storageSet } from './stor
 const PREFIX = 'cms:cache:';
 const memoryLayer = new Map<string, { value: unknown; expiresAt: number }>();
 
-export async function cacheGet<T>(key: string): Promise<T | null> {
+export async function cacheGet<T>(key: string, persist = true): Promise<T | null> {
   const mem = memoryLayer.get(key);
   if (mem && mem.expiresAt > Date.now()) return mem.value as T;
+  if (!persist) return null;
   const raw = await storageGet(PREFIX + key);
   if (!raw) return null;
   try {
@@ -22,9 +23,10 @@ export async function cacheGet<T>(key: string): Promise<T | null> {
   return null;
 }
 
-export async function cacheSet<T>(key: string, value: T, ttlSec = 300): Promise<void> {
+export async function cacheSet<T>(key: string, value: T, ttlSec = 300, persist = true): Promise<void> {
   const entry = { value, expiresAt: Date.now() + ttlSec * 1000 };
   memoryLayer.set(key, entry);
+  if (!persist) return;
   await storageSet(PREFIX + key, JSON.stringify(entry)).catch(() => {});
 }
 
