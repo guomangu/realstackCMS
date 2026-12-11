@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { createApp } from '../../../../backend/src/app.js'
-import { legacyHarvesterPlugin } from '../../../../backend/src/plugins/legacy-harvester/index.js'
-import type { LocationsFilter } from '../../../../backend/src/plugins/legacy-harvester/locations-repo.js'
+import { legacyHarvesterPlugin } from '../src/plugins/legacy-harvester/index.js'
+import type { LocationsFilter } from '../src/plugins/legacy-harvester/locations-repo.js'
 
 /** App cœur + plugin legacy monté avec des dépendances factices (pas de DB/Redis). */
-function appWithLegacyPlugin() {
+function appWithLegacyPlugin(locationSource?: string) {
   let capturedLimit = 0
   const plugin = legacyHarvesterPlugin(
     {},
@@ -13,9 +13,9 @@ function appWithLegacyPlugin() {
       locations: {
         queryLocations: async (filter: LocationsFilter) => {
           capturedLimit = filter.limit
-          return { items: [], total: 0 }
+          return { items: locationSource ? [{ source: locationSource }] as never : [], total: locationSource ? 1 : 0 }
         },
-        findLocationWithFreshness: async () => null,
+        findLocationWithFreshness: async () => locationSource ? { item: { source: locationSource }, freshness: 'fresh', cache: null } as never : null,
       },
       harvest: {
         enqueue: async (adapter: string, payload: { externalId: string }) => ({
@@ -44,8 +44,8 @@ describe('plugin legacy-harvester (ENABLED_PLUGINS=legacy-harvester)', () => {
     const missing = await app.request('/api/locations/osm/123')
     assert.equal(missing.status, 404)
 
-    const root = (await (await app.request('/')).json()) as { locations?: string }
-    assert.equal(root.locations, '/api/locations')
+    const root = (await (await app.request('/')).json()) as { plugins?: string[] }
+    assert.deepEqual(root.plugins, ['legacy-harvester'])
   })
 
   it('valide POST /api/harvest/:adapter et renvoie 202 Accepted', async () => {
@@ -67,5 +67,24 @@ describe('plugin legacy-harvester (ENABLED_PLUGINS=legacy-harvester)', () => {
     assert.equal(body.status, 'accepted')
     assert.equal(body.queue, 'harvest-example')
     assert.equal(body.jobId, 'job-place-42')
+  })
+
+  it('associe l’attribution OSM aux réponses liste et détail uniquement pour cette source', async () => {
+    const expected = {
+      text: '© OpenStreetMap contributors',
+      license: 'Open Database License (ODbL)',
+      url: 'https://www.openstreetmap.org/copyright',
+    }
+    const osm = appWithLegacyPlugin('openstreetmap').app
+    const list = await (await osm.request('/api/locations?source=openstreetmap')).json() as { attribution?: typeof expected }
+    const detail = await (await osm.request('/api/locations/openstreetmap/node%2F123')).json() as { attribution?: typeof expected }
+    assert.deepEqual(list.attribution, expected)
+    assert.deepEqual(detail.attribution, expected)
+
+    const other = appWithLegacyPlugin('example').app
+    const otherList = await (await other.request('/api/locations?source=example')).json() as { attribution?: unknown }
+    const otherDetail = await (await other.request('/api/locations/example/place-1')).json() as { attribution?: unknown }
+    assert.equal('attribution' in otherList, false)
+    assert.equal('attribution' in otherDetail, false)
   })
 })

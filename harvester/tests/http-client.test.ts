@@ -53,6 +53,18 @@ describe('http-client', () => {
       const controller = new AbortController()
       controller.abort()
       await assert.rejects(() => fetchJson('https://example.test/abort', { signal: controller.signal }))
+
+      globalThis.fetch = async (_input, init) => new Promise<Response>((_resolve, reject) => {
+        const signal = init?.signal
+        if (signal) {
+          const keepAlive = setTimeout(() => {}, 50)
+          signal.addEventListener('abort', () => { clearTimeout(keepAlive); reject(signal.reason) }, { once: true })
+        }
+      })
+      await assert.rejects(
+        () => fetchJson('https://example.test/timeout', { attempts: 1, timeoutMs: 5 }),
+        (err: unknown) => err instanceof DOMException && err.name === 'TimeoutError'
+      )
       await assert.rejects(() => fetchJson('file:///etc/passwd'), HttpError)
     } finally {
       globalThis.fetch = originalFetch

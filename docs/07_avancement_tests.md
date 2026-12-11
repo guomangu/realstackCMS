@@ -29,6 +29,22 @@
 >   À 316 px de viewport (équivalent visuel à 200 % sur 632 px), aucun débordement
 >   horizontal n’est apparu; le libellé du bouton s’enroule sur deux lignes. Aucun défaut
 >   reproductible n’a justifié de changement d’interface.
+> **Validation ciblée P7 (2026-12-11) :** le harvester passe **39 tests unitaires**, dont 5
+> nouveaux tests OSM (IDs stricts, parsing node/way/relation et coordonnées, erreurs,
+> configuration endpoint, ID rejeté avant configuration); le script en dénombre 41,
+> dont 2 tests d’intégration ignorés en l’absence de variables d’environnement dans ce run.
+> Avec les services dédiés PostGIS/Redis (`5433`/`6380`), cette commande passe **2/2** :
+> `DATABASE_URL=postgres://postgres:postgres_password@127.0.0.1:5433/universal_test REDIS_URL=redis://127.0.0.1:6380 npm run test:integration --workspace harvester`.
+> le parcours existant example et le nouveau `POST /api/harvest/openstreetmap` → BullMQ →
+> worker OSM → serveur HTTP de fixture local → cache + `locations.geom` SRID 4326. La fixture
+> vérifie aussi le `User-Agent` identifié et la requête centrée `out center tags`; aucun appel
+> à Overpass public n’est effectué. Le test de route legacy passe **3/3**, avec l’attribution
+> OSM/ODbL/copyright sur liste et détail OSM, absente pour `example`. Typechecks backend et
+> harvester, build harvester et `git diff --check` réussis. La suite HTTP existante couvre
+> `Retry-After` en secondes/date, le `429` (7 s) et maintenant le timeout interne `AbortSignal`;
+> ces assertions sont incluses dans les comptes ci-dessus. L’activation réelle reste
+> conditionnée à `HARVESTER_ENABLE_OSM=1` et `HARVESTER_OSM_ENDPOINT`; sans opt-in, le worker
+> ne consomme pas cette file et aucune requête OSM n’est envoyée.
 > **Cycle de validation Concepteur #2 — Vague 7 (2026-12-07) :** Testeur-Contrôleur Codex `gpt-6-luna` (`cx_mxci5mab_8b4e53`, 6 auto-corrections directes sur place) + contrôles hôte 100 % verts, `0` fichier code `> 100` lignes (`backend/src`, `frontend/src`, `harvester/src`, `packages`, `e2e`) : Backend `182/182` (`cms-canvas-v7.test.ts`, `/audit/links`, `visibilityRules`) + PG `2/2`, Harvester `34/34`, Frontend (`expo lint` `0` erreur/warning, Vitest `26` fichiers / `98` tests dont `canvas-v7.test.tsx`), CLI `20/20` (`audit links`), Expo SDUI `16/16` (`matchesRegionVisibility`), Playwright `21` tests listés dans `14` specs (`14-canvas-audit-visibility.spec.ts` inclus). QA live `:3000` (`GET /audit/links` `200`, `PATCH /regions/:id` `visibilityRules` excluant `/articles` sans perdre `tree` -> `home=1`, `article=0`) et QA navigateur DOM-only `:8081` (`Visibilité de · Header`, `Appliquer visibilité` `200`, `Tablette`, `Annuler` / `Rétablir`, `Auditer les liens du site` `200`, `0` erreur console / `0` HTTP `>= 400`).
 > **Cycle de validation Concepteur #2 — Vague 6 (2026-12-07) :** Testeur-Contrôleur Codex `gpt-6-luna` (`cx_mxchqf2t_e8dff8`, 2 auto-corrections directes) + contrôles hôte 100 % verts : Backend `181/181` + PG `2/2`, Harvester `34/34`, Frontend `25` fichiers / `95` tests, CLI `19/19`, Expo SDUI `15/15`, Playwright `19` tests / `13` specs.
 > **Cycle de validation Concepteur #2 — Vague 5 (2026-12-07) :** Passes **Testeur-Contrôleur Codex `gpt-6-luna`** (`cx_mxcgv4u0_f428d1` + `cx_mxch220u_089fed`) + contrôles hôte 100 % verts : Backend `180/180` + PG `2/2`, Harvester `34/34`, Frontend `24` fichiers / `92` tests, CLI `18/18`, Expo SDUI `14/14`, Playwright `17` tests / `12` specs.
@@ -106,7 +122,7 @@
 | Scripts Bash | `bash -n start.sh stop.sh scripts/*.sh` | Réussi |
 | Typechecks | `npm run typecheck` | Backend, Harvester et Frontend réussis |
 | Backend (unitaires, mémoire) | `npm test --workspace backend` | **367/367 tests**, 74 suites après l’assertion UID P4; le cas PostgreSQL est ignoré sans `DATABASE_URL` |
-| Harvester | `npm test --workspace harvester` | **34/34 tests**, 13 suites |
+| Harvester | `npm test --workspace harvester` | **39 réussis / 41 découverts**, 2 intégrations ignorées faute de `DATABASE_URL`/`REDIS_URL`; 14 suites |
 | Frontend | `npm run lint --workspace frontend` puis `npm test --workspace frontend` | Lint : 0 erreur, 56 avertissements; Vitest : **320/320 tests**, 122 fichiers après P5 |
 | Stockage hors ligne P5 (ciblé) | Vitest sur adaptateur, file, cache, déconnexion et politique `useCmsQuery` | **26/26 tests**, 7 fichiers : CRUD natif simulé, round-trip après recréation, localStorage Web, reprise de file, erreurs d’écriture, cache public persistant, réponses Studio mémoire seule et purge du cache à la déconnexion (y compris AsyncStorage natif simulé). |
 | Export Web Expo | `npm run build --workspace frontend` | Réussi : **94 routes statiques** exportées après P5 |
