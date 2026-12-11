@@ -8,7 +8,10 @@ const chat = vi.hoisted(() => ({
   resolveSend: undefined as undefined | (() => void),
 }));
 vi.mock('../src/cms/api/cms-chat-client', () => ({ listPublicChatMessages: chat.load, sendPublicChatMessage: chat.send }));
-vi.mock('expo-router/html', () => ({ ScrollViewStyleReset: () => null }));
+vi.mock('expo-router/html', () => ({
+  ScrollViewStyleReset: () => null,
+  useServerDocumentContext: () => ({ htmlAttributes: {}, bodyAttributes: {}, headNodes: null, bodyNodes: null }),
+}));
 import { LiveChatWidget } from '../src/cms/renderer/live-chat-widget';
 import RootHtml from '../src/app/+html';
 afterEach(cleanup);
