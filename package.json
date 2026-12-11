@@ -19,7 +19,7 @@
     "e2e:setup": "playwright install chromium --with-deps",
     "ci:local": "bash scripts/ci-local.sh",
     "test:cli": "node --test packages/cli/tests/*.test.mjs",
-    "test:sdui": "node backend/node_modules/tsx/dist/cli.mjs --test packages/expo-sdui/tests/*.test.ts"
+    "test:sdui": "npm exec --workspace=backend -- tsx --test ../packages/expo-sdui/tests/*.test.ts"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",
