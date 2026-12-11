@@ -26,7 +26,7 @@ async function readQueue(): Promise<QueuedMutation[]> {
 }
 
 async function writeQueue(queue: QueuedMutation[]): Promise<void> {
-  await storageSet(QUEUE_KEY, JSON.stringify(queue)).catch(() => {});
+  await storageSet(QUEUE_KEY, JSON.stringify(queue));
 }
 
 /** File de mutations idempotentes rejou\u00e9es \u00e0 la reconnexion (backoff exponentiel plafonn\u00e9). */
@@ -72,7 +72,7 @@ export function useOfflineQueue() {
     queue.push({ ...mutation, attempts: 0, createdAt: Date.now() });
     await writeQueue(queue);
     setPending(queue.length);
-    void flush();
+    void flush().catch((error) => console.error('Offline queue flush failed', error));
   }, [flush]);
 
   useEffect(() => {

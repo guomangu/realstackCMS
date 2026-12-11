@@ -1,30 +1,36 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 
-/**
- * Abstraction de stockage persistant sans secret :
- * localStorage sur Web, m\u00e9moire process sur natif (pas de d\u00e9pendance ajout\u00e9e).
- */
-const memory = new Map<string, string>();
+/** Stockage persistant de donnees hors secret : localStorage Web, AsyncStorage natif. */
+function webStorage(): Storage {
+  if (typeof localStorage === 'undefined') {
+    throw new Error('Persistent local storage is unavailable on this web runtime');
+  }
+  return localStorage;
+}
 
 export async function storageGet(key: string): Promise<string | null> {
-  if (Platform.OS === 'web' && typeof localStorage !== 'undefined') {
-    return localStorage.getItem(key);
-  }
-  return memory.get(key) ?? null;
+  if (Platform.OS === 'web') return webStorage().getItem(key);
+  return AsyncStorage.getItem(key);
+}
+
+export async function storageGetAllKeys(): Promise<string[]> {
+  if (Platform.OS === 'web') return Object.keys(webStorage());
+  return Array.from(await AsyncStorage.getAllKeys());
 }
 
 export async function storageSet(key: string, value: string): Promise<void> {
-  if (Platform.OS === 'web' && typeof localStorage !== 'undefined') {
-    localStorage.setItem(key, value);
+  if (Platform.OS === 'web') {
+    webStorage().setItem(key, value);
     return;
   }
-  memory.set(key, value);
+  await AsyncStorage.setItem(key, value);
 }
 
 export async function storageRemove(key: string): Promise<void> {
-  if (Platform.OS === 'web' && typeof localStorage !== 'undefined') {
-    localStorage.removeItem(key);
+  if (Platform.OS === 'web') {
+    webStorage().removeItem(key);
     return;
   }
-  memory.delete(key);
+  await AsyncStorage.removeItem(key);
 }
