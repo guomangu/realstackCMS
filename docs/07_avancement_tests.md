@@ -40,7 +40,9 @@
 > vérifie aussi le `User-Agent` identifié et la requête centrée `out center tags`; aucun appel
 > à Overpass public n’est effectué. Le test de route legacy passe **3/3**, avec l’attribution
 > OSM/ODbL/copyright sur liste et détail OSM, absente pour `example`. Typechecks backend et
-> harvester, build harvester et `git diff --check` réussis. L’activation réelle reste
+> harvester, build harvester et `git diff --check` réussis. La suite HTTP existante couvre
+> `Retry-After` en secondes/date, le `429` (7 s) et maintenant le timeout interne `AbortSignal`;
+> ces assertions sont incluses dans les comptes ci-dessus. L’activation réelle reste
 > conditionnée à `HARVESTER_ENABLE_OSM=1` et `HARVESTER_OSM_ENDPOINT`; sans opt-in, le worker
 > ne consomme pas cette file et aucune requête OSM n’est envoyée.
 > **Cycle de validation Concepteur #2 — Vague 7 (2026-12-07) :** Testeur-Contrôleur Codex `gpt-6-luna` (`cx_mxci5mab_8b4e53`, 6 auto-corrections directes sur place) + contrôles hôte 100 % verts, `0` fichier code `> 100` lignes (`backend/src`, `frontend/src`, `harvester/src`, `packages`, `e2e`) : Backend `182/182` (`cms-canvas-v7.test.ts`, `/audit/links`, `visibilityRules`) + PG `2/2`, Harvester `34/34`, Frontend (`expo lint` `0` erreur/warning, Vitest `26` fichiers / `98` tests dont `canvas-v7.test.tsx`), CLI `20/20` (`audit links`), Expo SDUI `16/16` (`matchesRegionVisibility`), Playwright `21` tests listés dans `14` specs (`14-canvas-audit-visibility.spec.ts` inclus). QA live `:3000` (`GET /audit/links` `200`, `PATCH /regions/:id` `visibilityRules` excluant `/articles` sans perdre `tree` -> `home=1`, `article=0`) et QA navigateur DOM-only `:8081` (`Visibilité de · Header`, `Appliquer visibilité` `200`, `Tablette`, `Annuler` / `Rétablir`, `Auditer les liens du site` `200`, `0` erreur console / `0` HTTP `>= 400`).

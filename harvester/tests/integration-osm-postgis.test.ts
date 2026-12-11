@@ -37,8 +37,9 @@ test('API → Redis → worker OSM → fixture locale → PostGIS + cache', {
     const address = fixture.address()
     assert.ok(address && typeof address !== 'string')
     process.env.HARVESTER_OSM_ENDPOINT = `http://127.0.0.1:${address.port}/api/interpreter`
-    worker = startWorker(openstreetmapAdapter); await worker.waitUntilReady()
     queue = getApiQueue('openstreetmap')
+    await (await queue.client).del(queue.keys.limiter)
+    worker = startWorker(openstreetmapAdapter); await worker.waitUntilReady()
 
     const app = createApp({ plugins: [legacyHarvesterPlugin({}, { harvest: { enqueue: enqueueHarvestJob } })] })
     const response = await app.request('/api/harvest/openstreetmap', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ externalId }) })
@@ -61,6 +62,7 @@ test('API → Redis → worker OSM → fixture locale → PostGIS + cache', {
     await worker?.close(true)
     if (jobId) await (await queue?.getJob(jobId))?.remove()
     if (migrated) { await getSql()`DELETE FROM external_api_cache WHERE cache_key = ${`openstreetmap:${externalId}`}`; await getSql()`DELETE FROM locations WHERE source = 'openstreetmap' AND external_id = ${externalId}` }
+    if (queue) await (await queue.client).del(queue.keys.limiter)
     await closeQueues(); await closeApiQueues(); await closeDb(); await closeApiDb()
     if (fixture.listening) { fixture.closeAllConnections(); await new Promise<void>((resolve) => fixture.close(() => resolve())) }
     if (previousEndpoint === undefined) delete process.env.HARVESTER_OSM_ENDPOINT
