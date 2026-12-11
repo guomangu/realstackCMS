@@ -10,7 +10,7 @@ import { ThemeOverrideContext } from '@/hooks/theme-override-context';
 
 export function useTheme() {
   const scheme = useColorScheme();
-  const theme = scheme === 'unspecified' ? 'light' : scheme;
+  const theme = scheme === 'dark' ? 'dark' : 'light';
   const override = useContext(ThemeOverrideContext);
 
   return (override ? { ...Colors[theme], ...override } : Colors[theme]) as typeof Colors.light;

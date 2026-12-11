@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
+import type { Metadata } from 'expo-router/server';
 import Head from 'expo-router/head';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AsyncSection } from '@/components/async-section';
@@ -16,6 +17,10 @@ import { StartGuide } from '@/cms/studio/start-guide';
 import { TemplatePicker } from '@/cms/studio/template-picker';
 import { agentProps, emitAgentEvent } from '@/lib/agent-props';
 import type { CmsSite } from '@/cms/types';
+
+export function generateMetadata(): Metadata {
+  return { title: 'Studio — RealStackCMS' };
+}
 
 /** Hub Studio : cartes des sites + création progressive via modèles ou bulle 2 champs. */
 export default function StudioScreen() {
