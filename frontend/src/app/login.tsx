@@ -1,4 +1,5 @@
 import { useRouter } from 'expo-router';
+import type { Metadata } from 'expo-router/server';
 import Head from 'expo-router/head';
 import { useEffect, useState } from 'react';
 import { Platform, ScrollView, View } from 'react-native';
@@ -11,6 +12,10 @@ import { FirstAdminForm } from '@/cms/studio/first-admin-form';
 import { LoginForm } from '@/cms/studio/login-form';
 import { useTheme } from '@/hooks/use-theme';
 import { cmsAuth, type AuthStatus } from '@/cms/api/cms-auth-client';
+
+export function generateMetadata(): Metadata {
+  return { title: 'Connexion — RealStackCMS' };
+}
 
 /**
  * Connexion Studio. Si aucun utilisateur n'existe encore, l'écran propose de créer le

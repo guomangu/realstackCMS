@@ -1,4 +1,5 @@
 import { Link } from 'expo-router';
+import type { Metadata } from 'expo-router/server';
 import Head from 'expo-router/head';
 import { useEffect, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -10,6 +11,10 @@ import { BottomTabInset, MaxContentWidth, Radius, Spacing } from '@/constants/th
 import { useTheme } from '@/hooks/use-theme';
 import { agentProps } from '@/lib/agent-props';
 import { fetchHealth, type HealthResponse } from '@/lib/api';
+
+export function generateMetadata(): Metadata {
+  return { title: 'Accueil — RealStackCMS' };
+}
 
 export default function HomeScreen() {
   const theme = useTheme();
