@@ -30,7 +30,8 @@ au plus cinq tentatives par job. Pour le dimensionnement, retenez la borne conse
 7 200 requêtes/jour par file (cinq tentatives par minute). Des Redis ou déploiements séparés,
 même derrière la même adresse IP, s'additionnent au quota global. Le `User-Agent` identifie
 RealStackCMS. Les réponses `429` respectent `Retry-After` et suspendent la file. Overpass
-public est partagé et indique un fair use d'environ 10 000 requêtes/jour et 1 Go/jour,
+public est partagé et indique dans sa [documentation Commons un fair use indicatif d'environ
+10 000 requêtes/jour et 1 Go/jour](https://dev.overpass-api.de/overpass-doc/en/preface/commons.html),
 tous consommateurs confondus. Gardez une cadence basse, surveillez vos usages et choisissez
 un proxy ou une instance auto-hébergée pour une charge supérieure. N'envoyez pas de requêtes
 de masse.
