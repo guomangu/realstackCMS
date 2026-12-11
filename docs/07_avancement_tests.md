@@ -45,21 +45,28 @@
 > ces assertions sont incluses dans les comptes ci-dessus. L’activation réelle reste
 > conditionnée à `HARVESTER_ENABLE_OSM=1` et `HARVESTER_OSM_ENDPOINT`; sans opt-in, le worker
 > ne consomme pas cette file et aucune requête OSM n’est envoyée.
-> **Validation ciblée P8 — Expo SDK 58 (2026-12-12, en cours) :** Expo `58.1.2`, Router
-> `58.0.35`, React Native `0.88.2`; `expo install --check` indique les dépendances à jour.
-> Le Router 58 n’emporte plus `query-string`; `npm audit --omit=dev` ne rapporte plus de
-> vulnérabilité high, mais conserve **3 moderate** via Expo Fingerprint/minimatch, non
-> forcées à travers un changement majeur. `expo export` a produit 94 routes statiques et
-> l’image frontend Node 22 a été construite sous Podman rootless. Typecheck frontend OK,
-> lint 0 erreur/56 avertissements préexistants, tests ciblés metadata/lockfile **4/4**.
-> Le premier run monorepo complet a révélé des copies React/React DOM `19.3.0` et `19.3.1`
-> séparées (208 échecs hook, 116 tests passés); le worker frontend aligne les versions et
-> le rerun complet reste à faire après `npm ci` sur le lock final.
+> **Validation finale P8 — Expo SDK 58 (2026-12-12, main `a3a5aaa`) :** Expo `58.1.2`,
+> Router `58.0.35`, React Native `0.88.2`. Après `npm ci` workspace (993 paquets), Vitest
+> passe **124 fichiers / 325 tests**, typecheck OK, lint 0 erreur/56 avertissements
+> préexistants; `expo install --check` passe avec les deux manifests. React/DOM directs du
+> frontend restent en `19.3.0`, recommandés par Expo; Vitest alias seulement React, DOM et
+> sous-chemins vers les copies racine `19.3.1`. `npm ci` standalone (885 paquets) laisse un
+> arbre React/DOM uniquement `19.3.0`. Expo Doctor passe **19/20**; l’écart signale les
+> doublons React/DOM racine/frontend et des peers natifs. Les exports Web workspace et
+> standalone produisent chacun **94 routes**. Les deux audits `--omit=dev` donnent 0 avis
+> high/critical et **3 moderate** via Expo → `@expo/fingerprint` → `minimatch`;
+> `npm audit fix --force` propose Expo `52.0.49`, rétrogradation refusée. Le build du
+> Dockerfile frontend passe sous Podman rootless (`realstackcms-frontend-sdk58-check`).
+> BrowserOS Neo sur `http://127.0.0.1:8080/` (page 19) : accueil 200, titre/description,
+> clic « Ouvrir le Studio » vers `/studio`, puis redirection `/login` (création admin), sans
+> soumission de formulaire ni création de compte; le deep link
+> malformé `?next=%E0%A4%A` ne bloque pas la page. Mesure dans iframe même origine à 316 CSS
+> px : viewport/clientWidth/scrollWidth `316`, sans débordement; l’API BrowserOS ne pouvait
+> pas redimensionner son viewport à 316 px, ce contrôle ne valide donc pas le zoom navigateur.
 >
-> **Limite native/OTA P8 :** aucun dossier `ios/` ou `android/`, aucune dépendance
-> `expo-updates` et aucun `runtimeVersion` configuré; aucun binaire natif SDK 58 ni OTA
-> n’a été construit/publié. Avant une release OTA SDK 58, fixer explicitement la politique
-> `runtimeVersion` et ne pas envoyer son bundle aux binaires SDK 57.
+> **Limite native/OTA P8 :** aucun dossier `ios/` ou `android/`, build appareil/simulateur,
+> dépendance `expo-updates` ou `runtimeVersion`; rien n’a été publié. Un bundle SDK 58 ne
+> doit pas cibler des binaires SDK 57.
 > **Cycle de validation Concepteur #2 — Vague 7 (2026-12-07) :** Testeur-Contrôleur Codex `gpt-6-luna` (`cx_mxci5mab_8b4e53`, 6 auto-corrections directes sur place) + contrôles hôte 100 % verts, `0` fichier code `> 100` lignes (`backend/src`, `frontend/src`, `harvester/src`, `packages`, `e2e`) : Backend `182/182` (`cms-canvas-v7.test.ts`, `/audit/links`, `visibilityRules`) + PG `2/2`, Harvester `34/34`, Frontend (`expo lint` `0` erreur/warning, Vitest `26` fichiers / `98` tests dont `canvas-v7.test.tsx`), CLI `20/20` (`audit links`), Expo SDUI `16/16` (`matchesRegionVisibility`), Playwright `21` tests listés dans `14` specs (`14-canvas-audit-visibility.spec.ts` inclus). QA live `:3000` (`GET /audit/links` `200`, `PATCH /regions/:id` `visibilityRules` excluant `/articles` sans perdre `tree` -> `home=1`, `article=0`) et QA navigateur DOM-only `:8081` (`Visibilité de · Header`, `Appliquer visibilité` `200`, `Tablette`, `Annuler` / `Rétablir`, `Auditer les liens du site` `200`, `0` erreur console / `0` HTTP `>= 400`).
 > **Cycle de validation Concepteur #2 — Vague 6 (2026-12-07) :** Testeur-Contrôleur Codex `gpt-6-luna` (`cx_mxchqf2t_e8dff8`, 2 auto-corrections directes) + contrôles hôte 100 % verts : Backend `181/181` + PG `2/2`, Harvester `34/34`, Frontend `25` fichiers / `95` tests, CLI `19/19`, Expo SDUI `15/15`, Playwright `19` tests / `13` specs.
 > **Cycle de validation Concepteur #2 — Vague 5 (2026-12-07) :** Passes **Testeur-Contrôleur Codex `gpt-6-luna`** (`cx_mxcgv4u0_f428d1` + `cx_mxch220u_089fed`) + contrôles hôte 100 % verts : Backend `180/180` + PG `2/2`, Harvester `34/34`, Frontend `24` fichiers / `92` tests, CLI `18/18`, Expo SDUI `14/14`, Playwright `17` tests / `12` specs.
