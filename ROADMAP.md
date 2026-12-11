@@ -1,13 +1,13 @@
 # Roadmap Autonome — realstackCMS
 
-_Dernière mise à jour : 2026-12-11T20:53:19+01:00_
+_Dernière mise à jour : 2026-12-11T21:04:47+01:00_
 
 - [x] **P1 — Contrat et cohérence des six presets IA** (`DONE` — 2026-12-11T19:08:37+01:00)
   - Correctif frontend : le site de démarrage envoie le preset blog pris en charge; test UI ciblé 1/1 et suite frontend 118 fichiers / 307 tests passés, typecheck OK, lint sans erreur (56 avertissements préexistants). Correctif backend : expansion invalide rejetée en PRESET_INVALID avant compilation; test API ciblé 2/2 et typecheck OK après extraction, suite backend complète 366/366 avant extraction. git diff --check OK, fichiers touchés sous 100 lignes, cinq fichiers intégrés dans quatre dossiers, quatre worktrees propres. Audit DB des taxonomies/seeds/migrations cohérent; pas de test PostgreSQL réel (pg_isready indisponible).
 - [x] **P2 — Actualiser le référentiel de validation** (`DONE` — 2026-12-11T20:53:19+01:00)
   - docs/07_avancement_tests.md actualisé après npm run ci:local sur Node v22.23.4 : Bash/typechecks OK; backend 366/366 (74 suites), harvester 34/34 (13), frontend 307/307 (118 fichiers, lint 0 erreur/56 avertissements), CLI 138/138 (25), SDUI 139/139 (26). Intégration PostgreSQL ignorée faute de DATABASE_URL; E2E Playwright non exécutés. Matrice séparée entre vérifications locales et validations exigeant services/navigateur. git diff --check OK; fusion worker_tests intégrée, dépôt et worktrees propres.
-- [ ] **P3 — Vérifier la parité des contrats publics IA** (`PENDING` — 2026-12-11T18:25:53+01:00)
-  - Priorité S=21 (I=7, A=9, E=3). Audit ciblé des réponses llms.txt et ai-manifest.json pour les sites publiés, locales et données brouillon; ajouter des assertions uniquement là où le contrat réel est insuffisamment couvert.
+- [x] **P3 — Vérifier la parité des contrats publics IA** (`DONE` — 2026-12-11T21:04:47+01:00)
+  - Correction de generatePublicAiManifest : pages filtrées sur les locales activées avec normalisation/fallback de la locale par défaut; llms.txt et ai-manifest.json partagent la même projection. Tests couvrant fr/en, page publiée hors locale, brouillons, site draft en 404, entités config privée/public:false et champs privés. npm test --workspace backend 366/366 (74 suites), typecheck backend et git diff --check OK après fusion; pas d’intégration PG/E2E requise pour le test mémoire. Dépôt et worktrees propres.
 - [ ] **P4 — Refaire l’audit de modularité et de friction DX** (`PENDING` — 2026-12-11T18:25:53+01:00)
   - Priorité S=18 (I=6, A=9, E=3). Vérifier que les fichiers de code restent sous le plafond documenté de 100 lignes et repérer une vraie duplication dans le chemin de compilation IA avant d’envisager toute refactorisation.
 - [x] **P2 — Réduire les vulnérabilités des dépendances de production** (`DONE` — 2026-12-11T20:24:11+01:00)
