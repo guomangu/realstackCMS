@@ -40,4 +40,18 @@ describe('useOfflineQueue (couche 4)', () => {
     expect(result.current.conflicts).toContain('key-2')
     expect(result.current.pending).toBe(0)
   })
+
+  it('restaure les mutations en attente après remontage hors ligne', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')))
+    const first = renderHook(() => useOfflineQueue())
+    await act(async () => {
+      await first.result.current.enqueue({ id: 'm3', method: 'POST', path: '/api/v1/x', body: {}, idempotencyKey: 'key-3' })
+    })
+    await settle()
+    first.unmount()
+
+    const restarted = renderHook(() => useOfflineQueue())
+    await settle()
+    expect(restarted.result.current.pending).toBe(1)
+  })
 })
