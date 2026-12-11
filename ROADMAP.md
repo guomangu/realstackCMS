@@ -1,9 +1,9 @@
 # Roadmap Autonome — realstackCMS
 
-_Dernière mise à jour : 2026-12-11T18:32:03+01:00_
+_Dernière mise à jour : 2026-12-11T19:08:37+01:00_
 
-- [ ] **P1 — Contrat et cohérence des six presets IA** (`IN_PROGRESS` — 2026-12-11T18:32:03+01:00)
-  - Implémentation intégrée (frontend, backend, tests) : test mock réaligné sur `compiled/request.blueprint`, matrice API des six presets et taxonomies/termes auto-déclarés avec seeds utilisant leurs slugs. Validation sans dépendances : Node 22 a exécuté directement `expandSitePreset` sur les six presets et vérifié pages/cards/views, taxonomies référencées et seeds (pass). `git diff --check` passe et fichiers touchés restent sous 100 lignes. Blocage avant DONE : tests API Hono et Vitest non exécutables; `tsx`/`vitest` manquants et registre npm inaccessible (EAI_AGAIN). Worktrees propres; commits intégrés. Reprendre les suites d’intégration dès qu’un runtime de dépendances est disponible.
+- [x] **P1 — Contrat et cohérence des six presets IA** (`DONE` — 2026-12-11T19:08:37+01:00)
+  - Correctif frontend : le site de démarrage envoie le preset blog pris en charge; test UI ciblé 1/1 et suite frontend 118 fichiers / 307 tests passés, typecheck OK, lint sans erreur (56 avertissements préexistants). Correctif backend : expansion invalide rejetée en PRESET_INVALID avant compilation; test API ciblé 2/2 et typecheck OK après extraction, suite backend complète 366/366 avant extraction. git diff --check OK, fichiers touchés sous 100 lignes, cinq fichiers intégrés dans quatre dossiers, quatre worktrees propres. Audit DB des taxonomies/seeds/migrations cohérent; pas de test PostgreSQL réel (pg_isready indisponible).
 - [ ] **P2 — Actualiser le référentiel de validation** (`PENDING` — 2026-12-11T18:25:53+01:00)
   - Priorité S=28 (I=7, A=8, E=2). docs/07_avancement_tests.md date du 7 décembre, tandis que le dépôt a continué jusqu’à la phase 288; réconcilier état des suites et date après validation.
 - [ ] **P3 — Vérifier la parité des contrats publics IA** (`PENDING` — 2026-12-11T18:25:53+01:00)
