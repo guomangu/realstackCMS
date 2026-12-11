@@ -23,6 +23,12 @@ const ParamsSchema = z.object({
   externalId: z.string().trim().min(1).max(256),
 })
 
+const OSM_ATTRIBUTION = {
+  text: '© OpenStreetMap contributors',
+  license: 'Open Database License (ODbL)',
+  url: 'https://www.openstreetmap.org/copyright',
+}
+
 export interface LocationsDeps {
   queryLocations: typeof queryLocations
   findLocationWithFreshness: typeof findLocationWithFreshness
@@ -37,7 +43,8 @@ export function createLocationsRouter(deps: LocationsDeps = defaultDeps): Hono {
   router.get('/api/locations', async (c) => {
     const filter: LocationsFilter = QuerySchema.parse(c.req.query())
     const result = await deps.queryLocations(filter)
-    return c.json({ ...result, limit: filter.limit, offset: filter.offset })
+    const attribution = result.items.some((item) => item.source === 'openstreetmap') ? OSM_ATTRIBUTION : undefined
+    return c.json({ ...result, limit: filter.limit, offset: filter.offset, ...(attribution ? { attribution } : {}) })
   })
 
   router.get('/api/locations/:source/:externalId', async (c) => {
@@ -46,7 +53,7 @@ export function createLocationsRouter(deps: LocationsDeps = defaultDeps): Hono {
     if (!found) {
       throw new ApiError(404, 'LOCATION_NOT_FOUND', `Entité introuvable (${source}:${externalId}).`)
     }
-    return c.json(found)
+    return c.json({ ...found, ...(source === 'openstreetmap' ? { attribution: OSM_ATTRIBUTION } : {}) })
   })
 
   return router

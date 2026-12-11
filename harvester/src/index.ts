@@ -1,6 +1,8 @@
 import { createServer } from 'node:http'
 import { examplePhotoAdapter } from './adapters/example-photo.adapter.js'
 import { exampleAdapter } from './adapters/example.adapter.js'
+import { openstreetmapAdapter } from './adapters/openstreetmap.adapter.js'
+import { requireOsmEndpoint } from './config/openstreetmap.js'
 import type { BaseAdapter } from './core/base-adapter.js'
 import { checkRedisHealth, closeQueues, startWorker } from './core/queue-manager.js'
 import { checkDatabaseHealth, closeDb } from './db/client.js'
@@ -27,6 +29,10 @@ function parsePort(raw: string | undefined, fallback: number): number {
 const adapters: BaseAdapter[] = []
 if (process.env.HARVESTER_ENABLE_EXAMPLE === '1') {
   adapters.push(exampleAdapter, examplePhotoAdapter)
+}
+if (process.env.HARVESTER_ENABLE_OSM === '1') {
+  requireOsmEndpoint()
+  adapters.push(openstreetmapAdapter)
 }
 
 const workers = [...adapters.map((adapter) => startWorker(adapter)), startMediaProcessorWorker(), startScheduledPublishWorker(), startWebhookDeliverWorker(), startEmbeddingIndexerWorker()]
@@ -59,7 +65,7 @@ const server = createServer(async (request, response) => {
 server.listen(port, () => {
   console.log(`🌾 Harvester prêt sur :${port} (${adapters.length} adaptateur(s), redis ${redisLabel()})`)
   if (adapters.length === 0) {
-    console.log('ℹ️  Aucun adaptateur actif : définissez HARVESTER_ENABLE_EXAMPLE=1 pour la démo.')
+    console.log('ℹ️  Aucun adaptateur actif : activez explicitement HARVESTER_ENABLE_EXAMPLE ou HARVESTER_ENABLE_OSM.')
   }
 })
 
