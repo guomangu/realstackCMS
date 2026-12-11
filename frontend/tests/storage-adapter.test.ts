@@ -7,6 +7,7 @@ const nativeState = vi.hoisted(() => {
     platform: { OS: 'ios' as 'ios' | 'web' },
     values,
     getItem: vi.fn(async (key: string) => values.get(key) ?? null),
+    getAllKeys: vi.fn(async () => Array.from(values.keys())),
     getAllKeys: vi.fn(async () => [...values.keys()]),
     setItem: vi.fn(async (key: string, value: string) => { values.set(key, value) }),
     removeItem: vi.fn(async (key: string) => { values.delete(key) }),
@@ -17,6 +18,7 @@ vi.mock('react-native', () => ({ Platform: nativeState.platform }))
 vi.mock('@react-native-async-storage/async-storage', () => ({
   default: {
     getItem: nativeState.getItem,
+    getAllKeys: nativeState.getAllKeys,
     getAllKeys: nativeState.getAllKeys,
     setItem: nativeState.setItem,
     removeItem: nativeState.removeItem,
@@ -51,6 +53,14 @@ describe('storage-adapter', () => {
     vi.resetModules()
     const restarted = await loadStorage()
     expect(await restarted.storageGet('cms:offline-queue')).toBe('[{"id":"m1"}]')
+  })
+
+  it('invalide le cache privé natif à la déconnexion', async () => {
+    const { cacheGet, cacheInvalidate, cacheSet } = await import('../src/services/local-cache')
+    await cacheSet('auth:private', { email: 'admin@example.test' })
+    await cacheInvalidate('')
+    expect(await cacheGet('auth:private')).toBeNull()
+    expect(nativeState.values.has('cms:cache:auth:private')).toBe(false)
   })
 
   it('liste les clés natives et invalide le cache persistant par préfixe', async () => {
