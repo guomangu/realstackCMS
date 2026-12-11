@@ -6,9 +6,11 @@ Ces scripts sont appelés par `start.sh`, qui reste **le seul point d'entrée** 
 | :---- | :---- |
 | `ensure-dependencies.sh` | Vérifie et installe automatiquement Podman, podman-compose, Node.js 20+, npm et curl. |
 | `prepare-environment.sh` | Crée/charge `.env`, prépare `data/*`, génère `frontend/.env` (public uniquement) et installe les dépendances npm. |
+| `environment-secrets.sh` | Helpers sourcés par `prepare-environment.sh` pour générer et persister les secrets locaux. |
 | `git-update.sh` | `git pull --ff-only` automatique si le dépôt est propre (jamais bloquant). |
 | `compose-lib.sh` | Détection du moteur Compose partagée par `start.sh` / `stop.sh` + test « services déjà actifs ». |
 | `select-ports.sh` | **Ports dynamiques** : conserve le port réellement réservé par chaque service actif (`compose port`), sinon itère depuis le port du `.env` jusqu'au premier port libre (plage +100, hors ports déjà retenus — anti-collision) ; réécrit uniquement les lignes de ports changés. |
+| `port-selection-helpers.sh` | Fonctions de détection et d'affectation des ports, sourcées par `select-ports.sh`. |
 | `sync-urls.sh` | Patch des URL dérivées (`EXPO_PUBLIC_API_URL`, `CORS_ORIGINS`, `OIDC_REDIRECT_URI`) **par segment `:port`** après changement de ports : domaines personnalisés préservés, `.env` jamais réinitialisé. |
 | `wait-up.sh` | Attentes de démarrage avec progression et timeout : `wait_port_open` (TCP DB/Redis), `wait_api_health` (`/health` → `"status":"ok"`), `wait_web` (HTTP 200 sur `$PORT`). |
 | `serve-static.mjs` | Sert l'export statique `frontend/dist` — clean URLs (`/login` → `login.html` **avant** le fallback, piège #32) — utilisé par `start.sh` (`STATIC_PORT=$PORT`, `RS_API_BASE_URL` = URL API injectée en runtime **dans `<head>`** du HTML via `window.__RS_ENV__`, jamais avant `<!DOCTYPE html>`) et la CI e2e. Routes dynamiques (`/s/:slug/...`, `/studio/:slug/...`) sans fichier HTML exact : coquille SPA **vide et sans `__EXPO_ROUTER_HYDRATE__`** (montage `createRoot`, pas d'hydratation), reconstruite **à chaque navigation** depuis l'`index.html` courant (le hash du bundle change à chaque rebuild) — servir `index.html` y provoquerait React #418. Tout chemin d'asset (`/_expo/`, `/assets/`, extension) manquant renvoie **404** (jamais du HTML). |
