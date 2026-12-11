@@ -3,7 +3,32 @@
 > **Env. de référence :** Fedora 44 (Ultramarine) — Podman 5.8+, podman-compose 1.6+, Node 22+
 > **Dernier `npm run ci:local` complet (2026-12-11, avant l’assertion UID du jalon P4) :** réussi sur Node `v22.23.4` : scripts Bash et typechecks OK; Backend `366/366` (74 suites), Harvester `34/34` (13 suites), Frontend `307/307` (118 fichiers, lint 0 erreur et 56 avertissements), CLI `138/138` (25 suites), Expo SDUI `139/139` (26 suites). L’intégration PostgreSQL a été ignorée faute de `DATABASE_URL`; les E2E Playwright n’ont pas été exécutés.
 > **Validation ciblée P4 après refactor (2026-12-11) :** Backend `367/367` (74 suites), Harvester `34/34` (13 suites), typechecks backend/harvester, `bash -n start.sh stop.sh scripts/*.sh` et `git diff --check` réussis. Ce n’est pas un nouveau run complet de `ci:local`; l’intégration PG et les E2E restent non exécutés.
-> **Validation ciblée P6 intégration réelle (2026-12-11) :** via `podman compose -f compose.test.yaml up -d --wait` (PostgreSQL/PostGIS/pgvector healthy sur `5433`, Redis healthy sur `6380`) puis `DATABASE_URL=postgres://postgres:postgres_password@127.0.0.1:5433/universal_test REDIS_URL=redis://127.0.0.1:6380 npm run test:integration --workspace harvester` : `1/1` réussi, `0` skipped. Le test monte `legacyHarvesterPlugin` optionnel sur Hono, envoie `POST /api/harvest/example` (`202`), consomme le vrai job BullMQ `harvest-example` avec `exampleAdapter`, puis vérifie `external_api_cache`, le titre et `locations.geom` PostGIS (`SRID=4326`, longitude/latitude attendues). Le fournisseur HTTP est un serveur fixture local. Le job est ajouté à CI `backend-integration`; `ci:local` ne lance toujours pas cette suite intégrée. Limites : route absente du cœur sans plugin; worker démarré dans le test, le conteneur Harvester du profil dev reste unhealthy quand aucun adaptateur n’est activé; aucun trafic vers un fournisseur réel. Déploiement rootless validé séparément par le stack local; revue BrowserOS est rapportée par QA.
+> **Validation ciblée P6 (2026-12-11) :**
+> - **Intégration :** `podman compose -f compose.test.yaml up -d --wait` a fourni
+>   PostgreSQL/PostGIS/pgvector healthy sur `5433` et Redis healthy sur `6380`.
+>   `DATABASE_URL=postgres://postgres:postgres_password@127.0.0.1:5433/universal_test`
+>   `REDIS_URL=redis://127.0.0.1:6380 npm run test:integration --workspace harvester`
+>   a terminé avec **1/1 réussi, 0 échec, 0 ignoré**.
+> - Le test appelle `createApp.request` sur le plugin Hono optionnel
+>   `legacyHarvesterPlugin` (`POST /api/harvest/example` → `202`), consomme le vrai job
+>   BullMQ/Redis `harvest-example` avec un worker Harvester en processus, puis vérifie
+>   `external_api_cache` et `locations.geom` (PostGIS SRID 4326, coordonnées attendues).
+>   Le fournisseur HTTP est une fixture locale. Cela ne prouve ni un appelant API dans
+>   le cœur/production, ni le fonctionnement du conteneur Harvester du profil dev.
+>   L’adaptateur d’exemple est désactivé dans ce conteneur, qui reste `unhealthy`.
+>   Le job est dans CI `backend-integration`; `ci:local` ne lance pas cette suite.
+> - **Branche intégrée après `npm ci` :** typecheck Frontend réussi; Vitest complet réussi,
+>   **122 fichiers / 320 tests**. Le doublon de propriété `getAllKeys` qui causait
+>   `TS1117` a été supprimé. Aucun nouveau lint n’est revendiqué; le dernier résultat
+>   documenté reste celui de P5 (0 erreur, 56 avertissements).
+> - **Rootless et services locaux :** `podman info` indique `Rootless=true`; `/` sur
+>   `127.0.0.1:8080` répond `200`, l’API annonce DB+Redis OK, et PostgreSQL, Redis,
+>   backend et Caddy sont healthy/up. Le Harvester dev reste `unhealthy` comme décrit
+>   ci-dessus : le stack complet n’est donc pas déclaré healthy.
+> - **BrowserOS Neo :** l’accueil local répond `200`; le lien Studio mène à `/login`.
+>   À 316 px de viewport (équivalent visuel à 200 % sur 632 px), aucun débordement
+>   horizontal n’est apparu; le libellé du bouton s’enroule sur deux lignes. Aucun défaut
+>   reproductible n’a justifié de changement d’interface.
 > **Cycle de validation Concepteur #2 — Vague 7 (2026-12-07) :** Testeur-Contrôleur Codex `gpt-6-luna` (`cx_mxci5mab_8b4e53`, 6 auto-corrections directes sur place) + contrôles hôte 100 % verts, `0` fichier code `> 100` lignes (`backend/src`, `frontend/src`, `harvester/src`, `packages`, `e2e`) : Backend `182/182` (`cms-canvas-v7.test.ts`, `/audit/links`, `visibilityRules`) + PG `2/2`, Harvester `34/34`, Frontend (`expo lint` `0` erreur/warning, Vitest `26` fichiers / `98` tests dont `canvas-v7.test.tsx`), CLI `20/20` (`audit links`), Expo SDUI `16/16` (`matchesRegionVisibility`), Playwright `21` tests listés dans `14` specs (`14-canvas-audit-visibility.spec.ts` inclus). QA live `:3000` (`GET /audit/links` `200`, `PATCH /regions/:id` `visibilityRules` excluant `/articles` sans perdre `tree` -> `home=1`, `article=0`) et QA navigateur DOM-only `:8081` (`Visibilité de · Header`, `Appliquer visibilité` `200`, `Tablette`, `Annuler` / `Rétablir`, `Auditer les liens du site` `200`, `0` erreur console / `0` HTTP `>= 400`).
 > **Cycle de validation Concepteur #2 — Vague 6 (2026-12-07) :** Testeur-Contrôleur Codex `gpt-6-luna` (`cx_mxchqf2t_e8dff8`, 2 auto-corrections directes) + contrôles hôte 100 % verts : Backend `181/181` + PG `2/2`, Harvester `34/34`, Frontend `25` fichiers / `95` tests, CLI `19/19`, Expo SDUI `15/15`, Playwright `19` tests / `13` specs.
 > **Cycle de validation Concepteur #2 — Vague 5 (2026-12-07) :** Passes **Testeur-Contrôleur Codex `gpt-6-luna`** (`cx_mxcgv4u0_f428d1` + `cx_mxch220u_089fed`) + contrôles hôte 100 % verts : Backend `180/180` + PG `2/2`, Harvester `34/34`, Frontend `24` fichiers / `92` tests, CLI `18/18`, Expo SDUI `14/14`, Playwright `17` tests / `12` specs.
@@ -96,7 +121,7 @@
 | Backend (intégration PostgreSQL) | `podman compose -f compose.test.yaml up -d`, puis `DATABASE_URL=postgres://postgres:postgres_password@localhost:5433/universal_test REDIS_URL=redis://localhost:6380 npm run test:integration` | Le fichier définit 2 tests d’intégration (migrations, filtres, relations et domaine); **ignorés lors du run local** faute de `DATABASE_URL`. Requiert PostgreSQL avec PostGIS/pgvector et Redis. |
 | E2E Playwright | CI `.github/workflows/ci.yml`, ou `npm run test:e2e` après démarrage de PostgreSQL/PostGIS, Redis, backend, frontend statique et Chromium | **Non exécuté dans le run local du 2026-12-11**; aucun résultat récent n’est revendiqué. La CI publie les artefacts `test-results/`, `playwright-report/` et `e2e-logs/`. |
 | Stockage natif Expo | Build de l’app SDK 57 sur Android/iOS, fermer puis rouvrir l’app et rejouer la file hors ligne | **Non exécuté sur appareil réel**; les tests utilisent une simulation AsyncStorage. La persistance après arrêt du processus doit encore être confirmée sur un binaire natif. |
-| Revue exploratoire BrowserOS | BrowserOS Neo connecté à la prévisualisation locale/staging | Non nécessaire pour le jalon P5 : aucun écran ni parcours d’interface n’a été modifié. |
+| Revue exploratoire BrowserOS | BrowserOS Neo sur `127.0.0.1:8080` | P6 exécuté : accueil `200`, lien Studio → `/login`; à 316 px, aucun débordement horizontal et libellé du bouton sur 2 lignes. |
 
 **Décision P5 (2026-12-11) :** le natif utilise `@react-native-async-storage/async-storage` `~2.2.0` (licence MIT, compatible avec React Native ≥0.65); le Web garde `localStorage`. Expo SQLite SDK 57 confirme la persistance après redémarrage, mais sa base relationnelle ajouterait une couche inutile à ces clés/valeurs. AsyncStorage n’est pas chiffré : le cache public des pages reste durable, les réponses privées de `useCmsQuery` restent en mémoire, et le cache est purgé à la déconnexion. La file générique hors ligne n’a pas encore de consommateur dans l’app; ne jamais y placer jetons, mots de passe ou données dont la conservation locale n’est pas prévue. Sources : [documentation Expo SQLite SDK 57](https://docs.expo.dev/versions/v57.0.0/sdk/sqlite/) et [licence AsyncStorage](https://github.com/react-native-async-storage/async-storage/blob/main/LICENSE). `npx expo install --check` ne signale pas AsyncStorage, mais retourne 1 à cause de l’écart préexistant React Native `0.86.2` / `0.86.3`.
 
