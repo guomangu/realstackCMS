@@ -2,11 +2,20 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const lock = JSON.parse(readFileSync(join(process.cwd(), '../package-lock.json'), 'utf8')) as {
+type PackageLock = {
   packages: Record<string, { version?: string; dependencies?: Record<string, string>; optionalDependencies?: Record<string, string> }>
 }
 
-function resolvePackage(parent: string, name: string): string | null {
+const lockfiles = [
+  { name: 'workspace', path: join(__dirname, '../../package-lock.json'), routerPaths: ['frontend/node_modules/expo-router', 'node_modules/expo-router'] },
+  { name: 'frontend standalone', path: join(__dirname, '../package-lock.json'), routerPaths: ['node_modules/expo-router'] },
+]
+
+function readLock(path: string): PackageLock {
+  return JSON.parse(readFileSync(path, 'utf8')) as PackageLock
+}
+
+function resolvePackage(lock: PackageLock, parent: string, name: string): string | null {
   const parts = parent.split('/')
   while (parts.length) {
     if (parts.at(-2) === 'node_modules') parts.splice(parts.length - 2, 2)
@@ -17,7 +26,7 @@ function resolvePackage(parent: string, name: string): string | null {
   return null
 }
 
-function routerSecurityDependencies(start: string): string[] {
+function routerSecurityDependencies(lock: PackageLock, start: string): string[] {
   const pending = [start]
   const visited = new Set<string>()
   const forbidden = new Set(['query-string', 'decode-uri-component'])
@@ -29,7 +38,7 @@ function routerSecurityDependencies(start: string): string[] {
     const entry = lock.packages[path]
     for (const name of Object.keys({ ...entry?.dependencies, ...entry?.optionalDependencies })) {
       if (forbidden.has(name)) found.add(name)
-      const resolved = resolvePackage(path, name)
+      const resolved = resolvePackage(lock, path, name)
       if (resolved) pending.push(resolved)
     }
   }
@@ -37,11 +46,11 @@ function routerSecurityDependencies(start: string): string[] {
 }
 
 describe('Expo Router SDK 58 security contract', () => {
-  it('uses Expo Router 58 and does not resolve the vulnerable query decoding chain', () => {
-    const routerPath = ['frontend/node_modules/expo-router', 'node_modules/expo-router']
-      .find((path) => lock.packages[path])
+  it.each(lockfiles)('$name lock uses Router 58 without vulnerable query decoders', ({ path, routerPaths }) => {
+    const lock = readLock(path)
+    const routerPath = routerPaths.find((candidate) => lock.packages[candidate])
     expect(routerPath).toBeDefined()
     expect(lock.packages[routerPath!]?.version).toMatch(/^58\./)
-    expect(routerSecurityDependencies(routerPath!)).toEqual([])
+    expect(routerSecurityDependencies(lock, routerPath!)).toEqual([])
   })
 })
