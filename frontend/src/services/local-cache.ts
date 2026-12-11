@@ -1,6 +1,4 @@
-import { Platform } from 'react-native';
-
-import { storageGet, storageRemove, storageSet } from './storage-adapter';
+import { storageGet, storageGetAllKeys, storageRemove, storageSet } from './storage-adapter';
 
 /** Couche 2 : cache local persistant (cl\u00e9s cms:cache:*, jamais de secrets). */
 const PREFIX = 'cms:cache:';
@@ -34,13 +32,11 @@ export async function cacheInvalidate(match: string): Promise<void> {
   for (const key of [...memoryLayer.keys()]) {
     if (key.includes(match)) memoryLayer.delete(key);
   }
-  if (Platform.OS === 'web' && typeof localStorage !== 'undefined') {
-    for (const storageKey of Object.keys(localStorage)) {
-      if (storageKey.startsWith(PREFIX) && storageKey.slice(PREFIX.length).includes(match)) {
-        localStorage.removeItem(storageKey)
-      }
-    }
-  }
+  const keys = await storageGetAllKeys();
+  const matchingKeys = keys.filter(
+    (key) => key.startsWith(PREFIX) && key.slice(PREFIX.length).includes(match),
+  );
+  await Promise.all(matchingKeys.map(storageRemove));
 }
 
 /** Cl\u00e9 d\u00e9terministe pour une requ\u00eate CMS. */
