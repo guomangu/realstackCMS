@@ -43,4 +43,7 @@ test('unknown preset is rejected with a client error', async () => {
     body: JSON.stringify({ preset: 'wiki-knowledge', slug: 'wiki' }),
   })
   assert.equal(response.status, 400)
+  const body = await response.json() as any
+  assert.equal(body.error.code, 'PRESET_INVALID')
+  assert.deepEqual(body.error.details.errors, ['preset: expected ecommerce|saas|community|blog|portfolio|directory'])
 })
