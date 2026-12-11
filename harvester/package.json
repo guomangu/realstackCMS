@@ -9,7 +9,8 @@
     "build": "tsc",
     "start": "node dist/src/index.js",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test tests/*.test.ts"
+    "test": "tsx --test tests/*.test.ts",
+    "test:integration": "tsx --test tests/integration-harvest-postgis.test.ts"
   },
   "dependencies": {
     "bullmq": "^5.81.5",
