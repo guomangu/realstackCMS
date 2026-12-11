@@ -7,7 +7,7 @@
 
 | Couche | Technologie & version | Rôle | Dossier / Service |
 | :--- | :--- | :--- | :--- |
-| **Frontend** | Expo `~57`, React `19.2`, RN `0.86`, Expo Router `~57`, RN Web `0.21` | Web SPA/SSR, Android, iOS (1 codebase) | `frontend/` |
+| **Frontend** | Expo `~58`, React `19.3`, RN `0.88`, Expo Router `~58`, RN Web `0.21` | Web SPA/SSR, Android, iOS (1 codebase) | `frontend/` |
 | **Backend API** | Hono `^4.13`, `@hono/node-server`, Zod `^4.6`, TS `^7.0` | API typée, lecture locale, push jobs | `backend/` (`:3000`) |
 | **ORM / SQL** | Drizzle ORM `^0.45`, `postgres` (postgres.js `^4.0`) | Schéma unique partagé, migrations SQL | `backend/src/db/` |
 | **Harvester** | Node 20+, BullMQ `^5.81`, Zod `^4.6`, Drizzle | Ingestion async, rate-limit, ACL, upsert | `harvester/` (`:3001`) |
@@ -42,7 +42,7 @@ flowchart LR
 - **Règle stricte :** `./start.sh` refuse tout argument (`$# -eq 0`). Arrêt propre : `./stop.sh` (aucune option non plus). **Zéro sortie silencieuse :** `trap ERR` logue `ligne $LINENO : $BASH_COMMAND` de toute commande en échec (pièges #30/#31 : pas de pipeline `| head` sous `set -euo pipefail`, et jamais de `A && B` en dernière commande d'une fonction — `if` explicite à la place). start.sh simulé de bout en bout en local (faux podman-compose) : exit 0.
 - **Séquence :**
   1. `scripts/git-update.sh` : `git pull --ff-only` si le dépôt est propre (ignoré avec avertissement si modifications locales, hors-ligne ou divergence) — le projet est à jour à chaque lancement.
-  2. `scripts/ensure-dependencies.sh` : vérifie `curl`, moteur Compose (`podman-compose` / `podman compose` / `docker compose` / `docker-compose`), Node ≥ 20, `npm`/`npx`. Installe les manquants via `dnf` (`nodejs`/`nodejs22`/`nodejs20`), `apt-get`, `pacman` ou `zypper`.
+  2. `scripts/ensure-dependencies.sh` : vérifie `curl`, moteur Compose (`podman-compose` / `podman compose` / `docker compose` / `docker-compose`), `npm`/`npx` et une version hôte acceptée par Expo SDK 58 : `^22.13.0`, `^24.3.0`, `^26.0.0` ou `>=27.0.0`. Ce minimum concerne l'installation et l'export du frontend; les conteneurs backend/Harvester restent sur Node 20+. Il tente les paquets `nodejs` puis `nodejs22` sous `dnf`, sans repli vers Node 20 ni ajout automatique de dépôt tiers; si la distribution ne fournit pas une version compatible, une mise à niveau manuelle est requise.
      - Élévation de privilèges testée dans l'ordre : `root` → `sudo -n` → `sudo` interactif (si TTY) → `pkexec` (si GUI) → `doas`.
   3. `scripts/prepare-environment.sh` (`load_env`) : copie `.env.example` → `.env` (ou génère un `.env` minimal, `chmod 600`), reconstruit `DATABASE_URL` si vide, génère `AUTH_SECRET` / `CMS_BOOTSTRAP_ADMIN_TOKEN` si vides, crée `data/postgres`, `data/redis`, `data/media`.
   4. `scripts/compose-lib.sh` (`detect_compose`) : `COMPOSE_CMD` → `podman-compose` → `podman compose` → `docker compose` → `docker-compose`. Vérifie `podman info`.

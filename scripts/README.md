@@ -4,7 +4,7 @@ Ces scripts sont appelés par `start.sh`, qui reste **le seul point d'entrée** 
 
 | Script | Rôle |
 | :---- | :---- |
-| `ensure-dependencies.sh` | Vérifie et installe automatiquement Podman, podman-compose, Node.js 20+, npm et curl. |
+| `ensure-dependencies.sh` | Vérifie Podman, podman-compose, curl, npm et une version hôte Node acceptée par Expo SDK 58 (`^22.13.0`, `^24.3.0`, `^26.0.0` ou `>=27.0.0`). Les conteneurs API/Harvester restent compatibles Node 20+. |
 | `prepare-environment.sh` | Crée/charge `.env`, prépare `data/*`, génère `frontend/.env` (public uniquement) et installe les dépendances npm. |
 | `environment-secrets.sh` | Helpers sourcés par `prepare-environment.sh` pour générer et persister les secrets locaux. |
 | `git-update.sh` | `git pull --ff-only` automatique si le dépôt est propre (jamais bloquant). |
@@ -19,7 +19,7 @@ Ces scripts sont appelés par `start.sh`, qui reste **le seul point d'entrée** 
 ## Bootstrap des dépendances
 
 - Gestionnaires pris en charge : `dnf` (Fedora/RHEL), `apt-get` (Debian/Ubuntu), `pacman` (Arch), `zypper` (openSUSE).
-- Fedora 44 : les paquets Node sont `nodejs22` / `nodejs22-npm` ; le script essaie `nodejs`, puis `nodejs22`, puis `nodejs20`.
+- Fedora 44 : les paquets Node sont `nodejs22` / `nodejs22-npm` ; le script essaie `nodejs`, puis `nodejs22`. Il refuse une version trop ancienne et n'ajoute aucun dépôt tiers automatiquement; installez manuellement une version Expo compatible si les dépôts disponibles sont insuffisants.
 - Élévation de privilèges testée dans l'ordre : `root`, `sudo -n` (sans mot de passe), `sudo` interactif (si terminal), `pkexec` (desktop), `doas`.
 - Aucun paquet n'est installé si toutes les dépendances sont déjà présentes.
 - Après installation : `hash -r` puis vérification finale de chaque commande.
