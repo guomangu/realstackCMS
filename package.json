@@ -22,7 +22,8 @@
     "test:sdui": "node backend/node_modules/tsx/dist/cli.mjs --test packages/expo-sdui/tests/*.test.ts"
   },
   "devDependencies": {
-    "@playwright/test": "^1.65.1"
+    "@playwright/test": "^1.65.1",
+    "typescript": "~6.0.3"
   },
   "overrides": {
     "cross-spawn": "^7.1.1",
