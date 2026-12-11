@@ -47,3 +47,15 @@ test('unknown preset is rejected with a client error', async () => {
   assert.equal(body.error.code, 'PRESET_INVALID')
   assert.deepEqual(body.error.details.errors, ['preset: expected ecommerce|saas|community|blog|portfolio|directory'])
 })
+
+test('invalid preset slug reuses the canonical site UID rule', async () => {
+  const { app } = await setup()
+  const response = await app.request('/api/v1/ai/site-presets/compile', {
+    method: 'POST', headers: { authorization: `Bearer ${BOOTSTRAP}`, 'content-type': 'application/json' },
+    body: JSON.stringify({ preset: 'blog', slug: 'invalid slug' }),
+  })
+  assert.equal(response.status, 400)
+  const body = await response.json() as any
+  assert.equal(body.error.code, 'PRESET_INVALID')
+  assert.deepEqual(body.error.details.errors, ['slug: invalid site slug'])
+})
