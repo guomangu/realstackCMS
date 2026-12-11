@@ -1,4 +1,5 @@
 import { cmsGet, cmsSend } from './client-base';
+import { cacheInvalidate } from '@/services/local-cache';
 
 export interface AuthUser {
   id: string;
@@ -46,7 +47,13 @@ export const cmsAuth = {
   register: (body: { email: string; displayName: string; password: string; invitationToken?: string }, signal?: AbortSignal) =>
     cmsSend('POST', '/api/v1/auth/register', body, signal),
   refresh: (signal?: AbortSignal) => cmsSend('POST', '/api/v1/auth/refresh', {}, signal),
-  logout: (signal?: AbortSignal) => cmsSend('POST', '/api/v1/auth/logout', {}, signal),
+  logout: async (signal?: AbortSignal) => {
+    try {
+      return await cmsSend('POST', '/api/v1/auth/logout', {}, signal);
+    } finally {
+      await cacheInvalidate('');
+    }
+  },
   me: (signal?: AbortSignal) => cmsGet<MeResponse>('/api/v1/auth/me', signal),
   oidcLogin: (signal?: AbortSignal) => cmsGet<{ authorizationUrl: string }>('/api/v1/auth/oidc/login', signal),
   createInvitation: (body: { email: string; siteId?: string | null; roleSlug: string }, signal?: AbortSignal) =>

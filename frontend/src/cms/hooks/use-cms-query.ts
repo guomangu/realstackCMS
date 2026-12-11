@@ -29,7 +29,7 @@ export function useCmsQuery<T>(fetcher: (signal: AbortSignal) => Promise<T>, key
     let cancelled = false;
     const ck = cacheKey(key);
     (async () => {
-      const cached = await cacheGet<T>(ck).catch(() => null);
+      const cached = await cacheGet<T>(ck, false).catch(() => null);
       if (!cancelled && cached) {
         setData(cached);
         setLoading(false);
@@ -40,7 +40,7 @@ export function useCmsQuery<T>(fetcher: (signal: AbortSignal) => Promise<T>, key
         setData(fresh);
         setError(null);
         setErrorCode(null);
-        await cacheSet(ck, fresh, ttlSec).catch(() => {});
+        await cacheSet(ck, fresh, ttlSec, false).catch(() => {});
       } catch (err) {
         if (cancelled || controller.signal.aborted) return;
         setError(err instanceof Error ? err.message : 'Erreur de chargement.');

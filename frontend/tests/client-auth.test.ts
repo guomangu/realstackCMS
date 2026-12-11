@@ -91,4 +91,5 @@ describe('cmsAuth', () => {
     await expect(cmsAuth.session()).resolves.toEqual({ authenticated: false, user: null })
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
+
 })
