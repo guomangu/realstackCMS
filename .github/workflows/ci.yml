@@ -78,6 +78,10 @@ jobs:
         env:
           DATABASE_URL: postgres://postgres:postgres_password@localhost:5432/universal_test
           REDIS_URL: redis://localhost:6379
+      - run: npm run test:integration --workspace harvester
+        env:
+          DATABASE_URL: postgres://postgres:postgres_password@localhost:5432/universal_test
+          REDIS_URL: redis://localhost:6379
 
   e2e:
     # 5 parcours critiques Playwright : SSR/SEO, redirections 301, sitemap/robots, API auth+CRUD, login Studio UI.
