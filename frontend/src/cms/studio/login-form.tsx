@@ -46,7 +46,7 @@ export function LoginForm({ oidcEnabled, onLoggedIn }: { oidcEnabled: boolean; o
 
   return (
     <GlassSurface>
-      <FormField label="Email" value={email} onChangeText={setEmail} keyboardType="email-address" placeholder="vous@exemple.com" />
+      <FormField label="Email" value={email} onChangeText={setEmail} keyboardType="email-address" placeholder="vous@exemple.com" onSubmitEditing={() => void submit()} />
       <FormField label="Mot de passe" value={password} onChangeText={setPassword} secureTextEntry placeholder="••••••••" onSubmitEditing={() => void submit()} />
       {error ? <ThemedText style={[styles.error, { color: theme.accent }]}>{error}</ThemedText> : null}
       <Pressable

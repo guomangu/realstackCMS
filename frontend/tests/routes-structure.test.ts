@@ -56,3 +56,11 @@ describe('Studio hidden deep-link routes', () => {
     })
   }
 })
+
+describe('SSR-safe app theme', () => {
+  it('uses the hydration-stable color scheme hook for the root native tabs', () => {
+    const appTabs = readFileSync(join(appDir, '../components/app-tabs.tsx'), 'utf8')
+    expect(appTabs).toContain("from '@/hooks/use-color-scheme'")
+    expect(appTabs).not.toContain("from 'react-native'")
+  })
+})
