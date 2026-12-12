@@ -6,8 +6,12 @@ import type { CanvasNode } from '../types-canvas';
 import { renderCommunityWidget } from './community-widgets';
 import { useInterpolatedText } from './site-vars-context';
 import { SocialLikeControl } from './social-like-control';
+import { publicMediaUrl } from './public-media-url';
 type Row = Record<string, unknown>;
 export function withMediaPreset(url: string, preset: unknown): string { if (typeof preset !== 'string' || !preset) return url; const hashAt = url.indexOf('#'), hash = hashAt < 0 ? '' : url.slice(hashAt), base = hashAt < 0 ? url : url.slice(0, hashAt); return `${base}${base.includes('?') ? '&' : '?'}preset=${encodeURIComponent(preset)}${hash}`; }
+function resolveCanvasMediaUrl(value: unknown): string {
+  return publicMediaUrl(value) ?? (typeof value === 'string' ? value : '');
+}
 export function resolvePublicHref(siteSlug: string | undefined, raw: unknown): unknown { if (typeof raw !== 'string' || raw.startsWith('http')) return raw; return siteSlug && raw ? `/s/${siteSlug}${raw.startsWith('/') ? raw : `/${raw}`}` : raw; }
 function read(props: Record<string, unknown>, key: string, data: Row[]): unknown { const v = props[key]; if (!v || typeof v !== 'object') return v; const b = v as { source?: string; type?: string; value?: unknown; path?: string; field?: string }; const src = b.source ?? b.type; if (src === 'static' || src === 'fixed') return b.value; const path = (b.path ?? b.field ?? '').replace(/^(loop_item\.|fields\.)/, ''); return path ? path.split('.').reduce<unknown>((a, k) => (a as Row | undefined)?.[k], data[0]) : data[0] ?? b.value; }
 export function renderCanvasWidget({ node, data, siteSlug, suppressAutomaticPostLike = false }: { node: CanvasNode; data: Row[]; siteSlug?: string; suppressAutomaticPostLike?: boolean }) {
@@ -28,7 +32,20 @@ export function renderCanvasWidget({ node, data, siteSlug, suppressAutomaticPost
   if (['HeadingText', 'ui.heading_text'].includes(node.type)) return <InterpolatedText type="subtitle" value={title} />;
   if (['CtaButton', 'ui.cta_button'].includes(node.type)) return <InterpolatedCta label={read(props, 'label', data) ?? title} target={read(props, 'href', data)} siteSlug={siteSlug} />;
   if (['RichText', 'ui.rich_text'].includes(node.type)) return <InterpolatedText value={read(props, 'text', data) ?? read(props, 'content', data) ?? ''} />;
-  if (['MediaBanner', 'ui.media_banner'].includes(node.type)) { const rawImage = read(props, 'image', data), preset = read(props, 'mediaPreset', data), image = typeof rawImage === 'string' ? withMediaPreset(rawImage, preset) : rawImage, alt = String(read(props, 'alt', data) ?? title); return <View style={{ minHeight: 120, justifyContent: 'center', padding: 16, backgroundColor: String(read(props, 'color', data) ?? '#eaeaef') }}>{typeof image === 'string' && image ? <Image source={{ uri: image }} accessibilityLabel={alt} style={{ width: '100%', height: 140, borderRadius: 8 }} /> : null}<ThemedText>{alt}</ThemedText>{typeof image === 'string' && image ? <ThemedText>{image}</ThemedText> : null}</View>; }
+  if (['MediaBanner', 'ui.media_banner'].includes(node.type)) {
+    const rawImage = read(props, 'image', data);
+    const preset = read(props, 'mediaPreset', data);
+    const resolvedImage = resolveCanvasMediaUrl(rawImage);
+    const image = resolvedImage ? withMediaPreset(resolvedImage, preset) : '';
+    const alt = String(read(props, 'alt', data) ?? title);
+    return <View style={{ minHeight: 120, justifyContent: 'center', padding: 16,
+      backgroundColor: String(read(props, 'color', data) ?? '#eaeaef') }}>
+      {image ? <Image source={{ uri: image }} accessibilityLabel={alt}
+        style={{ width: '100%', height: 140, borderRadius: 8 }} /> : null}
+      <ThemedText>{alt}</ThemedText>
+      {image ? <ThemedText>{image}</ThemedText> : null}
+    </View>;
+  }
   if (['BadgeChip', 'ui.badge_chip'].includes(node.type)) return <View style={{ alignSelf: 'flex-start', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5, backgroundColor: '#e9e8ff' }}><InterpolatedText value={read(props, 'label', data) ?? read(props, 'text', data) ?? title} /></View>;
   if (['HeroBanner', 'ui.hero_banner'].includes(node.type)) return <View style={{ padding: 20, backgroundColor: String(read(props, 'color', data) ?? '#302b63') }}><InterpolatedText type="title" style={{ color: 'white' }} value={title} /></View>;
   return null;
@@ -48,7 +65,11 @@ export function CanvasCardWidget({ node, data, siteSlug, suppressAutomaticPostLi
   const likes = Number.isFinite(likesValue) ? likesValue : 0;
   const path = typeof raw === 'string' && !raw.startsWith('/') && !raw.startsWith('http') ? `/articles/${raw}` : raw;
   const href = resolvePublicHref(siteSlug, path);
-  const rawImage = read(props, 'image', data) ?? data[0]?.image; const image = typeof rawImage === 'string' ? withMediaPreset(rawImage, read(props, 'mediaPreset', data)) : '';
+  const rawImage = read(props, 'image', data) ?? data[0]?.image;
+  const resolvedImage = resolveCanvasMediaUrl(rawImage);
+  const image = resolvedImage
+    ? withMediaPreset(resolvedImage, read(props, 'mediaPreset', data))
+    : '';
   const content = <View style={{ padding: 12, borderWidth: 1, gap: 6 }}>{image ? <Image source={{ uri: image }} accessibilityLabel={String(read(props, 'alt', data) ?? title)} style={{ width: '100%', height: 140, borderRadius: 8 }} /> : null}<ThemedText type="smallBold">{String(title)}</ThemedText>{summary ? <ThemedText>{String(summary)}</ThemedText> : null}</View>;
   const card = siteSlug && href ? <Link href={href as never} asChild><Pressable accessibilityRole="link" style={{ alignSelf: 'stretch' }}>{content}</Pressable></Link> : content;
   const canLike = !suppressAutomaticPostLike && Boolean(siteSlug && entityUid && documentId);

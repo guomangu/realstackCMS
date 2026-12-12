@@ -8,6 +8,7 @@ import { CanvasRenderer } from '../src/cms/renderer/canvas-renderer';
 import type { CanvasNode } from '../src/cms/types-canvas';
 import { PageRenderer } from '../src/cms/renderer/page-renderer';
 import type { RenderedPage } from '../src/cms/types-render';
+import { API_BASE_URL } from '../src/lib/config';
 afterEach(() => cleanup());
 describe('Canvas public widgets', () => {
 
@@ -45,5 +46,20 @@ describe('Canvas public widgets', () => {
     const cta = screen.getByRole('link', { name: 'Read more' });
     expect(cta.getAttribute('href')).toBe('/s/demo/articles/article-1');
     expect((cta as HTMLElement).style.minHeight).toBe('44px');
+  });
+
+  it('resolves DAM images from Canvas banners and content cards against the API origin', () => {
+    const mediaPath = '/api/v1/media/p12-photo.png';
+    render(<CanvasRenderer siteSlug="demo" data={[{ title: 'Post photo', image: mediaPath }]} nodes={[
+      { id: 'banner', type: 'MediaBanner', props: { image: mediaPath, alt: 'Photo bannière' } },
+      { id: 'card', type: 'ContentCard', props: { title: 'Photo card', image: { source: 'loop_item', path: 'image' } } },
+    ]} />);
+
+    const images = screen.getAllByRole('img');
+    expect(images).toHaveLength(2);
+    expect(images.map(image => image.getAttribute('src'))).toEqual([
+      `${API_BASE_URL}${mediaPath}`,
+      `${API_BASE_URL}${mediaPath}`,
+    ]);
   });
 });
