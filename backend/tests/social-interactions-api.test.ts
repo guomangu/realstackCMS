@@ -6,6 +6,7 @@ import { signEndUserJwt } from '../src/cms/auth/end-user-jwt.js'
 import { createMemorySocialInteractionStore } from '../src/cms/social-interactions/social-interaction-store.js'
 import type { ActorContext } from '../src/cms/auth/authorizer.js'
 import { ApiError, registerErrorHandlers } from '../src/lib/errors.js'
+import { createRenderRouter } from '../src/routes/cms-render.js'
 import { createPublicSocialInteractionsRouter } from '../src/routes/cms-public-social-interactions.js'
 
 const secret = 'social-interaction-test-secret-0123456789'
@@ -29,7 +30,17 @@ async function setup(options: { siteSlug?: string; siteStatus?: string } = {}) {
     if (!canWrite) throw new ApiError(403, 'FORBIDDEN', 'Forbidden')
     return actor
   } }
-  const app = new Hono().route('/', createPublicSocialInteractionsRouter({ sites: sites as never, users, store, secret, documents: docs as never, authorizer }))
+  const render = createRenderRouter({
+    sites: sites as never,
+    pages: { listBySite: async () => [{ id: 'home', slug: 'home', title: 'Accueil', path: '/', status: 'published', locale: 'fr', pageKind: 'static' }] } as never,
+    aliases: { findBySource: async () => null } as never,
+    views: { listBySite: async () => [] } as never,
+    cards: { listBySite: async () => [] } as never,
+    registry: { getSchema: async () => ({ entityTypes: [] }) } as never,
+    documents: (() => docs.documents()) as never,
+    service: { documents: () => docs.documents() } as never,
+  })
+  const app = new Hono().route('/', render).route('/', createPublicSocialInteractionsRouter({ sites: sites as never, users, store, secret, documents: docs as never, authorizer }))
   registerErrorHandlers(app)
   const token = (sub: string, tokenSite = siteId) => signEndUserJwt({ sub, siteId: tokenSite, exp: Date.now() + 60_000 }, secret)
   const headers = (jwt: string) => ({ authorization: `Bearer ${jwt}`, 'content-type': 'application/json' })
@@ -38,6 +49,10 @@ async function setup(options: { siteSlug?: string; siteStatus?: string } = {}) {
 
 test('public social state is available on an existing draft site but hides missing sites and unpublished documents', async () => {
   const siteSlug = 'social-community-1', ctx = await setup({ siteSlug, siteStatus: 'draft' })
+  const publicPage = await ctx.app.request(`/api/v1/render/${siteSlug}/navigation`)
+  assert.equal(publicPage.status, 200)
+  assert.equal(((await publicPage.json()) as { items: { path: string }[] }).items[0]?.path, '/')
+
   const publishedPost = `/api/v1/public/${siteSlug}/social/posts/post/post-1`
   const socialState = await ctx.app.request(publishedPost)
   assert.equal(socialState.status, 200)
