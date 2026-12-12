@@ -33,7 +33,7 @@ export function withP12CleanupTimeout<T>(label: string, action: () => Promise<T>
 
 export async function createP12Site(page: Page, name: string, slug: string, onCreated?: () => void) {
   await expect(page.getByRole('heading', { name: 'Studio', exact: true })).toBeVisible()
-  const createToggle = page.locator('[data-agent-action="toggle-create-site"]')
+  const createToggle = page.getByRole('button', { name: '+ Nouveau site', exact: true })
   await expect(createToggle).toBeVisible()
   await expect(createToggle).toBeEnabled()
   await createToggle.scrollIntoViewIfNeeded()
