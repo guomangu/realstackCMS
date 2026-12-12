@@ -1,4 +1,4 @@
-import { and, asc, count, eq } from 'drizzle-orm'
+import { and, asc, count, eq, sql } from 'drizzle-orm'
 import { getDb } from '../../db/client.js'
 import { cmsSocialComments, cmsSocialFollows, cmsSocialLikes } from '../../db/schema/social-interactions.js'
 import type { SocialComment, SocialInteractionStore, SocialModerationStatus, SocialPostState, SocialProfileCounts } from './social-interaction-store.js'
@@ -38,6 +38,26 @@ export function createDrizzleSocialInteractionStore(): SocialInteractionStore {
     return { userId: targetUserId, followerCount: Number(followers[0]?.value ?? 0), followingCount: Number(following[0]?.value ?? 0), followedByMe: ownFollow.length > 0 }
   }
   return {
+    getLikeCountsForDocuments: async (siteId, targets) => {
+      const uniqueTargets = [...new Map(targets.map((target) => [JSON.stringify([target.entityUid, target.documentId]), target])).values()]
+      if (!uniqueTargets.length) return []
+      const result = await db().execute(sql`
+        WITH targets AS (
+          SELECT DISTINCT target."entityUid", target."documentId"
+          FROM jsonb_to_recordset(${JSON.stringify(uniqueTargets)}::jsonb)
+            AS target("entityUid" text, "documentId" text)
+        )
+        SELECT targets."entityUid" AS "entityUid", targets."documentId" AS "documentId",
+          count(likes.id)::int AS "likes"
+        FROM targets
+        LEFT JOIN cms_social_likes AS likes
+          ON likes.site_id = ${siteId}
+          AND likes.entity_uid = targets."entityUid"
+          AND likes.document_id = targets."documentId"
+        GROUP BY targets."entityUid", targets."documentId"
+      `) as unknown as Array<{ entityUid: string; documentId: string; likes: number | string }>
+      return result.map((row) => ({ entityUid: row.entityUid, documentId: row.documentId, likes: Number(row.likes) }))
+    },
     getPostState: postState,
     setLike: async (siteId, userId, entityUid, documentId, liked) => {
       const target = and(eq(cmsSocialLikes.siteId, siteId), eq(cmsSocialLikes.userId, userId), eq(cmsSocialLikes.entityUid, entityUid), eq(cmsSocialLikes.documentId, documentId))

@@ -31,6 +31,7 @@ export interface SocialProfileCounts {
 }
 
 export interface SocialInteractionStore {
+  getLikeCountsForDocuments(siteId: string, targets: Array<{ entityUid: string; documentId: string }>): Promise<Array<{ entityUid: string; documentId: string; likes: number }>>
   getPostState(siteId: string, entityUid: string, documentId: string, viewerId?: string): Promise<SocialPostState>
   setLike(siteId: string, userId: string, entityUid: string, documentId: string, liked: boolean): Promise<SocialPostState>
   listComments(siteId: string, entityUid: string, documentId: string, opts: { status: SocialModerationStatus; authorId?: string; limit?: number }): Promise<SocialComment[]>
@@ -60,6 +61,14 @@ export function createMemorySocialInteractionStore(): SocialInteractionStore {
     followedByMe: !!viewerId && follows.some((row) => row.siteId === siteId && row.followerId === viewerId && row.followedId === targetUserId),
   })
   return {
+    getLikeCountsForDocuments: async (siteId, targets) => {
+      const uniqueTargets = new Map(targets.map((target) => [JSON.stringify([target.entityUid, target.documentId]), target]))
+      return [...uniqueTargets.values()].map(({ entityUid, documentId }) => ({
+        entityUid,
+        documentId,
+        likes: likes.filter((row) => row.siteId === siteId && row.entityUid === entityUid && row.documentId === documentId).length,
+      }))
+    },
     getPostState: async (siteId, entityUid, documentId, viewerId) => postState(siteId, entityUid, documentId, viewerId),
     setLike: async (siteId, userId, entityUid, documentId, liked) => {
       const index = likes.findIndex((row) => row.siteId === siteId && row.userId === userId && row.entityUid === entityUid && row.documentId === documentId)
