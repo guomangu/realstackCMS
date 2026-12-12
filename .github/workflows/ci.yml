@@ -18,6 +18,7 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      - run: npm run check:line-count
       - run: npm ci
       - run: npm run typecheck --workspace backend
       - run: npm test --workspace backend
