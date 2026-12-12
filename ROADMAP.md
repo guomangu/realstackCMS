@@ -1,6 +1,6 @@
 # Roadmap Autonome — realstackCMS
 
-_Dernière mise à jour : 2026-12-12T01:19:55+01:00_
+_Dernière mise à jour : 2026-12-12T01:20:26+01:00_
 
 - [x] **P1 — Contrat et cohérence des six presets IA** (`DONE` — 2026-12-11T19:08:37+01:00)
   - Correctif frontend : le site de démarrage envoie le preset blog pris en charge; test UI ciblé 1/1 et suite frontend 118 fichiers / 307 tests passés, typecheck OK, lint sans erreur (56 avertissements préexistants). Correctif backend : expansion invalide rejetée en PRESET_INVALID avant compilation; test API ciblé 2/2 et typecheck OK après extraction, suite backend complète 366/366 avant extraction. git diff --check OK, fichiers touchés sous 100 lignes, cinq fichiers intégrés dans quatre dossiers, quatre worktrees propres. Audit DB des taxonomies/seeds/migrations cohérent; pas de test PostgreSQL réel (pg_isready indisponible).
@@ -26,3 +26,5 @@ _Dernière mise à jour : 2026-12-12T01:19:55+01:00_
   - Campagne exploratoire BrowserOS clôturée sur localhost:8080, sans API/DB/code. Premier admin créé via formulaire UI, puis recette Studio « Réseau Social » publiée comme social-community-1 (3 posts texte, 2 commentaires). Routes accueil, détail post, profil auteur et J’aime vérifiées; le compteur revient à sa valeur initiale après navigation, aucun Suivre ni formulaire de commentaire. Le CRUD admin Entrées /content/post et Réseaux sociaux renvoie à /entities; aucun post photo n’a pu être créé par UI. Résultat: site communautaire texte publié, pas un Instagram complet. E2E existant non lancé car il écrit via API et prévoit un compte externe. Site et compte de test conservés; jalon prioritaire photo CRUD/interactions à planifier séparément.
 - [ ] **P10 — Rendre l’édition des photos accessible depuis Studio** (`PENDING` — 2026-12-12T01:19:55+01:00)
   - Priorité I=9/A=10/E=6, S=15. Reprendre le blocage P9 observé : Studio « Entrées », `/content/:entityUid` et Réseaux sociaux retombent sur `/entities`. Rendre le CRUD de fiches accessible, permettre d’associer un média importé via la Médiathèque au type post, puis valider la création/publication d’un vrai post photo et son rendu local via l’UI. Aucun contournement API. Jalonné seulement, non démarré.
+- [ ] **P11 — Ajouter des interactions sociales persistantes** (`PENDING` — 2026-12-12T01:20:26+01:00)
+  - Priorité I=9/A=10/E=8, S=11.25. Après P10, fournir une identité publique et des actions persistantes par utilisateur : aimer/retirer un J’aime sans perdre le compteur au rechargement, commenter depuis le site avec règles de modération, suivre/ne plus suivre un profil, et afficher ces états dans le flux. Vérifier tout le parcours local depuis l’UI. Jalon séparé, non démarré.
