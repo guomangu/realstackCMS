@@ -36,5 +36,8 @@ test('public homepage hydrates media refs and changes its ETag when the feed gai
   posts = [...posts, { ...posts[0], id: 'post-2', documentId: 'post-2', slug: 'photo-2', version: 1 }]
   const second = await resolvePath(deps, 'social', '/', 'fr')
   assert.notEqual(first.etag, second.etag)
-  assert.equal(second.resolvedTree?.find((node) => node.type === 'HorizontalCarousel')?.slots.items[0].slots.items.length, 2)
+  assert.deepEqual(
+    second.resolvedTree?.find((node) => node.type === 'HorizontalCarousel')?.slots.items[0].loopItems?.map((item) => item.slug),
+    ['photo-1', 'photo-2'],
+  )
 })
