@@ -10,13 +10,18 @@ import { createPublicSocialInteractionsRouter } from '../src/routes/cms-public-s
 
 const secret = 'social-interaction-test-secret-0123456789'
 
-async function setup() {
+async function setup(options: { siteSlug?: string; siteStatus?: string } = {}) {
   const users = createMemoryEndUserStore(), store = createMemorySocialInteractionStore(), siteId = 'site-demo'
-  const sites = { findBySlug: async (slug: string) => slug === 'demo' ? { id: siteId, slug, name: 'Demo', status: 'published' } : null }
+  const siteSlug = options.siteSlug ?? 'demo', siteStatus = options.siteStatus ?? 'published'
+  const sites = { findBySlug: async (slug: string) => slug === siteSlug ? { id: siteId, slug, name: 'Demo', status: siteStatus } : null }
   const alice = await users.createUser(siteId, { email: 'alice@example.test', username: 'alice', passwordHash: 'hash', confirmed: true })
   const bob = await users.createUser(siteId, { email: 'bob@example.test', username: 'bob', passwordHash: 'hash', confirmed: true })
   const blocked = await users.createUser(siteId, { email: 'blocked@example.test', username: 'blocked', passwordHash: 'hash', confirmed: true, blocked: true })
-  const docs = { documents: () => ({ findOne: async (id: string) => id === 'post-1' ? { id, entityUid: 'post', status: 'published', data: { likes: 0 } } : null }) }
+  const docs = { documents: () => ({ findOne: async (id: string, query?: { status?: string }) => {
+    const doc = id === 'post-1' ? { id, entityUid: 'post', status: 'published', data: { likes: 0 } }
+      : id === 'draft-post' ? { id, entityUid: 'post', status: 'draft', data: { likes: 9 } } : null
+    return doc && (!query?.status || doc.status === query.status) ? doc : null
+  } }) }
   let canWrite = true
   const actor: ActorContext = { type: 'user', id: 'moderator', scopes: ['site:write'] }
   const authorizer = { authorize: async (c: { req: { header: (name: string) => string | undefined } }) => {
@@ -30,6 +35,17 @@ async function setup() {
   const headers = (jwt: string) => ({ authorization: `Bearer ${jwt}`, 'content-type': 'application/json' })
   return { app, store, users, alice, bob, blocked, token, headers, setCanWrite: (value: boolean) => { canWrite = value } }
 }
+
+test('public social state is available on an existing draft site but hides missing sites and unpublished documents', async () => {
+  const siteSlug = 'social-community-1', ctx = await setup({ siteSlug, siteStatus: 'draft' })
+  const publishedPost = `/api/v1/public/${siteSlug}/social/posts/post/post-1`
+  const socialState = await ctx.app.request(publishedPost)
+  assert.equal(socialState.status, 200)
+  assert.deepEqual(await socialState.json(), { likes: 0, likedByMe: false, commentsCount: 0 })
+
+  assert.equal((await ctx.app.request('/api/v1/public/missing-site/social/posts/post/post-1')).status, 404)
+  assert.equal((await ctx.app.request(`/api/v1/public/${siteSlug}/social/posts/post/draft-post`)).status, 404)
+})
 
 test('social post actions require a same-site active visitor and are idempotent', async () => {
   const ctx = await setup(), path = '/api/v1/public/demo/social/posts/post/post-1'
