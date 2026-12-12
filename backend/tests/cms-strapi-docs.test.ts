@@ -46,6 +46,32 @@ describe('Strapi document behaviors', () => {
     assert.equal(republished.firstPublishedAt, first)
     const bulk = await createApp({ documents: { sites: stores.sites, service } }).request('/api/v1/cms/strapi-docs/entry/bulk/unpublish', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ids: [created.id] }) })
     assert.equal(bulk.status, 200, JSON.stringify(await bulk.json()))
+
+    const otherSite = await stores.sites.create({ slug: 'other-strapi-docs', name: 'Other docs' })
+    await schema.createEntity(otherSite.id, { uid: 'entry', displayName: 'Entry', singularName: 'Entry', pluralName: 'Entries' }, [
+      { name: 'key', label: 'Key', fieldType: 'string' },
+    ])
+    const foreignDocs = service.documents(otherSite.id, 'entry')
+    const foreign = await foreignDocs.create({ data: { key: 'foreign' } }, actor)
+    const local = await docs.create({ data: { key: 'bulk-delete' } }, actor)
+    const authorizedScopes: string[] = []
+    const deleteApp = createApp({
+      documents: { sites: stores.sites, service },
+      authorizer: { authorize: async (_context, scope) => { authorizedScopes.push(scope); return actor } },
+    })
+    const request = (ids: string[]) => deleteApp.request('/api/v1/cms/strapi-docs/entry/bulk/delete', {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ids }),
+    })
+    const foreignDelete = await request([foreign.id])
+    assert.equal(foreignDelete.status, 404)
+    assert.ok(await foreignDocs.findOne(foreign.id, { status: 'all' }), 'foreign-site document remains untouched')
+    const deleted = await request([local.id])
+    assert.equal(deleted.status, 200)
+    const deleteResult = await deleted.json() as { items: Array<{ id: string }>; total: number }
+    assert.equal(deleteResult.total, 1)
+    assert.equal(deleteResult.items[0]?.id, local.id)
+    assert.equal(await docs.findOne(local.id, { status: 'all' }), null)
+    assert.deepEqual(authorizedScopes, ['content:write', 'content:write'])
   })
   it('applies relation connect/disconnect/set and locale wildcard queries', async () => {
     const stores = createMemoryStores(), store = createMemoryDocStore(), site = await stores.sites.create({ slug: 'relation-site', name: 'Relations' })
