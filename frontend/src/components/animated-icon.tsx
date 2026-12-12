@@ -32,6 +32,7 @@ export function AnimatedSplashOverlay() {
   const image = <Image style={nativeStyles.image} source={require('@/assets/images/expo-logo.png')} />;
   return animate ? (
     <Animated.View
+      pointerEvents="none"
       entering={splashKeyframe.duration(DURATION).withCallback((finished) => {
         'worklet';
         if (finished) {
@@ -43,6 +44,7 @@ export function AnimatedSplashOverlay() {
     </Animated.View>
   ) : (
     <View
+      pointerEvents="none"
       onLayout={() => {
         SplashScreen.hideAsync().finally(() => {
           setAnimate(true);
