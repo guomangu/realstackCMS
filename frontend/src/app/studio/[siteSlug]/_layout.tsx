@@ -85,7 +85,7 @@ export default function StudioSiteLayout() {
         <Tabs.Screen name="graphql" options={{ href: null }} /><Tabs.Screen name="staging" options={{ href: null }} />
         <Tabs.Screen name="audit-logs" options={{ href: null }} />
         <Tabs.Screen name="transfer" options={{ href: null }} />
-        <Tabs.Screen name="end-users" options={{ href: null }} />
+        <Tabs.Screen name="end-users" options={{ tabBarButton: () => null }} />
         <Tabs.Screen name="settings" options={{ href: null }} />
         <Tabs.Screen name="canvas" options={{ title: 'Canvas', href: null }} />
         <Tabs.Screen name="taxonomies" options={{ title: 'Taxonomies', href: null }} />
