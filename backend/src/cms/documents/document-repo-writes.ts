@@ -54,10 +54,11 @@ export function createDrizzleDocumentWrites(): Pick<DocumentStore, 'insertDocume
       const [row] = await db().update(cmsDocuments).set(values).where(eq(cmsDocuments.id, id)).returning()
       return row ? docRow(row) : null
     },
-    softDeleteDocument: async (id) => {
+    softDeleteDocument: async (id, nextVersion) => {
+      const deletedAt = new Date()
       const [row] = await db()
         .update(cmsDocuments)
-        .set({ deletedAt: new Date(), updatedAt: new Date() })
+        .set({ deletedAt, updatedAt: deletedAt, version: nextVersion })
         .where(eq(cmsDocuments.id, id))
         .returning()
       return row ? docRow(row) : null

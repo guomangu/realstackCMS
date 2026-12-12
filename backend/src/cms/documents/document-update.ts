@@ -90,7 +90,7 @@ export async function deleteDocument(
       remaining.map((r) => ({ fieldName: r.fieldName, targetDocId: r.targetDocId, position: r.position }))
     )
   }
-  const deleted = await store.softDeleteDocument(row.id)
+  const deleted = await store.softDeleteDocument(row.id, row.version + 1)
   await writeRevision(deleted ?? row, 'delete', actor)
   await invalidate()
   await deps.events?.emit({ type: 'document.deleted', siteId, documentId: row.id, entityUid })
