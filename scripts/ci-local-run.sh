@@ -21,6 +21,9 @@ npm run check:line-count
 step "npm ci (workspaces, racine)"
 npm ci --no-audit --no-fund
 
+step "Test shell statique Expo"
+npm run test:static-shell
+
 step "Typecheck (backend, harvester, frontend)"
 npm run typecheck
 
