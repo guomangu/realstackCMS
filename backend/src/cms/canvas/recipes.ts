@@ -30,7 +30,8 @@ export function recipeHomeTree(recipe: (typeof RECIPE_CATALOG)[number]): any[] {
  const embeds:any[]=recipe.form?[{id:'community-form',type:'ui.form_embed',props:{formUid:{source:'static',value:recipe.form.uid},title:{source:'static',value:recipe.form.name}}}]:[]
  if(recipe.id==='wiki-knowledge') embeds.push({id:'wiki-toc-nav',type:'ui.wiki_toc',props:{title:{source:'static',value:'Sommaire du Wiki'}}})
  const card={type:'ContentCard',props:{title:{source:'loop_item',path:field},image:{source:'loop_item',path:'imageUrl'},summary:{source:'loop_item',path:summary},href:{source:'loop_item',path:'url'}}}
- const query={type:'VisualQueryList',props:{entityUid:recipe.entityUid,limit:6,viewMode:'Carte'},slots:{itemTemplate:[card]}}
+ const reactions=recipe.entityUid==='post'?[{type:'ui.reaction_bar',props:{entityUid:{source:'loop_item',path:'entityUid'},docId:{source:'loop_item',path:'id'},likes:{source:'loop_item',path:'likes'}}}]:[]
+ const query={type:'VisualQueryList',props:{entityUid:recipe.entityUid,limit:6,viewMode:'Carte'},slots:{itemTemplate:[card,...reactions]}}
  return [...embeds,{type:'HorizontalCarousel',slots:{items:[query]}}]
 }
 export async function applyRecipe(deps: CmsContext & { taxonomies: TaxonomyStore; forms?: FormStore }, siteSlug: string, recipeId: string) {

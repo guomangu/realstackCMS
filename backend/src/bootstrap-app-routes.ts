@@ -5,6 +5,7 @@ import { createRenderFeedsRouter } from './routes/cms-render-feeds.js'; import {
 import { createCmsBookmarksRouter, type BookmarkRouteDeps } from './routes/cms-bookmarks.js'; import { createCmsSiteHealthRouter } from './routes/cms-site-health.js'; import { mountAdminAppRoutes } from './bootstrap-admin-routes.js'
 import { createAnalyticsPublicRouter } from './routes/cms-analytics-public.js'; import { createAnalyticsAdminRouter } from './routes/cms-analytics-admin.js'
 import { createFormBranchingRouter } from './routes/cms-form-branching.js'
+import { createPublicSocialInteractionsRouter } from './routes/cms-public-social-interactions.js'
 import { createCommercePublicRouter } from './routes/cms-commerce-public.js'; import { createCommerceAdminRouter } from './routes/cms-commerce-admin.js'
 import { createCrmPublicRouter } from './routes/cms-crm-public.js'; import { createCrmAdminRouter } from './routes/cms-crm-admin.js'
 import { createBookingsPublicRouter } from './routes/cms-bookings-public.js'; import { createBookingsAdminRouter } from './routes/cms-bookings-admin.js'; import { createConnectorsPublicRouter } from './routes/cms-connectors-public.js'; import { createConnectorsAdminRouter } from './routes/cms-connectors-admin.js'; import { createAutomationsAdminRouter } from './routes/cms-automations-admin.js'
@@ -39,6 +40,7 @@ export function registerCmsAppRoutes(app: Hono, deps: AppDeps): void {
   if(deps.platform&&deps.cms){app.route('/',createContentPlatformRouter({platform:deps.platform,sites:deps.cms.sites,registry:deps.cms.registry,documents:deps.cms.documents,authorizer}));app.route('/',createDocumentCommentsRouter({platform:deps.platform,sites:deps.cms.sites,authorizer}));app.route('/',createFocalTransformRouter({media:deps.cms.media,sites:deps.cms.sites}))}
   const notificationDeps = (deps as AppDeps & { notifications?: NotificationRouteDeps }).notifications; if (notificationDeps) app.route('/', createCmsNotificationsRouter(notificationDeps))
   const bookmarkDeps = (deps as AppDeps & { bookmarks?: BookmarkRouteDeps }).bookmarks; if (bookmarkDeps) app.route('/', createCmsBookmarksRouter(bookmarkDeps))
+  if (deps.socialInteractions) app.route('/', createPublicSocialInteractionsRouter({ ...deps.socialInteractions, authorizer }))
   if (deps.realtime) app.route('/', createRealtimeRouter({ authorizer, ...deps.realtime }))
   if (deps.forms && deps.cms) { app.route('/', createFormsRouter({ ...deps.forms, sites: deps.cms.sites, endUsers: deps.forms.endUsers ?? deps.cms.endUsers, authorizer })); app.route('/', createFormBranchingRouter({ store: deps.forms.store, sites: deps.cms.sites })) }
   mountAdminAppRoutes(app, deps, authorizer, 'sites')
