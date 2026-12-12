@@ -1,6 +1,6 @@
 # 04 — Ingestion Asynchrone, Cache API & Conteneur Harvester
 
-> **Chapitre 4** | **Statut :** Socle Harvester `[IMPL]` + Optimisations avancées `[SPEC]` | **Maj :** 2026-12-01
+> **Chapitre 4** | **Statut :** Socle Harvester `[IMPL]` + Optimisations avancées `[SPEC]` | **Maj :** 2026-12-12
 > **Voir aussi :** [03_backend_db_modele.md](./03_backend_db_modele.md) (tables & `POST /api/harvest/:adapter`)
 
 ## 1. Cycle d'appel API (Local-First & Souveraineté)
@@ -17,7 +17,7 @@
 
 | Fichier (`harvester/src/`) | Responsabilité |
 | :--- | :--- |
-| `index.ts` | Enregistre adaptateurs actifs (`HARVESTER_ENABLE_EXAMPLE=1`), démarre workers, sonde `GET :3001/health` (DB+Redis), arrêt propre `SIGINT`/`SIGTERM` (attend fin job actif, guardrail 10 s). |
+| `index.ts` | Enregistre les adaptateurs de démonstration avec `HARVESTER_ENABLE_EXAMPLE=1` et OSM en option avec `HARVESTER_ENABLE_OSM=1` + `HARVESTER_OSM_ENDPOINT` valide; démarre les workers, sonde `GET :3001/health` (DB+Redis), arrêt propre `SIGINT`/`SIGTERM` (attend fin job actif, guardrail 10 s). |
 | `config/redis.ts` | Parse `REDIS_URL` → options BullMQ + `redisLabel()` sans credentials. |
 | `db/client.ts` | Pool `postgres.js` (`HARVESTER_DB_POOL`, déf. 5) + instance Drizzle + `checkDatabaseHealth()`. |
 | `db/schema.ts` | Ré-exporte `../../shared-db/schema.js` (monté `:ro,z` depuis `backend/src/db`). |
@@ -25,6 +25,7 @@
 | `core/queue-manager.ts` | Files `harvest-<name>`, `jobId` SHA1 dédupliqué sur fenêtre 60 s, `dispatchNextJob()`, `startWorker()`, `checkRedisHealth()`, `closeQueues()`. |
 | `core/http-client.ts` | `fetchJson<T>()` + `HttpError` + `parseRetryAfter()`. |
 | `adapters/example*.ts` | Adaptateurs démo (`example` + enfant `example-photos`), désactivés par défaut. |
+| `adapters/openstreetmap.adapter.ts` | Adaptateur OSM optionnel, activé uniquement par `HARVESTER_ENABLE_OSM=1` et un `HARVESTER_OSM_ENDPOINT` valide (HTTP(S), chemin `/api/interpreter`); voir [sa documentation et ses précautions d’usage](../harvester/src/adapters/README.md#openstreetmap--overpass). |
 
 ### Garanties clés implémentées
 - **Payload minimal :** jobs = `{ externalId, parentId? }` uniquement (jamais de payload métier dans Redis).

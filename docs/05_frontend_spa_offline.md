@@ -1,12 +1,12 @@
 # 05 — Frontend Universel (Expo Router), SPA, Offline & SEO
 
-> **Chapitre 5** | **Statut :** Socle `[IMPL]` + SPA/Offline/SEO `[SPEC]` | **Maj :** 2026-12-01
+> **Chapitre 5** | **Statut :** Socle `[IMPL]` + SPA/Offline/SEO avancés `[SPEC]` | **Maj :** 2026-12-12
 > **Voir aussi :** [06_charte_ux_ui.md](./06_charte_ux_ui.md) (tokens, verre empilé, cartes ≤ 3 niveaux) · [03_backend_db_modele.md](./03_backend_db_modele.md) (API)
 
 ## 1. Compatibilité universelle & Configuration API `[IMPL]`
 
-- **1 codebase → 3 cibles :** Web (SPA sans rupture / static / SSR via React Native Web), Android natif, iOS natif (Expo 57 + Expo Router 57 + React Native 0.86).
-- **Paradigme SPA sans rupture :** conserver en-tête, navigation et fil d'Ariane intacts entre les transitions ; ne muter que les zones concernées (zéro rechargement complet).
+- **1 codebase → 3 cibles :** Web via React Native Web (Expo configuré avec `web.output: static`), Android natif et iOS natif. Versions déclarées dans `frontend/package.json` : Expo `~58.1.2`, Expo Router `~58.0.35` et React Native `0.88.2`.
+- **Navigation SPA sans rupture `[SPEC]` :** conserver en-tête, navigation et fil d'Ariane intacts entre les transitions, sans rechargement complet. Cette expérience reste une cible et ne signifie pas que toutes les routes offrent déjà ce comportement.
 - **Résolution API (`frontend/src/lib/config.ts`) :** `resolveApiBaseUrl()` = injection runtime `window.__RS_ENV__.API_BASE_URL` (web statique servi par `scripts/serve-static.mjs` via `RS_API_BASE_URL` — l'export statique n'inline PAS `EXPO_PUBLIC_API_URL`) > `EXPO_PUBLIC_API_URL` (défaut `http://localhost:3000`) > défaut. Sur Android (`Platform.OS === 'android'`), réécrit `localhost`/`127.0.0.1` en `10.0.2.2`.
 - **Client HTTP (`frontend/src/lib/api.ts`) :** `requestJson<T>()` avec `AbortController`, timeout 8 s, annulation externe, `ClientApiError(status, code, message)`. Fonctions : `fetchHealth`, `fetchLocations` (clamp `1..200`), `triggerHarvest`.
 
@@ -42,7 +42,15 @@ app/
 4. **Compensation d'en-tête fixe :** chaque conteneur ancré définit $\text{scroll-margin-top} = H_{\text{header}} + E_{\text{respiration}}$ (ex. `64px + 20px = 84px`).
 5. **Feedback d'arrivée :** bref renforcement de la bordure spéculaire de la carte cible qui s'estompe sur `800ms`.
 
-## 4. Chorégraphie Asynchrone, Zero CLS & Mode Hors-Ligne `[SPEC]`
+## 4. Cache livré et capacités hors-ligne visées
+
+### Cache actuellement livré `[IMPL]`
+
+- **Pages publiques :** `useSitePage` lit et écrit le cache persistant avec un TTL de 60 secondes; en cas d'échec réseau, il peut réafficher une page encore valide. `storage-adapter.ts` utilise `localStorage` sur le Web et AsyncStorage en natif, via `services/local-cache.ts`.
+- **Réponses CMS privées :** `useCmsQuery` utilise le cache mémoire seulement (`persist=false`); ses réponses ne sont pas écrites dans le stockage persistant.
+- **File de mutations :** le hook générique `useOfflineQueue` sait enregistrer et vider une file, mais aucun écran ou service de l'application ne le consomme. Il n'existe donc pas encore de parcours utilisateur de mutations hors-ligne livré.
+
+### Comportements d'interface et capacités hors-ligne cibles `[SPEC]`
 
 ### Contrat d'états visuels & Stabilité de mise en page
 | État | Comportement UI obligatoire |
@@ -56,8 +64,9 @@ app/
 
 > **Invariants :** reset `loading` dans `finally` ; annuler les requêtes au démontage (`AbortController`).
 
-### 4 couches de données client (`[SPEC]`)
-1. **État serveur** (source de vérité) → 2. **Cache local persistant** (`AsyncStorage` / `services/local-cache.ts`, sans secrets en clair) → 3. **Cache mémoire** (déduplication, rendu immédiat) → 4. **File offline** (`useNetworkState` + `useOfflineQueue`) : mutations idempotentes rejouées à la reconnexion (backoff + plafond), conflits = version serveur conservée + proposition locale + log, invalidation via `emitEntityChanged`.
+### Couches de données client visées (`[SPEC]`)
+
+Le cache public et le cache mémoire décrits ci-dessus sont livrés. Le contrat cible ajoute une file rejouée à la reconnexion, avec mutations idempotentes, backoff plafonné, gestion explicite des conflits et invalidation via `emitEntityChanged`; cette intégration n'est pas encore réalisée.
 
 ## 5. SEO, URLs & Performance Appareils Modestes `[SPEC]`
 
@@ -67,9 +76,9 @@ app/
 
 ## 6. CMS : sites publics, renderer de cartes & Studio `[IMPL]` (détail : [10_cms_cartes_studio.md](./10_cms_cartes_studio.md))
 
-- **Routes :** `app/s/[siteSlug]/[[...path]].tsx` (site public SPA, ETag/`304` via `use-site-page`) ; `app/studio.tsx` + `app/studio/[siteSlug]/*` (5 ateliers : entités, cartes, contenus, pages, IA).
+- **Routes :** `app/s/[siteSlug]/[[...path]].tsx` (site public via Expo Router, cache et ETag/`304` avec `use-site-page`) ; `app/studio.tsx` + `app/studio/[siteSlug]/*` (5 ateliers : entités, cartes, contenus, pages, IA).
 - **Renderer :** `cms/renderer/*` — `RecursiveCard` L1–L3 (verre empilé `GlassSurface depth`, ≤ 2 blurs), repli `RelationChip` au-delà, anti-cycle `_circularRef` ; `ViewRenderer` (grid/list/map/kanban/table/carousel) ; `BreadcrumbScrollSpy` (`scroll-margin-top: 84px`).
-- **Data :** `cms/api/*` (clients typés), `cms/hooks/use-cms-query.ts` (cache SWR mémoire + persistant, `AbortController`, zero CLS), `use-offline-queue.ts` (mutations idempotentes `Idempotency-Key` + backoff), `services/local-cache.ts` (localStorage web / mémoire natif, sans secret).
+- **Data :** `cms/api/*` (clients typés), `cms/hooks/use-cms-query.ts` (cache mémoire seulement, `AbortController`), `use-site-page.ts` (cache public mémoire + persistant, TTL 60 s), `use-offline-queue.ts` (file générique de mutations avec `Idempotency-Key` et backoff, sans consommateur dans l'application), `services/local-cache.ts` et `storage-adapter.ts` (localStorage Web / AsyncStorage natif, sans secret).
 - **Studio :** bulles progressives 1–2 champs (`cms/studio/*`), zéro formulaire monolithique, actions destructives derrière confirmation explicite.
 ## 7. Pilotage mobile Expo : SDUI, config runtime & OTA `[IMPL]` (détails : [12_plateforme_avancee.md](./12_plateforme_avancee.md))
 
