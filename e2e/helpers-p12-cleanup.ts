@@ -43,8 +43,12 @@ export async function deleteP12Site(page: Page, site: string) {
   const loaded = page.waitForResponse(r => r.url().endsWith('/api/v1/admin/sites') && r.request().method() === 'GET')
   await page.goto('/studio')
   await loaded
-  const button = page.locator(`[data-agent-action="delete-site"][data-agent-context="${site}"]`)
-  if (!(await button.count())) return
+  const siteInfo = page.getByText(`/${site} —`, { exact: false })
+  const matchCount = await siteInfo.count()
+  if (!matchCount) return
+  if (matchCount !== 1) throw new Error(`Refusing to delete ambiguous P12 site ${site}.`)
+  const button = siteInfo.locator('..').getByRole('button', { name: 'Supprimer', exact: true })
+  await expect(button).toHaveCount(1)
   page.once('dialog', dialog => dialog.accept())
   const deleted = page.waitForResponse(r => r.url().endsWith(`/api/v1/admin/sites/${site}`) && r.request().method() === 'DELETE')
   await button.click()
