@@ -14,7 +14,7 @@ test('Webform conditional validation, computed mapping and Studio builder', asyn
   expect(entity.status()).toBe(201)
   const uid = `quote-${Date.now().toString(36)}`
   const form = await apiFetch(`/api/v1/admin/sites/${temporarySite}/forms`, { method: 'POST', body: JSON.stringify({ uid, name: 'Demande de devis', entityUid: 'devis', fields: [{ name: 'client', label: 'Client', type: 'text' }, { name: 'quantite', label: 'Quantité', type: 'number', required: true }, { name: 'prix', label: 'Prix', type: 'number', required: true }, { name: 'note_vip', label: 'Note VIP', type: 'text', showIf: { field: 'quantite', op: 'gt', value: 5 }, requiredIf: { field: 'quantite', op: 'gt', value: 5 } }, { name: 'lignes', label: 'Lignes', type: 'repeater' }, { name: 'total_calc', label: 'Total calculé', type: 'computed', formula: 'quantite * prix' }], contentMapping: { enabled: true, mode: 'create', entityUid: 'devis', targetStatus: 'published', fields: { client: 'titre', total_calc: { entityField: 'total', source: 'computed' } } } }) })
-  expect(form.ok()).toBeTruthy()
+  expect(form.ok).toBeTruthy()
   const submit = (data: Record<string, unknown>) => apiFetch(`/api/v1/forms/${temporarySite}/${uid}/submissions`, { method: 'POST', body: JSON.stringify({ data }) })
   expect((await submit({ client: 'QA', quantite: 6, prix: 10 })).status()).toBe(400)
   const valid = await submit({ client: 'QA client', quantite: 6, prix: 10, note_vip: 'VIP note', total_calc: 9999 })

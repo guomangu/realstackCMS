@@ -1,12 +1,12 @@
 import { test, expect } from '@playwright/test'
-import { API, apiFetch, registerFirstUser, trackPageErrors } from '../helpers'
+import { apiFetch, registerFirstUser, trackPageErrors } from '../helpers'
 
 let temporarySite = ''
 test.afterEach(async () => { if (temporarySite) await apiFetch(`/api/v1/admin/sites/${temporarySite}`, { method: 'DELETE' }); temporarySite = '' })
-test('Plugins route, repeater field reorder persistence and custom theme CSS variables', async ({ request, page }) => {
+test('Plugins route, repeater field reorder persistence and custom theme CSS variables', async ({ page }) => {
   await registerFirstUser(); temporarySite = `reorder-${Date.now().toString(36)}`
   expect((await apiFetch('/api/v1/admin/sites', { method: 'POST', body: JSON.stringify({ slug: temporarySite, name: 'Repeater Reorder E2E' }) })).status()).toBe(201)
-  const plugins = await request.get(`${API}/api/v1/plugins`); expect(plugins.status()).toBe(200)
+  const plugins = await apiFetch('/api/v1/plugins'); expect(plugins.status()).toBe(200)
   await apiFetch(`/api/v1/admin/sites/${temporarySite}/theme`, { method: 'PATCH', body: JSON.stringify({ colors: { background: '#112233', text: '#ddeeff', border: '#445566' } }) })
   const uid = 'ordered-form'
   expect((await apiFetch(`/api/v1/admin/sites/${temporarySite}/forms`, { method: 'POST', body: JSON.stringify({ uid, name: 'Ordered form', isPublished: true, steps: [{ id: 'one', title: 'One' }], fields: [{ name: 'items', type: 'repeater', maxItems: 3, step: 'one', fields: [{ name: 'first', type: 'text', label: 'Alpha' }, { name: 'second', type: 'text', label: 'Beta' }] }] }) })).ok).toBeTruthy()

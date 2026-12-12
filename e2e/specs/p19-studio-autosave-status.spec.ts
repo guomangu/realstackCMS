@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { trackPageErrors } from '../helpers'
+import { API, trackPageErrors } from '../helpers'
 import { loginAdmin } from '../helpers-p10-photo'
 import { createP12Site } from '../helpers-p12-site'
 
@@ -10,12 +10,11 @@ test('Studio reports autosave network failure and keeps manual save available', 
   expect(password, 'P10_ADMIN_PASSWORD is required for the local Studio E2E').toBeTruthy()
   await loginAdmin(page, email!, password!)
   const errors = trackPageErrors(page)
-  const apiOrigin = new URL(page.url()).origin.replace(/:\d+$/, ':3000')
   let siteCreated = false
   try {
     await createP12Site(page, 'Autosave status E2E', slug, () => { siteCreated = true })
-    expect((await page.request.post(`${apiOrigin}/api/v1/admin/sites/${slug}/entity-types`, { data: { uid: 'article', displayName: 'Articles', singularName: 'Article', pluralName: 'Articles', fields: [{ name: 'title', label: 'Titre', fieldType: 'string' }] } })).status()).toBe(201)
-    expect((await page.request.post(`${apiOrigin}/api/v1/cms/${slug}/article`, { data: { data: { title: 'Initial' }, slug: 'autosave-entry', status: 'draft' } })).status()).toBe(201)
+    expect((await page.request.post(`${API}/api/v1/admin/sites/${slug}/entity-types`, { data: { uid: 'article', displayName: 'Articles', singularName: 'Article', pluralName: 'Articles', fields: [{ name: 'title', label: 'Titre', fieldType: 'string' }] } })).status()).toBe(201)
+    expect((await page.request.post(`${API}/api/v1/cms/${slug}/article`, { data: { data: { title: 'Initial' }, slug: 'autosave-entry', status: 'draft' } })).status()).toBe(201)
     const entitiesLoaded = page.waitForResponse(response => response.url().includes(`/api/v1/admin/sites/${slug}/entity-types`) && response.request().method() === 'GET', { timeout: 10_000 })
     await page.getByRole('link', { name: 'Entrées' }).click(); await entitiesLoaded
     const loaded = page.waitForResponse(response => response.url().includes(`/api/v1/cms/${slug}/article?`) && response.request().method() === 'GET', { timeout: 10_000 })
@@ -37,6 +36,6 @@ test('Studio reports autosave network failure and keeps manual save available', 
     await expect(page.getByRole('button', { name: 'Enregistrer brouillon' })).toHaveCount(0)
     expect(errors).toEqual([])
   } finally {
-    if (siteCreated) expect((await page.request.delete(`${apiOrigin}/api/v1/admin/sites/${slug}`)).status()).toBe(200)
+    if (siteCreated) expect((await page.request.delete(`${API}/api/v1/admin/sites/${slug}`)).status()).toBe(200)
   }
 })

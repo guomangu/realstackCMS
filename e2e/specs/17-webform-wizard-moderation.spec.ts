@@ -14,7 +14,7 @@ test('Webform wizard draft edit token and moderation publish flow', async ({ pag
   expect(entity.status()).toBe(201)
   const uid = `wizard-${Date.now().toString(36)}`
   const form = await apiFetch(`/api/v1/admin/sites/${temporarySite}/forms`, { method: 'POST', body: JSON.stringify({ uid, name: 'Wizard moderation', entityUid: 'article', steps: [{ id: 's1', label: 'Identité', fields: ['titre'] }, { id: 's2', label: 'Contenu', fields: ['resume'] }], accessPolicy: { submitRole: 'public', editOwn: true }, moderationEnabled: true, fields: [{ name: 'titre', label: 'Titre', type: 'text', stepId: 's1' }, { name: 'resume', label: 'Résumé', type: 'text', stepId: 's2' }], contentMapping: { enabled: true, mode: 'create', targetStatus: 'published', fields: { titre: 'titre' } } }) })
-  expect(form.ok()).toBeTruthy()
+  expect(form.ok).toBeTruthy()
   const created = await apiFetch(`/api/v1/forms/${temporarySite}/${uid}/submissions`, { method: 'POST', body: JSON.stringify({ data: { titre: 'Brouillon 1' }, draft: true }) })
   expect(created.status()).toBe(201)
   const draft = await created.json() as { id: string; moderationStatus: string; editToken?: string; targetDocumentId?: string }
