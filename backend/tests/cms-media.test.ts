@@ -53,25 +53,41 @@ describe('Phase 5 — médias (stockage + service + routes)', () => {
   })
 
   it('routes HTTP : POST multipart 201, GET fiche, DELETE soft-delete', async () => {
-    const stores = createMemoryStores()
-    const media = createMemoryMediaStore()
-    const site = await stores.sites.create({ slug: 'demo', name: 'D' })
-    const app = createApp({ media: { sites: stores.sites, media } })
+    const dir = await mkdtemp(path.join(tmpdir(), 'media-route-'))
+    const oldMediaDir = process.env.CMS_MEDIA_DIR
+    process.env.CMS_MEDIA_DIR = dir
+    try {
+      const stores = createMemoryStores()
+      const media = createMemoryMediaStore()
+      const site = await stores.sites.create({ slug: 'demo', name: 'D' })
+      const app = createApp({ media: { sites: stores.sites, media } })
+      const bytes = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10, 1, 2, 3])
+      const form = new FormData()
+      form.append('file', new File([bytes], 'x.png', { type: 'image/png' }))
+      const up = await app.request('/api/v1/cms/demo/media', { method: 'POST', body: form })
+      assert.equal(up.status, 201)
+      const record = (await up.json()) as MediaRecord
+      assert.ok(record.id)
+      assert.match(record.url, /^\/api\/v1\/media\/[0-9a-f-]{36}\.png$/i)
 
-    const form = new FormData()
-    form.append('file', new File([new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10, 1, 2, 3])], 'x.png', { type: 'image/png' }))
-    const up = await app.request('/api/v1/cms/demo/media', { method: 'POST', body: form })
-    assert.equal(up.status, 201)
-    const record = (await up.json()) as MediaRecord
-    assert.ok(record.id)
+      const publicFile = await app.request(record.url)
+      assert.equal(publicFile.status, 200)
+      assert.equal(publicFile.headers.get('content-type'), 'image/png')
+      assert.deepEqual(new Uint8Array(await publicFile.arrayBuffer()), bytes)
 
-    const get = await app.request(`/api/v1/cms/demo/media/${record.id}`)
-    assert.equal(get.status, 200)
+      const get = await app.request(`/api/v1/cms/demo/media/${record.id}`)
+      assert.equal(get.status, 200)
 
-    const del = await app.request(`/api/v1/cms/demo/media/${record.id}`, { method: 'DELETE' })
-    assert.equal(del.status, 200)
-    const gone = await app.request(`/api/v1/cms/demo/media/${record.id}`)
-    assert.equal(gone.status, 404)
-    void site
+      const del = await app.request(`/api/v1/cms/demo/media/${record.id}`, { method: 'DELETE' })
+      assert.equal(del.status, 200)
+      const gone = await app.request(`/api/v1/cms/demo/media/${record.id}`)
+      assert.equal(gone.status, 404)
+      assert.equal((await app.request(record.url)).status, 404)
+      void site
+    } finally {
+      if (oldMediaDir === undefined) delete process.env.CMS_MEDIA_DIR
+      else process.env.CMS_MEDIA_DIR = oldMediaDir
+      await rm(dir, { recursive: true, force: true })
+    }
   })
 })
