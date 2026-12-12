@@ -72,6 +72,6 @@ export function CanvasCardWidget({ node, data, siteSlug, suppressAutomaticPostLi
     : '';
   const content = <View style={{ padding: 12, borderWidth: 1, gap: 6 }}>{image ? <Image source={{ uri: image }} accessibilityLabel={String(read(props, 'alt', data) ?? title)} style={{ width: '100%', height: 140, borderRadius: 8 }} /> : null}<ThemedText type="smallBold">{String(title)}</ThemedText>{summary ? <ThemedText>{String(summary)}</ThemedText> : null}</View>;
   const card = siteSlug && href ? <Link href={href as never} asChild><Pressable accessibilityRole="link" style={{ alignSelf: 'stretch' }}>{content}</Pressable></Link> : content;
-  const canLike = !suppressAutomaticPostLike && Boolean(siteSlug && entityUid && documentId);
+  const canLike = !suppressAutomaticPostLike && entityUid === 'post' && Boolean(siteSlug && documentId);
   return <View style={{ gap: 6 }}>{card}{canLike ? <SocialLikeControl siteSlug={siteSlug!} entityUid={entityUid} documentId={documentId} initialCount={likes} /> : null}</View>;
 }
