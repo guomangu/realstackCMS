@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { expect, type Page } from '@playwright/test'
 
-const photoPath = resolve(process.cwd(), 'frontend/assets/images/expo-logo.png')
+const photoPath = resolve(process.cwd(), 'e2e/assets/p12-neutral-photo.png')
 
 export async function createP12Site(page: Page, name: string, slug: string, onCreated?: () => void) {
   await page.goto('/studio')
