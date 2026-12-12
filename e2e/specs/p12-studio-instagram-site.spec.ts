@@ -32,6 +32,8 @@ test('Studio crée un site Instagram photo et vérifie les interactions UI persi
     await page.goto(`/s/${site}`)
     await expect(page.getByText(title).first()).toBeVisible()
     await expectPublicPhoto(page, filename)
+    await page.reload()
+    await expectPublicPhoto(page, filename)
     await page.goto(`/s/${site}/posts/${postSlug}`)
     await expect(page.getByText(title).first()).toBeVisible()
     await expectPublicPhoto(page, filename)
