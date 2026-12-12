@@ -6,7 +6,7 @@ import { signEndUserJwt } from '../src/cms/auth/end-user-jwt.js'
 const secret = 'test-secret'
 function setup() {
   const calls: any[] = [], row: any = { id: 'u1', email: 'visitor@example.test', username: 'Old name', roleSlug: 'authenticated', passwordHash: 'private' }
-  const router = createEndUsersRouter({ secret, sites: { findBySlug: async (slug: string) => ({ id: slug === 'other' ? 'site-b' : 'site-a', slug }) } as any, hasher: {} as any, users: { updateUser: async (...args: any[]) => { calls.push(args); Object.assign(row, args[2]); return row } } as any })
+  const router = createEndUsersRouter({ secret, sites: { findBySlug: async (slug: string) => ({ id: slug === 'other' ? 'site-b' : 'site-a', slug }) } as any, hasher: {} as any, users: { listUsers: async () => [row], updateUser: async (...args: any[]) => { calls.push(args); Object.assign(row, args[2]); return row } } as any })
   router.onError((error, c) => c.json({ error: error.message }, (error as any).status ?? ((error as any).issues ? 400 : 500)))
   return { router, calls, row, jwt: (siteId = 'site-a') => signEndUserJwt({ sub: 'u1', siteId, exp: Date.now() + 60_000 }, secret) }
 }
