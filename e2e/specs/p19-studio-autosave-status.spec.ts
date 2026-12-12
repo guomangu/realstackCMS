@@ -16,10 +16,10 @@ test('Studio reports autosave network failure and keeps manual save available', 
     await createP12Site(page, 'Autosave status E2E', slug, () => { siteCreated = true })
     expect((await page.request.post(`${apiOrigin}/api/v1/admin/sites/${slug}/entity-types`, { data: { uid: 'article', displayName: 'Articles', singularName: 'Article', pluralName: 'Articles', fields: [{ name: 'title', label: 'Titre', fieldType: 'string' }] } })).status()).toBe(201)
     expect((await page.request.post(`${apiOrigin}/api/v1/cms/${slug}/article`, { data: { data: { title: 'Initial' }, slug: 'autosave-entry', status: 'draft' } })).status()).toBe(201)
-    const entitiesLoaded = page.waitForResponse(response => response.url().includes(`/api/v1/admin/sites/${slug}/entity-types`) && response.request().method() === 'GET')
+    const entitiesLoaded = page.waitForResponse(response => response.url().includes(`/api/v1/admin/sites/${slug}/entity-types`) && response.request().method() === 'GET', { timeout: 10_000 })
     await page.getByRole('link', { name: 'Entrées' }).click(); await entitiesLoaded
-    const loaded = page.waitForResponse(response => response.url().includes(`/api/v1/cms/${slug}/article?`) && response.request().method() === 'GET')
-    await page.getByRole('link', { name: /Articles/ }).click(); await loaded
+    const loaded = page.waitForResponse(response => response.url().includes(`/api/v1/cms/${slug}/article?`) && response.request().method() === 'GET', { timeout: 10_000 })
+    await page.getByRole('link', { name: 'Gérer les fiches ›', exact: true }).click(); await loaded
     await page.getByRole('button', { name: 'Ouvrir autosave-entry' }).click()
     await page.route('**/api/v1/admin/sites/**/craft/documents/**/draft', async route => {
       if (route.request().method() === 'PUT' && route.request().postDataJSON()?.isAutosave === true) await route.abort('failed')
@@ -36,5 +36,7 @@ test('Studio reports autosave network failure and keeps manual save available', 
     expect((await response.json()).data.title).toBe('Private edit')
     await expect(page.getByRole('button', { name: 'Enregistrer brouillon' })).toHaveCount(0)
     expect(errors).toEqual([])
-  } finally { if (siteCreated) await page.request.delete(`${apiOrigin}/api/v1/admin/sites/${slug}`) }
+  } finally {
+    if (siteCreated) expect((await page.request.delete(`${apiOrigin}/api/v1/admin/sites/${slug}`)).status()).toBe(200)
+  }
 })
