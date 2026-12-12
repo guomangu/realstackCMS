@@ -3,8 +3,9 @@ import { API, trackPageErrors } from '../helpers'
 
 test('unified Craft Studio modules share ScreenShell and CraftSidebar without client errors', async ({ page }) => {
   const slug = `craft-modules-${Date.now().toString(36)}`
-  const email = process.env.NEON_TESTER_ADMIN_EMAIL ?? 'guuu@gmail.com'
-  const password = process.env.NEON_TESTER_ADMIN_PASSWORD ?? 'zJpVe%tdE6EnZ2'
+  const email = process.env.NEON_TESTER_ADMIN_EMAIL
+  const password = process.env.NEON_TESTER_ADMIN_PASSWORD
+  test.skip(!email || !password, 'Set NEON_TESTER_ADMIN_EMAIL and NEON_TESTER_ADMIN_PASSWORD to run this local UI smoke test.')
   const login = await fetch(`${API}/api/v1/auth/login`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, password }) })
   expect(login.status).toBe(200)
   const { accessToken } = await login.json() as { accessToken: string }

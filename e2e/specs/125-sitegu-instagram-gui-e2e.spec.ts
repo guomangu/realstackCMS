@@ -3,8 +3,9 @@ import { API, trackPageErrors } from '../helpers'
 
 test('siteGu GUI navigates Studio content areas and renders its public site', async ({ page }) => {
   const suffix = Date.now().toString(36), slug = `sitegu-${suffix}`
-  const email = process.env.NEON_TESTER_ADMIN_EMAIL ?? 'guuu@gmail.com'
-  const password = process.env.NEON_TESTER_ADMIN_PASSWORD ?? 'zJpVe%tdE6EnZ2'
+  const email = process.env.NEON_TESTER_ADMIN_EMAIL
+  const password = process.env.NEON_TESTER_ADMIN_PASSWORD
+  test.skip(!email || !password, 'Set NEON_TESTER_ADMIN_EMAIL and NEON_TESTER_ADMIN_PASSWORD to run this local UI smoke test.')
   const credentials = { email, password }
   const login = await fetch(`${API}/api/v1/auth/login`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(credentials) })
   expect(login.status).toBe(200)
