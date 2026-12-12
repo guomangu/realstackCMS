@@ -7,10 +7,11 @@ import {
   registerP12Visitor, uploadP12Photo,
 } from '../helpers-p12-instagram'
 
-test('Studio crée un site Instagram photo et vérifie les interactions UI persistantes', async ({ page, browser }) => {
+test('Studio crée un site Instagram photo et vérifie les interactions UI persistantes', async ({ page, context }) => {
   test.setTimeout(180_000)
   const email = process.env.P10_ADMIN_EMAIL, password = process.env.P10_ADMIN_PASSWORD
   test.skip(!email || !password, 'Set local P10 admin credentials to run this UI-only journey.')
+  const cleanupPage = await context.newPage()
   const suffix = Date.now().toString(36), site = `p12-instagram-${suffix}`
   const target = `p12-${suffix}-target`, visitor = `p12-${suffix}-visitor`
   const targetEmail = `${target}@realstack.test`, visitorEmail = `${visitor}@realstack.test`
@@ -72,25 +73,24 @@ test('Studio crée un site Instagram photo et vérifie les interactions UI persi
     await page.reload()
     await expect(page.getByTestId('social-follow-button')).toHaveText(/^Suivre$/)
   } finally {
-    if (adminLoggedIn) {
-      const cleanupContext = page.isClosed() ? await browser.newContext() : undefined
-      const cleanupPage = cleanupContext ? await cleanupContext.newPage() : page
-      try {
-        if (cleanupContext) await loginAdmin(cleanupPage, email!, password!)
+    try {
+      if (adminLoggedIn) {
+        const pageForCleanup = page.isClosed() ? cleanupPage : page
+        if (pageForCleanup === cleanupPage) await loginAdmin(pageForCleanup, email!, password!)
         let cleanupError: unknown
         const cleanupTasks = siteCreated ? [
-          () => deleteP12Visitor(cleanupPage, site, visitorEmail),
-          () => deleteP12Visitor(cleanupPage, site, targetEmail),
-          () => deleteP12Document(cleanupPage, site, 'post', postSlug),
-          () => deleteP12SeedContent(cleanupPage, site),
-          () => deleteP12Photo(cleanupPage, site, filename),
-          () => deleteP12Site(cleanupPage, site),
-        ] : [() => deleteP12Site(cleanupPage, site)]
+          () => deleteP12Visitor(pageForCleanup, site, visitorEmail),
+          () => deleteP12Visitor(pageForCleanup, site, targetEmail),
+          () => deleteP12Document(pageForCleanup, site, 'post', postSlug),
+          () => deleteP12SeedContent(pageForCleanup, site),
+          () => deleteP12Photo(pageForCleanup, site, filename),
+          () => deleteP12Site(pageForCleanup, site),
+        ] : [() => deleteP12Site(pageForCleanup, site)]
         for (const cleanup of cleanupTasks) {
           try { await cleanup() } catch (error) { cleanupError ??= error }
         }
         if (cleanupError) throw cleanupError
-      } finally { await cleanupContext?.close() }
-    }
+      }
+    } finally { if (!cleanupPage.isClosed()) await cleanupPage.close() }
   }
 })
