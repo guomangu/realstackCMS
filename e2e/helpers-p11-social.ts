@@ -9,12 +9,12 @@ export async function createAndPublishTextPost(page: Page, input: { title: strin
   await page.getByLabel('Title').fill(input.title)
   await page.getByLabel('Body').fill(`Post de test des interactions · ${input.slug}`)
   await page.getByLabel('Author').fill(input.author)
-  await page.getByLabel('Post slug').fill(input.slug)
   const created = page.waitForResponse(response => response.url().endsWith(`/api/v1/cms/${site}/post`) && response.request().method() === 'POST')
   const refreshed = page.waitForResponse(response => response.url().includes(`/api/v1/cms/${site}/post?`) && response.request().method() === 'GET')
   await page.getByRole('button', { name: 'Créer', exact: true }).click()
   const response = await created
   expect(response.status()).toBe(201)
+  expect((response.request().postDataJSON() as { slug?: string }).slug).toBe(input.slug)
   const document = await response.json() as { id: string }
   expect(document.id).toBeTruthy()
   onCreated?.(document.id)
@@ -32,13 +32,17 @@ export async function createAndPublishTextPost(page: Page, input: { title: strin
 }
 
 export async function deleteCreatedSocialPost(page: Page, postId: string, slug: string) {
-  if (!postId.trim() || !slug.trim()) return
+  if (!/^p11-social-[a-z0-9]+$/i.test(slug)) throw new Error('Refusing to clean a post without a unique P11 slug.')
   const loaded = page.waitForResponse(response => response.url().includes(`/api/v1/cms/${site}/post?`) && response.request().method() === 'GET')
   await page.goto(`/studio/${site}/content/post`)
-  await loaded
-  const filtered = page.waitForResponse(response => response.url().includes(`/api/v1/cms/${site}/post?`) && response.request().method() === 'GET')
+  const response = await loaded
+  expect(response.status()).toBe(200)
+  const payload = await response.json() as { items?: { id: string; slug: string | null }[] }
+  const matches = (payload.items ?? []).filter((item) => item.slug === slug)
+  if (matches.length === 0) return
+  if (matches.length !== 1) throw new Error(`Refusing to delete ambiguous P11 slug ${slug}.`)
+  if (postId && matches[0]?.id !== postId) throw new Error(`Refusing to delete ${slug}: its document ID differs from the created ID.`)
   await page.getByLabel('Rechercher des fiches').fill(slug)
-  await filtered
   const row = page.getByTestId('entry-row').filter({ hasText: slug })
   await expect(row).toHaveCount(1, { timeout: 10_000 })
   const selected = page.getByRole('checkbox', { name: `Sélectionner ${slug}`, exact: true })
@@ -104,4 +108,21 @@ export async function deleteVisitor(page: Page, id: string, email: string) {
   await row.getByRole('button', { name: `Supprimer ${email}` }).click()
   expect((await deleted).status()).toBe(200)
   await expect(row).toHaveCount(0)
+}
+
+export async function deleteCreatedVisitorByEmail(page: Page, email: string, expectedId = '') {
+  if (!/^p11-[a-z0-9]+-(?:target|visitor)@realstack\.test$/i.test(email)) {
+    throw new Error('Refusing to clean a visitor without a unique P11 QA email.')
+  }
+  const loaded = page.waitForResponse(response => response.url().includes(`/api/v1/admin/sites/${site}/end-users`) && response.request().method() === 'GET')
+  await page.goto(`/studio/${site}/end-users`)
+  const response = await loaded
+  expect(response.status()).toBe(200)
+  const payload = await response.json() as { items?: { id: string; email: string }[] }
+  const matches = (payload.items ?? []).filter((item) => item.email === email)
+  if (matches.length === 0) return
+  if (matches.length !== 1) throw new Error(`Refusing to delete ambiguous P11 visitor email ${email}.`)
+  const id = matches[0]!.id
+  if (expectedId && id !== expectedId) throw new Error(`Refusing to delete ${email}: its user ID differs from the created ID.`)
+  await deleteVisitor(page, id, email)
 }
