@@ -1,17 +1,21 @@
 import { expect, test } from '@playwright/test'
-import { apiFetch, registerFirstUser, trackPageErrors } from '../helpers'
+import { trackPageErrors } from '../helpers'
 import { loginAdmin } from '../helpers-p10-photo'
 
 test('Studio reports autosave network failure and keeps manual save available', async ({ page }) => {
-  const suffix = Date.now().toString(36), slug = `autosave-${suffix}`
-  const email = `autosave-${suffix}@realstack.test`, password = 'E2e-Secret-123'
-  await registerFirstUser(email, password)
+  const slug = `autosave-${Date.now().toString(36)}`
+  const email = process.env.P10_ADMIN_EMAIL, password = process.env.P10_ADMIN_PASSWORD
+  expect(email, 'P10_ADMIN_EMAIL is required for the local Studio E2E').toBeTruthy()
+  expect(password, 'P10_ADMIN_PASSWORD is required for the local Studio E2E').toBeTruthy()
+  await loginAdmin(page, email!, password!)
+  const apiOrigin = new URL(page.url()).origin.replace(/:\d+$/, ':3000')
+  let siteCreated = false
   try {
-    expect((await apiFetch('/api/v1/admin/sites', { method: 'POST', body: JSON.stringify({ slug, name: 'Autosave status E2E' }) })).status()).toBe(201)
-    expect((await apiFetch(`/api/v1/admin/sites/${slug}/entity-types`, { method: 'POST', body: JSON.stringify({ uid: 'article', displayName: 'Articles', singularName: 'Article', pluralName: 'Articles', fields: [{ name: 'title', label: 'Titre', fieldType: 'string' }] }) })).status()).toBe(201)
-    expect((await apiFetch(`/api/v1/cms/${slug}/article`, { method: 'POST', body: JSON.stringify({ data: { title: 'Initial' }, slug: 'autosave-entry', status: 'draft' }) })).status()).toBe(201)
+    const site = await page.request.post(`${apiOrigin}/api/v1/admin/sites`, { data: { slug, name: 'Autosave status E2E' } })
+    expect(site.status()).toBe(201); siteCreated = true
+    expect((await page.request.post(`${apiOrigin}/api/v1/admin/sites/${slug}/entity-types`, { data: { uid: 'article', displayName: 'Articles', singularName: 'Article', pluralName: 'Articles', fields: [{ name: 'title', label: 'Titre', fieldType: 'string' }] } })).status()).toBe(201)
+    expect((await page.request.post(`${apiOrigin}/api/v1/cms/${slug}/article`, { data: { data: { title: 'Initial' }, slug: 'autosave-entry', status: 'draft' } })).status()).toBe(201)
     const errors = trackPageErrors(page)
-    await loginAdmin(page, email, password)
     const loaded = page.waitForResponse(response => response.url().includes(`/api/v1/cms/${slug}/article?`) && response.request().method() === 'GET')
     await page.goto(`/studio/${slug}/content/article`); await loaded
     await page.getByRole('button', { name: 'Ouvrir autosave-entry' }).click()
@@ -28,5 +32,5 @@ test('Studio reports autosave network failure and keeps manual save available', 
     expect((await saved).status()).toBe(200)
     await expect(page.getByText('Brouillon enregistré.')).toBeVisible()
     expect(errors).toEqual([])
-  } finally { await apiFetch(`/api/v1/admin/sites/${slug}`, { method: 'DELETE' }) }
+  } finally { if (siteCreated) await page.request.delete(`${apiOrigin}/api/v1/admin/sites/${slug}`) }
 })
