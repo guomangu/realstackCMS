@@ -1,0 +1,40 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { recipeCardSlots, recipeDetailTree, recipeFormFields, recipeHomeTree } from '../src/cms/canvas/recipes.js'
+import { RECIPE_CATALOG } from '../src/cms/canvas/recipe-catalog.js'
+import { resolvePath } from '../src/cms/pages/page-renderer.js'
+
+const recipe = RECIPE_CATALOG.find((item) => item.id === 'social-community')!
+const mediaId = 'c77ec5d2-972c-4c64-a769-1abebc72c7f7'
+const media = { findById: async () => ({ id: mediaId, siteId: 'site-1', url: `/api/v1/media/${mediaId}`, altText: 'Photo test' }) }
+
+test('social recipe configures optional image media in its cards and post detail', () => {
+  assert.equal(recipe.fields.find((field) => field.name === 'media')?.fieldType, 'media')
+  assert.deepEqual(recipeCardSlots(recipe.fields).media, [{ id: 'recipe-media', kind: 'field', path: 'media', widget: 'image' }])
+  assert.ok(!recipeFormFields(recipe.fields, recipe.terms).some((field) => field.name === 'media'))
+  const home = recipeHomeTree(recipe), detail = recipeDetailTree('post', 'ajouter-commentaire')
+  const card = home[1].slots.items[0].slots.itemTemplate[0]
+  assert.equal(card.props.image.path, 'imageUrl')
+  assert.equal(detail.find((node) => node.type === 'ui.media_banner')?.props.image.path, 'imageUrl')
+  assert.equal(detail.find((node) => node.id === 'detail-body')?.type, 'ui.callout_box')
+})
+
+test('public homepage hydrates media refs and changes its ETag when the feed gains a post', async () => {
+  const page = { id: 'home', path: '/', title: 'Réseau Social', pageKind: 'static', status: 'published', locale: 'fr', version: 1, tree: recipeHomeTree(recipe), blocks: [], seo: {} }
+  const site = { id: 'site-1', slug: 'social', name: 'Social', status: 'published', defaultLocale: 'fr', locales: ['fr'], themeTokens: {}, navigation: [], seoDefaults: {} }
+  let posts = [{ id: 'post-1', documentId: 'post-1', entityUid: 'post', slug: 'photo-1', version: 1, updatedAt: '2026-01-01', publishedAt: '2026-01-01', data: { title: 'Photo 1', body: 'Caption', media: mediaId } }]
+  const deps = {
+    sites: { findBySlug: async () => site }, pages: { listBySite: async () => [page] }, aliases: { findBySource: async () => null },
+    views: { listBySite: async () => [] }, cards: { listBySite: async () => [] }, registry: undefined,
+    documents: () => ({ findMany: async () => ({ items: posts }) }), canvas: { listRegions: async () => [] }, media,
+  } as never
+  const first = await resolvePath(deps, 'social', '/', 'fr')
+  assert.ok('resolvedTree' in first)
+  const carousel = first.resolvedTree?.find((node) => node.type === 'HorizontalCarousel')!
+  const firstCard = carousel.slots.items[0].slots.items[0]
+  assert.equal(firstCard.props.image, `/api/v1/media/${mediaId}`)
+  posts = [...posts, { ...posts[0], id: 'post-2', documentId: 'post-2', slug: 'photo-2', version: 1 }]
+  const second = await resolvePath(deps, 'social', '/', 'fr')
+  assert.notEqual(first.etag, second.etag)
+  assert.equal(second.resolvedTree?.find((node) => node.type === 'HorizontalCarousel')?.slots.items[0].slots.items.length, 2)
+})
