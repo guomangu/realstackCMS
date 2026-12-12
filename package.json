@@ -15,7 +15,7 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",
     "test:integration": "node scripts/with-test-lock.mjs -- npm --workspace backend run test:integration",
-    "test:e2e": "node scripts/with-test-lock.mjs -- playwright test --config e2e/playwright.config.ts",
+    "test:e2e": "node --env-file-if-exists=.env scripts/with-test-lock.mjs -- playwright test --config e2e/playwright.config.ts",
     "e2e:setup": "playwright install chromium --with-deps",
     "ci:local": "bash scripts/ci-local.sh",
     "test:cli": "node --test packages/cli/tests/*.test.mjs",
