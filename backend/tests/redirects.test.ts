@@ -1,2 +1,56 @@
-import test from'node:test';import assert from'node:assert/strict';import{Hono}from'hono';import{InMemoryRedirectStore}from'../src/cms/redirects/redirect-store.js';import{createRedirectsRouter}from'../src/routes/cms-redirect-routes.js'
-test('redirect CRUD bulk and public resolution',async()=>{const store=new InMemoryRedirectStore(),sites:any={findBySlug:async()=>({id:'s',slug:'x'})},app=new Hono();app.route('/',createRedirectsRouter({store,sites}));await app.request('/api/v1/admin/sites/x/redirects',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sourcePath:'/old',targetUrl:'/new',statusCode:301})});const res=await app.request('/api/v1/render/x/resolve-redirect?path=%2Fold');assert.equal(res.status,301);assert.equal(res.headers.get('location'),'/new');await app.request('/api/v1/admin/sites/x/redirects/bulk',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify([{sourcePath:'/a',targetUrl:'https://example.test/a',statusCode:302}])});assert.equal((await(await app.request('/api/v1/admin/sites/x/redirects')).json() as any).items.length,2)})
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { Hono } from 'hono'
+import { InMemoryRedirectStore } from '../src/cms/redirects/redirect-store.js'
+import { createSsrRouter } from '../src/routes/cms-ssr.js'
+import { createRedirectsRouter } from '../src/routes/cms-redirect-routes.js'
+import { createSeoRouter } from '../src/routes/cms-seo.js'
+import { createMemoryRedirectStore } from './helpers/memory-redirect-store.js'
+
+const json = (body: unknown) => ({
+  method: 'POST',
+  headers: { 'content-type': 'application/json' },
+  body: JSON.stringify(body),
+})
+
+test('SEO and legacy redirect routes keep distinct contracts', async () => {
+  const site = {
+    id: 's', slug: 'demo', defaultLocale: 'fr', locales: ['fr'], localeFallback: {},
+  } as any
+  const sites = { findBySlug: async (slug: string) => slug === 'demo' ? site : null } as any
+  const seoStore = createMemoryRedirectStore()
+  const cmsStore = new InMemoryRedirectStore()
+  const app = new Hono()
+  app.route('/', createRedirectsRouter({ store: cmsStore, sites }))
+  app.route('/', createSeoRouter({ redirects: seoStore, sites }))
+  app.route('/', createSsrRouter({ sites, redirects: seoStore } as any))
+
+  const seo = await app.request('/api/v1/admin/sites/demo/redirects', json({
+    sourcePath: '/old', targetPath: '/new', statusCode: 301,
+  }))
+  assert.equal(seo.status, 201)
+  const ssr = await app.request('/s/demo/old')
+  assert.equal(ssr.status, 301)
+  assert.equal(ssr.headers.get('location'), '/s/demo/new')
+
+  const legacy = await app.request('/api/v1/admin/sites/demo/cms-redirects', json({
+    sourcePath: '/legacy', targetUrl: '/legacy-target', statusCode: 302,
+  }))
+  assert.equal(legacy.status, 201)
+  const legacyList = await app.request('/api/v1/admin/sites/demo/cms-redirects')
+  assert.equal(((await legacyList.json()) as { items: unknown[] }).items.length, 1)
+  const legacyResolve = await app.request('/api/v1/render/demo/resolve-redirect?path=%2Flegacy')
+  assert.equal(legacyResolve.status, 302)
+  assert.equal(legacyResolve.headers.get('location'), '/legacy-target')
+})
+
+test('legacy redirect bulk route stays available at cms-redirects', async () => {
+  const sites = { findBySlug: async () => ({ id: 's', slug: 'demo' }) } as any
+  const app = new Hono()
+  app.route('/', createRedirectsRouter({ store: new InMemoryRedirectStore(), sites }))
+  const response = await app.request('/api/v1/admin/sites/demo/cms-redirects/bulk', {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify([{ sourcePath: '/a', targetUrl: '/b', statusCode: 302 }]),
+  })
+  assert.equal(response.status, 201)
+})

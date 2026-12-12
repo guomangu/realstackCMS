@@ -33,5 +33,5 @@ export function createApiClient({ baseUrl, token, fetchImpl = globalThis.fetch }
     }
     return responseType === 'text' ? text : data
   }
-  return { get: (path) => call('GET', path), getText: (path) => call('GET', path, undefined, 'text'), post: (path, body) => call('POST', path, body ?? {}), patch: (path, body) => call('PATCH', path, body ?? {}) }
+  return { get: (path) => call('GET', path), getText: (path) => call('GET', path, undefined, 'text'), post: (path, body) => call('POST', path, body ?? {}), patch: (path, body) => call('PATCH', path, body ?? {}), delete: (path) => call('DELETE', path) }
 }
