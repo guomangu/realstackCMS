@@ -51,10 +51,13 @@ export function createMemoryDocStore(): DocumentStore {
       Object.assign(doc, patch, { updatedAt: new Date() })
       return doc
     },
-    softDeleteDocument: async (id) => {
+    softDeleteDocument: async (id, nextVersion) => {
       const doc = docs.find((d) => d.id === id)
       if (!doc) return null
-      doc.deletedAt = new Date()
+      const deletedAt = new Date()
+      doc.deletedAt = deletedAt
+      doc.updatedAt = deletedAt
+      doc.version = nextVersion
       return doc
     },
     relationsForSources: async (sourceDocIds, fieldNames) =>

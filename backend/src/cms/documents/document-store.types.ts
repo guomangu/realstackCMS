@@ -80,7 +80,7 @@ export interface DocumentStore {
   findByExternal: (siteId: string, entityUid: string, source: string, externalId: string) => Promise<DocumentRow | null>
   insertDocument: (row: NewDocumentRow) => Promise<DocumentRow>
   updateDocument: (id: string, patch: Partial<DocumentRow>) => Promise<DocumentRow | null>
-  softDeleteDocument: (id: string) => Promise<DocumentRow | null>
+  softDeleteDocument: (id: string, nextVersion: number) => Promise<DocumentRow | null>
   relationsForSources: (sourceDocIds: string[], fieldNames?: string[]) => Promise<RelationRow[]>
   relationsForDoc: (docId: string) => Promise<RelationRow[]>
   relationsForTarget: (docId: string) => Promise<RelationRow[]>
