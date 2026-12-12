@@ -31,6 +31,13 @@ L'API écoute sur `http://localhost:${API_PORT}` (par défaut `3000` ; port dyna
 
 ```bash
 npm run typecheck
-npm run test
+# Depuis la racine du dépôt : suite complète (par défaut)
+npm test --workspace backend
+# Depuis la racine : fichier et noms de tests ciblés
+npm test --workspace backend -- --test-name-pattern='safeResolve bloque' tests/cms-media.test.ts
 podman-compose logs -f backend
 ```
+
+Sans fichier ciblé, le script transmet au runner les fichiers réguliers
+`tests/*.test.ts` du premier niveau. Les options du test runner
+(`--test-name-pattern`, par exemple) doivent précéder les fichiers ciblés.
