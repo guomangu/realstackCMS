@@ -6,6 +6,8 @@ import { ThemedText } from '@/components/themed-text';
 import { StudioBtn } from '@/cms/studio/studio-btn';
 import { cmsCommunity } from '@/cms/api/cms-community-client';
 import { cmsBookmarks } from '@/cms/api/cms-bookmarks-client';
+import { readVisitorJwt, VISITOR_SESSION_CHANGED_EVENT } from '@/cms/api/cms-social-interactions-client';
+import { SocialLikeControl } from './social-like-control';
 import type { CanvasNode } from '../types-canvas';
 import { FormEmbedWidget } from '@/cms/studio/forms/form-embed-widget';
 import { CommentThreadWidget } from './comment-thread-widget';
@@ -52,7 +54,7 @@ export const COMMUNITY_WIDGET_RENDERERS: Record<string, Renderer> = {
  'ui.federated_feed': (_p,s) => s?<FederatedFeedWidget siteSlug={s}/>:null,
  'ui.reaction_bar': (p,s) => <ReactionBarWidget siteSlug={s} entityUid={str(p,'entityUid')} docId={str(p,'docId')} count={Number(p.count??p.likes??0)} type={str(p,'reactionType','like')}/>,
  'ui.wiki_toc': (_p,s) => s?<WikiTocWidget siteSlug={s}/>:null,
- 'ui.comment_list': (p,s) => s?<CommentThreadWidget siteSlug={s} entityUid={opt(p,'entityUid')} postSlug={opt(p,'postSlug')} title={opt(p,'title')}/>:null,
+ 'ui.comment_list': (p,s) => s?<CommentThreadWidget siteSlug={s} entityUid={opt(p,'entityUid')} postSlug={opt(p,'postSlug')} targetEntityUid={opt(p,'targetEntityUid')} documentId={opt(p,'documentId')} title={opt(p,'title')}/>:null,
  'ui.wiki_history': (p,s) => s?<WikiHistoryWidget siteSlug={s} slug={str(p,'slug')} entityUid={opt(p,'entityUid')} title={opt(p,'title')}/>:null,
  'ui.notification_bell': (p,s) => s?<NotificationFeedWidget siteSlug={s} handle={opt(p,'handle')} title={opt(p,'title')}/>:null,
  'ui.theme_switcher': p=><ThemeModeSwitcher title={str(p,'title','Apparence')}/>,
@@ -79,12 +81,14 @@ export function renderCommunityWidget(node: CanvasNode, siteSlug?: string) {
 type WikiPage = { slug: string; title: string };
 type WikiGroup = { slug: string; name: string; items: WikiPage[] };
 export function ReactionBarWidget({ siteSlug, entityUid, docId, count = 0, type = 'like' }: { siteSlug?: string; entityUid?: string; docId?: string; count?: number; type?: string }) {
- const [change,setChange]=useState(0),[liked,setLiked]=useState(false),[bookmarked,setBookmarked]=useState(false),[bookmarkBusy,setBookmarkBusy]=useState(false),[notice,setNotice]=useState('');
- const visitorJwt=typeof window!=='undefined'?sessionStorage.getItem(`rs:visitor-jwt:${siteSlug}`):'';
+ const [legacyChange,setLegacyChange]=useState(0),[legacyActive,setLegacyActive]=useState(false),[reactionBusy,setReactionBusy]=useState(false),[bookmarked,setBookmarked]=useState(false),[bookmarkBusy,setBookmarkBusy]=useState(false),[notice,setNotice]=useState(''),[visitorJwt,setVisitorJwt]=useState<string|null>(()=>readVisitorJwt(siteSlug));
+ useEffect(()=>{const refresh=()=>setVisitorJwt(readVisitorJwt(siteSlug));refresh();if(typeof window==='undefined')return;window.addEventListener(VISITOR_SESSION_CHANGED_EVENT,refresh);return()=>window.removeEventListener(VISITOR_SESSION_CHANGED_EVENT,refresh);},[siteSlug]);
  useEffect(()=>{if(!visitorJwt||!siteSlug||!entityUid||!docId)return;const controller=new AbortController();cmsBookmarks.list(siteSlug,visitorJwt,controller.signal).then(result=>!controller.signal.aborted&&setBookmarked(result.items.some(item=>item.entityUid===entityUid&&item.documentId===docId))).catch(error=>{if(!controller.signal.aborted)setNotice(error instanceof Error?error.message:'Favoris indisponibles.');});return()=>controller.abort();},[visitorJwt,siteSlug,entityUid,docId]);
  const toggleBookmark=async()=>{if(!visitorJwt||!siteSlug||!entityUid||!docId)return;setBookmarkBusy(true);try{if(bookmarked)await cmsBookmarks.remove(siteSlug,visitorJwt,entityUid,docId);else await cmsBookmarks.save(siteSlug,visitorJwt,{entityUid,documentId:docId,title:docId});setBookmarked(!bookmarked);}catch(error){setNotice(error instanceof Error?error.message:'Impossible de mettre à jour le favori.');}finally{setBookmarkBusy(false);}};
- const react=async()=>{if(!siteSlug||!entityUid||!docId)return;const delta=liked?-1:1;setLiked(!liked);setChange(n=>n+delta);try{const result=await cmsCommunity.reactDocument(siteSlug,entityUid,docId,type,delta), total=result.reactions?.[type]??(type==='like'?result.likes:undefined);if(typeof total==='number')setChange(total-count);}catch(error){setLiked(liked);setChange(n=>n-delta);setNotice(error instanceof Error?error.message:'Réaction indisponible.');}};
- return <View style={{flexDirection:'row',flexWrap:'wrap',gap:6}}><StudioBtn accessibilityRole="button" accessibilityState={{selected:liked}} onPress={()=>void react()}><ThemedText>👍 J&apos;aime ({Math.max(0,count+change)})</ThemedText></StudioBtn>{visitorJwt?<StudioBtn disabled={bookmarkBusy} accessibilityState={{selected:bookmarked}} onPress={()=>void toggleBookmark()}><ThemedText>{bookmarked?'✓ Enregistré':'🔖 Sauvegarder'}</ThemedText></StudioBtn>:null}{notice?<ThemedText accessibilityRole="alert">{notice}</ThemedText>:null}</View>;
+ const react=async()=>{if(!siteSlug||!entityUid||!docId)return;const next=!legacyActive,delta=next?1:-1;setReactionBusy(true);setNotice('');try{const result=await cmsCommunity.reactDocument(siteSlug,entityUid,docId,type,delta),total=result.reactions?.[type];setLegacyActive(next);if(typeof total==='number')setLegacyChange(total-count);else setLegacyChange(value=>Math.max(-count,value+delta));}catch(error){setNotice(error instanceof Error?error.message:'Réaction indisponible.');}finally{setReactionBusy(false);}};
+ if(type==='like'&&siteSlug&&entityUid&&docId)return <View style={{flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:6}}><SocialLikeControl siteSlug={siteSlug} entityUid={entityUid} documentId={docId} initialCount={count}/>{visitorJwt?<StudioBtn disabled={bookmarkBusy} accessibilityState={{selected:bookmarked,busy:bookmarkBusy}} onPress={()=>void toggleBookmark()}><ThemedText>{bookmarked?'✓ Enregistré':'🔖 Sauvegarder'}</ThemedText></StudioBtn>:null}{notice?<ThemedText accessibilityRole="alert">{notice}</ThemedText>:null}</View>;
+ const likes=Math.max(0,count+legacyChange),liked=legacyActive;
+ return <View style={{flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:6}}><StudioBtn disabled={reactionBusy} accessibilityLabel={`${type} (${likes})`} accessibilityState={{selected:liked,busy:reactionBusy}} onPress={()=>void react()}><ThemedText>{reactionBusy?'Mise à jour…':`${liked?'✓ ':''}${type} (${likes})`}</ThemedText></StudioBtn>{notice?<ThemedText accessibilityRole="alert">{notice}</ThemedText>:null}</View>;
 }
 export function WikiTocWidget({ siteSlug }: { siteSlug: string }) {
  const [groups,setGroups]=useState<WikiGroup[]>([]);
