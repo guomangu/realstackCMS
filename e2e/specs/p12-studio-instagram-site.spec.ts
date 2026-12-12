@@ -1,34 +1,40 @@
 import { expect, test } from '@playwright/test'
-import { loginAdmin } from '../helpers-p10-photo'
 import { expectPublicPhoto } from '../helpers-p10-public-photo'
+import { ensureP12AdminSession } from '../helpers-p12-site'
+import { cleanupP12Journey } from '../helpers-p12-cleanup'
 import {
-  applyP12SocialRecipe, createAndPublishP12Post, createP12Site, deleteP12Photo,
-  deleteP12Document, deleteP12SeedContent, deleteP12Site, deleteP12Visitor, logoutP12Visitor,
+  applyP12SocialRecipe, createAndPublishP12Post, createP12Site, logoutP12Visitor,
   registerP12Visitor, uploadP12Photo,
 } from '../helpers-p12-instagram'
 
-test('Studio crée un site Instagram photo et vérifie les interactions UI persistantes', async ({ page, context }) => {
+test('Studio crée un site Instagram photo et vérifie les interactions UI persistantes', async ({ browser, page }) => {
   test.setTimeout(180_000)
   const email = process.env.P10_ADMIN_EMAIL, password = process.env.P10_ADMIN_PASSWORD
   test.skip(!email || !password, 'Set local P10 admin credentials to run this UI-only journey.')
-  const cleanupPage = await context.newPage()
+  const adminContext = await browser.newContext({ baseURL: test.info().project.use.baseURL as string })
+  const adminPage = await adminContext.newPage()
   const suffix = Date.now().toString(36), site = `p12-instagram-${suffix}`
   const target = `p12-${suffix}-target`, visitor = `p12-${suffix}-visitor`
   const targetEmail = `${target}@realstack.test`, visitorEmail = `${visitor}@realstack.test`
   const postSlug = `p12-photo-${suffix}`, title = `P12 photo ${suffix}`, filename = `p12-image-${suffix}.png`
   const comment = `P12 commentaire ${suffix}`, visitorPassword = 'E2e-Instagram-12345'
-  let adminLoggedIn = false, siteCreated = false
+  let adminLoggedIn = false, siteCreated = false, journeyStage = 'connexion administrateur'
+  let journeyError: unknown; const cleanupErrors: unknown[] = []
 
   try {
-    await loginAdmin(page, email!, password!)
+    await ensureP12AdminSession(adminPage, email!, password!)
     adminLoggedIn = true
-    await createP12Site(page, `P12 Instagram ${suffix}`, site, () => { siteCreated = true })
-    await applyP12SocialRecipe(page, site)
+    journeyStage = 'création du site et de la recette sociale'
+    await createP12Site(adminPage, `P12 Instagram ${suffix}`, site, () => { siteCreated = true })
+    await applyP12SocialRecipe(adminPage, site)
+    journeyStage = 'inscription du compte auteur'
     await registerP12Visitor(page, site, { email: targetEmail, username: target, password: visitorPassword })
     await logoutP12Visitor(page)
-    await uploadP12Photo(page, site, filename)
-    await createAndPublishP12Post(page, site, { title, slug: postSlug, author: target, filename })
+    journeyStage = 'import et publication de la photo'
+    await uploadP12Photo(adminPage, site, filename)
+    await createAndPublishP12Post(adminPage, site, { title, slug: postSlug, author: target, filename })
 
+    journeyStage = 'rendu public du flux et du détail'
     await page.goto(`/s/${site}`); await expect(page.getByText(title).first()).toBeVisible()
     await expectPublicPhoto(page, filename)
     await page.reload()
@@ -37,6 +43,7 @@ test('Studio crée un site Instagram photo et vérifie les interactions UI persi
     await expect(page.getByText(title).first()).toBeVisible()
     await expectPublicPhoto(page, filename)
 
+    journeyStage = 'like, commentaire et modération'
     await registerP12Visitor(page, site, { email: visitorEmail, username: visitor, password: visitorPassword })
     await page.goto(`/s/${site}/posts/${postSlug}`)
     await page.getByRole('button', { name: /J'aime/ }).click()
@@ -53,14 +60,15 @@ test('Studio crée un site Instagram photo et vérifie les interactions UI persi
     expect((await sent).status()).toBe(201)
     await expect(page.getByText('Il sera visible après modération.')).toBeVisible()
     await page.goto(`/s/${site}/posts/${postSlug}`); await expect(page.getByText(comment, { exact: true })).toHaveCount(0)
-    await page.goto(`/studio/${site}/social`)
-    const commentRow = page.getByTestId(/^social-comment-row-/).filter({ hasText: comment })
+    await adminPage.goto(`/studio/${site}/social`)
+    const commentRow = adminPage.getByTestId(/^social-comment-row-/).filter({ hasText: comment })
     await expect(commentRow).toBeVisible()
     await commentRow.getByRole('button', { name: 'Approuver' }).click()
-    await expect(page.getByText('Commentaire approuvé et publié.')).toBeVisible()
+    await expect(adminPage.getByText('Commentaire approuvé et publié.')).toBeVisible()
     await page.goto(`/s/${site}/posts/${postSlug}`)
     await expect(page.getByText(comment, { exact: true })).toBeVisible()
 
+    journeyStage = 'profil auteur et follow/unfollow'
     await page.goto(`/s/${site}/membre/${target}`); await expect(page.getByText(title).first()).toBeVisible(); await expect(page.getByText('Contributions : 1', { exact: true })).toBeVisible()
     await expectPublicPhoto(page, filename)
     await page.reload(); await expect(page.getByText(title).first()).toBeVisible(); await expect(page.getByText('Contributions : 1', { exact: true })).toBeVisible(); await expectPublicPhoto(page, filename)
@@ -74,25 +82,14 @@ test('Studio crée un site Instagram photo et vérifie les interactions UI persi
     await expect(page.getByText('Abonnés : 0', { exact: true })).toBeVisible()
     await page.reload()
     await expect(page.getByTestId('social-follow-button')).toHaveText(/^Suivre$/)
+  } catch (error) {
+    journeyError = new Error(`Parcours P12 échoué à l’étape « ${journeyStage} »`, { cause: error })
   } finally {
-    try {
-      if (adminLoggedIn) {
-        const pageForCleanup = page.isClosed() ? cleanupPage : page
-        if (pageForCleanup === cleanupPage) await loginAdmin(pageForCleanup, email!, password!)
-        let cleanupError: unknown
-        const cleanupTasks = siteCreated ? [
-          () => deleteP12Visitor(pageForCleanup, site, visitorEmail),
-          () => deleteP12Visitor(pageForCleanup, site, targetEmail),
-          () => deleteP12Document(pageForCleanup, site, 'post', postSlug),
-          () => deleteP12SeedContent(pageForCleanup, site),
-          () => deleteP12Photo(pageForCleanup, site, filename),
-          () => deleteP12Site(pageForCleanup, site),
-        ] : [() => deleteP12Site(pageForCleanup, site)]
-        for (const cleanup of cleanupTasks) {
-          try { await cleanup() } catch (error) { cleanupError ??= error }
-        }
-        if (cleanupError) throw cleanupError
-      }
-    } finally { if (!cleanupPage.isClosed()) await cleanupPage.close() }
+    cleanupErrors.push(...await cleanupP12Journey(adminContext, adminPage, {
+      authenticated: adminLoggedIn, email: email!, password: password!, site, siteCreated,
+      visitorEmail, targetEmail, postSlug, filename,
+    }))
+    await adminContext.close().catch(error => cleanupErrors.push(error))
   }
+  if (journeyError || cleanupErrors.length) throw new AggregateError([journeyError, ...cleanupErrors].filter(Boolean), 'Échec du parcours P12 et/ou de son nettoyage UI')
 })
