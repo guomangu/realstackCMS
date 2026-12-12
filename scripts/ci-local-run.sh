@@ -15,6 +15,9 @@ step() { printf '\n\033[1;36m▶ %s\033[0m\n' "$*"; }
 step "Syntaxe des scripts bash (start.sh, stop.sh, scripts/*)"
 bash -n start.sh stop.sh scripts/*.sh
 
+step "Limite de 100 lignes (sources et tests)"
+npm run check:line-count
+
 step "npm ci (workspaces, racine)"
 npm ci --no-audit --no-fund
 
