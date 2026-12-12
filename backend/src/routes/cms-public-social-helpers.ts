@@ -24,7 +24,7 @@ export function createSocialInteractionContext(deps: PublicSocialInteractionDeps
   return {
     site: async (slug: string) => {
       const site = await deps.sites.findBySlug(slug)
-      if (!site || site.status !== 'published') throw new ApiError(404, 'SITE_NOT_FOUND', 'Site introuvable.')
+      if (!site) throw new ApiError(404, 'SITE_NOT_FOUND', 'Site introuvable.')
       return site
     },
     viewer: async (c: Context, siteId: string, required: boolean): Promise<EndUser | null> => {
