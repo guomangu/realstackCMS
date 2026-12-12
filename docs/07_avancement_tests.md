@@ -257,6 +257,8 @@ restent le résultat attribuable à ce jalon.
 
 **P13 (2026-12-12) :** la suite backend sans argument découvre **381/381 tests sur 74 suites**. La syntaxe ciblée par nom et fichier est documentée dans [`backend/README.md`](../backend/README.md).
 
+**Garde des 100 lignes (2026-12-12) :** `npm run check:line-count` contrôle les fichiers source/test prévus. `npm run ci:local` l'exécute au début, après `bash -n` et avant `npm ci`. La CI GitHub l'exécute dans le job `backend-unit` sur push et pull request; aucune exécution GitHub Actions n'est revendiquée pour cette mise à jour documentaire.
+
 ### Vérifications nécessitant des services ou un navigateur
 
 | Suite | Commande / environnement | État au 2026-12-12 |
