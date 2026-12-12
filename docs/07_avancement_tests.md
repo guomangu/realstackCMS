@@ -126,17 +126,22 @@ approbation par un administrateur ayant `site:write`. La lecture publique ne ret
 les commentaires approuvés; l’auteur connecté peut aussi voir ses propres commentaires
 en attente. La migration additive `0088_social_interactions.sql` et les stores ont été
 validés en base PostgreSQL isolée, avec une seconde migration sans changement; aucune
-donnée de développement n’a été modifiée. Les tests ciblés de stockage et API Hono passent
-**6/6** (`social-interaction-store.test.ts`, `social-interactions-api.test.ts`) : idempotence
-like/follow, scoping site/utilisateur, authentification, identité non falsifiable, visibilité
-des commentaires pending puis approuvés, et permissions de modération. La spec
-`e2e/specs/p11-social-interactions-ui.spec.ts` fait créer les comptes et le post par les
-écrans visiteurs/Studio, puis vérifie like après rechargement, commentaire/modération et
-suivi; son nettoyage supprime les comptes et le post depuis Studio. La commande ciblée sur
-`E2E_BASE_URL=http://127.0.0.1:8080` a été lancée et Playwright l’a marquée **skipped** avant
-toute action UI, car `P10_ADMIN_EMAIL` et `P10_ADMIN_PASSWORD` sont absents. Aucune écriture
-n’a été faite par cette tentative. La revue BrowserOS Neo reste distincte et est pilotée
-par le mini-orchestrateur.
+donnée de développement n’a été modifiée. La commande backend ciblée
+`node ../scripts/with-test-lock.mjs -- node --import tsx --test tests/social-interaction-store.test.ts tests/social-interactions-api.test.ts`
+(depuis `backend/`) passe **7/7**. Elle vérifie notamment que le rendu public d’une page
+existante (`/api/v1/render/social-community-1/navigation`) et l’état social d’un document
+publié répondent `200` même si le site local est `draft`, tandis qu’un site absent et un
+document non publié répondent `404`. Les autres cas couvrent l’idempotence like/follow, le
+scoping site/utilisateur, l’authentification, l’identité non falsifiable, la visibilité des
+commentaires pending puis approuvés et les permissions de modération. Le frontend ciblé
+passe **23/23 tests sur 5 fichiers** et le build Expo Web génère **99 routes**. La revue
+BrowserOS Neo a vérifié la page publique (`200`, compteurs « J’aime » visibles) et
+l’affichage du profil, sans créer de données. Le parcours UI-only complet via Studio reste
+bloqué : aucun compte admin P10 utilisable et relais BrowserOS expiré. La spec
+`e2e/specs/p11-social-interactions-ui.spec.ts` a été lancée sur
+`E2E_BASE_URL=http://127.0.0.1:8080`; Playwright l’a marquée **skipped** avant toute action
+UI, car `P10_ADMIN_EMAIL` et `P10_ADMIN_PASSWORD` sont absents. Aucun compte, post ou autre
+donnée QA n’a été ajouté par ces contrôles; les contenus existants ont été conservés.
 
 > **Cycle de validation Concepteur #2 — Vague 7 (2026-12-07) :** Testeur-Contrôleur Codex `gpt-6-luna` (`cx_mxci5mab_8b4e53`, 6 auto-corrections directes sur place) + contrôles hôte 100 % verts, `0` fichier code `> 100` lignes (`backend/src`, `frontend/src`, `harvester/src`, `packages`, `e2e`) : Backend `182/182` (`cms-canvas-v7.test.ts`, `/audit/links`, `visibilityRules`) + PG `2/2`, Harvester `34/34`, Frontend (`expo lint` `0` erreur/warning, Vitest `26` fichiers / `98` tests dont `canvas-v7.test.tsx`), CLI `20/20` (`audit links`), Expo SDUI `16/16` (`matchesRegionVisibility`), Playwright `21` tests listés dans `14` specs (`14-canvas-audit-visibility.spec.ts` inclus). QA live `:3000` (`GET /audit/links` `200`, `PATCH /regions/:id` `visibilityRules` excluant `/articles` sans perdre `tree` -> `home=1`, `article=0`) et QA navigateur DOM-only `:8081` (`Visibilité de · Header`, `Appliquer visibilité` `200`, `Tablette`, `Annuler` / `Rétablir`, `Auditer les liens du site` `200`, `0` erreur console / `0` HTTP `>= 400`).
 > **Cycle de validation Concepteur #2 — Vague 6 (2026-12-07) :** Testeur-Contrôleur Codex `gpt-6-luna` (`cx_mxchqf2t_e8dff8`, 2 auto-corrections directes) + contrôles hôte 100 % verts : Backend `181/181` + PG `2/2`, Harvester `34/34`, Frontend `25` fichiers / `95` tests, CLI `19/19`, Expo SDUI `15/15`, Playwright `19` tests / `13` specs.
