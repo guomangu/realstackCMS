@@ -1,4 +1,6 @@
-import { expect, type Page } from '@playwright/test'
+import { expect, test, type BrowserContext, type Page } from '@playwright/test'
+import { ensureP12AdminSession, withP12CleanupTimeout } from './helpers-p12-site'
+import { deleteP12Visitor } from './helpers-p12-visitors'
 
 export async function deleteP12Document(page: Page, site: string, entity: string, slug: string) {
   const loaded = page.waitForResponse(r => r.url().includes(`/api/v1/cms/${site}/${entity}?`) && r.request().method() === 'GET')
@@ -48,4 +50,33 @@ export async function deleteP12Site(page: Page, site: string) {
   await button.click()
   expect((await deleted).status()).toBe(200)
   await expect(button).toHaveCount(0)
+}
+
+export async function cleanupP12Journey(context: BrowserContext, page: Page, input: {
+  authenticated: boolean; email: string; password: string; site: string; siteCreated: boolean
+  visitorEmail: string; targetEmail: string; postSlug: string; filename: string
+}) {
+  const errors: unknown[] = []
+  if (!input.authenticated) return errors
+  page.setDefaultTimeout(8_000); page.setDefaultNavigationTimeout(8_000)
+  const tasks: [string, () => Promise<void>][] = input.siteCreated ? [
+    ['visiteur', () => deleteP12Visitor(page, input.site, input.visitorEmail)],
+    ['auteur', () => deleteP12Visitor(page, input.site, input.targetEmail)],
+    ['fiche photo', () => deleteP12Document(page, input.site, 'post', input.postSlug)],
+    ['contenus de recette', () => deleteP12SeedContent(page, input.site)],
+    ['média', () => deleteP12Photo(page, input.site, input.filename)],
+    ['site', () => deleteP12Site(page, input.site)],
+  ] : [['site', () => deleteP12Site(page, input.site)]]
+  try {
+    await withP12CleanupTimeout('ensemble du cleanup', async () => {
+      try { await ensureP12AdminSession(page, input.email, input.password) } catch (error) { errors.push(error); return }
+      for (const [label, cleanup] of tasks) {
+        try { await test.step(`Nettoyage UI : ${label}`, cleanup) } catch (error) { errors.push(error) }
+      }
+    }, 30_000)
+  } catch (error) {
+    errors.push(error)
+    await context.close().catch(closeError => errors.push(closeError))
+  }
+  return errors
 }

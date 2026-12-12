@@ -1,12 +1,38 @@
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { expect, type Page } from '@playwright/test'
+import { loginAdmin } from './helpers-p10-photo'
 
 const photoPath = resolve(process.cwd(), 'e2e/assets/p12-neutral-photo.png')
 
-export async function createP12Site(page: Page, name: string, slug: string, onCreated?: () => void) {
+export async function ensureP12AdminSession(page: Page, email: string, password: string) {
+  const waitForSession = () => page.waitForResponse(response => response.url().endsWith('/api/v1/auth/session') && response.request().method() === 'GET')
+  const initialSession = waitForSession()
   await page.goto('/studio')
-  await expect(page.getByRole('heading', { name: 'Studio' })).toBeVisible()
+  const initial = await initialSession
+  expect(initial.status()).toBe(200)
+  const studio = page.getByRole('heading', { name: 'Studio', exact: true })
+  if (!(await initial.json() as { authenticated: boolean }).authenticated) {
+    await expect(page).toHaveURL(/\/login$/)
+    const authenticatedSession = waitForSession()
+    await loginAdmin(page, email, password)
+    const response = await authenticatedSession
+    expect(response.status()).toBe(200)
+    expect((await response.json() as { authenticated: boolean }).authenticated).toBe(true)
+  }
+  await expect(studio).toBeVisible()
+}
+
+export function withP12CleanupTimeout<T>(label: string, action: () => Promise<T>, ms: number) {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`P12 cleanup timed out: ${label} (${ms} ms)`)), ms)
+  })
+  return Promise.race([action(), timeout]).finally(() => { if (timer) clearTimeout(timer) })
+}
+
+export async function createP12Site(page: Page, name: string, slug: string, onCreated?: () => void) {
+  await expect(page.getByRole('heading', { name: 'Studio', exact: true })).toBeVisible()
   const createToggle = page.locator('[data-agent-action="toggle-create-site"]')
   await expect(createToggle).toBeVisible()
   await expect(createToggle).toBeEnabled()
