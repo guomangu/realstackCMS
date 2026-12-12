@@ -117,6 +117,26 @@ préexistant reste.
 Les likes, commentaires publics et le suivi ne sont pas persistants/validés par P10 :
 ces interactions restent dans le périmètre P11.
 
+**P11 — interactions sociales persistantes (en cours, 2026-12-12) :** les réactions
+« J’aime » et les suivis sont propres à chaque utilisateur et site; les mutations exigent
+un JWT visiteur valide et le compte est rechargé pour vérifier qu’il n’est ni bloqué ni
+non confirmé. L’auteur d’un commentaire est dérivé du compte côté serveur (l’e-mail n’est
+jamais exposé), son texte est limité à 1–2 000 caractères et il reste `pending` jusqu’à
+approbation par un administrateur ayant `site:write`. La lecture publique ne retourne que
+les commentaires approuvés; l’auteur connecté peut aussi voir ses propres commentaires
+en attente. La migration additive `0088_social_interactions.sql` et les stores ont été
+validés en base PostgreSQL isolée, avec une seconde migration sans changement; aucune
+donnée de développement n’a été modifiée. Les tests ciblés de stockage et API Hono passent
+**6/6** (`social-interaction-store.test.ts`, `social-interactions-api.test.ts`) : idempotence
+like/follow, scoping site/utilisateur, authentification, identité non falsifiable, visibilité
+des commentaires pending puis approuvés, et permissions de modération. La spec
+`e2e/specs/p11-social-interactions-ui.spec.ts` fait créer les comptes et le post par les
+écrans visiteurs/Studio, puis vérifie like après rechargement, commentaire/modération et
+suivi; son nettoyage supprime les comptes et le post depuis Studio. Elle n’a pas encore
+été exécutée : elle requiert `P10_ADMIN_EMAIL` et `P10_ADMIN_PASSWORD`, absents de
+l’environnement de test courant. La revue BrowserOS Neo reste distincte et est pilotée
+par le mini-orchestrateur.
+
 > **Cycle de validation Concepteur #2 — Vague 7 (2026-12-07) :** Testeur-Contrôleur Codex `gpt-6-luna` (`cx_mxci5mab_8b4e53`, 6 auto-corrections directes sur place) + contrôles hôte 100 % verts, `0` fichier code `> 100` lignes (`backend/src`, `frontend/src`, `harvester/src`, `packages`, `e2e`) : Backend `182/182` (`cms-canvas-v7.test.ts`, `/audit/links`, `visibilityRules`) + PG `2/2`, Harvester `34/34`, Frontend (`expo lint` `0` erreur/warning, Vitest `26` fichiers / `98` tests dont `canvas-v7.test.tsx`), CLI `20/20` (`audit links`), Expo SDUI `16/16` (`matchesRegionVisibility`), Playwright `21` tests listés dans `14` specs (`14-canvas-audit-visibility.spec.ts` inclus). QA live `:3000` (`GET /audit/links` `200`, `PATCH /regions/:id` `visibilityRules` excluant `/articles` sans perdre `tree` -> `home=1`, `article=0`) et QA navigateur DOM-only `:8081` (`Visibilité de · Header`, `Appliquer visibilité` `200`, `Tablette`, `Annuler` / `Rétablir`, `Auditer les liens du site` `200`, `0` erreur console / `0` HTTP `>= 400`).
 > **Cycle de validation Concepteur #2 — Vague 6 (2026-12-07) :** Testeur-Contrôleur Codex `gpt-6-luna` (`cx_mxchqf2t_e8dff8`, 2 auto-corrections directes) + contrôles hôte 100 % verts : Backend `181/181` + PG `2/2`, Harvester `34/34`, Frontend `25` fichiers / `95` tests, CLI `19/19`, Expo SDUI `15/15`, Playwright `19` tests / `13` specs.
 > **Cycle de validation Concepteur #2 — Vague 5 (2026-12-07) :** Passes **Testeur-Contrôleur Codex `gpt-6-luna`** (`cx_mxcgv4u0_f428d1` + `cx_mxch220u_089fed`) + contrôles hôte 100 % verts : Backend `180/180` + PG `2/2`, Harvester `34/34`, Frontend `24` fichiers / `92` tests, CLI `18/18`, Expo SDUI `14/14`, Playwright `17` tests / `12` specs.
