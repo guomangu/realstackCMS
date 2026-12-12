@@ -23,6 +23,7 @@ const reactNativeWebEntry = existsSync(reactNativeWebPackage)
 
 export default defineConfig({
   resolve: {
+    dedupe: ['react', 'react-dom'],
     alias: [
       { find: /^react$/, replacement: path.join(reactNodeModules, 'react/index.js') },
       { find: /^react\/(.+)$/, replacement: `${path.join(reactNodeModules, 'react')}/$1` },
@@ -39,5 +40,6 @@ export default defineConfig({
     environment: 'jsdom',
     include: ['tests/**/*.test.{ts,tsx}'],
     maxWorkers: 1,
+    server: { deps: { inline: ['react', 'react-dom', 'react-native-web', '@testing-library/react'] } },
   },
 })
