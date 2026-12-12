@@ -1,4 +1,3 @@
-import { createHash } from 'node:crypto'
 import { ApiError } from '../../lib/errors.js'
 import type { SiteStore } from '../admin/site-store.js'
 import type { SchemaRegistry } from '../registry/schema-registry.js'
@@ -13,10 +12,10 @@ import type { DocumentEnvelope, DocumentPage } from '../documents/document.types
 import type { SiteDef } from '../registry/registry.types.js'
 import type { CardTemplate } from '../cards/card.types.js'
 import type { CanvasStore } from '../canvas/canvas-store.js'
-import type { ResolvedCanvasNode } from '../canvas/canvas.types.js'
 import { renderPageCanvas } from '../canvas/page-canvas-render.js'
 import type { MediaStore } from '../media/media-repo.js'
 import { hydratePublicMedia } from '../documents/public-media-hydration.js'
+import { createPageRenderEtag } from './page-renderer-etag.js'
 
 export interface RenderDeps {
   sites: SiteStore
@@ -49,14 +48,6 @@ export interface RenderedPage {
 export interface RenderRedirect {
   redirect: { targetPath: string; httpCode: number }
   etag: string
-}
-
-const documentRevision = (value: Record<string, unknown> | null | undefined) => value ? [value.id, value.documentId, value.version, value.updatedAt, value.publishedAt] : null
-function canvasDocumentRevisions(nodes: ResolvedCanvasNode[] = []): unknown[] {
-  return nodes.flatMap((node) => [
-    ...(node.loopItems ?? []).map(documentRevision),
-    ...canvasDocumentRevisions(Object.values(node.slots ?? {}).flat()),
-  ])
 }
 
 /** R\u00e9sout un chemin public : alias 301, page (statique/param\u00e9tr\u00e9e), entity_detail, vues hydrat\u00e9es. */
@@ -95,12 +86,6 @@ export async function resolvePath(deps: RenderDeps, siteSlug: string, rawPath: s
   const cardTemplates = allCards.filter((c) => entityUids.has(c.entityUid))
   const seo = { title: page?.title ?? site.name, ...(site.seoDefaults ?? {}), ...(page?.seo ?? {}) }
   const canvas = deps.canvas ? await renderPageCanvas({ store: deps.canvas, siteId: site.id, siteSlug: site.slug, tree: page?.tree, path, routeParams, entity: entity as never, views: deps.views, registry: deps.registry, docs: (uid) => deps.documents(site.id, uid), media: deps.media }) : undefined
-  const body = {
-    site: site.slug, path, page: page ? [page.id, page.version] : null,
-    entity: documentRevision(entity as unknown as Record<string, unknown> | null),
-    views: Object.entries(viewsData).map(([uid, data]) => [uid, data.total, data.items.map((item) => documentRevision(item as unknown as Record<string, unknown>))]),
-    canvas: canvasDocumentRevisions(canvas?.resolvedTree),
-  }
-  const etag = `"${createHash('sha1').update(JSON.stringify(body)).digest('hex')}"`
+  const etag = createPageRenderEtag({ site: site.slug, path, page, entity, viewsData, tree: canvas?.resolvedTree })
   return { site, path, page, entity, routeParams, views: allViews, viewsData, cardTemplates, seo, etag, ...canvas }
 }
