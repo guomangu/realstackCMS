@@ -44,6 +44,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: npm run test:static-shell
       - run: npm run typecheck --workspace frontend
       - run: npm run lint --workspace frontend
       - run: npm test --workspace frontend
