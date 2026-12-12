@@ -35,7 +35,7 @@ export async function buildAppDeps(cms: CmsContext): Promise<{ appDeps: AppDeps;
   const userAuth = createUserAuthorizer({ users: cms.users, sites: cms.sites })
   const authorizer = createCompositeAuthorizer([...(tokenAuth ? [tokenAuth] : []), userAuth])
   const taxonomyStore = createDrizzleTaxonomyStore()
-  const renderBase = { sites: cms.sites, pages: cms.pages, aliases: cms.aliases, redirects, views: cms.views, cards: cms.cards, registry: cms.registry, canvas: cms.canvas, taxonomies: taxonomyStore, documents: (siteId: string, entityUid: string) => cms.documents.documents(siteId, entityUid), service: cms.documents }
+  const renderBase = { sites: cms.sites, pages: cms.pages, aliases: cms.aliases, redirects, views: cms.views, cards: cms.cards, registry: cms.registry, canvas: cms.canvas, taxonomies: taxonomyStore, media: cms.media, documents: (siteId: string, entityUid: string) => cms.documents.documents(siteId, entityUid), service: cms.documents }
   const formStore = createDrizzleFormStore(), notificationStore = createDrizzleNotificationStore(), bookmarkStore = createDrizzleBookmarkStore()
   const formsDeps = { store: formStore, events: cms.events, notifications: notificationStore, documents: { documents: (siteId: string, entityUid: string) => documents.documents(siteId, entityUid) }, enqueue: enqueueCmsJob, endUserSecret, endUsers: cms.endUsers }
   const documentDeps = { sites: cms.sites, service: documents, registry: cms.registry, tagCache: cms.tagCache, events: cms.events, notifications: notificationStore }

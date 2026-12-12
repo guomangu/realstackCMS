@@ -2,8 +2,9 @@ import { Hono } from 'hono'
 import { ApiError } from '../lib/errors.js'
 import type { RenderRouterDeps } from './cms-render.js'
 import { collectAuthorHandles, slugifyHandle, summarizePublicDoc } from '../cms/documents/public-doc-summary.js'
+import { publicMediaForReference } from '../cms/documents/public-media-hydration.js'
 
-type Deps = Pick<RenderRouterDeps, 'sites' | 'registry' | 'service'>
+type Deps = Pick<RenderRouterDeps, 'sites' | 'registry' | 'service' | 'media'>
 export function createCmsAuthorsRouter(deps: Deps): Hono {
   const router = new Hono()
   router.get('/api/v1/render/:siteSlug/authors/:handle', async (c) => {
@@ -18,7 +19,8 @@ export function createCmsAuthorsRouter(deps: Deps): Hono {
       for (const raw of docs.items) {
         const doc = summarizePublicDoc(raw, entity)
         if (!collectAuthorHandles(doc.data).some((value) => value === wanted || slugifyHandle(value) === wanted)) continue
-        items.push({ id: doc.id, entityUid: entity.uid, slug: doc.slug, title: doc.title, excerpt: doc.excerpt, url: doc.url, likes: doc.likes, createdAt: doc.createdAt }); totalLikes += doc.likes
+        const image = await publicMediaForReference(doc.data.media, site.id, deps.media)
+        items.push({ id: doc.id, entityUid: entity.uid, slug: doc.slug, title: doc.title, excerpt: doc.excerpt, url: doc.url, likes: doc.likes, createdAt: doc.createdAt, ...(image ? { imageUrl: image.url, imageAlt: image.altText } : {}) }); totalLikes += doc.likes
       }
     }
     return c.json({ siteSlug: site.slug, handle, totalDocuments: items.length, totalLikes, items })
