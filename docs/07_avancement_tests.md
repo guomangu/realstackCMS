@@ -1,5 +1,5 @@
 # 07 — État d'Avancement, Tests & Roadmap
-> **Chapitre 7** | **Statut :** Vivant (à mettre à jour en fin de session) | **Maj :** 2026-12-11
+> **Chapitre 7** | **Statut :** Vivant (à mettre à jour en fin de session) | **Maj :** 2026-12-12
 > **Env. de référence :** Fedora 44 (Ultramarine) — Podman 5.8+, podman-compose 1.6+, Node 22+
 > **Dernier `npm run ci:local` complet (2026-12-11, avant l’assertion UID du jalon P4) :** réussi sur Node `v22.23.4` : scripts Bash et typechecks OK; Backend `366/366` (74 suites), Harvester `34/34` (13 suites), Frontend `307/307` (118 fichiers, lint 0 erreur et 56 avertissements), CLI `138/138` (25 suites), Expo SDUI `139/139` (26 suites). L’intégration PostgreSQL a été ignorée faute de `DATABASE_URL`; les E2E Playwright n’ont pas été exécutés.
 > **Validation ciblée P4 après refactor (2026-12-11) :** Backend `367/367` (74 suites), Harvester `34/34` (13 suites), typechecks backend/harvester, `bash -n start.sh stop.sh scripts/*.sh` et `git diff --check` réussis. Ce n’est pas un nouveau run complet de `ci:local`; l’intégration PG et les E2E restent non exécutés.
@@ -67,6 +67,30 @@
 > **Limite native/OTA P8 :** aucun dossier `ios/` ou `android/`, build appareil/simulateur,
 > dépendance `expo-updates` ou `runtimeVersion`; rien n’a été publié. Un bundle SDK 58 ne
 > doit pas cibler des binaires SDK 57.
+
+**Parcours P9 — création d’un site photo depuis l’admin (2026-12-12) :** revue BrowserOS
+Neo PASSÉE sur `http://localhost:8080`, dans un seul onglet. Le premier administrateur a
+été créé par le formulaire `/login`, puis connecté. `127.0.0.1:8080` renvoyait à `/login`
+sans cette session, car l’authentification observée était sur l’origine `localhost`.
+Depuis Studio, la recette « Réseau Social » a créé et publié « Réseau Social
+Communautaire », `social-community-1` (`http://localhost:8080/s/social-community-1`).
+L’accueil et les routes `/posts/:slug` sont visibles; la recette fournit trois posts
+textuels et deux commentaires. La page `/posts/bienvenue` affiche « J’aime » (12); un clic
+montre 1, puis retour/rechargement rétablit 12 : aucune persistance d’une réaction
+utilisateur n’est démontrée. `/membre/nora` liste des contenus mais n’a ni bouton « Suivre »,
+ni avatar ou bio; `/comments/merci-camille` n’a pas de formulaire de commentaire.
+
+Le site créé est un journal texte publié, pas un réseau photo complet : le modèle `post`
+n’a pas de champ média. L’import existe dans l’atelier Médias, mais les routes Studio
+« Entrées » (`/content/post`) et « Réseaux sociaux » ont ramené vers `/entities`; aucune
+fiche ni image n’a pu être créée dans ce parcours. Aucun test Playwright de création n’a
+été exécuté ou ajouté : `e2e/specs/125-sitegu-instagram-gui-e2e.spec.ts` écrit via API et
+utilise un compte externe par défaut, donc ne valide pas le parcours humain exclusivement
+UI. **Campagne exploratoire P9 terminée (BrowserOS PASSÉE)**; le résultat ne valide pas
+un Instagram complet. Planifier un jalon prioritaire sur l’éditeur de fiches, le CRUD photo
+et les interactions persistantes; commentaires publics et suivi natif restent absents ou
+non validés.
+
 > **Cycle de validation Concepteur #2 — Vague 7 (2026-12-07) :** Testeur-Contrôleur Codex `gpt-6-luna` (`cx_mxci5mab_8b4e53`, 6 auto-corrections directes sur place) + contrôles hôte 100 % verts, `0` fichier code `> 100` lignes (`backend/src`, `frontend/src`, `harvester/src`, `packages`, `e2e`) : Backend `182/182` (`cms-canvas-v7.test.ts`, `/audit/links`, `visibilityRules`) + PG `2/2`, Harvester `34/34`, Frontend (`expo lint` `0` erreur/warning, Vitest `26` fichiers / `98` tests dont `canvas-v7.test.tsx`), CLI `20/20` (`audit links`), Expo SDUI `16/16` (`matchesRegionVisibility`), Playwright `21` tests listés dans `14` specs (`14-canvas-audit-visibility.spec.ts` inclus). QA live `:3000` (`GET /audit/links` `200`, `PATCH /regions/:id` `visibilityRules` excluant `/articles` sans perdre `tree` -> `home=1`, `article=0`) et QA navigateur DOM-only `:8081` (`Visibilité de · Header`, `Appliquer visibilité` `200`, `Tablette`, `Annuler` / `Rétablir`, `Auditer les liens du site` `200`, `0` erreur console / `0` HTTP `>= 400`).
 > **Cycle de validation Concepteur #2 — Vague 6 (2026-12-07) :** Testeur-Contrôleur Codex `gpt-6-luna` (`cx_mxchqf2t_e8dff8`, 2 auto-corrections directes) + contrôles hôte 100 % verts : Backend `181/181` + PG `2/2`, Harvester `34/34`, Frontend `25` fichiers / `95` tests, CLI `19/19`, Expo SDUI `15/15`, Playwright `19` tests / `13` specs.
 > **Cycle de validation Concepteur #2 — Vague 5 (2026-12-07) :** Passes **Testeur-Contrôleur Codex `gpt-6-luna`** (`cx_mxcgv4u0_f428d1` + `cx_mxch220u_089fed`) + contrôles hôte 100 % verts : Backend `180/180` + PG `2/2`, Harvester `34/34`, Frontend `24` fichiers / `92` tests, CLI `18/18`, Expo SDUI `14/14`, Playwright `17` tests / `12` specs.
