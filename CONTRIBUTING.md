@@ -21,10 +21,11 @@ Merci de votre intérêt ! Ce dépôt suit le protocole « Copier et Faire Mieux
 
 1. Branche `vibe/<sujet>-c6f2af` depuis `main`, un lot atomique = une PR (code + migration éventuelle + tests de non-régression + docs).
 2. Vérifications locales avant push :
-   - `npm run ci:local` (équivalent local sans conteneur : `bash -n`, `npm ci`, typecheck racine, tests unitaires backend/harvester/frontend, lint frontend, CLI, SDK)
+   - `npm run check:line-count` (vérifie la limite de 100 lignes sur les fichiers source/test prévus ; `ci:local` l’exécute après `bash -n`, avant `npm ci`)
+   - `npm run ci:local` (équivalent local sans conteneur : `bash -n`, garde des 100 lignes, `npm ci`, typecheck racine, tests unitaires backend/harvester/frontend, lint frontend, CLI, SDK)
    - `cd backend && npm test` (unitaires) ; `npm run test:integration` avec `compose.test.yaml` pour l'intégration PostgreSQL
    - `bash -n start.sh stop.sh scripts/*.sh`
-3. CI verte requise (`.github/workflows/ci.yml`, node 24 : unités + intégration PG + frontend + e2e Playwright avec artifacts `e2e-artifacts`).
+3. CI verte requise (`.github/workflows/ci.yml`, node 24 : la CI sur push/PR exécute aussi `npm run check:line-count` dans `backend-unit`, avant les tests unitaires; elle comprend également l'intégration PG, le frontend et les e2e Playwright avec artifacts `e2e-artifacts`).
 
 ## Signalement de sécurité
 
