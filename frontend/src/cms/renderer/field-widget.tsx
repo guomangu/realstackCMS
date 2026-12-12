@@ -9,6 +9,8 @@ import { RichtextRenderer } from './richtext-renderer';
 import { RS_SOURCE_ATTR } from './visual-edit';
 import { resolvePluginComponent } from '@/cms/studio/plugin-slots';
 import { publicMediaUrl } from './public-media-url';
+import { formatDate, formatValue } from './field-widget-formatters';
+export { formatDate, formatValue } from './field-widget-formatters';
 
 /** Rend une valeur scalaire selon son widget de carte (texte, tag, m\u00e9trique, date, image). */
 export function FieldWidget({ binding, value, rsSource }: { binding: FieldSlotBinding; value: unknown; rsSource?: string }) {
@@ -63,20 +65,6 @@ function FieldWidgetView({ binding, value }: { binding: FieldSlotBinding; value:
   }
   if (widget === 'subtitle') return <ThemedText style={[styles.body, { color: theme.textSecondary }]}>{formatValue(value)}</ThemedText>;
   return <ThemedText style={styles.title}>{formatValue(value)}</ThemedText>;
-}
-
-export function formatValue(value: unknown): string {
-  if (typeof value === 'boolean') return value ? 'Oui' : 'Non';
-  if (typeof value === 'number') return new Intl.NumberFormat('fr-FR').format(value);
-  if (Array.isArray(value)) return value.map(formatValue).join(', ');
-  if (typeof value === 'object') return JSON.stringify(value);
-  return String(value);
-}
-
-export function formatDate(value: unknown): string {
-  const date = new Date(String(value));
-  if (Number.isNaN(date.getTime())) return String(value);
-  return date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
 }
 
 const styles = StyleSheet.create({
