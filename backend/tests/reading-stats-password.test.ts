@@ -18,7 +18,7 @@ test('doc stats count published rich text and comments while hiding drafts', asy
 
 test('visitor password can be changed and verified by login; wrong current password is rejected', async () => {
   const secret = 'secret', row: any = { id: 'u1', siteId: 's1', email: 'u@example.test', username: 'User', roleSlug: 'authenticated', confirmed: true, blocked: false, passwordHash: 'hash:old-password' }
-  const users: any = { listUsers: async (siteId: string) => siteId === row.siteId ? [row] : [], findByEmail: async (_site: string, email: string) => email === row.email ? row : null, updateUser: async (_site: string, id: string, patch: any) => id === row.id ? Object.assign(row, patch) : null }
+  const users: any = { listUsers: async (siteId: string) => siteId === row.siteId ? [row] : [], findById: async (_site: string, id: string) => { if (id !== row.id) return null; const { passwordHash: _, ...safe } = row; return safe }, findPasswordHashById: async (_site: string, id: string) => id === row.id ? row.passwordHash : null, findByEmail: async (_site: string, email: string) => email === row.email ? row : null, updateUser: async (_site: string, id: string, patch: any) => id === row.id ? Object.assign(row, patch) : null }
   const hasher: any = { hash: async (password: string) => `hash:${password}`, verify: async (hash: string, password: string) => hash === `hash:${password}` }
   const router = createEndUsersRouter({ secret, sites: { findBySlug: async () => ({ id: 's1', slug: 'demo' }) } as any, users, hasher }); router.onError(onError)
   const token = signEndUserJwt({ sub: 'u1', siteId: 's1', exp: Date.now() + 60_000 }, secret), path = '/api/v1/public/demo/auth/password', headers = { authorization: `Bearer ${token}`, 'content-type': 'application/json' }

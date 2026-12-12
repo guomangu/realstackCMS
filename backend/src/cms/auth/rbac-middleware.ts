@@ -32,6 +32,9 @@ export function createTokenAuthorizer(deps: TokenAuthorizerDeps): Authorizer {
       if (!plaintext) unauthorized('TOKEN_MISSING', 'En-t\u00eate Authorization: Bearer requis.')
       const prefix = tokenPrefixOf(plaintext)
       const record = await deps.tokens.findByPrefix(prefix)
+      let actor: ActorContext
+      let rateLimitKey: string
+      let rateLimitRpm: number
       if (record) {
         if (!safeEqualHash(record.hash, hashToken(plaintext))) {
           unauthorized('TOKEN_INVALID', 'Token invalide.')
@@ -39,14 +42,16 @@ export function createTokenAuthorizer(deps: TokenAuthorizerDeps): Authorizer {
         if (record.expiresAt && record.expiresAt.getTime() <= Date.now()) {
           unauthorized('TOKEN_EXPIRED', 'Token expir\u00e9.')
         }
+        actor = { type: record.actorKind as ActorContext['type'], id: record.id, scopes: record.scopes }
+        rateLimitKey = record.id
+        rateLimitRpm = record.rateLimitRpm
       } else if (deps.bootstrapToken && safeEqualHash(hashToken(deps.bootstrapToken), hashToken(plaintext))) {
-        const actor: ActorContext = { type: 'ai', id: 'bootstrap', scopes: ['*'] }
-        await rateLimit(deps, 'bootstrap', 600)
-        return actor
+        actor = { type: 'ai', id: 'bootstrap', scopes: ['*'] }
+        rateLimitKey = 'bootstrap'
+        rateLimitRpm = 600
       } else {
         unauthorized('TOKEN_INVALID', 'Token invalide.')
       }
-      const actor: ActorContext = { type: record.actorKind as ActorContext['type'], id: record.id, scopes: record.scopes }
       if (!hasScope(actor, scope)) {
         throw new ApiError(403, 'INSUFFICIENT_SCOPE', `Scope requis : ${scope}.`)
       }
@@ -56,11 +61,11 @@ export function createTokenAuthorizer(deps: TokenAuthorizerDeps): Authorizer {
         throw new ApiError(403, 'SITE_MISMATCH', 'The site header does not match the route site.')
       }
       const siteSlug = routeSite ?? headerSite
-      if (record.allowedSiteIds && siteSlug && !record.allowedSiteIds.includes(siteSlug)) {
+      if (record?.allowedSiteIds && siteSlug && !record.allowedSiteIds.includes(siteSlug)) {
         throw new ApiError(403, 'SITE_NOT_ALLOWED', `Ce token n'est pas autoris\u00e9 sur le site ${siteSlug}.`)
       }
-      await rateLimit(deps, record.id, record.rateLimitRpm)
-      await deps.tokens.touchLastUsed(record.id).catch(() => {})
+      await rateLimit(deps, rateLimitKey, rateLimitRpm)
+      if (record) await deps.tokens.touchLastUsed(record.id).catch(() => {})
       return actor
     },
   }
