@@ -2,7 +2,7 @@
 > **Chapitre 7** | **Statut :** Vivant (à mettre à jour en fin de session) | **Maj :** 2026-12-12
 > **Env. de référence :** Fedora 44 (Ultramarine) — Podman 5.8+, podman-compose 1.6+, Node 22+
 > **Dernier `npm run ci:local` complet (2026-12-11, avant l’assertion UID du jalon P4) :** réussi sur Node `v22.23.4` : scripts Bash et typechecks OK; Backend `366/366` (74 suites), Harvester `34/34` (13 suites), Frontend `307/307` (118 fichiers, lint 0 erreur et 56 avertissements), CLI `138/138` (25 suites), Expo SDUI `139/139` (26 suites). L’intégration PostgreSQL a été ignorée faute de `DATABASE_URL`; les E2E Playwright n’ont pas été exécutés.
-> **Validation locale récente (2026-12-12) :** `npm test` racine termine avec exit `0`; Backend `373/373`, Harvester `39` réussis / `41` découverts (2 intégrations ignorées sans variables d’environnement) et Frontend Vitest `327/327` sur `125` fichiers. Typechecks backend/harvester/frontend et build/export frontend passent. Ce run n’inclut pas les suites PostgreSQL ni Playwright.
+> **Validation locale racine (2026-12-12, antérieure à P13) :** `npm test` racine termine avec exit `0`; Backend `373/373`, Harvester `39` réussis / `41` découverts (2 intégrations ignorées sans variables d’environnement) et Frontend Vitest `327/327` sur `125` fichiers. Typechecks backend/harvester/frontend et build/export frontend passent. Ce run n’inclut pas les suites PostgreSQL ni Playwright.
 > **Validation ciblée P4 après refactor (2026-12-11) :** Backend `367/367` (74 suites), Harvester `34/34` (13 suites), typechecks backend/harvester, `bash -n start.sh stop.sh scripts/*.sh` et `git diff --check` réussis. Ce n’est pas un nouveau run complet de `ci:local`; l’intégration PG et les E2E restent non exécutés.
 > **Validation ciblée P6 (2026-12-11) :**
 > - **Intégration :** `podman compose -f compose.test.yaml up -d --wait` a fourni
@@ -244,7 +244,7 @@ restent le résultat attribuable à ce jalon.
 | :--- | :--- | :--- |
 | Scripts Bash | `bash -n start.sh stop.sh scripts/*.sh` | Réussi |
 | Typechecks | `npm run typecheck` | Backend, Harvester et Frontend réussis |
-| Backend (unitaires, mémoire) | `npm test --workspace backend` | **373/373 tests**; l’intégration PostgreSQL est ignorée sans `DATABASE_URL` |
+| Backend (unitaires, mémoire) | `npm test --workspace backend` | **381/381 tests**, 74 suites; l’intégration PostgreSQL est ignorée sans `DATABASE_URL` |
 | Harvester | `npm test --workspace harvester` | **39 réussis / 41 découverts**, 2 intégrations ignorées faute de `DATABASE_URL`/`REDIS_URL` |
 | Frontend | `npm test --workspace frontend` | Dernier run complet documenté : Vitest **327/327 tests**, 125 fichiers (avant les changements finaux P11). Les ciblés P11 passent : interactions **23/23** sur 5 fichiers, routes **5/5**, profil auteur **3/3**. Le lint documenté reste à 0 erreur et 56 avertissements. |
 | Stockage hors ligne P5 (ciblé) | Vitest sur adaptateur, file, cache, déconnexion et politique `useCmsQuery` | **26/26 tests**, 7 fichiers : CRUD natif simulé, round-trip après recréation, localStorage Web, reprise de file, erreurs d’écriture, cache public persistant, réponses Studio mémoire seule et purge du cache à la déconnexion (y compris AsyncStorage natif simulé). |
@@ -254,6 +254,8 @@ restent le résultat attribuable à ce jalon.
 | Agrégateur npm des workspaces | `npm test` | **Exit 0** le 2026-12-12; lance les tests backend, frontend et harvester. Les comptes détaillés sont dans les lignes ci-dessus. |
 | Verrou partagé des tests | `npm test` racine, `npm test --workspace <workspace>`, `npm run test:integration`, `npm run ci:local`, `npm run test:e2e` | `scripts/with-test-lock.mjs` verrouille le répertoire Git commun (`.git/codex-test.lock`) pour tous les worktrees. Les sous-commandes héritent un jeton et réutilisent le verrou du parent; les lancements concurrents attendent. Un probe de deux processus indépendants a journalisé `A enter → A leave → B enter → B leave` (deux exit `0`, aucune section critique chevauchée). Vitest garde `maxWorkers=1`. |
 | CI locale complète (dernier run avant P4) | `npm run ci:local` (`scripts/ci-local.sh`) | Réussie avec backend `366/366`; aucun rerun complet de `ci:local` après l’assertion UID P4. Exécute `npm ci`, bash -n, typechecks, suites unitaires, lint, CLI et SDUI. Les comptes ci-dessus ne s’additionnent pas avec les couvertures spécialisées (MCP, presets IA, Canvas) déjà incluses dans ces suites. |
+
+**P13 (2026-12-12) :** la suite backend sans argument découvre **381/381 tests sur 74 suites**. La syntaxe ciblée par nom et fichier est documentée dans [`backend/README.md`](../backend/README.md).
 
 ### Vérifications nécessitant des services ou un navigateur
 
