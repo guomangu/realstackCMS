@@ -117,7 +117,7 @@ préexistant reste.
 Les likes, commentaires publics et le suivi ne sont pas persistants/validés par P10 :
 ces interactions restent dans le périmètre P11.
 
-**P11 — interactions sociales persistantes (en cours, 2026-12-12) :** les réactions
+**P11 — interactions sociales persistantes (validé, 2026-12-12) :** les réactions
 « J’aime » et les suivis sont propres à chaque utilisateur et site; les mutations exigent
 un JWT visiteur valide et le compte est rechargé pour vérifier qu’il n’est ni bloqué ni
 non confirmé. L’auteur d’un commentaire est dérivé du compte côté serveur (l’e-mail n’est
@@ -133,15 +133,23 @@ existante (`/api/v1/render/social-community-1/navigation`) et l’état social d
 publié répondent `200` même si le site local est `draft`, tandis qu’un site absent et un
 document non publié répondent `404`. Les autres cas couvrent l’idempotence like/follow, le
 scoping site/utilisateur, l’authentification, l’identité non falsifiable, la visibilité des
-commentaires pending puis approuvés et les permissions de modération. Le frontend ciblé
-passe **23/23 tests sur 5 fichiers** et le build Expo Web génère **99 routes**. BrowserOS
-Neo a vérifié le flux et le profil en visiteur anonyme (`200`, compteurs « J’aime » visibles),
-sans créer de données. La connexion authentifiée a expiré sans compte admin P10 utilisable :
-les parcours UI de like, follow, commentaire et modération restent donc bloqués. La spec
-`e2e/specs/p11-social-interactions-ui.spec.ts` a été lancée sur
-`E2E_BASE_URL=http://127.0.0.1:8080`; Playwright l’a marquée **skipped** avant toute action
-UI, car `P10_ADMIN_EMAIL` et `P10_ADMIN_PASSWORD` sont absents. Aucun compte, post ou autre
-donnée QA n’a été ajouté par ces contrôles; les contenus existants ont été conservés.
+commentaires pending puis approuvés et les permissions de modération. Le frontend social
+ciblé passe **23/23 tests sur 5 fichiers**; les correctifs finaux de route et d’état de suivi
+passent aussi les vérifications ciblées **5/5** (contrat de routes) et **3/3** (profil auteur).
+Le build Expo Web passe et produit **99 bundles, 94 routes statiques**.
+
+La spec Playwright UI-only `e2e/specs/p11-social-interactions-ui.spec.ts` passe **1/1 en
+12,0 s** avec `E2E_BASE_URL=http://localhost:8080 npm run test:e2e -- --grep 'visitors like,
+comment with moderation, and follow from the public site'`. Elle vérifie création d’un compte
+visiteur, like/unlike avec rechargement, commentaire en attente puis approbation Studio,
+visibilité publique et follow/unfollow avec rechargement; son cleanup passe par l’UI Studio.
+BrowserOS Neo a également passé le parcours sur `localhost:8080`, dans l’onglet local déjà
+ouvert : visite anonyme, like puis retrait avec compteurs persistants, commentaire en attente
+et approbation par l’admin, commentaire approuvé visible publiquement, suivi puis retrait avec
+compteur d’abonnés `0 → 1 → 0` persistant après rechargement. Les deux comptes QA et le post
+temporaire `p11-browseros-qa-neo-20261212a` ont ensuite été supprimés dans Studio; la liste
+des comptes est vide, la file de modération est à `0`, et le post préexistant
+`v-rification-media-studio` ainsi que ses médias sont restés intacts.
 
 > **Cycle de validation Concepteur #2 — Vague 7 (2026-12-07) :** Testeur-Contrôleur Codex `gpt-6-luna` (`cx_mxci5mab_8b4e53`, 6 auto-corrections directes sur place) + contrôles hôte 100 % verts, `0` fichier code `> 100` lignes (`backend/src`, `frontend/src`, `harvester/src`, `packages`, `e2e`) : Backend `182/182` (`cms-canvas-v7.test.ts`, `/audit/links`, `visibilityRules`) + PG `2/2`, Harvester `34/34`, Frontend (`expo lint` `0` erreur/warning, Vitest `26` fichiers / `98` tests dont `canvas-v7.test.tsx`), CLI `20/20` (`audit links`), Expo SDUI `16/16` (`matchesRegionVisibility`), Playwright `21` tests listés dans `14` specs (`14-canvas-audit-visibility.spec.ts` inclus). QA live `:3000` (`GET /audit/links` `200`, `PATCH /regions/:id` `visibilityRules` excluant `/articles` sans perdre `tree` -> `home=1`, `article=0`) et QA navigateur DOM-only `:8081` (`Visibilité de · Header`, `Appliquer visibilité` `200`, `Tablette`, `Annuler` / `Rétablir`, `Auditer les liens du site` `200`, `0` erreur console / `0` HTTP `>= 400`).
 > **Cycle de validation Concepteur #2 — Vague 6 (2026-12-07) :** Testeur-Contrôleur Codex `gpt-6-luna` (`cx_mxchqf2t_e8dff8`, 2 auto-corrections directes) + contrôles hôte 100 % verts : Backend `181/181` + PG `2/2`, Harvester `34/34`, Frontend `25` fichiers / `95` tests, CLI `19/19`, Expo SDUI `15/15`, Playwright `19` tests / `13` specs.
@@ -221,9 +229,9 @@ donnée QA n’a été ajouté par ces contrôles; les contenus existants ont é
 | Typechecks | `npm run typecheck` | Backend, Harvester et Frontend réussis |
 | Backend (unitaires, mémoire) | `npm test --workspace backend` | **373/373 tests**; l’intégration PostgreSQL est ignorée sans `DATABASE_URL` |
 | Harvester | `npm test --workspace harvester` | **39 réussis / 41 découverts**, 2 intégrations ignorées faute de `DATABASE_URL`/`REDIS_URL` |
-| Frontend | `npm test --workspace frontend` | Vitest : **327/327 tests**, 125 fichiers. Le dernier lint documenté reste à 0 erreur et 56 avertissements; le build/export et typecheck frontend ont réussi après P10. |
+| Frontend | `npm test --workspace frontend` | Dernier run complet documenté : Vitest **327/327 tests**, 125 fichiers (avant les changements finaux P11). Les ciblés P11 passent : interactions **23/23** sur 5 fichiers, routes **5/5**, profil auteur **3/3**. Le lint documenté reste à 0 erreur et 56 avertissements. |
 | Stockage hors ligne P5 (ciblé) | Vitest sur adaptateur, file, cache, déconnexion et politique `useCmsQuery` | **26/26 tests**, 7 fichiers : CRUD natif simulé, round-trip après recréation, localStorage Web, reprise de file, erreurs d’écriture, cache public persistant, réponses Studio mémoire seule et purge du cache à la déconnexion (y compris AsyncStorage natif simulé). |
-| Export Web Expo | `npm run build --workspace frontend` | Réussi : **94 routes statiques** exportées après P5 |
+| Export Web Expo | `npm run build --workspace frontend` | Réussi après P11 : **99 bundles, 94 routes statiques** exportées |
 | CLI | `npm run test:cli` | **138/138 tests**, 25 suites |
 | SDK Expo | `npm run test:sdui` | **139/139 tests**, 26 suites |
 | Agrégateur npm des workspaces | `npm test` | **Exit 0** le 2026-12-12; lance les tests backend, frontend et harvester. Les comptes détaillés sont dans les lignes ci-dessus. |
@@ -235,9 +243,9 @@ donnée QA n’a été ajouté par ces contrôles; les contenus existants ont é
 | Suite | Commande / environnement | État au 2026-12-12 |
 | :--- | :--- | :--- |
 | Backend (intégration PostgreSQL) | `podman compose -f compose.test.yaml up -d`, puis `DATABASE_URL=postgres://postgres:postgres_password@localhost:5433/universal_test REDIS_URL=redis://localhost:6380 npm run test:integration` | Le fichier définit 2 tests d’intégration (migrations, filtres, relations et domaine); **ignorés lors du run local** faute de `DATABASE_URL`. Requiert PostgreSQL avec PostGIS/pgvector et Redis. |
-| E2E Playwright | CI `.github/workflows/ci.yml`, ou `npm run test:e2e -- --grep 'admin imports and publishes a photo post from Studio'` après démarrage de PostgreSQL/PostGIS, Redis, backend, frontend statique et Chromium | Run ciblé final du 2026-12-12 : **1/1 passé en 9,3 s**. Login, import, création, publication, titre du flux, photo détail/profil (URL média + `naturalWidth`) et cleanup UI post puis asset uniques vérifiés. Le flux reçoit une assertion de titre; l’image absente de l’ancien arbre Canvas est suivie séparément en P12. |
+| E2E Playwright | CI `.github/workflows/ci.yml`, ou tests ciblés après démarrage de PostgreSQL/PostGIS, Redis, backend, frontend statique et Chromium | P10 : **1/1 passé en 9,3 s** (import, publication, photo détail/profil, cleanup UI). P11 : **1/1 passé en 12,0 s** sur `localhost:8080` (visiteur, like/unlike, commentaire/modération, follow/unfollow, rechargements, cleanup UI). La suite E2E complète n’a pas été relancée. |
 | Stockage natif Expo | Build de l’app SDK 57 sur Android/iOS, fermer puis rouvrir l’app et rejouer la file hors ligne | **Non exécuté sur appareil réel**; les tests utilisent une simulation AsyncStorage. La persistance après arrêt du processus doit encore être confirmée sur un binaire natif. |
-| Revue exploratoire BrowserOS | BrowserOS Neo sur `localhost:8080` | P10 exécuté dans l’onglet local conservé : import via UI, champ média lié au type `post`, brouillon puis publication, édition du topic; image visible sur le détail du post et le profil. Le flux `/s/social-community-1` affiche le titre, mais pas la photo avec l’ancien arbre Canvas. |
+| Revue exploratoire BrowserOS | BrowserOS Neo sur `localhost:8080` | P10 : import via UI, brouillon/publication, édition du topic; image visible sur détail/profil, mais pas sur le flux avec l’ancien arbre Canvas. P11 : parcours social complet réussi dans le même onglet local; like/unlike, commentaire pending puis approuvé, follow/unfollow persistants, puis cleanup Studio des comptes/post QA. Le post et média P10 préexistants ont été conservés. |
 
 **Décision P5 (2026-12-11) :** le natif utilise `@react-native-async-storage/async-storage` `~2.2.0` (licence MIT, compatible avec React Native ≥0.65); le Web garde `localStorage`. Expo SQLite SDK 57 confirme la persistance après redémarrage, mais sa base relationnelle ajouterait une couche inutile à ces clés/valeurs. AsyncStorage n’est pas chiffré : le cache public des pages reste durable, les réponses privées de `useCmsQuery` restent en mémoire, et le cache est purgé à la déconnexion. La file générique hors ligne n’a pas encore de consommateur dans l’app; ne jamais y placer jetons, mots de passe ou données dont la conservation locale n’est pas prévue. Sources : [documentation Expo SQLite SDK 57](https://docs.expo.dev/versions/v57.0.0/sdk/sqlite/) et [licence AsyncStorage](https://github.com/react-native-async-storage/async-storage/blob/main/LICENSE). `npx expo install --check` ne signale pas AsyncStorage, mais retourne 1 à cause de l’écart préexistant React Native `0.86.2` / `0.86.3`.
 
