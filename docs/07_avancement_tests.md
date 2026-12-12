@@ -90,11 +90,17 @@ via API et utilise un compte externe par défaut; il ne valide pas le parcours h
 **P10 — édition de photos depuis Studio (2026-12-12) :** BrowserOS Neo a terminé le
 parcours humain sur `localhost:8080` : accès Studio, import depuis la Médiathèque, ajout
 du champ média au modèle `post`, création en brouillon, publication et édition du topic.
+Le média importé durant cette revue manuelle est `frontend/assets/images/expo-logo.png` :
+c’est un logo de test, pas une vraie photo. Le Playwright importe lui aussi un PNG de test,
+mais lui donne un nom QA unique `qa-photo-<suffix>.png` à chaque run pour vérifier le
+pipeline Studio sans toucher aux assets préexistants. Ses octets proviennent du même PNG
+local. Une vraie photo pourra ensuite être importée dans la Médiathèque et sélectionnée
+sur le champ média du post.
 La photo est visible sur le détail et le profil. Sur le post manuel de la recette déjà
 publiée, le flux affiche le titre mais pas l’image; cette limite de l’ancien arbre Canvas
 est reportée à P12, où une recette neuve avec binding sera vérifiée. La console BrowserOS
 a aussi signalé `#418`. La spec Playwright UI-only utilise l’input fichier du Studio et
-un nom unique `qa-photo-<suffix>.png`. Le dernier run ciblé a passé (`1/1`, 9,3 s) :
+le nom unique `qa-photo-<suffix>.png`. Le dernier run ciblé a passé (`1/1`, 9,3 s) :
 connexion par formulaire, upload UI, liaison du média, création et publication depuis
 Studio, titre dans le flux, photo du détail et du profil. La vérification image cible le
 fichier par nom accessible, confirme son URL `/api/v1/media/` et `naturalWidth > 0`;
