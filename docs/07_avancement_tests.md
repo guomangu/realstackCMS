@@ -90,18 +90,23 @@ via API et utilise un compte externe par défaut; il ne valide pas le parcours h
 **P10 — édition de photos depuis Studio (2026-12-12) :** BrowserOS Neo a terminé le
 parcours humain sur `localhost:8080` : accès Studio, import depuis la Médiathèque, ajout
 du champ média au modèle `post`, création en brouillon, publication et édition du topic.
-La photo est visible sur le détail et le profil. Sur la recette déjà publiée, le flux
-affiche le titre mais pas l’image; cette limite de l’ancien arbre Canvas est reportée à
-P12, où une recette neuve avec binding sera vérifiée. La console BrowserOS a aussi signalé
-`#418`. La spec Playwright UI-only utilise l’input fichier du Studio et un nom unique
-`qa-photo-<suffix>.png`; création, publication, titre du flux, photo du détail et photo du
-profil sont passés. Son cleanup du post a reçu 409 à l’écriture de la révision delete; la
-fiche de test `qa-photo-mxjs4ifm` reste listée. Le cleanup du média unique a réussi via
-Studio, et `qa-photo-mxjs4ifm.png` est absent. Le correctif backend de version de révision
-est en cours; la spec devra être rejouée une fois ce correctif intégré. Un essai antérieur
-a retiré un `expo-logo.png` homonyme sans identification certaine. Le post manuel
-`v-rification-media-studio` n’a pas été modifié; un seul média `expo-logo.png` préexistant
-reste. P10 ne doit pas être marqué terminé avant le rerun avec cleanup confirmé.
+La photo est visible sur le détail et le profil. Sur le post manuel de la recette déjà
+publiée, le flux affiche le titre mais pas l’image; cette limite de l’ancien arbre Canvas
+est reportée à P12, où une recette neuve avec binding sera vérifiée. La console BrowserOS
+a aussi signalé `#418`. La spec Playwright UI-only utilise l’input fichier du Studio et
+un nom unique `qa-photo-<suffix>.png`. Le dernier run ciblé a passé (`1/1`, 9,3 s) :
+connexion par formulaire, upload UI, liaison du média, création et publication depuis
+Studio, titre dans le flux, photo du détail et du profil. La vérification image cible le
+fichier par nom accessible, confirme son URL `/api/v1/media/` et `naturalWidth > 0`;
+l’identifiant DAM n’est pas le storage key d’URL. Le cleanup a supprimé le post dans
+Studio puis confirmé sa disparition avant de supprimer l’asset exact; le test n’a laissé
+aucun résidu. Les itérations précédentes ont confirmé publication `published` version 2,
+puis permis de corriger les locators et de stabiliser le cleanup. Le pré-nettoyage a
+supprimé deux anciens posts QA dans Studio, puis uniquement leurs médias nommés
+`qa-photo-mxjsfsb3.png` et `qa-photo-mxjsgmm4.png`, après vérification de chaque post absent.
+Un essai antérieur avait retiré un `expo-logo.png` homonyme sans identification certaine.
+Le post manuel `v-rification-media-studio` reste intact et un média `expo-logo.png`
+préexistant reste.
 
 Les likes, commentaires publics et le suivi ne sont pas persistants/validés par P10 :
 ces interactions restent dans le périmètre P11.
@@ -195,10 +200,10 @@ ces interactions restent dans le périmètre P11.
 
 ### Vérifications nécessitant des services ou un navigateur
 
-| Suite | Commande / environnement | État au 2026-12-11 |
+| Suite | Commande / environnement | État au 2026-12-12 |
 | :--- | :--- | :--- |
 | Backend (intégration PostgreSQL) | `podman compose -f compose.test.yaml up -d`, puis `DATABASE_URL=postgres://postgres:postgres_password@localhost:5433/universal_test REDIS_URL=redis://localhost:6380 npm run test:integration` | Le fichier définit 2 tests d’intégration (migrations, filtres, relations et domaine); **ignorés lors du run local** faute de `DATABASE_URL`. Requiert PostgreSQL avec PostGIS/pgvector et Redis. |
-| E2E Playwright | CI `.github/workflows/ci.yml`, ou `npm run test:e2e` après démarrage de PostgreSQL/PostGIS, Redis, backend, frontend statique et Chromium | Le dernier run P10 (asset `qa-photo-*` via input UI) a créé et publié le post; assertions titre du flux + image sur détail/profil passées. Le cleanup du post via Studio échoue en 409 à l’écriture de sa révision delete; l’asset unique a été supprimé via Studio. Un essai antérieur a expiré avant sélection de fichier sans aucune écriture. La spec reste en échec tant que le correctif backend n’est pas intégré. |
+| E2E Playwright | CI `.github/workflows/ci.yml`, ou `npm run test:e2e -- --grep 'admin imports and publishes a photo post from Studio'` après démarrage de PostgreSQL/PostGIS, Redis, backend, frontend statique et Chromium | Run ciblé final du 2026-12-12 : **1/1 passé en 9,3 s**. Login, import, création, publication, titre du flux, photo détail/profil (URL média + `naturalWidth`) et cleanup UI post puis asset uniques vérifiés. Le flux reçoit une assertion de titre; l’image absente de l’ancien arbre Canvas est suivie séparément en P12. |
 | Stockage natif Expo | Build de l’app SDK 57 sur Android/iOS, fermer puis rouvrir l’app et rejouer la file hors ligne | **Non exécuté sur appareil réel**; les tests utilisent une simulation AsyncStorage. La persistance après arrêt du processus doit encore être confirmée sur un binaire natif. |
 | Revue exploratoire BrowserOS | BrowserOS Neo sur `localhost:8080` | P10 exécuté dans l’onglet local conservé : import via UI, champ média lié au type `post`, brouillon puis publication, édition du topic; image visible sur le détail du post et le profil. Le flux `/s/social-community-1` affiche le titre, mais pas la photo avec l’ancien arbre Canvas. |
 

@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test'
-import { createAndPublishPost, deletePost, deleteUploadedPhoto, ensurePostMediaField, loginAdmin, removeStaleTestPosts, uploadPhoto } from '../helpers-p10-photo'
+import { ensurePostMediaField } from '../helpers-p10-schema'
+import { expectPublicPhoto } from '../helpers-p10-public-photo'
+import { cleanKnownTestArtifacts, createAndPublishPost, deletePost, deleteUploadedPhoto, loginAdmin, uploadPhoto } from '../helpers-p10-photo'
 
 const site = 'social-community-1'
 
@@ -17,19 +19,19 @@ test('admin imports and publishes a photo post from Studio', async ({ page }) =>
   try {
     await loginAdmin(page, email!, password!)
     loggedIn = true
-    await removeStaleTestPosts(page)
-    const mediaId = await uploadPhoto(page, mediaName)
+    await cleanKnownTestArtifacts(page)
+    await uploadPhoto(page, mediaName)
     await ensurePostMediaField(page)
     await createAndPublishPost(page, { title, slug, author, mediaName })
 
     await page.goto(`/s/${site}`)
-    await expect(page.getByText(title)).toBeVisible()
+    await expect(page.getByText(title).first()).toBeVisible()
     await page.goto(`/s/${site}/posts/${slug}`)
-    await expect(page.getByText(title)).toBeVisible()
-    await expect(page.locator(`img[src*="${mediaId}"]`).first()).toBeVisible()
+    await expect(page.getByText(title).first()).toBeVisible()
+    await expectPublicPhoto(page, mediaName)
     await page.goto(`/s/${site}/membre/${author}`)
-    await expect(page.getByText(title)).toBeVisible()
-    await expect(page.locator(`img[src*="${mediaId}"]`).first()).toBeVisible()
+    await expect(page.getByText(title).first()).toBeVisible()
+    await expectPublicPhoto(page, mediaName)
   } finally {
     if (loggedIn) {
       await deletePost(page, slug)
