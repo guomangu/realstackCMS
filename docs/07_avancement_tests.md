@@ -132,9 +132,10 @@ like/follow, scoping site/utilisateur, authentification, identité non falsifiab
 des commentaires pending puis approuvés, et permissions de modération. La spec
 `e2e/specs/p11-social-interactions-ui.spec.ts` fait créer les comptes et le post par les
 écrans visiteurs/Studio, puis vérifie like après rechargement, commentaire/modération et
-suivi; son nettoyage supprime les comptes et le post depuis Studio. Elle n’a pas encore
-été exécutée : elle requiert `P10_ADMIN_EMAIL` et `P10_ADMIN_PASSWORD`, absents de
-l’environnement de test courant. La revue BrowserOS Neo reste distincte et est pilotée
+suivi; son nettoyage supprime les comptes et le post depuis Studio. La commande ciblée sur
+`E2E_BASE_URL=http://127.0.0.1:8080` a été lancée et Playwright l’a marquée **skipped** avant
+toute action UI, car `P10_ADMIN_EMAIL` et `P10_ADMIN_PASSWORD` sont absents. Aucune écriture
+n’a été faite par cette tentative. La revue BrowserOS Neo reste distincte et est pilotée
 par le mini-orchestrateur.
 
 > **Cycle de validation Concepteur #2 — Vague 7 (2026-12-07) :** Testeur-Contrôleur Codex `gpt-6-luna` (`cx_mxci5mab_8b4e53`, 6 auto-corrections directes sur place) + contrôles hôte 100 % verts, `0` fichier code `> 100` lignes (`backend/src`, `frontend/src`, `harvester/src`, `packages`, `e2e`) : Backend `182/182` (`cms-canvas-v7.test.ts`, `/audit/links`, `visibilityRules`) + PG `2/2`, Harvester `34/34`, Frontend (`expo lint` `0` erreur/warning, Vitest `26` fichiers / `98` tests dont `canvas-v7.test.tsx`), CLI `20/20` (`audit links`), Expo SDUI `16/16` (`matchesRegionVisibility`), Playwright `21` tests listés dans `14` specs (`14-canvas-audit-visibility.spec.ts` inclus). QA live `:3000` (`GET /audit/links` `200`, `PATCH /regions/:id` `visibilityRules` excluant `/articles` sans perdre `tree` -> `home=1`, `article=0`) et QA navigateur DOM-only `:8081` (`Visibilité de · Header`, `Appliquer visibilité` `200`, `Tablette`, `Annuler` / `Rétablir`, `Auditer les liens du site` `200`, `0` erreur console / `0` HTTP `>= 400`).
