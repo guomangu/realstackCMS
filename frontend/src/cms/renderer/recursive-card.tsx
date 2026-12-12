@@ -1,5 +1,4 @@
-import { StyleSheet, View } from 'react-native';
-import { Image } from 'expo-image';
+import { Image, StyleSheet, View } from 'react-native';
 import { GlassSurface } from '@/components/glass-surface';
 import { Spacing } from '@/constants/theme';
 import type { CardSlotBinding, CmsCardTemplate, CmsDocument } from '../types';
@@ -38,7 +37,7 @@ export function RecursiveCard({ doc, template, templatesByUid, depth = 1, ancest
 
   return (
     <GlassSurface depth={Math.min(depth, 3) as 1 | 2 | 3} style={styles.card}>
-      {imageUrl && !imageBound ? <Image source={{ uri: imageUrl }} accessibilityLabel={String(doc.data.imageAlt ?? doc.data.title ?? doc.slug ?? 'Image du contenu')} style={styles.image} contentFit="cover" /> : null}
+      {imageUrl && !imageBound ? <Image source={{ uri: imageUrl }} accessibilityLabel={String(doc.data.imageAlt ?? doc.data.title ?? doc.slug ?? 'Image du contenu')} style={styles.image} resizeMode="cover" /> : null}
       {emptySlots ? <View style={styles.fallback}><ThemedText type="subtitle">{labelOf(doc)}</ThemedText>{dataLines.filter(([, value]) => String(value) !== labelOf(doc)).map(([key, value]) => <ThemedText key={key}>{String(value)}</ThemedText>)}</View> : SLOT_ORDER.filter((slot) => slot !== 'children').map((slot) => {
         const bindings = activeTemplate?.slots?.[slot] ?? [];
         if (bindings.length === 0) return null;
