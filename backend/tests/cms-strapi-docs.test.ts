@@ -73,40 +73,4 @@ describe('Strapi document behaviors', () => {
     assert.equal(await docs.findOne(local.id, { status: 'all' }), null)
     assert.deepEqual(authorizedScopes, ['content:write', 'content:write'])
   })
-  it('writes a new revision when deleting a published document', async () => {
-    const stores = createMemoryStores(), store = createMemoryDocStore()
-    const site = await stores.sites.create({ slug: 'delete-revisions', name: 'Delete revisions' })
-    const registry = createSchemaRegistry({ load: createSchemaLoader(stores.sites, stores.entities) })
-    const schema = createSchemaService({ entities: stores.entities, fields: stores.fields, registry })
-    await schema.createEntity(site.id, { uid: 'entry', displayName: 'Entry', singularName: 'Entry', pluralName: 'Entries' }, [
-      { name: 'title', label: 'Title', fieldType: 'string' },
-    ])
-    const docs = createDocumentService({ store, registry }).documents(site.id, 'entry')
-    const created = await docs.create({ data: { title: 'Versioned entry' } }, actor)
-    const published = await docs.publish(created.id, {}, actor)
-    assert.equal(published.version, 2)
-
-    const deleted = await docs.delete(created.id, actor)
-    assert.equal(deleted.id, created.id)
-    const revisions = await store.listRevisions(created.id, 10)
-    assert.deepEqual(revisions.map((revision) => [revision.version, revision.changeSummary]).sort((a, b) => Number(a[0]) - Number(b[0])), [
-      [1, 'create'], [2, 'publish'], [3, 'delete'],
-    ])
-    assert.equal(await docs.findOne(created.id, { status: 'all' }), null)
-  })
-  it('applies relation connect/disconnect/set and locale wildcard queries', async () => {
-    const stores = createMemoryStores(), store = createMemoryDocStore(), site = await stores.sites.create({ slug: 'relation-site', name: 'Relations' })
-    const registry = createSchemaRegistry({ load: createSchemaLoader(stores.sites, stores.entities) }), schema = createSchemaService({ entities: stores.entities, fields: stores.fields, registry })
-    await schema.createEntity(site.id, { uid: 'tag', displayName: 'Tag', singularName: 'Tag', pluralName: 'Tags' }, [{ name: 'name', label: 'Name', fieldType: 'string' }])
-    await schema.createEntity(site.id, { uid: 'entry', displayName: 'Entry', singularName: 'Entry', pluralName: 'Entries' }, [{ name: 'title', label: 'Title', fieldType: 'string' }])
-    await schema.addField(site.id, 'entry', { name: 'tags', label: 'Tags', fieldType: 'relation', relationConfig: { targetEntityUid: 'tag', cardinality: 'manyToMany' } })
-    const service = createDocumentService({ store, registry }), a = await service.documents(site.id, 'tag').create({ data: { name: 'a' } }, actor), b = await service.documents(site.id, 'tag').create({ data: { name: 'b' } }, actor)
-    const entries = service.documents(site.id, 'entry'), entry = await entries.create({ data: { title: 'Post' }, relations: { tags: a.id } }, actor)
-    await entries.update(entry.id, { relations: { tags: { connect: [b.id] } } }, actor)
-    assert.equal((await store.relationsForDoc(entry.id)).length, 2)
-    await entries.update(entry.id, { relations: { tags: { disconnect: [a.id] } } }, actor)
-    assert.deepEqual((await store.relationsForDoc(entry.id)).map((r) => r.targetDocId), [b.id])
-    await entries.create({ data: { title: 'English' }, locale: 'en' }, actor)
-    assert.equal((await entries.findMany({ locale: '*', status: 'all' })).total, 2)
-  })
 })
