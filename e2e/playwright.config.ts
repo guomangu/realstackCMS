@@ -1,6 +1,7 @@
 import { defineConfig } from '@playwright/test'
+import { E2E_TARGETS } from './helpers'
 
-// E2E CI-only : backend sur E2E_API_URL (défaut :3000), SPA statique sur E2E_BASE_URL (défaut :8081).
+// Les trois cibles E2E doivent être fournies explicitement; voir .env.example.
 // En cas d'échec, test-results/ contient error-context.md + capture + trace (uploadés en artifact CI).
 export default defineConfig({
   testDir: './specs',
@@ -13,7 +14,7 @@ export default defineConfig({
     ['html', { open: 'never', outputFolder: 'playwright-report' }],
   ],
   use: {
-    baseURL: process.env.E2E_BASE_URL ?? 'http://127.0.0.1:8081',
+    baseURL: E2E_TARGETS.baseUrl,
     screenshot: 'only-on-failure',
     trace: 'retain-on-failure',
   },

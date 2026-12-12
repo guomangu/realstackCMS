@@ -1,14 +1,47 @@
 // Helpers E2E : seeding via l'API admin (token bootstrap) contre le backend.
 import type { Page } from '@playwright/test'
 
+export interface E2eTargets {
+  apiUrl: string
+  baseUrl: string
+  bootstrapToken: string
+}
+
+export function requireE2eTargets(): E2eTargets {
+  const targets = {
+    apiUrl: process.env.E2E_API_URL?.trim(),
+    baseUrl: process.env.E2E_BASE_URL?.trim(),
+    bootstrapToken: process.env.E2E_BOOTSTRAP_TOKEN?.trim(),
+  }
+  const missing = [
+    { name: 'E2E_API_URL', value: targets.apiUrl },
+    { name: 'E2E_BASE_URL', value: targets.baseUrl },
+    { name: 'E2E_BOOTSTRAP_TOKEN', value: targets.bootstrapToken },
+  ]
+    .filter(({ value }) => !value)
+    .map(({ name }) => name)
+
+  if (missing.length) {
+    throw new Error(
+      `[E2E config] Missing required environment variable(s): ${missing.join(', ')}. ` +
+        'Set an isolated test API and base URL, plus a test-only bootstrap token. ' +
+        'Never point E2E tests at a development or production database.',
+    )
+  }
+
+  return targets as E2eTargets
+}
+
+export const E2E_TARGETS = requireE2eTargets()
+
 /** Collecte les pageerror (ex. React #418 hydratation) pour assertion en fin de test. */
 export function trackPageErrors(page: Page): string[] {
   const errors: string[] = []
   page.on('pageerror', (err) => errors.push(err.message))
   return errors
 }
-export const API = process.env.E2E_API_URL ?? 'http://127.0.0.1:3000'
-export const TOKEN = process.env.E2E_BOOTSTRAP_TOKEN ?? 'e2e-token'
+export const API = E2E_TARGETS.apiUrl
+export const TOKEN = E2E_TARGETS.bootstrapToken
 
 /** Réponse fetch enveloppée façon Playwright (`status()` méthode, pas propriété). */
 export interface ApiResult {
