@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { trackPageErrors } from '../helpers'
 import { loginAdmin } from '../helpers-p10-photo'
+import { createP12Site } from '../helpers-p12-site'
 
 test('Studio reports autosave network failure and keeps manual save available', async ({ page }) => {
   const slug = `autosave-${Date.now().toString(36)}`
@@ -8,16 +9,17 @@ test('Studio reports autosave network failure and keeps manual save available', 
   expect(email, 'P10_ADMIN_EMAIL is required for the local Studio E2E').toBeTruthy()
   expect(password, 'P10_ADMIN_PASSWORD is required for the local Studio E2E').toBeTruthy()
   await loginAdmin(page, email!, password!)
+  const errors = trackPageErrors(page)
   const apiOrigin = new URL(page.url()).origin.replace(/:\d+$/, ':3000')
   let siteCreated = false
   try {
-    const site = await page.request.post(`${apiOrigin}/api/v1/admin/sites`, { data: { slug, name: 'Autosave status E2E' } })
-    expect(site.status()).toBe(201); siteCreated = true
+    await createP12Site(page, 'Autosave status E2E', slug, () => { siteCreated = true })
     expect((await page.request.post(`${apiOrigin}/api/v1/admin/sites/${slug}/entity-types`, { data: { uid: 'article', displayName: 'Articles', singularName: 'Article', pluralName: 'Articles', fields: [{ name: 'title', label: 'Titre', fieldType: 'string' }] } })).status()).toBe(201)
     expect((await page.request.post(`${apiOrigin}/api/v1/cms/${slug}/article`, { data: { data: { title: 'Initial' }, slug: 'autosave-entry', status: 'draft' } })).status()).toBe(201)
-    const errors = trackPageErrors(page)
+    const entitiesLoaded = page.waitForResponse(response => response.url().includes(`/api/v1/admin/sites/${slug}/entity-types`) && response.request().method() === 'GET')
+    await page.getByRole('link', { name: 'Entrées' }).click(); await entitiesLoaded
     const loaded = page.waitForResponse(response => response.url().includes(`/api/v1/cms/${slug}/article?`) && response.request().method() === 'GET')
-    await page.goto(`/studio/${slug}/content/article`); await loaded
+    await page.getByRole('link', { name: /Articles/ }).click(); await loaded
     await page.getByRole('button', { name: 'Ouvrir autosave-entry' }).click()
     await page.route('**/api/v1/admin/sites/**/craft/documents/**/draft', async route => {
       if (route.request().method() === 'PUT' && route.request().postDataJSON()?.isAutosave === true) await route.abort('failed')
