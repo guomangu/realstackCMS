@@ -1,7 +1,7 @@
 import{randomUUID}from'node:crypto'
 export type SocialChannel={id:string;siteId:string;platform:string;name:string;config:Record<string,unknown>;active:boolean}
 export type InstagramPost = { id: string; siteId: string; entityUid: string; documentId: string; platform: 'instagram'; caption: string; mediaUrl: string | null; permalink: string | null; status: 'published'; publishedAt: Date | null }
-export type SocialPost={id:string;siteId:string;channelId:string;body:string;sourceUrl?:string|null;status:string;publishedAt?:Date|null;entityUid?:string;documentId?:string;platform?:string;mediaUrl?:string|null}
+export type SocialPost={id:string;siteId:string;channelId:string;body:string;sourceUrl?:string|null;status:string;publishedAt?:Date|null;entityUid?:string;documentId?:string;platform?:string;mediaUrl?:string|null;imageUrl?:string|null}
 export interface SocialStore{listChannels(siteId:string):Promise<SocialChannel[]>;createChannel(c:SocialChannel):Promise<SocialChannel>;deleteChannel(siteId:string,id:string):Promise<boolean>;listPosts(siteId:string):Promise<SocialPost[]>;createPost(p:SocialPost):Promise<SocialPost>;updatePost(siteId:string,id:string,p:Partial<SocialPost>):Promise<SocialPost|null>;deletePost(siteId:string,id:string):Promise<boolean>;publishNow(siteId:string,id:string):Promise<SocialPost|null>;listPublicFeed(siteId:string,limit?:number):Promise<SocialPost[]>}
 export class InMemorySocialStore implements SocialStore{
  channels:SocialChannel[]=[];posts:SocialPost[]=[]

@@ -14,6 +14,8 @@ import type { SiteDef } from '../registry/registry.types.js'
 import type { CardTemplate } from '../cards/card.types.js'
 import type { CanvasStore } from '../canvas/canvas-store.js'
 import { renderPageCanvas } from '../canvas/page-canvas-render.js'
+import type { MediaStore } from '../media/media-repo.js'
+import { hydratePublicMedia } from '../documents/public-media-hydration.js'
 
 export interface RenderDeps {
   sites: SiteStore
@@ -23,6 +25,7 @@ export interface RenderDeps {
   cards: CardStore
   registry: SchemaRegistry
   documents: (siteId: string, entityUid: string) => DocumentServiceApi
+  media?: Pick<MediaStore, 'findById'>
   canvas?: CanvasStore
 }
 
@@ -64,6 +67,7 @@ export async function resolvePath(deps: RenderDeps, siteSlug: string, rawPath: s
   if (page?.pageKind === 'entity_detail' && page.boundEntityUid) {
     const slug = routeParams.slug ?? routeParams.id ?? page.slug
     entity = await deps.documents(site.id, page.boundEntityUid).findOne(slug, { status: 'published', releaseId })
+    if (entity) entity = await hydratePublicMedia(entity, site.id, deps.media)
   }
   const viewsData: Record<string, DocumentPage> = {}
   const allViews = await deps.views.listBySite(site.id)
@@ -75,6 +79,7 @@ export async function resolvePath(deps: RenderDeps, siteSlug: string, rawPath: s
     if (!view) continue
     const populate = extractPopulateFromCard(view.cardTemplateUid, cardsByUid)
     viewsData[view.uid] = await executeView({ ...view, queryConfig: { ...view.queryConfig, populate } }, {}, deps.documents(site.id, view.entityUid))
+    if (deps.media) viewsData[view.uid] = { ...viewsData[view.uid], items: await Promise.all(viewsData[view.uid]!.items.map((item) => hydratePublicMedia(item, site.id, deps.media))) }
   }
   const entityUids = new Set<string>(allViews.map((v) => v.entityUid))
   if (page?.boundEntityUid) entityUids.add(page.boundEntityUid)

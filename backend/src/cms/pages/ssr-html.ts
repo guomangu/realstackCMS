@@ -31,8 +31,13 @@ function renderBodyHtml(rendered: RenderedPage): string {
   if (rendered.page) parts.push(`<h1>${escapeHtml(rendered.page.title)}</h1>`)
   if (rendered.resolvedTree?.length) parts.push(renderCanvasNodes(rendered.resolvedTree, rendered.site.slug))
   if (rendered.entity) {
+    const imageUrl = rendered.entity.data.imageUrl ?? rendered.entity.data.mediaUrl
+    if (typeof imageUrl === 'string' && /^(https?:\/\/|\/api\/v1\/media\/)[^\s"'<>]+$/i.test(imageUrl) && !imageUrl.includes('..')) {
+      const alt = String(rendered.entity.data.imageAlt ?? rendered.entity.data.caption ?? rendered.entity.data.title ?? '')
+      parts.push(`<figure><img src="${escapeHtml(imageUrl)}" alt="${escapeHtml(alt)}" loading="lazy"/></figure>`)
+    }
     for (const [key, value] of Object.entries(rendered.entity.data ?? {})) {
-      if (typeof value === 'string' && value.trim()) parts.push(`<p data-field="${escapeHtml(key)}">${escapeHtml(value)}</p>`)
+      if (!['media', 'mediaUrl', 'imageUrl', 'imageAlt'].includes(key) && typeof value === 'string' && value.trim()) parts.push(`<p data-field="${escapeHtml(key)}">${escapeHtml(value)}</p>`)
     }
   }
   for (const [viewUid, viewPage] of Object.entries(rendered.viewsData ?? {})) {
