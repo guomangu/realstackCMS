@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { ScrollView, View } from 'react-native';
 import { Link } from 'expo-router';
 import { cmsBookmarks, type CmsBookmark } from './api/cms-bookmarks-client';
@@ -13,8 +13,11 @@ import { notifyVisitorSessionChanged } from './api/cms-social-interactions-clien
 
 const storageKey = (slug: string) => `rs:visitor-jwt:${slug}`;
 const bookmarkHref = (site: string, item: CmsBookmark) => item.url ?? `/s/${site}/${item.entityUid === 'post' ? 'posts' : item.entityUid === 'wiki-page' ? 'wiki' : item.entityUid}/${item.slug ?? item.documentId}`;
+const subscribeToHydration = () => () => undefined;
+const getHydrationSnapshot = () => true;
+const getServerHydrationSnapshot = () => false;
 export function EndUserPortalScreen({ siteSlug }: { siteSlug: string }) {
-  const [hydrated, setHydrated] = useState(false);
+  const hydrated = useSyncExternalStore(subscribeToHydration, getHydrationSnapshot, getServerHydrationSnapshot);
   const [jwt, setJwt] = useState(() => typeof window === 'undefined' ? '' : sessionStorage.getItem(storageKey(siteSlug)) ?? '');
   const [register, setRegister] = useState(false);
   const [email, setEmail] = useState(''), [username, setUsername] = useState(''), [password, setPassword] = useState('');
@@ -24,8 +27,6 @@ export function EndUserPortalScreen({ siteSlug }: { siteSlug: string }) {
   const [profileName, setProfileName] = useState('');
   const [currentPassword, setCurrentPassword] = useState(''), [newPassword, setNewPassword] = useState('');
   const page = useSitePage(siteSlug, '/');
-
-  useEffect(() => { setHydrated(true); }, []);
 
   // CMS clients route through requestJson, which consistently sends credentials: 'include'.
   const load = async (token: string) => {
