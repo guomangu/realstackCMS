@@ -51,15 +51,16 @@ export function createUserAuthorizer(deps: UserAuthorizerDeps): Authorizer {
 export function createCompositeAuthorizer(authorizers: Authorizer[]): Authorizer {
   return {
     authorize: async (c, scope) => {
-      let last: unknown = null
+      let lastUnauthorized: ApiError | null = null
       for (const authorizer of authorizers) {
         try {
           return await authorizer.authorize(c, scope)
         } catch (error) {
-          last = error
+          if (!(error instanceof ApiError) || error.status !== 401) throw error
+          lastUnauthorized = error
         }
       }
-      throw last instanceof ApiError ? last : new ApiError(401, 'UNAUTHORIZED', "Aucun moyen d'authentification valide.")
+      throw lastUnauthorized ?? new ApiError(401, 'UNAUTHORIZED', "Aucun moyen d'authentification valide.")
     },
   }
 }
