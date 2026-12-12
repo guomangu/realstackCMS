@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { API, apiFetch, registerFirstUser, trackPageErrors } from '../helpers'
+import { API, TOKEN, apiFetch, registerFirstUser, trackPageErrors } from '../helpers'
 
 test('AppSec, SSR escaping, and Studio stability regressions', async ({ request, page }) => {
   const slug = `security-${Date.now().toString(36)}`
@@ -9,7 +9,7 @@ test('AppSec, SSR escaping, and Studio stability regressions', async ({ request,
     const headers = await request.get(API)
     expect(headers.headers()['x-content-type-options']).toBe('nosniff')
     expect(headers.headers()['x-frame-options']).toBe('DENY')
-    const denied = await request.get(`${API}/api/v1/admin/sites/${slug}/pages`, { headers: { authorization: 'Bearer e2e-token', 'X-Site-Slug': 'another-site' } })
+    const denied = await request.get(`${API}/api/v1/admin/sites/${slug}/pages`, { headers: { authorization: `Bearer ${TOKEN}`, 'X-Site-Slug': 'another-site' } })
     expect(denied.status()).toBe(403)
     expect((await apiFetch(`/api/v1/admin/sites/${slug}/pages`, { method: 'POST', body: JSON.stringify({ slug: 'xss', path: '/xss', title: '</script><script>alert(1)</script>', status: 'published' }) })).ok).toBeTruthy()
     const rendered = await request.get(`${API}/s/${slug}/xss`)

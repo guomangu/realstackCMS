@@ -15,7 +15,8 @@ test('Wiki reading stats, visitor password change and Canvas stats widget', asyn
     const email = `reader-${slug}@test.io`, oldPassword = 'Visitor-Secret-123', newPassword = 'Reader-Changed-456'
     const registration = await apiFetch(`/api/v1/public/${slug}/auth/register`, { method: 'POST', body: JSON.stringify({ email, password: oldPassword, displayName: 'Reader' }) })
     expect(registration.status()).toBe(201)
-    const changed = await apiFetch(`/api/v1/public/${slug}/auth/password`, { method: 'POST', body: JSON.stringify({ currentPassword: oldPassword, newPassword }) })
+    const { jwt } = await registration.json() as { jwt: string }
+    const changed = await apiFetch(`/api/v1/public/${slug}/auth/password`, { method: 'POST', headers: { authorization: `Bearer ${jwt}` }, body: JSON.stringify({ currentPassword: oldPassword, newPassword }) })
     expect(changed.status()).toBe(200)
     expect((await apiFetch(`/api/v1/public/${slug}/auth/login`, { method: 'POST', body: JSON.stringify({ email, password: newPassword }) })).status()).toBe(200)
     expect((await apiFetch(`/api/v1/public/${slug}/auth/login`, { method: 'POST', body: JSON.stringify({ email, password: oldPassword }) })).status()).toBe(401)
