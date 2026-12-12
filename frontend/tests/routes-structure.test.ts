@@ -64,3 +64,10 @@ describe('SSR-safe app theme', () => {
     expect(appTabs).not.toContain("from 'react-native'")
   })
 })
+
+describe('startup splash interaction safety', () => {
+  it('lets pointer input reach the app if the fading native splash stays mounted', () => {
+    const splash = readFileSync(join(appDir, '../components/animated-icon.tsx'), 'utf8')
+    expect(splash.match(/pointerEvents="none"/g)).toHaveLength(2)
+  })
+})
