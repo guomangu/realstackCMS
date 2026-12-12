@@ -14,7 +14,7 @@ vi.mock('@/cms/hooks/use-site-page', () => ({ useSitePage: () => ({ data: null }
 vi.mock('@/cms/renderer/page-renderer', () => ({ PageRenderer: () => null }));
 vi.mock('@/cms/renderer/notification-feed-widget', () => ({ NotificationFeedWidget: () => null }));
 vi.mock('expo-router', () => ({ Link: (p: { children: ReactNode; href: string }) => <a href={p.href}>{p.children}</a> }));
-vi.mock('react-native', () => ({ View: (p: { children: ReactNode; testID?: string }) => <div data-testid={p.testID}>{p.children}</div>, ScrollView: (p: { children: ReactNode }) => <main>{p.children}</main> }));
+vi.mock('react-native', () => ({ Platform: { OS: 'web' }, View: (p: { children: ReactNode; testID?: string }) => <div data-testid={p.testID}>{p.children}</div>, ScrollView: (p: { children: ReactNode }) => <main>{p.children}</main> }));
 vi.mock('@/components/themed-text', () => ({ ThemedText: (p: { children: ReactNode; testID?: string }) => <span data-testid={p.testID}>{p.children}</span> }));
 vi.mock('@/cms/studio/studio-btn', () => ({ StudioBtn: (p: { children: ReactNode; testID?: string; onPress?: () => void }) => <button data-testid={p.testID} onClick={p.onPress}>{p.children}</button> }));
 vi.mock('@/cms/studio/form-field', () => ({ FormField: (p: { label: string; value: string; onChangeText: (value: string) => void }) => <label>{p.label}<input aria-label={p.label} value={p.value} onChange={event => p.onChangeText(event.currentTarget.value)} /></label> }));

@@ -14,7 +14,7 @@ import { PageRenderer } from '../src/cms/renderer/page-renderer';
 import type { RenderedPage } from '../src/cms/types';
 afterEach(cleanup);
 describe('community and wiki widgets',()=>{
- it('increments likes optimistically',async()=>{api.reactDocument.mockResolvedValue({ok:true,likes:3,reactions:{like:3}});render(<ReactionBarWidget siteSlug="demo" entityUid="post" docId="p1" count={2}/>);fireEvent.click(screen.getByText("👍 J'aime (2)"));await screen.findByText("👍 J'aime (3)");expect(api.reactDocument).toHaveBeenCalledWith('demo','post','p1','like',1);});
+ it('asks anonymous visitors to sign in before liking',()=>{render(<ReactionBarWidget siteSlug="demo" entityUid="post" docId="p1" count={2}/>);const link=screen.getByRole('link',{name:"Connectez-vous pour aimer (2)"});expect(link.getAttribute('href')).toBe('/s/demo/compte');expect(api.reactDocument).not.toHaveBeenCalled();});
  it('shows wiki navigation links from the render API section contract',async()=>{api.wikiToc.mockResolvedValue({sections:[{slug:'guides',name:'Guides',items:[{slug:'intro',title:'Introduction'}]}]});render(<WikiTocWidget siteSlug="demo"/>);const link=await screen.findByRole('link',{name:'Introduction'});expect(link.getAttribute('href')).toBe('/s/demo/wiki/intro');});
  it('renders the exact social and wiki recipe tree including backdrop and header without DOM style errors',()=>{
   api.wikiToc.mockResolvedValue({sections:[{slug:'guides',name:'Guides',items:[{slug:'intro',title:'Introduction'}]}]});
