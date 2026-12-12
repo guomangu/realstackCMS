@@ -1,10 +1,12 @@
 import { StyleSheet, View } from 'react-native';
+import { Image } from 'expo-image';
 import { GlassSurface } from '@/components/glass-surface';
 import { Spacing } from '@/constants/theme';
 import type { CardSlotBinding, CmsCardTemplate, CmsDocument } from '../types';
 import { CardSlotRenderer } from './card-slot-renderer';
 import { RelationChip } from './relation-chip';
 import { ThemedText } from '@/components/themed-text';
+import { publicMediaUrl } from './public-media-url';
 
 const SLOT_ORDER: (keyof CmsCardTemplate['slots'])[] = ['header', 'media', 'body', 'tags', 'metrics', 'children', 'actions'];
 
@@ -29,11 +31,14 @@ function labelOf(doc: Partial<CmsDocument> & { id: string }): string {
 export function RecursiveCard({ doc, template, templatesByUid, depth = 1, ancestors = new Set(), siteSlug = '' }: RecursiveCardProps) {
   const nextAncestors = new Set(ancestors).add(doc.id);
   const activeTemplate = template, emptySlots = !Object.values(activeTemplate?.slots ?? {}).some((list) => Array.isArray(list) && list.length > 0);
-  const dataLines = Object.entries(doc.data ?? {}).filter(([key, value]) => !['slug', 'url'].includes(key) && (typeof value === 'string' || typeof value === 'number') && String(value).trim());
+  const imageUrl = publicMediaUrl(doc.data.imageUrl, doc.data.mediaUrl, doc.data.media);
+  const imageBound = Object.values(activeTemplate?.slots ?? {}).some((bindings) => bindings.some((binding) => binding.kind === 'field' && ['image', 'avatar', 'gallery'].includes(binding.widget ?? '')));
+  const dataLines = Object.entries(doc.data ?? {}).filter(([key, value]) => !['slug', 'url', 'media', 'mediaUrl', 'imageUrl', 'imageAlt'].includes(key) && (typeof value === 'string' || typeof value === 'number') && String(value).trim());
   const nested = (activeTemplate?.slots?.children ?? []).filter((b) => b.kind === 'nested_card') as Extract<CardSlotBinding, { kind: 'nested_card' }>[];
 
   return (
     <GlassSurface depth={Math.min(depth, 3) as 1 | 2 | 3} style={styles.card}>
+      {imageUrl && !imageBound ? <Image source={{ uri: imageUrl }} accessibilityLabel={String(doc.data.imageAlt ?? doc.data.title ?? doc.slug ?? 'Image du contenu')} style={styles.image} contentFit="cover" /> : null}
       {emptySlots ? <View style={styles.fallback}><ThemedText type="subtitle">{labelOf(doc)}</ThemedText>{dataLines.filter(([, value]) => String(value) !== labelOf(doc)).map(([key, value]) => <ThemedText key={key}>{String(value)}</ThemedText>)}</View> : SLOT_ORDER.filter((slot) => slot !== 'children').map((slot) => {
         const bindings = activeTemplate?.slots?.[slot] ?? [];
         if (bindings.length === 0) return null;
@@ -90,6 +95,7 @@ export function RecursiveCard({ doc, template, templatesByUid, depth = 1, ancest
 
 const styles = StyleSheet.create({
   card: { width: '100%' },
+  image: { width: '100%', aspectRatio: 1, borderRadius: 12 },
   fallback: { gap: Spacing.two },
   children: { gap: Spacing.two },
   chipsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },

@@ -8,6 +8,7 @@ import type { FieldSlotBinding } from '../types';
 import { RichtextRenderer } from './richtext-renderer';
 import { RS_SOURCE_ATTR } from './visual-edit';
 import { resolvePluginComponent } from '@/cms/studio/plugin-slots';
+import { publicMediaUrl } from './public-media-url';
 
 /** Rend une valeur scalaire selon son widget de carte (texte, tag, m\u00e9trique, date, image). */
 export function FieldWidget({ binding, value, rsSource }: { binding: FieldSlotBinding; value: unknown; rsSource?: string }) {
@@ -24,12 +25,9 @@ function FieldWidgetView({ binding, value }: { binding: FieldSlotBinding; value:
     if (!PluginComponent) return <ThemedText style={styles.muted}>Widget plugin inconnu : {widget}</ThemedText>;
     return createElement(PluginComponent, { binding, value });
   }
-  if (value === null || value === undefined || value === '') {
-    return binding.hideIfEmpty ? null : <ThemedText style={styles.muted}>Information indisponible</ThemedText>;
-  }
   if (widget === 'image' || widget === 'avatar' || widget === 'gallery') {
-    const url = typeof value === 'string' ? value : '';
-    if (!url) return null;
+    const url = publicMediaUrl(value);
+    if (!url) return binding.hideIfEmpty ? null : <ThemedText style={styles.muted}>Information indisponible</ThemedText>;
     return (
       <Image
         source={{ uri: url }}
@@ -37,6 +35,9 @@ function FieldWidgetView({ binding, value }: { binding: FieldSlotBinding; value:
         contentFit="cover"
       />
     );
+  }
+  if (value === null || value === undefined || value === '') {
+    return binding.hideIfEmpty ? null : <ThemedText style={styles.muted}>Information indisponible</ThemedText>;
   }
   if (widget.startsWith('tag')) {
     return (
