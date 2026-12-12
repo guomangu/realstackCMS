@@ -29,8 +29,10 @@ test('Studio reports autosave network failure and keeps manual save available', 
     await expect(page.getByRole('button', { name: 'Enregistrer brouillon' })).toBeEnabled()
     const saved = page.waitForResponse(response => response.url().includes(`/api/v1/cms/${slug}/article/`) && response.request().method() === 'PATCH')
     await page.getByRole('button', { name: 'Enregistrer brouillon' }).click()
-    expect((await saved).status()).toBe(200)
-    await expect(page.getByText('Brouillon enregistré.')).toBeVisible()
+    const response = await saved
+    expect(response.status()).toBe(200)
+    expect((await response.json()).data.title).toBe('Private edit')
+    await expect(page.getByRole('button', { name: 'Enregistrer brouillon' })).toHaveCount(0)
     expect(errors).toEqual([])
   } finally { if (siteCreated) await page.request.delete(`${apiOrigin}/api/v1/admin/sites/${slug}`) }
 })
