@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test'
 import { loginAdmin } from '../helpers-p10-photo'
-import { createAndPublishTextPost, deleteCreatedSocialPost, deleteVisitor, logoutVisitor, registerVisitor } from '../helpers-p11-social'
+import { createAndPublishTextPost, deleteCreatedSocialPost, deleteCreatedVisitorByEmail, logoutVisitor, registerVisitor } from '../helpers-p11-social'
 
 const site = 'social-community-1'
 
-test('visitors like, comment with moderation, and follow from the public site', async ({ page }) => {
+test('visitors like, comment with moderation, and follow from the public site', async ({ page, browser }) => {
   test.setTimeout(120_000)
   const adminEmail = process.env.P10_ADMIN_EMAIL, adminPassword = process.env.P10_ADMIN_PASSWORD
   test.skip(!adminEmail || !adminPassword, 'Set local P10 admin credentials to run this UI-only social journey.')
@@ -63,20 +63,21 @@ test('visitors like, comment with moderation, and follow from the public site', 
     await expect(page.getByTestId('social-follow-button')).toHaveText(/^Suivre$/)
   } finally {
     if (adminLoggedIn) {
-      let cleanupPage = page
-      let closeCleanupPage = false
+      const cleanupContext = page.isClosed() ? await browser.newContext() : undefined
+      const cleanupPage = cleanupContext ? await cleanupContext.newPage() : page
       try {
-        if (page.isClosed()) {
-          cleanupPage = await page.context().newPage()
-          closeCleanupPage = true
+        if (cleanupContext) {
+          const adminEmail = process.env.P10_ADMIN_EMAIL, adminPassword = process.env.P10_ADMIN_PASSWORD
+          if (!adminEmail || !adminPassword) throw new Error('Admin credentials unavailable for social test cleanup.')
+          await loginAdmin(cleanupPage, adminEmail, adminPassword)
         }
-        try { if (visitorId) await deleteVisitor(cleanupPage, visitorId, visitorEmail) }
+        try { await deleteCreatedVisitorByEmail(cleanupPage, visitorEmail, visitorId) }
         finally {
-          try { if (targetId) await deleteVisitor(cleanupPage, targetId, targetEmail) }
-          finally { if (postId) await deleteCreatedSocialPost(cleanupPage, postId, slug) }
+          try { await deleteCreatedVisitorByEmail(cleanupPage, targetEmail, targetId) }
+          finally { await deleteCreatedSocialPost(cleanupPage, postId, slug) }
         }
       } finally {
-        if (closeCleanupPage && !cleanupPage.isClosed()) await cleanupPage.close()
+        await cleanupContext?.close()
       }
     }
   }
