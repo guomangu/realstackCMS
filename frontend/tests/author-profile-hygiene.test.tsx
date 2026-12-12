@@ -1,15 +1,18 @@
 import React from 'react';
-import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
-const api=vi.hoisted(()=>({authorProfile:vi.fn(),cmsGet:vi.fn()}));
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+const api=vi.hoisted(()=>({authorProfile:vi.fn(),cmsGet:vi.fn(),socialProfile:vi.fn(),postState:vi.fn(),follow:vi.fn(),unfollow:vi.fn()}));
 vi.mock('@/cms/api/cms-community-client',()=>({cmsCommunity:{authorProfile:api.authorProfile}}));
 vi.mock('@/cms/api/client-base',()=>({cmsGet:api.cmsGet,API_BASE_URL:''}));
+vi.mock('@/cms/api/cms-social-interactions-client',()=>({cmsSocialInteractions:{profile:api.socialProfile,postState:api.postState,follow:api.follow,unfollow:api.unfollow},readVisitorJwt:(siteSlug:string)=>sessionStorage.getItem(`rs:visitor-jwt:${siteSlug}`),VISITOR_SESSION_CHANGED_EVENT:'rs:visitor-session-changed'}));
 vi.mock('expo-router',()=>({Link:({href,children}: {href:string;children:React.ReactNode})=><a href={href}>{children}</a>}));
 vi.mock('@/hooks/use-theme',()=>({useTheme:()=>({text:'#111',textSecondary:'#777',glass:'#fff',glassBorder:'#ddd',danger:'#f00'})}));
 import { AuthorProfileWidget } from '../src/cms/renderer/author-profile-widget';
 import { CommentThreadWidget } from '../src/cms/renderer/comment-thread-widget';
-afterEach(()=>{cleanup();vi.clearAllMocks();});
+beforeEach(()=>{sessionStorage.clear();api.socialProfile.mockResolvedValue({handle:'alice',followerCount:5,followingCount:2,followedByMe:false});api.postState.mockResolvedValue({likes:0,likedByMe:false,commentsCount:0});});
+afterEach(()=>{cleanup();vi.clearAllMocks();sessionStorage.clear();});
 describe('author profile hygiene',()=>{
  it('renders author contribution and received-like totals with published links',async()=>{api.authorProfile.mockResolvedValue({siteSlug:'demo',handle:'alice',totalDocuments:3,totalLikes:12,items:[{id:'one',entityUid:'articles',slug:'story',title:'Mon histoire',excerpt:'Résumé',url:'/articles/story',likes:12}]});render(<AuthorProfileWidget siteSlug="demo" handle="alice"/>);expect(await screen.findByText('Contributions : 3')).toBeTruthy();expect(screen.getByText("J'aime reçus : 12")).toBeTruthy();expect(document.querySelector('a[href="/s/demo/articles/story"]')).toBeTruthy();});
+ it('updates the visible follow state immediately after follow and unfollow',async()=>{sessionStorage.setItem('rs:visitor-jwt:demo','visitor-token');api.authorProfile.mockResolvedValue({siteSlug:'demo',handle:'alice',totalDocuments:0,totalLikes:0,items:[]});api.socialProfile.mockResolvedValue({handle:'alice',followerCount:5,followingCount:2,followedByMe:false});api.follow.mockResolvedValue({following:true,followerCount:6,followingCount:2});api.unfollow.mockResolvedValue({following:false,followerCount:5,followingCount:2});render(<AuthorProfileWidget siteSlug="demo" handle="alice"/>);const follow=await screen.findByTestId('social-follow-button');await waitFor(()=>expect(screen.getByText('Abonnés : 5')).toBeTruthy());fireEvent.click(follow);expect(await screen.findByText('✓ Abonné·e')).toBeTruthy();expect(screen.getByText('Abonnés : 6')).toBeTruthy();expect(api.follow).toHaveBeenCalledWith('demo','alice','visitor-token');fireEvent.click(follow);expect(await screen.findByText('Suivre')).toBeTruthy();expect(screen.getByText('Abonnés : 5')).toBeTruthy();expect(api.unfollow).toHaveBeenCalledWith('demo','alice','visitor-token');});
  it('links non-empty comment authors to their member profile',async()=>{api.cmsGet.mockResolvedValue({items:[{id:'c1',createdAt:'2026-01-01',data:{author:'Alice Doe',body:'Bonjour',postSlug:'story'}}]});render(<CommentThreadWidget siteSlug="demo" postSlug="story"/>);expect(await screen.findByText('Alice Doe')).toBeTruthy();expect(document.querySelector('a[href="/s/demo/membre/Alice%20Doe"]')).toBeTruthy();});
 });
