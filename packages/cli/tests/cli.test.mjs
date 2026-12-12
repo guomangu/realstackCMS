@@ -41,6 +41,15 @@ describe('http client', () => {
     await assert.rejects(ko.get('/api/v1/secret'), (err) => err.status === 403 && /nope/.test(err.message))
   })
 
+  it('DELETE passe la méthode au serveur', async () => {
+    const client = createApiClient({ baseUrl: 'http://x', fetchImpl: async (url, init) => {
+      assert.equal(url, 'http://x/api/v1/admin/sites/demo/cms-redirects/r1')
+      assert.equal(init.method, 'DELETE')
+      return new Response(JSON.stringify({ deleted: true }), { status: 200 })
+    } })
+    assert.deepEqual(await client.delete('/api/v1/admin/sites/demo/cms-redirects/r1'), { deleted: true })
+  })
+
   it('resolveConfig : env > fichier > défaut', async () => {
     const cwd = await tmp()
     const def = await resolveConfig({ cwd, env: {} })
