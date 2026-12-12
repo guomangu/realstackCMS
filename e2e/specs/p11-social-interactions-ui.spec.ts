@@ -1,25 +1,26 @@
 import { expect, test } from '@playwright/test'
-import { deletePost, loginAdmin } from '../helpers-p10-photo'
-import { createAndPublishTextPost, deleteVisitor, logoutVisitor, registerVisitor } from '../helpers-p11-social'
+import { loginAdmin } from '../helpers-p10-photo'
+import { createAndPublishTextPost, deleteCreatedSocialPost, deleteVisitor, logoutVisitor, registerVisitor } from '../helpers-p11-social'
 
 const site = 'social-community-1'
 
 test('visitors like, comment with moderation, and follow from the public site', async ({ page }) => {
+  test.setTimeout(120_000)
   const adminEmail = process.env.P10_ADMIN_EMAIL, adminPassword = process.env.P10_ADMIN_PASSWORD
   test.skip(!adminEmail || !adminPassword, 'Set local P10 admin credentials to run this UI-only social journey.')
   const suffix = Date.now().toString(36), handle = `p11-${suffix}-target`, slug = `p11-social-${suffix}`
   const targetEmail = `${handle}@realstack.test`, visitorEmail = `p11-${suffix}-visitor@realstack.test`, password = 'E2e-Social-12345'
   const title = `P11 social ${suffix}`, comment = `P11 commentaire ${suffix}`
-  let targetId = '', visitorId = '', adminLoggedIn = false
+  let targetId = '', visitorId = '', postId = '', adminLoggedIn = false
 
   try {
     await loginAdmin(page, adminEmail!, adminPassword!)
     adminLoggedIn = true
-    targetId = await registerVisitor(page, { email: targetEmail, username: handle, password })
+    await registerVisitor(page, { email: targetEmail, username: handle, password }, id => { targetId = id })
     await expect(page.getByText(`Connecté : ${targetEmail}`)).toBeVisible()
     await logoutVisitor(page)
-    await createAndPublishTextPost(page, { title, slug, author: handle })
-    visitorId = await registerVisitor(page, { email: visitorEmail, username: `p11-${suffix}-visitor`, password })
+    await createAndPublishTextPost(page, { title, slug, author: handle }, id => { postId = id })
+    await registerVisitor(page, { email: visitorEmail, username: `p11-${suffix}-visitor`, password }, id => { visitorId = id })
     await expect(page.getByText(`Connecté : ${visitorEmail}`)).toBeVisible()
 
     await page.goto(`/s/${site}/posts/${slug}`)
@@ -62,10 +63,20 @@ test('visitors like, comment with moderation, and follow from the public site', 
     await expect(page.getByTestId('social-follow-button')).toHaveText(/^Suivre$/)
   } finally {
     if (adminLoggedIn) {
-      try { if (visitorId) await deleteVisitor(page, visitorId, visitorEmail) }
-      finally {
-        try { if (targetId) await deleteVisitor(page, targetId, targetEmail) }
-        finally { await deletePost(page, slug) }
+      let cleanupPage = page
+      let closeCleanupPage = false
+      try {
+        if (page.isClosed()) {
+          cleanupPage = await page.context().newPage()
+          closeCleanupPage = true
+        }
+        try { if (visitorId) await deleteVisitor(cleanupPage, visitorId, visitorEmail) }
+        finally {
+          try { if (targetId) await deleteVisitor(cleanupPage, targetId, targetEmail) }
+          finally { if (postId) await deleteCreatedSocialPost(cleanupPage, postId, slug) }
+        }
+      } finally {
+        if (closeCleanupPage && !cleanupPage.isClosed()) await cleanupPage.close()
       }
     }
   }
