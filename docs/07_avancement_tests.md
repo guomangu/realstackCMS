@@ -134,10 +134,10 @@ publié répondent `200` même si le site local est `draft`, tandis qu’un site
 document non publié répondent `404`. Les autres cas couvrent l’idempotence like/follow, le
 scoping site/utilisateur, l’authentification, l’identité non falsifiable, la visibilité des
 commentaires pending puis approuvés et les permissions de modération. Le frontend ciblé
-passe **23/23 tests sur 5 fichiers** et le build Expo Web génère **99 routes**. La revue
-BrowserOS Neo a vérifié la page publique (`200`, compteurs « J’aime » visibles) et
-l’affichage du profil, sans créer de données. Le parcours UI-only complet via Studio reste
-bloqué : aucun compte admin P10 utilisable et relais BrowserOS expiré. La spec
+passe **23/23 tests sur 5 fichiers** et le build Expo Web génère **99 routes**. BrowserOS
+Neo a vérifié le flux et le profil en visiteur anonyme (`200`, compteurs « J’aime » visibles),
+sans créer de données. La connexion authentifiée a expiré sans compte admin P10 utilisable :
+les parcours UI de like, follow, commentaire et modération restent donc bloqués. La spec
 `e2e/specs/p11-social-interactions-ui.spec.ts` a été lancée sur
 `E2E_BASE_URL=http://127.0.0.1:8080`; Playwright l’a marquée **skipped** avant toute action
 UI, car `P10_ADMIN_EMAIL` et `P10_ADMIN_PASSWORD` sont absents. Aucun compte, post ou autre
