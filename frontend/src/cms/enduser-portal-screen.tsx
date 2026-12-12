@@ -9,6 +9,7 @@ import { ThemedText } from '@/components/themed-text';
 import { useSitePage } from './hooks/use-site-page';
 import { PageRenderer } from './renderer/page-renderer';
 import { NotificationFeedWidget } from './renderer/notification-feed-widget';
+import { notifyVisitorSessionChanged } from './api/cms-social-interactions-client';
 
 const storageKey = (slug: string) => `rs:visitor-jwt:${slug}`;
 const bookmarkHref = (site: string, item: CmsBookmark) => item.url ?? `/s/${site}/${item.entityUid === 'post' ? 'posts' : item.entityUid === 'wiki-page' ? 'wiki' : item.entityUid}/${item.slug ?? item.documentId}`;
@@ -42,7 +43,7 @@ export function EndUserPortalScreen({ siteSlug }: { siteSlug: string }) {
   const authenticate = async () => {
     try {
       const result = register ? await cmsEndUserPortal.register(siteSlug, { email, username, password }) : await cmsEndUserPortal.login(siteSlug, { email, password });
-      sessionStorage.setItem(storageKey(siteSlug), result.jwt); setUser(result.user); setProfileName(result.user.username ?? ''); setJwt(result.jwt); setMessage('');
+      sessionStorage.setItem(storageKey(siteSlug), result.jwt); notifyVisitorSessionChanged(); setUser(result.user); setProfileName(result.user.username ?? ''); setJwt(result.jwt); setMessage('');
     } catch (error) { setMessage(error instanceof Error ? error.message : 'Connexion impossible.'); }
   };
   const saveProfile = async () => {
@@ -53,7 +54,7 @@ export function EndUserPortalScreen({ siteSlug }: { siteSlug: string }) {
     try { await cmsEndUserPortal.changePassword(siteSlug, jwt, { currentPassword, newPassword }); setCurrentPassword(''); setNewPassword(''); setMessage('Mot de passe mis à jour.'); }
     catch (error) { setMessage(error instanceof Error ? error.message : 'Mise à jour du mot de passe impossible.'); }
   };
-  const logout = () => { sessionStorage.removeItem(storageKey(siteSlug)); setJwt(''); setUser(null); setProfileName(''); setItems([]); setBookmarks([]); setPassword(''); };
+  const logout = () => { sessionStorage.removeItem(storageKey(siteSlug)); notifyVisitorSessionChanged(); setJwt(''); setUser(null); setProfileName(''); setItems([]); setBookmarks([]); setPassword(''); };
   const removeBookmark = async (item: CmsBookmark) => {
     try { await cmsBookmarks.remove(siteSlug, jwt, item.entityUid, item.documentId); setBookmarks(list => list.filter(value => value.entityUid !== item.entityUid || value.documentId !== item.documentId)); }
     catch (error) { setMessage(error instanceof Error ? error.message : 'Impossible de retirer ce favori.'); }

@@ -14,6 +14,13 @@ export function renderCanvasWidget({ node, data, siteSlug }: { node: CanvasNode;
   const title = read(props, 'title', data) ?? data[0]?.title ?? data[0]?.name ?? node.type;
   const communityProps = Object.fromEntries(Object.keys(props).map(key => [key, read(props, key, data)]));
   if (node.type === 'ui.reaction_bar') Object.assign(communityProps, { entityUid: read(props, 'entityUid', data) ?? data[0]?.entityUid ?? '', docId: read(props, 'docId', data) ?? data[0]?.id ?? '', count: read(props, 'count', data) ?? read(props, 'likes', data) ?? data[0]?.likes ?? data[0]?.reactionCount ?? 0 });
+  if (node.type === 'ui.comment_list') {
+    const routeEntity = data[0]?.route_entity && typeof data[0].route_entity === 'object' ? data[0].route_entity as Row : undefined;
+    Object.assign(communityProps, {
+      targetEntityUid: read(props, 'targetEntityUid', data) ?? routeEntity?.entityUid ?? '',
+      documentId: read(props, 'documentId', data) ?? routeEntity?.id ?? '',
+    });
+  }
   const community = renderCommunityWidget({ ...node, resolvedProps: communityProps }, siteSlug);
   if (community !== null) return community;
   if (['ContentCard', 'ui.content_card'].includes(node.type)) return <CanvasCardWidget node={node} data={data} siteSlug={siteSlug} />;
