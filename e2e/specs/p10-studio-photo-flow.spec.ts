@@ -32,11 +32,9 @@ test('admin imports and publishes a photo post from Studio', async ({ page }) =>
     await expect(page.locator(`img[src*="${mediaId}"]`).first()).toBeVisible()
   } finally {
     if (loggedIn) {
-      try {
-        await deletePost(page, slug)
-      } finally {
-        await deleteUploadedPhoto(page, mediaName)
-      }
+      await deletePost(page, slug)
+      await expect(page.getByRole('button', { name: `Ouvrir ${slug}` })).toHaveCount(0)
+      await deleteUploadedPhoto(page, mediaName)
     }
   }
 })
