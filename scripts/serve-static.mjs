@@ -4,6 +4,7 @@
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { extname, join, normalize } from 'node:path'
+import { createSpaShell } from './spa-shell.mjs'
 
 const root = new URL('../frontend/dist/', import.meta.url).pathname
 const port = Number(process.env.STATIC_PORT ?? 8081)
@@ -46,9 +47,7 @@ async function resolveFile(pathname) {
 // change à chaque rebuild, une coquille cachée servirait un script inexistant.
 async function spaShell() {
   const html = await readFile(join(root, 'index.html'), 'utf8')
-  return html
-    .replace(/<script type="module">globalThis\.__EXPO_ROUTER_HYDRATE__=true;<\/script>/, '')
-    .replace(/(<div id="root">)[\s\S]*?(<\/div>)(?=<script src="\/_expo\/static\/js)/, '$1$2')
+  return createSpaShell(html)
 }
 
 // Un chemin « asset » ne doit JAMAIS recevoir du HTML (sinon « Unexpected token '<' »).

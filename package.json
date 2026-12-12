@@ -19,6 +19,7 @@
     "e2e:setup": "playwright install chromium --with-deps",
     "ci:local": "bash scripts/ci-local.sh",
     "check:line-count": "node scripts/check-line-count.mjs",
+    "test:static-shell": "node --test scripts/tests/serve-static-shell.test.mjs",
     "test:cli": "node --test packages/cli/tests/*.test.mjs",
     "test:sdui": "npm exec --workspace=backend -- tsx --test ../packages/expo-sdui/tests/*.test.ts"
   },
