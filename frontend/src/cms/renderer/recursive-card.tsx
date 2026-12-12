@@ -6,8 +6,7 @@ import { CardSlotRenderer } from './card-slot-renderer';
 import { RelationChip } from './relation-chip';
 import { ThemedText } from '@/components/themed-text';
 import { publicMediaUrl } from './public-media-url';
-
-const SLOT_ORDER: (keyof CmsCardTemplate['slots'])[] = ['header', 'media', 'body', 'tags', 'metrics', 'children', 'actions'];
+import { labelOf, SLOT_ORDER } from './recursive-card-helpers';
 
 interface RecursiveCardProps {
   doc: CmsDocument;
@@ -16,11 +15,6 @@ interface RecursiveCardProps {
   depth?: number;
   ancestors?: Set<string>;
   siteSlug?: string;
-}
-
-function labelOf(doc: Partial<CmsDocument> & { id: string }): string {
-  const first = Object.values(doc.data ?? {})[0];
-  return typeof first === 'string' && first ? first : doc.slug ?? doc.id.slice(0, 8);
 }
 
 /**

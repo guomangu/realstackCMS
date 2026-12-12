@@ -10,12 +10,7 @@ import { useSitePage } from './hooks/use-site-page';
 import { PageRenderer } from './renderer/page-renderer';
 import { NotificationFeedWidget } from './renderer/notification-feed-widget';
 import { notifyVisitorSessionChanged } from './api/cms-social-interactions-client';
-
-const storageKey = (slug: string) => `rs:visitor-jwt:${slug}`;
-const bookmarkHref = (site: string, item: CmsBookmark) => item.url ?? `/s/${site}/${item.entityUid === 'post' ? 'posts' : item.entityUid === 'wiki-page' ? 'wiki' : item.entityUid}/${item.slug ?? item.documentId}`;
-const subscribeToHydration = () => () => undefined;
-const getHydrationSnapshot = () => true;
-const getServerHydrationSnapshot = () => false;
+import { bookmarkHref, getHydrationSnapshot, getServerHydrationSnapshot, storageKey, subscribeToHydration } from './enduser-portal-screen-helpers';
 export function EndUserPortalScreen({ siteSlug }: { siteSlug: string }) {
   const hydrated = useSyncExternalStore(subscribeToHydration, getHydrationSnapshot, getServerHydrationSnapshot);
   const [jwt, setJwt] = useState(() => typeof window === 'undefined' ? '' : sessionStorage.getItem(storageKey(siteSlug)) ?? '');
