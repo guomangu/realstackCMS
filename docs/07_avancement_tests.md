@@ -283,16 +283,10 @@ et restent le résultat attribuable à ce jalon.
 **Décision P5 (2026-12-11) :** le natif utilise `@react-native-async-storage/async-storage` `~2.2.0` (licence MIT, compatible avec React Native ≥0.65); le Web garde `localStorage`. Expo SQLite SDK 57 confirme la persistance après redémarrage, mais sa base relationnelle ajouterait une couche inutile à ces clés/valeurs. AsyncStorage n’est pas chiffré : le cache public des pages reste durable, les réponses privées de `useCmsQuery` restent en mémoire, et le cache est purgé à la déconnexion. La file générique hors ligne n’a pas encore de consommateur dans l’app; ne jamais y placer jetons, mots de passe ou données dont la conservation locale n’est pas prévue. Sources : [documentation Expo SQLite SDK 57](https://docs.expo.dev/versions/v57.0.0/sdk/sqlite/) et [licence AsyncStorage](https://github.com/react-native-async-storage/async-storage/blob/main/LICENSE). `npx expo install --check` ne signale pas AsyncStorage, mais retourne 1 à cause de l’écart préexistant React Native `0.86.2` / `0.86.3`.
 
 Sur l’hôte de validation, Podman rootless `5.8.11`, `podman-compose` `1.6.0` et Chromium Playwright sont disponibles; `docker`, `pg_isready` et `psql` ne sont pas installés. Les anciens comptes des cycles datés du 6–7 décembre restent un historique, pas l’état courant.
-## 3. Chantiers prioritaires (`[SPEC]` → `[IMPL]`)
-> **Livré (2026-11-30) :** CMS multi-sites complet (phases 0–7) — voir `docs/09..11`.
-> **Livré (2026-12-01) :** chantiers 2–9 + transverse de la spécification d'amélioration — domaines/TLS, webhooks signés, SDK+preview SSE, hub Expo, auth utilisateurs/RBAC fin, DAM, i18n, collaboration, CI intégration PG. Voir `docs/12`.
-> **Livré (2026-12-01) :** CI 100 % verte (e2e 6/6, run `46540549544`) + `start.sh` v2 (git pull auto, ports dynamiques, services détachés `restart: always`, `./stop.sh`) + `npm run ci:local` + artifacts e2e en CI (node 24).
-> **Prêt pour la production (2026-12-01) :** `npm run ci:local` 100 % verte, lint 0 warning, typecheck OK, 52 tests frontend + 136 backend ; profil `compose.prod.yaml` documenté dans le README (Caddy durci `Caddyfile.prod` : HSTS + en-têtes + TLS à la demande, images construites sans montage du code, `NODE_ENV=production`) ; sauvegarde/restauration DB documentées (`database/README.md`) ; checklist de mise en production ajoutée au README.
-1. **Adaptateurs réels :** implémenter SIRENE, Open Data SNCF ou OSM Overpass ; garder `HARVESTER_ENABLE_EXAMPLE=0`.
-2. **Hydratation enfants & optimisations API :** `entity_relations`, `provider_sync_state`, indicateurs `complete`/`partial`/`stale`.
-3. **Frontend SPA complet & Offline :** groupe `(tabs)`, `entity/[type]/[slug]`, cache persistant `AsyncStorage`, file de mutations hors-ligne, SEO (OG, JSON-LD).
-4. **Studio visuel :** FAIT (lot 4.1, aperçu live + click-to-edit `data-rs-source`) ; l’exception historique `animated-icon*.tsx` >100 lignes est close (68 et 66 lignes). Les 3 warnings « unused vars » sont corrigés (`mobile.tsx`, `plugins.tsx`, `richtext-editor.tsx`).
-5. **Tests bout-en-bout & UX :** intégration réelle API → Redis → Harvester → PostGIS, vérif rootless `/etc/subuid`, tests rendu/a11y à 200 % de zoom.
+## 3. Roadmap du projet
+
+Les jalons, priorités et statuts du projet sont maintenus dans la [roadmap canonique](../ROADMAP.md). Ce document conserve les résultats et l’historique des validations; il ne duplique pas la liste des chantiers.
+
 ## 4. Points d'attention opérationnels
 - **iOS sous Linux :** simulateur macOS requis → utiliser `eas build --platform ios`.
 - **SELinux :** toujours ajouter `:z` (ou `:ro,z`) sur tout nouveau bind mount.
