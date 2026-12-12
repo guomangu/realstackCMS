@@ -34,7 +34,7 @@ export function DocCreateBubble({ siteSlug, entity, onCreated, onClose }: { site
 
   return <GlassSurface depth={3}>
     <ThemedText type="smallBold">+ Nouveau « {entity.displayName} »</ThemedText>
-    {editable.length ? <DocCreateFields fields={editable} values={values} set={set} /> : <ThemedText style={{ color: theme.textSecondary, fontSize: 13 }}>Cette fiche n’a pas de champ simple — ajoutez d’abord un champ texte dans l’onglet Entités.</ThemedText>}
+    {editable.length ? <DocCreateFields siteSlug={siteSlug} fields={editable} values={values} set={set} /> : <ThemedText style={{ color: theme.textSecondary, fontSize: 13 }}>Cette fiche n’a pas de champ simple — ajoutez d’abord un champ texte dans l’onglet Entités.</ThemedText>}
     {error ? <ThemedText style={{ color: theme.danger }}>{error}</ThemedText> : null}
     <View style={styles.row}>
       <Pressable accessibilityRole="button" onPress={() => void create()} disabled={saving || !editable.length} style={[styles.button, { backgroundColor: theme.accent, opacity: saving || !editable.length ? 0.5 : 1 }]}>

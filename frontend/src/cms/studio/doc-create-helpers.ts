@@ -1,6 +1,6 @@
 import type { CmsField } from '../types';
 
-export const EDITABLE_FIELD_TYPES = ['string', 'slug', 'text', 'number', 'integer', 'boolean', 'date', 'datetime', 'email', 'url', 'enum'];
+export const EDITABLE_FIELD_TYPES = ['string', 'slug', 'text', 'number', 'integer', 'boolean', 'date', 'datetime', 'email', 'url', 'enum', 'media'];
 
 export function enumValuesOf(field: CmsField): string[] {
   const values = (field as CmsField & { validationRules?: Record<string, unknown> }).validationRules?.enumValues;
