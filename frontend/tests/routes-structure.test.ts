@@ -41,14 +41,18 @@ describe('Studio API mapper and visual flows routes', () => {
   })
 })
 
-describe('Studio end-user route', () => {
-  it('registers the screen while hiding only its tab button', () => {
-    const studioDir = join(appDir, 'studio', '[siteSlug]')
-    const route = join(studioDir, 'end-users.tsx')
-    const layout = readFileSync(join(studioDir, '_layout.tsx'), 'utf8')
+describe('Studio hidden deep-link routes', () => {
+  for (const routeName of ['end-users', 'social']) {
+    it(`registers ${routeName} while hiding only its tab button`, () => {
+      const studioDir = join(appDir, 'studio', '[siteSlug]')
+      const route = join(studioDir, `${routeName}.tsx`)
+      const layout = readFileSync(join(studioDir, '_layout.tsx'), 'utf8')
+      const options = layout.match(new RegExp(`<Tabs\\.Screen name="${routeName}" options=\\{\\{([^}]*)\\}\\} \\/>`))?.[1]
 
-    expect(existsSync(route)).toBe(true)
-    expect(layout).toMatch(/<Tabs\.Screen name="end-users" options=\{\{ tabBarButton: \(\) => null \}\} \/>/)
-    expect(layout).not.toMatch(/<Tabs\.Screen name="end-users" options=\{\{[^}]*href:\s*null/)
-  })
+      expect(existsSync(route)).toBe(true)
+      expect(options).toBeDefined()
+      expect(options).toContain('tabBarButton: () => null')
+      expect(options).not.toContain('href: null')
+    })
+  }
 })
