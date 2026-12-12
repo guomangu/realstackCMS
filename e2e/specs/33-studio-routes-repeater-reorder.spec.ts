@@ -9,7 +9,9 @@ test('Plugins route, repeater field reorder persistence and custom theme CSS var
   const plugins = await apiFetch('/api/v1/plugins'); expect(plugins.status()).toBe(200)
   await apiFetch(`/api/v1/admin/sites/${temporarySite}/theme`, { method: 'PATCH', body: JSON.stringify({ colors: { background: '#112233', text: '#ddeeff', border: '#445566' } }) })
   const uid = 'ordered-form'
-  expect((await apiFetch(`/api/v1/admin/sites/${temporarySite}/forms`, { method: 'POST', body: JSON.stringify({ uid, name: 'Ordered form', isPublished: true, steps: [{ id: 'one', title: 'One' }], fields: [{ name: 'items', type: 'repeater', maxItems: 3, step: 'one', fields: [{ name: 'first', type: 'text', label: 'Alpha' }, { name: 'second', type: 'text', label: 'Beta' }] }] }) })).ok).toBeTruthy()
+  const form = await apiFetch(`/api/v1/admin/sites/${temporarySite}/forms`, { method: 'POST', body: JSON.stringify({ uid, name: 'Ordered form', isPublished: true, steps: [{ id: 'one', title: 'One' }], fields: [{ name: 'items', type: 'repeater', maxItems: 3, step: 'one', fields: [{ name: 'first', type: 'text', label: 'Alpha' }, { name: 'second', type: 'text', label: 'Beta' }] }] }) })
+  const formError = form.ok ? '' : (await form.text()).slice(0, 240)
+  expect(form.ok, `Forms POST returned ${form.status()}: ${formError}`).toBeTruthy()
   await apiFetch(`/api/v1/admin/sites/${temporarySite}/pages`, { method: 'POST', body: JSON.stringify({ slug: 'home', path: '/', title: 'Home', status: 'published', tree: [{ type: 'ui.form_embed', props: { formUid: uid } }] }) })
   const errors = trackPageErrors(page), consoleErrors: string[] = [], failures: string[] = []
   page.on('console', m => { if (m.type() === 'error') consoleErrors.push(m.text()) }); page.on('response', r => { if (r.status() >= 400) failures.push(`${r.status()} ${r.url()}`) })

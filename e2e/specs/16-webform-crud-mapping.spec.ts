@@ -18,7 +18,7 @@ test('Webform conditional validation, computed mapping and Studio builder', asyn
   const submit = (data: Record<string, unknown>) => apiFetch(`/api/v1/forms/${temporarySite}/${uid}/submissions`, { method: 'POST', body: JSON.stringify({ data }) })
   expect((await submit({ client: 'QA', quantite: 6, prix: 10 })).status()).toBe(400)
   const valid = await submit({ client: 'QA client', quantite: 6, prix: 10, note_vip: 'VIP note', total_calc: 9999 })
-  expect(valid.ok()).toBeTruthy()
+  expect(valid.ok).toBeTruthy()
   const result = await valid.json() as { computed?: { total_calc?: number }; targetDocumentId?: string }
   expect(result.computed?.total_calc).toBe(60); expect(result.targetDocumentId).toBeTruthy()
   const docs = await apiFetch(`/api/v1/cms/${temporarySite}/devis`), documents = await docs.json()

@@ -28,7 +28,7 @@ test('Studio Canvas, Taxonomies, Views, Code Components & Public Render', async 
   for (const route of ['taxonomies', 'views', 'canvas', 'code-components']) {
     await page.goto(`/studio/${site}/${route}`); await expect(page.locator('h1').first()).toBeVisible(); await expect(page.locator('main').first()).toBeVisible()
     if (route === 'canvas') {
-      await page.getByRole('button', { name: 'Articles', exact: true }).click()
+      await page.locator('main').first().getByRole('button', { name: 'Articles', exact: true }).first().click()
       for (const label of ['Arbre des calques', 'Palette de composants', 'Recette : Blog & Carrousel']) await expect(page.getByText(label, { exact: false }).first()).toBeVisible()
     }
   }
