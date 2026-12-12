@@ -2,6 +2,7 @@
 > **Chapitre 7** | **Statut :** Vivant (à mettre à jour en fin de session) | **Maj :** 2026-12-12
 > **Env. de référence :** Fedora 44 (Ultramarine) — Podman 5.8+, podman-compose 1.6+, Node 22+
 > **Dernier `npm run ci:local` complet (2026-12-11, avant l’assertion UID du jalon P4) :** réussi sur Node `v22.23.4` : scripts Bash et typechecks OK; Backend `366/366` (74 suites), Harvester `34/34` (13 suites), Frontend `307/307` (118 fichiers, lint 0 erreur et 56 avertissements), CLI `138/138` (25 suites), Expo SDUI `139/139` (26 suites). L’intégration PostgreSQL a été ignorée faute de `DATABASE_URL`; les E2E Playwright n’ont pas été exécutés.
+> **Validation locale récente (2026-12-12) :** `npm test` racine termine avec exit `0`; Backend `373/373`, Harvester `39` réussis / `41` découverts (2 intégrations ignorées sans variables d’environnement) et Frontend Vitest `327/327` sur `125` fichiers. Typechecks backend/harvester/frontend et build/export frontend passent. Ce run n’inclut pas les suites PostgreSQL ni Playwright.
 > **Validation ciblée P4 après refactor (2026-12-11) :** Backend `367/367` (74 suites), Harvester `34/34` (13 suites), typechecks backend/harvester, `bash -n start.sh stop.sh scripts/*.sh` et `git diff --check` réussis. Ce n’est pas un nouveau run complet de `ci:local`; l’intégration PG et les E2E restent non exécutés.
 > **Validation ciblée P6 (2026-12-11) :**
 > - **Intégration :** `podman compose -f compose.test.yaml up -d --wait` a fourni
@@ -81,15 +82,34 @@ utilisateur n’est démontrée. `/membre/nora` liste des contenus mais n’a ni
 ni avatar ou bio; `/comments/merci-camille` n’a pas de formulaire de commentaire.
 
 Le site créé est un journal texte publié, pas un réseau photo complet : le modèle `post`
-n’a pas de champ média. L’import existe dans l’atelier Médias, mais les routes Studio
-« Entrées » (`/content/post`) et « Réseaux sociaux » ont ramené vers `/entities`; aucune
-fiche ni image n’a pu être créée dans ce parcours. Aucun test Playwright de création n’a
-été exécuté ou ajouté : `e2e/specs/125-sitegu-instagram-gui-e2e.spec.ts` écrit via API et
-utilise un compte externe par défaut, donc ne valide pas le parcours humain exclusivement
-UI. **Campagne exploratoire P9 terminée (BrowserOS PASSÉE)**; le résultat ne valide pas
-un Instagram complet. Planifier un jalon prioritaire sur l’éditeur de fiches, le CRUD photo
-et les interactions persistantes; commentaires publics et suivi natif restent absents ou
-non validés.
+n’avait pas de champ média. Au moment de P9, les routes Studio « Entrées » (`/content/post`)
+et « Réseaux sociaux » ramenaient vers `/entities`; le fix de route a été vérifié ensuite
+par la spec UI de navigation P10. `e2e/specs/125-sitegu-instagram-gui-e2e.spec.ts` écrit
+via API et utilise un compte externe par défaut; il ne valide pas le parcours humain UI.
+
+**P10 — édition de photos depuis Studio (2026-12-12) :** BrowserOS Neo a terminé le
+parcours humain sur `localhost:8080` : accès Studio, import depuis la Médiathèque, ajout
+du champ média au modèle `post`, création en brouillon, publication et édition du topic.
+La photo est visible sur le détail et le profil. Sur le post manuel de la recette déjà
+publiée, le flux affiche le titre mais pas l’image; cette limite de l’ancien arbre Canvas
+est reportée à P12, où une recette neuve avec binding sera vérifiée. La console BrowserOS
+a aussi signalé `#418`. La spec Playwright UI-only utilise l’input fichier du Studio et
+un nom unique `qa-photo-<suffix>.png`. Le dernier run ciblé a passé (`1/1`, 9,3 s) :
+connexion par formulaire, upload UI, liaison du média, création et publication depuis
+Studio, titre dans le flux, photo du détail et du profil. La vérification image cible le
+fichier par nom accessible, confirme son URL `/api/v1/media/` et `naturalWidth > 0`;
+l’identifiant DAM n’est pas le storage key d’URL. Le cleanup a supprimé le post dans
+Studio puis confirmé sa disparition avant de supprimer l’asset exact; le test n’a laissé
+aucun résidu. Les itérations précédentes ont confirmé publication `published` version 2,
+puis permis de corriger les locators et de stabiliser le cleanup. Le pré-nettoyage a
+supprimé deux anciens posts QA dans Studio, puis uniquement leurs médias nommés
+`qa-photo-mxjsfsb3.png` et `qa-photo-mxjsgmm4.png`, après vérification de chaque post absent.
+Un essai antérieur avait retiré un `expo-logo.png` homonyme sans identification certaine.
+Le post manuel `v-rification-media-studio` reste intact et un média `expo-logo.png`
+préexistant reste.
+
+Les likes, commentaires publics et le suivi ne sont pas persistants/validés par P10 :
+ces interactions restent dans le périmètre P11.
 
 > **Cycle de validation Concepteur #2 — Vague 7 (2026-12-07) :** Testeur-Contrôleur Codex `gpt-6-luna` (`cx_mxci5mab_8b4e53`, 6 auto-corrections directes sur place) + contrôles hôte 100 % verts, `0` fichier code `> 100` lignes (`backend/src`, `frontend/src`, `harvester/src`, `packages`, `e2e`) : Backend `182/182` (`cms-canvas-v7.test.ts`, `/audit/links`, `visibilityRules`) + PG `2/2`, Harvester `34/34`, Frontend (`expo lint` `0` erreur/warning, Vitest `26` fichiers / `98` tests dont `canvas-v7.test.tsx`), CLI `20/20` (`audit links`), Expo SDUI `16/16` (`matchesRegionVisibility`), Playwright `21` tests listés dans `14` specs (`14-canvas-audit-visibility.spec.ts` inclus). QA live `:3000` (`GET /audit/links` `200`, `PATCH /regions/:id` `visibilityRules` excluant `/articles` sans perdre `tree` -> `home=1`, `article=0`) et QA navigateur DOM-only `:8081` (`Visibilité de · Header`, `Appliquer visibilité` `200`, `Tablette`, `Annuler` / `Rétablir`, `Auditer les liens du site` `200`, `0` erreur console / `0` HTTP `>= 400`).
 > **Cycle de validation Concepteur #2 — Vague 6 (2026-12-07) :** Testeur-Contrôleur Codex `gpt-6-luna` (`cx_mxchqf2t_e8dff8`, 2 auto-corrections directes) + contrôles hôte 100 % verts : Backend `181/181` + PG `2/2`, Harvester `34/34`, Frontend `25` fichiers / `95` tests, CLI `19/19`, Expo SDUI `15/15`, Playwright `19` tests / `13` specs.
@@ -161,29 +181,31 @@ non validés.
 - **Plateforme avancée `[IMPL]` (chantiers 2–9 + transverse, 2026-12-01) :** domaines personnalisés + TLS on-demand Caddy + middleware Host→site (migration `0005`) ; bus d'événements + webhooks signés HMAC anti-rejeu + SSRF bloqué + publication programmée (`0006`) ; SDK TS + Live Preview SSE + ETag ; hub Expo (SDUI, config runtime, OTA auto-hébergé + rollback 1 clic, `0007`) ; auth utilisateurs Argon2id + sessions rotatives + invitations + OIDC + RBAC row/field-level (`0004`/`0008`) ; DAM (StorageDriver local/S3 SigV4, transforms sharp à la volée + presets + point focal + cache immutable) ; i18n (fallback de locales, préfixe `/fr/`, MCP `cms_translate_document_blueprint`, `0009`) ; collaboration (soft locks TTL 30 s + présence SSE, diff/restauration de révisions, workflow `draft→in_review→approved→published→archived`, `0010`) ; CI GitHub Actions + tests d'intégration PostgreSQL réels (`compose.test.yaml`, `test:integration`). Voir `docs/12`.
 - **E2E Phases 82–274 :** specs `82–143` couvrent admin/public, Craft CMS 5.x et AppSec. Phases `253–266` : audit SEO/responsive, contraste et UI states ; EntityCreateBubble passe, FieldLayoutDesigner source manque et Chromium est bloqué par le sandbox. **267–274 :** `docs/AI_CMS_QUICKSTART.md`, `frontend/tests/ai-token-minimal.test.tsx` et `e2e/specs/143-ai-token-minimal-api.spec.ts` couvrent `llms.txt` → `schema-pack` → `blueprint/macro` et Studio `/ai`.
 ## 2. Suites de tests & Commandes de validation
-### Vérifications locales (comptes au 2026-12-11)
+### Vérifications locales (comptes au 2026-12-12)
 
 | Suite | Commande | Résultat actuel |
 | :--- | :--- | :--- |
 | Scripts Bash | `bash -n start.sh stop.sh scripts/*.sh` | Réussi |
 | Typechecks | `npm run typecheck` | Backend, Harvester et Frontend réussis |
-| Backend (unitaires, mémoire) | `npm test --workspace backend` | **367/367 tests**, 74 suites après l’assertion UID P4; le cas PostgreSQL est ignoré sans `DATABASE_URL` |
-| Harvester | `npm test --workspace harvester` | **39 réussis / 41 découverts**, 2 intégrations ignorées faute de `DATABASE_URL`/`REDIS_URL`; 14 suites |
-| Frontend | `npm run lint --workspace frontend` puis `npm test --workspace frontend` | Lint : 0 erreur, 56 avertissements; Vitest : **320/320 tests**, 122 fichiers après P5 |
+| Backend (unitaires, mémoire) | `npm test --workspace backend` | **373/373 tests**; l’intégration PostgreSQL est ignorée sans `DATABASE_URL` |
+| Harvester | `npm test --workspace harvester` | **39 réussis / 41 découverts**, 2 intégrations ignorées faute de `DATABASE_URL`/`REDIS_URL` |
+| Frontend | `npm test --workspace frontend` | Vitest : **327/327 tests**, 125 fichiers. Le dernier lint documenté reste à 0 erreur et 56 avertissements; le build/export et typecheck frontend ont réussi après P10. |
 | Stockage hors ligne P5 (ciblé) | Vitest sur adaptateur, file, cache, déconnexion et politique `useCmsQuery` | **26/26 tests**, 7 fichiers : CRUD natif simulé, round-trip après recréation, localStorage Web, reprise de file, erreurs d’écriture, cache public persistant, réponses Studio mémoire seule et purge du cache à la déconnexion (y compris AsyncStorage natif simulé). |
 | Export Web Expo | `npm run build --workspace frontend` | Réussi : **94 routes statiques** exportées après P5 |
 | CLI | `npm run test:cli` | **138/138 tests**, 25 suites |
 | SDK Expo | `npm run test:sdui` | **139/139 tests**, 26 suites |
-| CI locale complète (dernier run avant P4) | `npm run ci:local` (`scripts/ci-local.sh`) | Réussie avec backend `366/366`; aucun rerun complet après l’assertion UID P4. Exécute `npm ci`, bash -n, typechecks, suites unitaires, lint, CLI et SDUI. Les comptes ci-dessus ne s’additionnent pas avec les couvertures spécialisées (MCP, presets IA, Canvas) déjà incluses dans ces suites. |
+| Agrégateur npm des workspaces | `npm test` | **Exit 0** le 2026-12-12; lance les tests backend, frontend et harvester. Les comptes détaillés sont dans les lignes ci-dessus. |
+| Verrou partagé des tests | `npm test` racine, `npm test --workspace <workspace>`, `npm run test:integration`, `npm run ci:local`, `npm run test:e2e` | `scripts/with-test-lock.mjs` verrouille le répertoire Git commun (`.git/codex-test.lock`) pour tous les worktrees. Les sous-commandes héritent un jeton et réutilisent le verrou du parent; les lancements concurrents attendent. Un probe de deux processus indépendants a journalisé `A enter → A leave → B enter → B leave` (deux exit `0`, aucune section critique chevauchée). Vitest garde `maxWorkers=1`. |
+| CI locale complète (dernier run avant P4) | `npm run ci:local` (`scripts/ci-local.sh`) | Réussie avec backend `366/366`; aucun rerun complet de `ci:local` après l’assertion UID P4. Exécute `npm ci`, bash -n, typechecks, suites unitaires, lint, CLI et SDUI. Les comptes ci-dessus ne s’additionnent pas avec les couvertures spécialisées (MCP, presets IA, Canvas) déjà incluses dans ces suites. |
 
 ### Vérifications nécessitant des services ou un navigateur
 
-| Suite | Commande / environnement | État au 2026-12-11 |
+| Suite | Commande / environnement | État au 2026-12-12 |
 | :--- | :--- | :--- |
 | Backend (intégration PostgreSQL) | `podman compose -f compose.test.yaml up -d`, puis `DATABASE_URL=postgres://postgres:postgres_password@localhost:5433/universal_test REDIS_URL=redis://localhost:6380 npm run test:integration` | Le fichier définit 2 tests d’intégration (migrations, filtres, relations et domaine); **ignorés lors du run local** faute de `DATABASE_URL`. Requiert PostgreSQL avec PostGIS/pgvector et Redis. |
-| E2E Playwright | CI `.github/workflows/ci.yml`, ou `npm run test:e2e` après démarrage de PostgreSQL/PostGIS, Redis, backend, frontend statique et Chromium | **Non exécuté dans le run local du 2026-12-11**; aucun résultat récent n’est revendiqué. La CI publie les artefacts `test-results/`, `playwright-report/` et `e2e-logs/`. |
+| E2E Playwright | CI `.github/workflows/ci.yml`, ou `npm run test:e2e -- --grep 'admin imports and publishes a photo post from Studio'` après démarrage de PostgreSQL/PostGIS, Redis, backend, frontend statique et Chromium | Run ciblé final du 2026-12-12 : **1/1 passé en 9,3 s**. Login, import, création, publication, titre du flux, photo détail/profil (URL média + `naturalWidth`) et cleanup UI post puis asset uniques vérifiés. Le flux reçoit une assertion de titre; l’image absente de l’ancien arbre Canvas est suivie séparément en P12. |
 | Stockage natif Expo | Build de l’app SDK 57 sur Android/iOS, fermer puis rouvrir l’app et rejouer la file hors ligne | **Non exécuté sur appareil réel**; les tests utilisent une simulation AsyncStorage. La persistance après arrêt du processus doit encore être confirmée sur un binaire natif. |
-| Revue exploratoire BrowserOS | BrowserOS Neo sur `127.0.0.1:8080` | P6 exécuté : accueil `200`, lien Studio → `/login`; à 316 px, aucun débordement horizontal et libellé du bouton sur 2 lignes. |
+| Revue exploratoire BrowserOS | BrowserOS Neo sur `localhost:8080` | P10 exécuté dans l’onglet local conservé : import via UI, champ média lié au type `post`, brouillon puis publication, édition du topic; image visible sur le détail du post et le profil. Le flux `/s/social-community-1` affiche le titre, mais pas la photo avec l’ancien arbre Canvas. |
 
 **Décision P5 (2026-12-11) :** le natif utilise `@react-native-async-storage/async-storage` `~2.2.0` (licence MIT, compatible avec React Native ≥0.65); le Web garde `localStorage`. Expo SQLite SDK 57 confirme la persistance après redémarrage, mais sa base relationnelle ajouterait une couche inutile à ces clés/valeurs. AsyncStorage n’est pas chiffré : le cache public des pages reste durable, les réponses privées de `useCmsQuery` restent en mémoire, et le cache est purgé à la déconnexion. La file générique hors ligne n’a pas encore de consommateur dans l’app; ne jamais y placer jetons, mots de passe ou données dont la conservation locale n’est pas prévue. Sources : [documentation Expo SQLite SDK 57](https://docs.expo.dev/versions/v57.0.0/sdk/sqlite/) et [licence AsyncStorage](https://github.com/react-native-async-storage/async-storage/blob/main/LICENSE). `npx expo install --check` ne signale pas AsyncStorage, mais retourne 1 à cause de l’écart préexistant React Native `0.86.2` / `0.86.3`.
 

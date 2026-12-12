@@ -9,8 +9,8 @@
     "build": "tsc",
     "start": "node dist/src/index.js",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test tests/*.test.ts",
-    "test:integration": "tsx --test --test-concurrency=1 tests/integration-harvest-postgis.test.ts tests/integration-osm-postgis.test.ts"
+    "test": "node ../scripts/with-test-lock.mjs -- tsx --test tests/*.test.ts",
+    "test:integration": "node ../scripts/with-test-lock.mjs -- tsx --test --test-concurrency=1 tests/integration-harvest-postgis.test.ts tests/integration-osm-postgis.test.ts"
   },
   "dependencies": {
     "bullmq": "^5.81.5",
