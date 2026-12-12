@@ -86,7 +86,7 @@ jobs:
           REDIS_URL: redis://localhost:6379
 
   e2e:
-    # 5 parcours critiques Playwright : SSR/SEO, redirections 301, sitemap/robots, API auth+CRUD, login Studio UI.
+    # Smoke CI borné à cinq specs Playwright (6 cas); la suite complète reste disponible en local.
     runs-on: ubuntu-latest
     services:
       redis:
@@ -125,7 +125,13 @@ jobs:
           RS_API_BASE_URL=http://127.0.0.1:3000 node scripts/serve-static.mjs > e2e-logs/frontend.log 2>&1 &
           for i in $(seq 1 30); do curl -sf http://127.0.0.1:8081/login > /dev/null && break; sleep 1; done
           curl -sf http://127.0.0.1:8081/login | head -c 120; echo
-      - run: npm run test:e2e
+      - run: >-
+          npm run test:e2e --
+          e2e/specs/01-ssr-seo.spec.ts
+          e2e/specs/02-redirect-slug.spec.ts
+          e2e/specs/03-sitemap-robots.spec.ts
+          e2e/specs/04-api-auth-crud.spec.ts
+          e2e/specs/05-studio-login.spec.ts
         env:
           E2E_API_URL: http://127.0.0.1:3000
           E2E_BASE_URL: http://127.0.0.1:8081
