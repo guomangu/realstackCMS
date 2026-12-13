@@ -1,4 +1,4 @@
-import { Hono } from 'hono'; import { createAnalyticsAdminRouter } from './routes/cms-analytics-admin.js'; import { createApiCollectionsRouter } from './routes/cms-api-collections.js'; import { createPublicRateLimiter } from './routes/cms-public-rate-limit.js'
+import { Hono } from 'hono'; import { createAnalyticsAdminRouter } from './routes/cms-analytics-admin.js'; import { createApiCollectionsRouter } from './routes/cms-api-collections.js'; import { createPublicRateLimiter, selectPublicRateLimitOptions } from './routes/cms-public-rate-limit.js'
 import type { AnalyticsFunnelStore } from './cms/analytics/analytics-funnel-store.js'
 import type { CampaignDispatchStore } from './cms/crm/audience-segment-service.js'
 import { cors } from 'hono/cors'
@@ -87,7 +87,7 @@ export interface AppDeps {
   const app = new Hono()
   const configuredOrigins = deps.corsOrigins ?? parseCorsOrigins(process.env.CORS_ORIGINS)
   const allowedOrigins = process.env.NODE_ENV === 'development' ? [...new Set([...configuredOrigins, 'http://localhost:8083', 'http://127.0.0.1:8083'])] : configuredOrigins
-  app.use('*', securityHeaders(), requestIdMiddleware()); app.use('*',async(c,next)=>{await next();c.header('Content-Security-Policy',c.res.headers.get('content-security-policy')??"default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'");c.header('X-Content-Type-Options','nosniff');c.header('X-Frame-Options','DENY')}); app.use('/api/v1/*',createPublicRateLimiter())
+  app.use('*', securityHeaders(), requestIdMiddleware()); app.use('*',async(c,next)=>{await next();c.header('Content-Security-Policy',c.res.headers.get('content-security-policy')??"default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'");c.header('X-Content-Type-Options','nosniff');c.header('X-Frame-Options','DENY')}); const publicRateLimit=selectPublicRateLimitOptions(); app.use('/api/v1/*',createPublicRateLimiter(publicRateLimit.limit,publicRateLimit.windowMs))
   if (deps.domainResolver) app.use('*', createDomainResolverMiddleware(deps.domainResolver))
   app.use('*', cors({
     origin: (origin, c) => (!origin ? null : allowedOrigins.includes('*') || allowedOrigins.includes(origin) || origin === siteOriginOf(c) ? origin : null),
