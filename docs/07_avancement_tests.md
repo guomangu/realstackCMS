@@ -361,6 +361,164 @@ Le run a exposé deux écarts de validation corrigés : le spec utilisait une an
 
 Revalidation après fusion : typechecks et build backend; typecheck et export Expo Web (**99 bundles / 94 routes**); test du sélecteur **1/1**; tests de structure des routes frontend **9/9**; garde des 100 lignes (**2 191 fichiers**) et `git diff --check` PASS. Audit DB sans changement de schéma, migration ou seed. Redis de la stack P45 vidé (`DBSIZE=0`); `compose down --volumes` retire conteneurs, volume et réseau. Les ports **3000/3002/8080/8081/5433/6380** sont libres; les services de développement n’ont pas été touchés. La suite E2E complète n’a pas été relancée.
 
+**P46 — Cartographier les échecs E2E après les correctifs de quota et Vault (2026-12-13) :** exécution séquentielle du full Playwright sur la stack jetable `realstackcms-p46` issue de `compose.test.yaml` (PostgreSQL/PostGIS/pgvector en tmpfs et Redis), API `NODE_ENV=test` sur `127.0.0.1:3002`, preview Expo statique sur `127.0.0.1:8081`, CORS limité au preview. API `/health/ready`=200 et preview HTTP=200; compteurs au départ : **0 site actif, Redis 0 clé**. Backend build et export Expo Web sous `EXPO_NO_DOTENV=1` réussis (**99 bundles / 94 routes**). Node v22.23.4 / npm 10.9.9.
+
+Playwright a été lancé directement avec `./node_modules/.bin/playwright`, config explicite, `--workers=1`, sans wrapper npm, sans chargement de `.env`; les variables `E2E_API_URL`, `E2E_BASE_URL` et `E2E_BOOTSTRAP_TOKEN` étaient synthétiques et explicites. Toutes les variables `P10_*` et `NEON_*` étaient retirées. `--list` confirme **159 tests / 151 fichiers**. Reporter JSON et artifacts de ce run uniquement placés sous un répertoire temporaire privé p46; aucun message brut, corps, jeton, credential, trace ni capture n’est conservé. Résultat : **159 tests / 151 fichiers, 40 réussis, 7 ignorés, 112 échoués en 12 min 10,6 s**, code de sortie 1. Les specs `33-studio-routes-repeater-reorder.spec.ts` et `82-secure-vault.spec.ts` passent dans ce full-run. Le premier échec de chaque test a été classé sans recopier son message : **111 fichiers en échec** (un fichier comporte deux cas), 65 assertions booléennes, 32 timeouts, 5 erreurs de locator, 3 assertions d’URL et 7 autres assertions; **aucun statut HTTP attribuable** n’a été extrait. Ces classes décrivent les signatures d’échec, pas des causes racines. Aucun correctif produit n’a été justifié par ce run.
+
+| Classe | Cas échoués | Fichiers concernés |
+|---|---:|---:|
+| Timeout | 32 | 32 |
+| Locator | 5 | 5 |
+| Assertion booléenne | 65 | 65 |
+| Assertion URL | 3 | 3 |
+| Assertion | 7 | 7 |
+
+Après run, la liste admin comptait **11 sites actifs** et Redis **205 clés**. Cleanup limité à p46 : 11 DELETE ont répondu 200, puis GET admin/sites=200/**0 site**; FLUSHDB du seul Redis p46 : **205→0**. API/preview arrêtés; `podman compose -p realstackcms-p46 -f compose.test.yaml down --volumes` exit 0; conteneurs, réseau et volumes p46 absents. Ports **3000/3002/8080/8081/5433/6380** libres au contrôle final. Le dossier `frontend/dist`, absent avant l’export, a été supprimé; le JSON, stdout/stderr et artifacts temporaires ont été supprimés après extraction. Aucun service de développement n’a été arrêté. BrowserOS **NON EXÉCUTÉE** : aucun changement d’interface pendant P46; revue Vault BrowserOS P45 déjà consignée.
+
+Table exhaustive des cas en échec (titres statiques, statut Playwright et classe uniquement) :
+
+#### Timeout — 32 cas
+
+| Fichier | Titre du test | Statut | Classe |
+|---|---|---|---|
+| `e2e/specs/10-canvas-filters-media.spec.ts` | Studio Canvas Bureau/Mobile preview toggle & DAM Media button | unexpected | Timeout |
+| `e2e/specs/108-visual-flows.spec.ts` | Visual flow builder saves and runs a Drupal to Directus integration flow | unexpected | Timeout |
+| `e2e/specs/11-canvas-layout-code-lab.spec.ts` | Studio /studio/:site/code-components displays saved custom/e2e-banner | unexpected | Timeout |
+| `e2e/specs/110-craft-sidebar-vocab.spec.ts` | Craft sidebar preserves navigation vocabulary and command launcher | unexpected | Timeout |
+| `e2e/specs/111-craft-live-preview.spec.ts` | Craft split-screen preview supports devices, targets, and live drafts | unexpected | Timeout |
+| `e2e/specs/112-craft-matrix-slideout.spec.ts` | Craft Matrix blocks support editing actions and nested slide-out editing | unexpected | Timeout |
+| `e2e/specs/113-craft-field-layout.spec.ts` | Craft field layout designer configures tabs, widths, rules, and reusable fields | unexpected | Timeout |
+| `e2e/specs/114-craft-assets-drafts-index.spec.ts` | Craft index, drafts, relations, and asset controls work together | unexpected | Timeout |
+| `e2e/specs/115-craft-full-harmonization.spec.ts` | Craft harmonization persists views, drafts, layouts, and dynamic navigation | unexpected | Timeout |
+| `e2e/specs/116-graphql-playground.spec.ts` | GraphQL playground executes and persists site queries | unexpected | Timeout |
+| `e2e/specs/117-content-staging.spec.ts` | Content staging captures, compares, and promotes snapshots | unexpected | Timeout |
+| `e2e/specs/12-canvas-breadcrumbs-ssr.spec.ts` | SSR and browser render article breadcrumbs and full content | unexpected | Timeout |
+| `e2e/specs/120-craft-v5-two-col-matrix-cards.spec.ts` | Craft 5 editor, Matrix modes, sidebar, and Element Index views | unexpected | Timeout |
+| `e2e/specs/122-craft-cp-menus-navigation.spec.ts` | Craft Control Panel navigation, dashboard, and hubs stay accessible | unexpected | Timeout |
+| `e2e/specs/123-craft-live-preview-bulk-notifications.spec.ts` | Craft entry conditions, bulk actions, live preview, sharing, and notifications | unexpected | Timeout |
+| `e2e/specs/124-craft-sources-field-layout-assets-editor.spec.ts` | Craft Sources, field layout, asset editor, and dark mode render cleanly | unexpected | Timeout |
+| `e2e/specs/13-canvas-ai-feeds.spec.ts` | Studio Canvas preset, clone and undo | unexpected | Timeout |
+| `e2e/specs/14-canvas-audit-visibility.spec.ts` | Studio Canvas Rétablir, Tablette viewport & /ai audit links | unexpected | Timeout |
+| `e2e/specs/15-dlq-snapshot-diff.spec.ts` | Studio renders DLQ controls and interactive blueprint diff preview | unexpected | Timeout |
+| `e2e/specs/18-site-theme-variables.spec.ts` | Site theme variables resolve in Canvas, SSR and Studio | unexpected | Timeout |
+| `e2e/specs/22-forms-export-detail-reactions.spec.ts` | Social form CSV export sanitization, detail reactions and comment embed | unexpected | Timeout |
+| `e2e/specs/23-comments-transfer-presets.spec.ts` | Social comments transfer bundle and curated theme presets | unexpected | Timeout |
+| `e2e/specs/24-wiki-history-comments-sort.spec.ts` | Wiki history and comments sort controls render without browser errors | unexpected | Timeout |
+| `e2e/specs/35-community-stats-manifest-link.spec.ts` | Community counters, optional theme URLs and stats manifest/widget | unexpected | Timeout |
+| `e2e/specs/36-trending-feed-hygiene.spec.ts` | Trending API ranks published posts and Canvas widget stays clean | unexpected | Timeout |
+| `e2e/specs/43-theme-contrast-summary-breadcrumbs.spec.ts` | Published site summary, contrast badge and Canvas breadcrumb hierarchy | unexpected | Timeout |
+| `e2e/specs/46-share-bar-parity.spec.ts` | Canvas share bar metadata, copy feedback and feed links | unexpected | Timeout |
+| `e2e/specs/71-glossary-faq.spec.ts` | Glossary terms and FAQs are public and FAQs accept helpful votes | unexpected | Timeout |
+| `e2e/specs/87-redirects-manager.spec.ts` | Redirect manager creates and applies redirects | unexpected | Timeout |
+| `e2e/specs/90-status-page.spec.ts` | Status components and incidents appear publicly and in Studio | unexpected | Timeout |
+| `e2e/specs/96-consent-cmp.spec.ts` | Consent management exposes a banner and stores public preferences | unexpected | Timeout |
+| `e2e/specs/97-feedback-board.spec.ts` | Feedback board accepts ideas and public votes | unexpected | Timeout |
+
+
+#### Locator — 5 cas
+
+| Fichier | Titre du test | Statut | Classe |
+|---|---|---|---|
+| `e2e/specs/102-task-runner.spec.ts` | Task runner executes a task and exposes its result | unexpected | Locator |
+| `e2e/specs/105-api-mapper.spec.ts` | API mapper defines a field mapping and previews mapped data | unexpected | Locator |
+| `e2e/specs/26-mentions-notifications-rbac-enforce.spec.ts` | Mention notifications, role-restricted forms and Canvas theme mode pills | unexpected | Locator |
+| `e2e/specs/47-theme-presets-site-nav.spec.ts` | Theme preset export/import and published site navigation | unexpected | Locator |
+| `e2e/specs/95-geo-locator.spec.ts` | Geo locator publishes locations and supports public nearby search | unexpected | Locator |
+
+
+#### Assertion booléenne — 65 cas
+
+| Fichier | Titre du test | Statut | Classe |
+|---|---|---|---|
+| `e2e/specs/101-onboarding-tours.spec.ts` | Onboarding tour progress can be saved and resumed | unexpected | Assertion booléenne |
+| `e2e/specs/104-data-importers.spec.ts` | Data importers validate and process an uploaded CSV payload | unexpected | Assertion booléenne |
+| `e2e/specs/106-entity-resolution.spec.ts` | Entity resolution identifies and merges duplicate records | unexpected | Assertion booléenne |
+| `e2e/specs/107-external-entities.spec.ts` | External entities can be linked and rendered publicly | unexpected | Assertion booléenne |
+| `e2e/specs/109-webform-wizard.spec.ts` | Webform wizard creates a form and publishes it for visitors | unexpected | Assertion booléenne |
+| `e2e/specs/118-field-comments.spec.ts` | Field comments can be added, resolved, and queried as mentions | unexpected | Assertion booléenne |
+| `e2e/specs/128-releases-presentation-config-diff.spec.ts` | Releases Pro, visual edit overlay and project configuration diff/sync | unexpected | Assertion booléenne |
+| `e2e/specs/129-commerce-checkout-hooks-apikeys.spec.ts` | Commerce checkout, edge hooks and API-key scopes work end to end | unexpected | Assertion booléenne |
+| `e2e/specs/130-notifications-knowledge-bookings.spec.ts` | notification workflows, hierarchical knowledge and booking slots | unexpected | Assertion booléenne |
+| `e2e/specs/132-pipelines-realtime-backups.spec.ts` | task pipeline, realtime SSE and recoverable backup snapshot | unexpected | Assertion booléenne |
+| `e2e/specs/134-flows-quotas-dlq.spec.ts` | flow dry-run, API-key quota usage and webhook DLQ replay | unexpected | Assertion booléenne |
+| `e2e/specs/140-smart-tables-command-palette.spec.ts` | Smart Tables and the Craft command palette work without browser errors | unexpected | Assertion booléenne |
+| `e2e/specs/141-studio-ui-cards-forms-contrast.spec.ts` | Studio buttons, forms, cards, search and notification inbox stay accessible | unexpected | Assertion booléenne |
+| `e2e/specs/144-ai-mcp-patch-compact.spec.ts` | AI MCP lists compact patch, validates it and exposes the Studio control | unexpected | Assertion booléenne |
+| `e2e/specs/145-ai-preset-public-llms.spec.ts` | preset expansion, published llms and Studio preset buttons work | unexpected | Assertion booléenne |
+| `e2e/specs/27-wiki-diff-restore-hashtags.spec.ts` | Wiki published diff, revision rollback and hashtag search | unexpected | Assertion booléenne |
+| `e2e/specs/28-visitor-theme-switcher-wizard.spec.ts` | Public theme switcher persistence and embedded multi-step repeater wizard | unexpected | Assertion booléenne |
+| `e2e/specs/29-bookmarks-form-schema-io.spec.ts` | Visitor bookmarks and form schema export/import clone | unexpected | Assertion booléenne |
+| `e2e/specs/31-wiki-backlinks-form-stats.spec.ts` | Wiki backlinks and numeric Webform analytics appear in API and UI | unexpected | Assertion booléenne |
+| `e2e/specs/32-live-vars-global-moderation.spec.ts` | Live Canvas variables and global moderation queue approval | unexpected | Assertion booléenne |
+| `e2e/specs/39-doc-neighbors-form-preview.spec.ts` | Wiki document neighbors and interactive Studio form preview | unexpected | Assertion booléenne |
+| `e2e/specs/40-activity-feed.spec.ts` | Published cross-entity activity feed and Wiki filter | unexpected | Assertion booléenne |
+| `e2e/specs/41-threaded-comments-hygiene.spec.ts` | Threaded published comments and embedded repeater counter update | unexpected | Assertion booléenne |
+| `e2e/specs/42-global-moderation-bulk-search.spec.ts` | Global moderation searches and bulk-approves matching form submissions | unexpected | Assertion booléenne |
+| `e2e/specs/44-visitor-profile-bookmark-widget.spec.ts` | Visitor profile update and Canvas bookmark button | unexpected | Assertion booléenne |
+| `e2e/specs/50-forms-directory.spec.ts` | Public forms directory lists published forms only | unexpected | Assertion booléenne |
+| `e2e/specs/51-full-cms-smoke.spec.ts` | Full CMS journey: Wiki recipe, theme transfer, forms and public widgets | unexpected | Assertion booléenne |
+| `e2e/specs/53-public-form-stats.spec.ts` | Public Webform statistics expose published submissions only | unexpected | Assertion booléenne |
+| `e2e/specs/55-headless-commerce.spec.ts` | Headless commerce supports products, coupons, checkout, and admin orders | unexpected | Assertion booléenne |
+| `e2e/specs/56-crm-newsletters.spec.ts` | CRM newsletter subscriptions, campaigns, and unsubscribe flow | unexpected | Assertion booléenne |
+| `e2e/specs/57-saas-booking.spec.ts` | Booking services support availability, reservations, conflicts, and cancellation | unexpected | Assertion booléenne |
+| `e2e/specs/58-federation-connectors.spec.ts` | Federation connectors reject private URLs and expose runs and feed | unexpected | Assertion booléenne |
+| `e2e/specs/59-event-automations.spec.ts` | Event automations run rules, log executions, and render in studio | unexpected | Assertion booléenne |
+| `e2e/specs/60-subscriptions-billing.spec.ts` | Subscriptions create invoices, cancel, and render in studio | unexpected | Assertion booléenne |
+| `e2e/specs/61-lms-courses.spec.ts` | LMS courses enroll learners and track completed lesson and quiz progress | unexpected | Assertion booléenne |
+| `e2e/specs/62-support-tickets.spec.ts` | Support tickets can be opened publicly and resolved by an admin | unexpected | Assertion booléenne |
+| `e2e/specs/63-polls-events.spec.ts` | Polls reject repeat votes and events accept public RSVPs | unexpected | Assertion booléenne |
+| `e2e/specs/64-flags-gdpr.spec.ts` | Feature flags evaluate publicly and GDPR export requests are accepted | unexpected | Assertion booléenne |
+| `e2e/specs/65-affiliates-referrals.spec.ts` | Affiliate referrals track conversions and calculate commission | unexpected | Assertion booléenne |
+| `e2e/specs/66-roadmap-changelog.spec.ts` | Roadmap items and changelog entries support public voting | unexpected | Assertion booléenne |
+| `e2e/specs/67-job-board.spec.ts` | Job board accepts applications and admins update application status | unexpected | Assertion booléenne |
+| `e2e/specs/68-media-galleries.spec.ts` | Media galleries expose their items publicly | unexpected | Assertion booléenne |
+| `e2e/specs/69-api-keys-usage.spec.ts` | API keys return a secret once, report usage, and can be revoked | unexpected | Assertion booléenne |
+| `e2e/specs/70-b2b-quotes.spec.ts` | B2B quote requests can be priced and accepted publicly | unexpected | Assertion booléenne |
+| `e2e/specs/72-directory-reviews.spec.ts` | Directory entries accept reviews and approved ratings are summarized | unexpected | Assertion booléenne |
+| `e2e/specs/73-shortlinks-qr.spec.ts` | Shortlinks resolve to destinations and increment click counts | unexpected | Assertion booléenne |
+| `e2e/specs/74-alerts-monitoring.spec.ts` | Monitoring alert rules generate and acknowledge events | unexpected | Assertion booléenne |
+| `e2e/specs/75-seo-a11y-audit.spec.ts` | SEO and accessibility audit reports scores and issues | unexpected | Assertion booléenne |
+| `e2e/specs/76-gamification-badges.spec.ts` | Gamification awards badges and displays leaderboard points | unexpected | Assertion booléenne |
+| `e2e/specs/78-fundraisers-pledges.spec.ts` | Fundraisers record public pledges and update raised totals | unexpected | Assertion booléenne |
+| `e2e/specs/79-live-chat.spec.ts` | Live chat rooms accept messages until closed | unexpected | Assertion booléenne |
+| `e2e/specs/80-editorial-scheduler.spec.ts` | Editorial scheduler publishes immediately and cancels queued posts | unexpected | Assertion booléenne |
+| `e2e/specs/81-nps-surveys.spec.ts` | NPS surveys collect public responses and calculate a score | unexpected | Assertion booléenne |
+| `e2e/specs/83-classifieds-board.spec.ts` | Classified listings accept and expose public inquiries to admins | unexpected | Assertion booléenne |
+| `e2e/specs/84-verifiable-certificates.spec.ts` | Verifiable certificates can be checked and revoked | unexpected | Assertion booléenne |
+| `e2e/specs/85-email-templates.spec.ts` | Email templates can be created, previewed, and rendered in studio | unexpected | Assertion booléenne |
+| `e2e/specs/86-esignatures.spec.ts` | E-signature requests can be signed publicly | unexpected | Assertion booléenne |
+| `e2e/specs/88-digital-licenses.spec.ts` | Digital licenses can be issued and validated publicly | unexpected | Assertion booléenne |
+| `e2e/specs/89-podcasts-rss.spec.ts` | Podcast episodes publish through a public RSS feed | unexpected | Assertion booléenne |
+| `e2e/specs/91-ab-experiments.spec.ts` | A/B experiments assign variants, record conversions, and report results | unexpected | Assertion booléenne |
+| `e2e/specs/92-social-syndication.spec.ts` | Social syndication schedules and publishes posts to a public feed | unexpected | Assertion booléenne |
+| `e2e/specs/93-client-portal.spec.ts` | Client portal projects expose milestones for client approval | unexpected | Assertion booléenne |
+| `e2e/specs/94-invoices.spec.ts` | Invoices render as HTML, can be paid, and have a public view | unexpected | Assertion booléenne |
+| `e2e/specs/98-smart-tables.spec.ts` | Smart tables expose configured columns and sortable public data | unexpected | Assertion booléenne |
+| `e2e/specs/99-brand-kit.spec.ts` | Brand kit assets and tokens are available publicly and in Studio | unexpected | Assertion booléenne |
+
+
+#### Assertion URL — 3 cas
+
+| Fichier | Titre du test | Statut | Classe |
+|---|---|---|---|
+| `e2e/specs/138-forms-carts-giftcards.spec.ts` | form branching, cart checkout and gift-card redemption work end to end | unexpected | Assertion URL |
+| `e2e/specs/142-holistic-audit-v2.spec.ts` | public and Studio audit SEO/noindex, 404, responsive layout and browser health | unexpected | Assertion URL |
+| `e2e/specs/143-ai-token-minimal-api.spec.ts` | AI llms/schema/macro APIs and siteGu AI Studio route work without errors | unexpected | Assertion URL |
+
+
+#### Assertion — 7 cas
+
+| Fichier | Titre du test | Statut | Classe |
+|---|---|---|---|
+| `e2e/specs/15-dlq-snapshot-diff.spec.ts` | AI capabilities, blueprint snapshot diff and DLQ replay-all API | unexpected | Assertion |
+| `e2e/specs/19-social-wiki-recipes.spec.ts` | Social and Wiki recipes seed functional content and render in Studio/public site | unexpected | Assertion |
+| `e2e/specs/25-site-clone-sse-rbac.spec.ts` | Site clone, visitor RBAC and SSE streams in Studio/public UI | unexpected | Assertion |
+| `e2e/specs/30-author-profile-hygiene.spec.ts` | Author profile aggregates published content and comment author links | unexpected | Assertion |
+| `e2e/specs/34-theme-preview-manifest.spec.ts` | Public manifest filters drafts and Studio theme live preview saves | unexpected | Assertion |
+| `e2e/specs/54-privacy-analytics.spec.ts` | Privacy-first analytics collect anonymous events and render admin analytics | unexpected | Assertion |
+| `e2e/specs/77-qa-forum.spec.ts` | Q&A forum questions receive answers, votes, and acceptance | unexpected | Assertion |
+
+
 **Décision P5 (2026-12-11) :** le natif utilise `@react-native-async-storage/async-storage` `~2.2.0` (licence MIT, compatible avec React Native ≥0.65); le Web garde `localStorage`. Expo SQLite SDK 57 confirme la persistance après redémarrage, mais sa base relationnelle ajouterait une couche inutile à ces clés/valeurs. AsyncStorage n’est pas chiffré : le cache public des pages reste durable, les réponses privées de `useCmsQuery` restent en mémoire, et le cache est purgé à la déconnexion. La file générique hors ligne n’a pas encore de consommateur dans l’app; ne jamais y placer jetons, mots de passe ou données dont la conservation locale n’est pas prévue. Sources : [documentation Expo SQLite SDK 57](https://docs.expo.dev/versions/v57.0.0/sdk/sqlite/) et [licence AsyncStorage](https://github.com/react-native-async-storage/async-storage/blob/main/LICENSE). `npx expo install --check` ne signale pas AsyncStorage, mais retourne 1 à cause de l’écart préexistant React Native `0.86.2` / `0.86.3`.
 
 Sur l’hôte de validation, Podman rootless `5.8.11`, `podman-compose` `1.6.0` et Chromium Playwright sont disponibles; `docker`, `pg_isready` et `psql` ne sont pas installés. Les anciens comptes des cycles datés du 6–7 décembre restent un historique, pas l’état courant.
