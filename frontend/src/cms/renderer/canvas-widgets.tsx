@@ -29,7 +29,7 @@ export function renderCanvasWidget({ node, data, siteSlug, suppressAutomaticPost
   const community = renderCommunityWidget({ ...node, resolvedProps: communityProps }, siteSlug);
   if (community !== null) return community;
   if (['ContentCard', 'ui.content_card'].includes(node.type)) return <CanvasCardWidget node={node} data={data} siteSlug={siteSlug} suppressAutomaticPostLike={suppressAutomaticPostLike} />;
-  if (['HeadingText', 'ui.heading_text'].includes(node.type)) return <InterpolatedText type="subtitle" value={title} />;
+  if (['HeadingText', 'ui.heading_text'].includes(node.type)) return <InterpolatedText type="subtitle" value={read(props, 'text', data) ?? title} heading />;
   if (['CtaButton', 'ui.cta_button'].includes(node.type)) return <InterpolatedCta label={read(props, 'label', data) ?? title} target={read(props, 'href', data)} siteSlug={siteSlug} />;
   if (['RichText', 'ui.rich_text'].includes(node.type)) return <InterpolatedText value={read(props, 'text', data) ?? read(props, 'content', data) ?? ''} />;
   if (['MediaBanner', 'ui.media_banner'].includes(node.type)) {
@@ -50,7 +50,7 @@ export function renderCanvasWidget({ node, data, siteSlug, suppressAutomaticPost
   if (['HeroBanner', 'ui.hero_banner'].includes(node.type)) return <View style={{ padding: 20, backgroundColor: String(read(props, 'color', data) ?? '#302b63') }}><InterpolatedText type="title" style={{ color: 'white' }} value={title} /></View>;
   return null;
 }
-function InterpolatedText({ value, type, style }: { value: unknown; type?: 'title' | 'subtitle'; style?: TextStyle }) { return <ThemedText type={type} style={style}>{useInterpolatedText(value)}</ThemedText>; }
+function InterpolatedText({ value, type, style, heading = false }: { value: unknown; type?: 'title' | 'subtitle'; style?: TextStyle; heading?: boolean }) { return <ThemedText accessibilityRole={heading ? 'header' : undefined} type={type} style={style}>{useInterpolatedText(value)}</ThemedText>; }
 function InterpolatedCta({ label, target, siteSlug }: { label: unknown; target: unknown; siteSlug?: string }) {
  const text=useInterpolatedText(label),href=resolvePublicHref(siteSlug,useInterpolatedText(target)),button=<StudioBtn accessibilityRole="button"><ThemedText>{text}</ThemedText></StudioBtn>;
  return siteSlug&&href?<Link href={href as never} asChild><Pressable accessibilityRole="link" style={{minHeight:44,paddingHorizontal:16,borderRadius:4,borderWidth:1,justifyContent:'center',alignItems:'center',alignSelf:'flex-start',backgroundColor:'#eaeaef',borderColor:'#dcdce4'}}><ThemedText>{text}</ThemedText></Pressable></Link>:button;
