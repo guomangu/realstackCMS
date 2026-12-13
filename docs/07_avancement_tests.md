@@ -229,9 +229,11 @@ dans le feed prend **3 728 ms**. Slug conservé : `p52-instagram-mxmdbco6-zz3v
 sur **http://localhost:8080**; l’API **3002**, PostgreSQL **5433** et Redis **6380** restent
 actifs. Ne pas nettoyer cette instance avant le retour utilisateur.
 
-BrowserOS Neo : `ensure-running` trouve Neo ouvert, mais les outils MCP ne sont pas exposés;
-revue **BLOQUÉE / NON EXÉCUTÉE**, sans navigateur de remplacement. Le comportement comparé
-est uniquement le feed chronologique des comptes suivis décrit par [Meta](https://about.fb.com/news/2022/03/two-new-ways-to-control-your-instagram-feed/). Stories, Reels, messages directs et classement algorithmique ne sont pas revendiqués.
+BrowserOS Neo : `python3 tools/browseros_neo.py ensure-running` a lancé ou réutilisé Neo,
+mais aucun outil MCP BrowserOS n’est exposé dans la session. Revue **BLOQUÉE / NON
+EXÉCUTÉE**; connexion BrowserOS puis redémarrage du client Codex requis, sans fallback.
+Le comportement comparé est uniquement le feed chronologique des comptes suivis décrit
+par [Meta](https://about.fb.com/news/2022/03/two-new-ways-to-control-your-instagram-feed/). Stories, Reels, messages directs et classement algorithmique ne sont pas revendiqués.
 
 > **Cycle de validation Concepteur #2 — Vague 7 (2026-12-07) :** Testeur-Contrôleur Codex `gpt-6-luna` (`cx_mxci5mab_8b4e53`, 6 auto-corrections directes sur place) + contrôles hôte 100 % verts, `0` fichier code `> 100` lignes (`backend/src`, `frontend/src`, `harvester/src`, `packages`, `e2e`) : Backend `182/182` (`cms-canvas-v7.test.ts`, `/audit/links`, `visibilityRules`) + PG `2/2`, Harvester `34/34`, Frontend (`expo lint` `0` erreur/warning, Vitest `26` fichiers / `98` tests dont `canvas-v7.test.tsx`), CLI `20/20` (`audit links`), Expo SDUI `16/16` (`matchesRegionVisibility`), Playwright `21` tests listés dans `14` specs (`14-canvas-audit-visibility.spec.ts` inclus). QA live `:3000` (`GET /audit/links` `200`, `PATCH /regions/:id` `visibilityRules` excluant `/articles` sans perdre `tree` -> `home=1`, `article=0`) et QA navigateur DOM-only `:8081` (`Visibilité de · Header`, `Appliquer visibilité` `200`, `Tablette`, `Annuler` / `Rétablir`, `Auditer les liens du site` `200`, `0` erreur console / `0` HTTP `>= 400`).
 > **Cycle de validation Concepteur #2 — Vague 6 (2026-12-07) :** Testeur-Contrôleur Codex `gpt-6-luna` (`cx_mxchqf2t_e8dff8`, 2 auto-corrections directes) + contrôles hôte 100 % verts : Backend `181/181` + PG `2/2`, Harvester `34/34`, Frontend `25` fichiers / `95` tests, CLI `19/19`, Expo SDUI `15/15`, Playwright `19` tests / `13` specs.
