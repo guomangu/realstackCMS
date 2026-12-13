@@ -9,18 +9,39 @@ Endpoint: `POST /api/v1/ai/mcp` (JSON-RPC 2.0). Send `Content-Type: application/
 
 ## Available AI tools
 
-`cms_macro_blueprint` compiles a compact macro. `cms_patch_compact` accepts a site slug, an `operations` list and optional `dryRun`. Each operation uses `kind`, `op`, a target UID, and `value`. Supported targets include entities, fields, pages, Canvas regions and page blocks. Dry-run validates without writing; applying requires `sites:write`.
+`tools/list` requires `ai:read`. A tool call requires the scope shown below; site-scoped
+tools must use the canonical site ID allowlist (`allowedSiteIds`) and reject another
+site. These scopes and site-boundary checks have API tests.
+
+| Tool | Scope | Effect |
+|---|---|---|
+| `cms_llms_txt`, `cms_capabilities` | `ai:read` | Read discovery/capabilities. |
+| `cms_macro_blueprint` | `ai:read` | Compile and validate only; does not apply changes. |
+| `cms_preset_compile` | `ai:read` | Compile only; does not create or update a site. |
+| `cms_schema_pack`, `cms_site_verify`, `cms_blueprint_diff` | `site:read` | Read site schema or compare a blueprint. |
+| `cms_query_documents`, `cms_semantic_search` | `content:read` | Read site content. |
+| `cms_apply_blueprint`, `cms_apply_recipe` | `blueprint:apply` | Apply a blueprint or recipe. |
+| `cms_mutate_document` create/update/delete | `content:write` | Change a document. |
+| `cms_mutate_document` publish | `content:publish` | Publish a document. |
+| `cms_patch_compact` with `dryRun: true` | `site:read` | Validate a patch without applying it. |
+| `cms_patch_compact` apply | `blueprint:apply` | Apply a compact patch. |
+| `cms_list_canvas_components`, `cms_validate_canvas_tree` | `pages:read` | Read page/canvas configuration. |
+| `cms_save_page_tree` | `pages:write` | Save a page tree. |
+| `cms_upsert_card_template` | `cards:write` | Write a card template. |
+
+The MCP compiler `cms_macro_blueprint` is distinct from direct HTTP
+`POST /api/v1/ai/blueprint/macro`, which applies the macro and requires `blueprint:apply`.
+Likewise, `cms_patch_compact` and direct HTTP
+`POST /api/v1/ai/blueprint/patch-compact` have separate request contracts but both
+enforce site-scoped access: dry run uses `site:read`, apply uses `blueprint:apply`.
+The Instagram Quickstart uses only the tested direct macro apply path.
 
 ```json
 {"jsonrpc":"2.0","id":1,"method":"tools/list"}
 ```
 
-```json
-{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"cms_patch_compact","arguments":{"siteSlug":"help-center","dryRun":true,"operations":[{"kind":"entity","op":"upsert","value":{"uid":"faq","displayName":"FAQ","singularName":"FAQ","pluralName":"FAQs"}}]}}}
-```
+Use the returned tool schemas as the source of truth. AI Studio: `/studio/sitegu/ai`.
 
-The direct HTTP endpoint `POST /api/v1/ai/blueprint/patch-compact` accepts the same `siteSlug` and `patch.operations`, plus an optional `Idempotency-Key`. Responses retain the JSON-RPC envelope for MCP (`result` on success, `error` on failure). Use returned tool schemas as the source of truth. AI Studio: `/studio/sitegu/ai`.
+## Compile-only presets & public discovery
 
-## Preset & public discovery
-
-`POST /api/v1/ai/blueprint/preset` accepts a named starter instead of a full blueprint (under 100 tokens): `{"slug":"help-center","preset":"wiki-knowledge"}`. Include `Idempotency-Key` for safe retries. Public `GET /llms.txt` exposes the agent entrypoint without authentication; `/api/v1/ai/llms.txt` remains available for API clients.
+`POST /api/v1/ai/site-presets/compile` compiles a named preset into a validated blueprint; it does not create or update a site. In MCP, `cms_preset_compile` also returns a compiled blueprint only. Public `GET /llms.txt` exposes the agent entrypoint without authentication; `/api/v1/ai/llms.txt` remains available for API clients.

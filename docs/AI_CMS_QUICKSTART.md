@@ -1,27 +1,144 @@
-# AI CMS Quickstart (token-minimal)
+# AI CMS Quickstart — Instagram par API
 
-## 1-shot site
-Use an admin/builder token with `blueprint:apply`; never send it to the browser. Generate a unique kebab-case slug.
+Ce parcours crée un site social, publie une photo et vérifie les interactions publiques.
+Le token agent reste limité au site créé et n’est jamais envoyé au navigateur.
+
+## 1. Créer le site et un token limité
+
+Le credential bootstrap/session (`tokens:manage`) crée un token `site:write` à durée
+courte. Il sert uniquement à créer le site, puis est révoqué. Il ne valide pas les appels
+de l’agent. Le compte Studio `P10_ADMIN_EMAIL` / `P10_ADMIN_PASSWORD` est une session
+distincte utilisée uniquement pour se connecter à Studio après le seed HTTP.
+
+```http
+POST /api/v1/admin/tokens
+Authorization: Bearer <TOKEN_MANAGER>
+Content-Type: application/json
+
+{"name":"site bootstrap","actorKind":"service","scopes":["site:write"],"expiresAt":"<UTC now plus five minutes, ISO-8601>"}
+```
+
+```http
+POST /api/v1/admin/sites
+Authorization: Bearer <SITE_WRITE_TOKEN>
+Content-Type: application/json
+
+{"slug":"community-photo","name":"Community photo","defaultLocale":"fr","locales":["fr"],"status":"published"}
+```
+
+Créer le site avec la valeur `token` renvoyée une seule fois, puis révoquer son ID avec
+`DELETE /api/v1/admin/tokens/<tokenId>` à l’aide du credential de gestion. Créer ensuite
+un token agent avec `allowedSiteIds: [<siteId>]` et uniquement les scopes utilisés ici :
+`blueprint:apply`, `schema:read`, `media:read`, `media:write`, `content:read`,
+`content:write`, `content:publish`. `site:read` et `ai:read` ne sont pas requis par ce
+parcours. Le token de bootstrap sert à créer/révoquer des tokens et au cleanup, jamais à
+prouver une autorisation agent.
+
+Le smoke `p52-token-bootstrap-smoke.spec.ts` est une vérification distincte des scopes
+minimaux du parcours complet : son agent temporaire utilise `ai:read` et
+`blueprint:apply` pour tester capabilities, snapshots et refus intersite; il n’est pas le
+token utilisé pour publier la démo Instagram.
+
+```http
+DELETE /api/v1/admin/tokens/<tokenId>
+Authorization: Bearer <TOKEN_MANAGER>
+```
+
+Après révocation, une tentative `POST /api/v1/admin/sites` avec l’ancien token doit
+retourner `401`. Cela prouve uniquement sa révocation; utiliser le token agent limité au
+site pour les opérations de seed qui suivent.
+
+```http
+POST /api/v1/admin/tokens
+Authorization: Bearer <TOKEN_MANAGER>
+Content-Type: application/json
+
+{"name":"community-photo agent","actorKind":"service","scopes":["blueprint:apply","schema:read","media:read","media:write","content:read","content:write","content:publish"],"allowedSiteIds":["<siteId>"],"expiresAt":"<UTC expiry, ISO-8601>"}
+```
+
+## 2. Appliquer le macro social une fois
 
 ```http
 POST /api/v1/ai/blueprint/macro
-Authorization: Bearer <AI_TOKEN>
+Authorization: Bearer <SITE_SCOPED_AGENT_TOKEN>
 Content-Type: application/json
-Idempotency-Key: <stable-run-id>
+Idempotency-Key: community-photo-<run-id>
 
-{"site":{"slug":"help-center","name":"Help Center"},"recipes":["wiki-knowledge"]}
+{"site":{"slug":"community-photo","name":"Community photo"},"recipes":["social-community"]}
 ```
 
-The macro returns an applied-site result; store its site slug/IDs. Replay the same idempotency key after timeout to avoid duplicates.
+Le macro applique le schéma `post`/`comment`, la taxonomie `topics`, les formulaires,
+la vue et les pages d’accueil/détail de la recette. Ne réapplique pas la recette depuis
+Studio. Rejouer le même `Idempotency-Key` après un timeout évite une seconde application.
+Vérifier le schéma par `GET /api/v1/admin/sites/community-photo/entity-types`.
 
-## Learn the platform
-- `GET /api/v1/ai/schema-pack` — compact field, relation, card, page and form contracts; use kebab-case field UIDs.
-- `GET /api/v1/ai/llms.txt` — agent entrypoint, routes and docs map.
-- Public `GET /llms.txt` — discoverable, unauthenticated agent entrypoint.
-- `POST /api/v1/ai/blueprint/preset` — apply a named starter preset with a compact request (<100 tokens); provide a unique `slug` and `preset` (for example `{"slug":"help-center","preset":"wiki-knowledge"}`) instead of sending a full blueprint. Use `Idempotency-Key` for retries.
-- Before applying a hand-built full schema, `POST /api/v1/ai/blueprint` with `{"dryRun":true,"blueprint":{...}}`; fix errors, then apply with an idempotency key.
-- Verify with `GET /api/v1/ai/export/<slug>` and public `GET /s/<slug>/`; use `/studio/<slug>/ai` for human review.
+## 3. Importer une image et publier un post
 
-## Minimal loop
-`llms.txt → schema-pack → macro create → export/verify → Studio review`.
-Only create secondary/local CMS content; cite source provenance for imported facts. Never invent external data.
+Envoyer le fichier en multipart à `POST /api/v1/cms/community-photo/media` avec les
+champs `file` et `alt`. Ce modèle de commande garde le token hors de la ligne affichée :
+
+```sh
+curl --fail-with-body --request POST "${API_BASE}/api/v1/cms/${SITE_SLUG}/media" \
+  --header "Authorization: Bearer ${P52_AGENT_TOKEN}" \
+  --form "file=@./photo.png" --form "alt=Photo du quartier"
+```
+
+Conserver l’`id` renvoyé comme `mediaId`, puis vérifier l’asset avec
+`GET /api/v1/cms/community-photo/media/<mediaId>`.
+
+```http
+POST /api/v1/cms/community-photo/post
+Authorization: Bearer <SITE_SCOPED_AGENT_TOKEN>
+Content-Type: application/json
+
+{"slug":"photo-intro","status":"draft","data":{"title":"Photo du quartier","body":"Notre atelier de samedi.","author":"auteur-photo","media":"<mediaId>"}}
+```
+
+Publier avec `POST /api/v1/cms/community-photo/post/<postId>/publish` et `{}`. Vérifier
+le document par `GET /api/v1/cms/community-photo/post?status=published`.
+
+## 4. Inscrire des membres et tester les interactions
+
+Créer l’auteur et le visiteur par `POST /api/v1/public/community-photo/auth/register`
+avec `email`, `username` et `password`. Le parcours Playwright connecte le visiteur dans
+l’interface `/s/community-photo/compte`; pour un client HTTP, `POST
+/api/v1/public/community-photo/auth/login` fournit le JWT à envoyer comme bearer pour :
+
+- `POST` puis `DELETE /api/v1/public/community-photo/social/posts/post/<postId>/like`;
+- `POST /api/v1/public/community-photo/social/posts/post/<postId>/comments` avec
+  `{"body":"..."}`. Le commentaire est en attente jusqu’à modération;
+- `POST` puis `DELETE /api/v1/public/community-photo/social/profiles/<handle>/follow`.
+
+## 5. Vérifier le site public et modérer dans Studio
+
+Dans le navigateur, ouvrir `/s/community-photo`, suivre la carte vers
+`/s/community-photo/posts/photo-intro`, puis vérifier l’image dans le détail et le profil
+`/s/community-photo/membre/<handle>`. Les likes et le suivi doivent survivre à un
+rechargement. `/studio/community-photo/end-users` doit montrer exactement les deux
+comptes de cette exécution; `/studio/community-photo/social` permet d’approuver un
+commentaire et d’en rejeter un autre. Après rechargement du détail, le commentaire approuvé
+est visible et celui rejeté ne l’est pas.
+
+Pour nettoyer la démo, créer un autre token temporaire lié au seul `siteId` créé, avec les
+scopes exacts : `site:write`, `content:write`, `media:write`. `site:write` est requis pour
+supprimer les comptes et n’est pas inclus dans le token agent. Le token manager/bootstrap
+reste séparé et ne sert qu’à créer et révoquer ce token cleanup.
+
+```http
+POST /api/v1/admin/tokens
+Authorization: Bearer <TOKEN_MANAGER>
+Content-Type: application/json
+
+{"name":"community-photo cleanup","actorKind":"service","scopes":["site:write","content:write","media:write"],"allowedSiteIds":["<siteId>"],"expiresAt":"<UTC expiry, ISO-8601>"}
+```
+
+Avec ce token, supprimer les deux seuls comptes créés par
+`DELETE /api/v1/admin/sites/community-photo/end-users/<userId>`, le post par
+`DELETE /api/v1/cms/community-photo/post/<postId>`, le média par
+`DELETE /api/v1/cms/community-photo/media/<mediaId>`, puis le site par
+`DELETE /api/v1/admin/sites/community-photo`. Chaque suppression doit répondre `200`.
+Révoquer enfin le token cleanup puis vérifier qu’une nouvelle requête authentifiée avec
+lui reçoit `401`. En cas d’échec, exécuter ce cleanup dans `finally`; en démonstration
+réussie, `P52_RETAIN_DEMO=1` conserve le site et ses données. Utiliser un slug synthétique
+unique et ne supprimer que les IDs créés par ce parcours. Ne jamais inscrire tokens,
+credentials ou bodies de réponse dans les logs.
