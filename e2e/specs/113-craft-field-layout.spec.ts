@@ -69,9 +69,12 @@ test('Craft field layout persists widths, reusable fields, and editor conditions
       const article = (await entities.json() as { items: { uid: string; fields: { name: string; reusableFieldId?: string }[] }[] }).items.find(item => item.uid === 'article')
       expect(article?.fields).toEqual(expect.arrayContaining([expect.objectContaining({ name: 'eyebrow', reusableFieldId })]))
     })
-    await test.step('save editor condition', async () => {
+    await test.step('open article editor', async () => {
       await page.goto(`/studio/${slug}/content/article`)
       await page.getByRole('button', { name: `Ouvrir ${docSlug}`, exact: true }).click()
+      await expect(page.locator('[data-craft-field="title"]')).toBeVisible()
+    })
+    await test.step('save editor condition', async () => {
       const titleField = page.locator('[data-craft-field="title"]')
       await expect(titleField.getByPlaceholder('Field', { exact: true })).toBeVisible()
       await expect(titleField.getByPlaceholder('equals', { exact: true })).toBeVisible()
