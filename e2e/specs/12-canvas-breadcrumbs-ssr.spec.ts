@@ -11,7 +11,11 @@ test('SSR and browser render article breadcrumbs and full content', async ({ pag
   const errors = trackPageErrors(page), consoleErrors: string[] = [], failures: string[] = []
   page.on('console', message => { if (message.type() === 'error') consoleErrors.push(message.text()) })
   page.on('response', r => { if (r.status() >= 400) failures.push(`${r.status()} ${r.url()}`) })
-  await page.goto(url); await expect(page.getByRole('link', { name: 'Accueil' })).toBeVisible()
+  await page.goto(url)
+  const breadcrumbs = page.getByRole('navigation', { name: 'Fil d’Ariane' })
+  const homeLink = breadcrumbs.getByRole('link', { name: 'Accueil' })
+  await expect(homeLink).toHaveAttribute('href', `/s/${site}`)
+  await expect(homeLink).toBeVisible()
   await expect(page.getByText(/Actualités|Guides|Tests/).first()).toBeVisible()
   expect(failures).toEqual([]); expect(errors).toEqual([]); expect(consoleErrors).toEqual([])
 })

@@ -21,6 +21,8 @@ test('Studio /studio/:site/code-components displays saved custom/e2e-banner', as
   await page.goto('/login'); await page.getByPlaceholder('vous@exemple.com').fill('e2e@realstack.test')
   await page.getByPlaceholder('••••••••').fill('E2e-Secret-123'); await page.getByRole('button', { name: 'Se connecter' }).click()
   await expect(page).toHaveURL(/\/studio/); await page.goto(`/studio/${site}/code-components`)
+  await expect(page).toHaveURL(new RegExp(`/studio/${site}/code-components$`))
+  await expect(page.getByRole('heading', { name: 'Lab des composants code', exact: true })).toBeVisible()
   await expect(page.getByText(/custom\/e2e-banner|E2E Banner/).first()).toBeVisible()
   expect(failures).toEqual([]); expect(errors).toEqual([]); expect(consoleErrors).toEqual([])
 })
