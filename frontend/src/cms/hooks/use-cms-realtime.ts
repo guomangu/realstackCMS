@@ -13,7 +13,8 @@ export interface RealtimeEvent {
 export const REALTIME_EVENT_TYPES = ['preview.updated', 'document.updated', 'schema.updated', 'presence.changed'] as const;
 
 /**
- * Abonnement SSE Live Preview (`GET /api/v1/realtime/preview?siteSlug=...&token=...`).
+ * Abonnement SSE Live Preview (`GET /api/v1/realtime/preview?siteSlug=...`).
+ * La session passe par le cookie HttpOnly; `token` reste réservé au jeton de preview explicite.
  * EventSource reconnecte nativement ; `onEvent` est appelé pour chaque événement nommé.
  */
 export function useCmsRealtime(siteSlug: string, onEvent: (event: RealtimeEvent) => void, token?: string): boolean {
@@ -26,7 +27,7 @@ export function useCmsRealtime(siteSlug: string, onEvent: (event: RealtimeEvent)
   useEffect(() => {
     if (!siteSlug) return;
     const query = `siteSlug=${encodeURIComponent(siteSlug)}${token ? `&token=${encodeURIComponent(token)}` : ''}`;
-    const source = new EventSource(`${API_BASE_URL}/api/v1/realtime/preview?${query}`);
+    const source = new EventSource(`${API_BASE_URL}/api/v1/realtime/preview?${query}`, { withCredentials: true });
     source.onopen = () => setConnected(true);
     source.onerror = () => setConnected(false);
     const removers = REALTIME_EVENT_TYPES.map((type) => {
