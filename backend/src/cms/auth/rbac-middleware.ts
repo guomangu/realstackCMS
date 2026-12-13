@@ -22,6 +22,12 @@ function unauthorized(code: string, message: string): never {
   throw new ApiError(401, code, message)
 }
 
+function tokenActorType(kind: string): ActorContext['type'] {
+  if (kind === 'service') return 'system'
+  if (kind === 'personal') return 'user'
+  return 'ai'
+}
+
 /**
  * Authorizer RBAC : Bearer rsk_ai_*, lookup par pr\u00e9fixe, hash timing-safe,
  * v\u00e9rifie r\u00e9vocation/expiration/scope/site autoris\u00e9 + rate-limit 60 s.
@@ -44,7 +50,7 @@ export function createTokenAuthorizer(deps: TokenAuthorizerDeps): Authorizer {
         if (record.expiresAt && record.expiresAt.getTime() <= Date.now()) {
           unauthorized('TOKEN_EXPIRED', 'Token expir\u00e9.')
         }
-        actor = { type: record.actorKind as ActorContext['type'], id: record.id, scopes: record.scopes, allowedSiteIds: record.allowedSiteIds }
+        actor = { type: tokenActorType(record.actorKind), id: record.id, scopes: record.scopes, allowedSiteIds: record.allowedSiteIds }
         rateLimitKey = record.id
         rateLimitRpm = record.rateLimitRpm
       } else if (deps.bootstrapToken && safeEqualHash(hashToken(deps.bootstrapToken), hashToken(plaintext))) {

@@ -67,3 +67,19 @@ test('token allowedSiteIds resolve the route slug to the canonical site ID', asy
     assert.equal(((await denied.json()) as { error: { code: string } }).error.code, 'SITE_NOT_ALLOWED')
   }
 })
+
+test('service and personal token kinds map to document-compatible actor types', async () => {
+  const records = new Map<string, TokenRecord>()
+  const authorizer = createTokenAuthorizer({ tokens: { findByPrefix: async (prefix) => records.get(prefix) ?? null, touchLastUsed: async () => {} } as unknown as TokenStore })
+  const app = new Hono()
+  app.get('/', async (c) => c.json({ type: (await authorizer.authorize(c, 'site:read')).type }))
+  registerErrorHandlers(app)
+  for (const [actorKind, expected] of [['service', 'system'], ['personal', 'user']] as const) {
+    const generated = generateToken()
+    records.set(generated.prefix, { id: actorKind, name: actorKind, prefix: generated.prefix, hash: generated.hash, actorKind, scopes: ['site:read'], allowedSiteIds: null, rateLimitRpm: 120, expiresAt: null, revokedAt: null, kind: 'api', description: '' })
+    const response = await app.request('/', { headers: { authorization: `Bearer ${generated.plaintext}` } })
+    const body = await response.json() as { type: string }
+    assert.equal(body.type, expected)
+    assert.ok(['user', 'ai', 'harvester', 'system'].includes(body.type))
+  }
+})
