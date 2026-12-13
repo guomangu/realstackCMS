@@ -42,7 +42,7 @@ test('Studio renders DLQ controls and interactive blueprint diff preview', async
   await expect(page.getByText('Dead Letter Queue', { exact: true })).toBeVisible(); await expect(page.getByRole('button', { name: 'Tout rejouer' })).toBeVisible()
   await page.goto(`/studio/${temporarySite}/ai`)
   await expect(page).toHaveURL(new RegExp(`/studio/${temporarySite}/ai$`))
-  await expect(page.getByRole('heading', { name: 'Assistant IA', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: `Console IA — /${temporarySite}`, exact: true })).toBeVisible()
   const preview = page.getByRole('button', { name: 'Prévisualiser le diff' }); await expect(preview).toBeVisible(); await preview.click()
   expect(failures).toEqual([]); expect(errors).toEqual([]); expect(consoleErrors).toEqual([])
 })
