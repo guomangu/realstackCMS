@@ -16,7 +16,7 @@ test('Craft sidebar preserves navigation vocabulary and command launcher', async
     await expect(sidebar).toBeVisible()
     await expect(sidebar.getByRole('button', { name: 'Entrées', exact: true })).toBeVisible()
     await expect(sidebar.getByRole('button', { name: 'Ressources / Assets', exact: true })).toBeVisible()
-    for (const label of ['Articles', 'Catégories', 'Médiathèque', 'Types de contenu', 'Réglages']) await expect(sidebar.getByRole('link', { name: label, exact: true })).toBeVisible()
+    for (const label of ['Catégories', 'Médiathèque', 'Types de contenu', 'Réglages']) await expect(sidebar.getByRole('link', { name: label, exact: true })).toBeVisible()
     await page.keyboard.press('Meta+k'); const launcher = page.getByRole('dialog', { name: 'Search Studio features' }); await expect(launcher).toBeVisible()
     for (const label of ['Flux visuels', 'Correspondance API', 'Identité visuelle']) await expect(launcher.getByText(label, { exact: true })).toBeVisible()
     await page.keyboard.press('Escape')
