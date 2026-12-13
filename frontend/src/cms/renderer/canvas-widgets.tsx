@@ -38,12 +38,12 @@ export function renderCanvasWidget({ node, data, siteSlug, suppressAutomaticPost
     const resolvedImage = resolveCanvasMediaUrl(rawImage);
     const image = resolvedImage ? withMediaPreset(resolvedImage, preset) : '';
     const alt = String(read(props, 'alt', data) ?? title);
+    const social = props.presentation === 'social-post';
     return <View style={{ minHeight: 120, justifyContent: 'center', padding: 16,
       backgroundColor: String(read(props, 'color', data) ?? '#eaeaef') }}>
-      {image ? <Image source={{ uri: image }} accessibilityLabel={alt}
-        style={{ width: '100%', height: 140, borderRadius: 8 }} /> : null}
-      <ThemedText>{alt}</ThemedText>
-      {image ? <ThemedText>{image}</ThemedText> : null}
+      {image ? <Image source={{ uri: image }} resizeMode="cover" accessibilityLabel={alt}
+        style={social ? { width: '100%', aspectRatio: 1 } : { width: '100%', height: 140, borderRadius: 8 }} /> : null}
+      {!social || !image ? <ThemedText>{alt}</ThemedText> : null}
     </View>;
   }
   if (['BadgeChip', 'ui.badge_chip'].includes(node.type)) return <View style={{ alignSelf: 'flex-start', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5, backgroundColor: '#e9e8ff' }}><InterpolatedText value={read(props, 'label', data) ?? read(props, 'text', data) ?? title} /></View>;
@@ -70,7 +70,12 @@ export function CanvasCardWidget({ node, data, siteSlug, suppressAutomaticPostLi
   const image = resolvedImage
     ? withMediaPreset(resolvedImage, read(props, 'mediaPreset', data))
     : '';
-  const content = <View style={{ padding: 12, borderWidth: 1, gap: 6 }}>{image ? <Image source={{ uri: image }} accessibilityLabel={String(read(props, 'alt', data) ?? title)} style={{ width: '100%', height: 140, borderRadius: 8 }} /> : null}<ThemedText type="smallBold">{String(title)}</ThemedText>{summary ? <ThemedText>{String(summary)}</ThemedText> : null}</View>;
+  const social = props.presentation === 'social-post', author = String(read(props, 'author', data) ?? data[0]?.author ?? '').trim();
+  const alt = String(read(props, 'alt', data) ?? data[0]?.imageAlt ?? title);
+  const content = social ? <View style={{ padding: 14, gap: 12, borderWidth: 1, borderColor: '#e7e5e4', borderRadius: 16, backgroundColor: '#fff' }}>
+    <ThemedText type="smallBold">{author ? `@${author}` : 'Publication'}</ThemedText>{image ? <Image source={{ uri: image }} resizeMode="cover" accessibilityLabel={alt} style={{ width: '100%', aspectRatio: 1, borderRadius: 12 }} /> : null}
+    <ThemedText type="smallBold">{String(title)}</ThemedText>{summary ? <ThemedText>{String(summary)}</ThemedText> : null}
+  </View> : <View style={{ padding: 12, borderWidth: 1, gap: 6 }}>{image ? <Image source={{ uri: image }} accessibilityLabel={alt} style={{ width: '100%', height: 140, borderRadius: 8 }} /> : null}<ThemedText type="smallBold">{String(title)}</ThemedText>{summary ? <ThemedText>{String(summary)}</ThemedText> : null}</View>;
   const card = siteSlug && href ? <Link href={href as never} asChild><Pressable accessibilityRole="link" style={{ alignSelf: 'stretch' }}>{content}</Pressable></Link> : content;
   const canLike = !suppressAutomaticPostLike && entityUid === 'post' && Boolean(siteSlug && documentId);
   return <View style={{ gap: 6 }}>{card}{canLike ? <SocialLikeControl siteSlug={siteSlug!} entityUid={entityUid} documentId={documentId} initialCount={likes} /> : null}</View>;

@@ -10,6 +10,7 @@ import { useVisualEditing } from '@/hooks/use-visual-editing';
 import { PageRenderer } from '@/cms/renderer/page-renderer';
 import type { RenderRedirect } from '@/cms/types';
 import { SiteSearchBar } from '@/cms/renderer/site-search-bar';
+import { isSocialCommunitySite } from '@/cms/renderer/social-site';
 
 /**
  * Écran partagé des routes publiques d'un site :
@@ -74,7 +75,7 @@ export function SitePageScreen() {
       </View>
     );
   }
-  return <View style={{ flex: 1 }}><SiteSearchBar siteSlug={siteSlug} /><PageRenderer rendered={data} /></View>;
+  return <View style={{ flex: 1 }}>{isSocialCommunitySite(data.site) ? null : <SiteSearchBar siteSlug={siteSlug} />}<PageRenderer rendered={data} /></View>;
 }
 
 const styles = StyleSheet.create({
