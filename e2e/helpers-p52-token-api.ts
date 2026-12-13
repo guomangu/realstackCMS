@@ -2,9 +2,9 @@ import type { APIRequestContext } from '@playwright/test'
 import { API, apiFetch } from './helpers'
 
 export const P52_AGENT_SCOPES = [
-  'ai:read', 'schema:read', 'schema:write',
+  'blueprint:apply', 'schema:read',
   'media:read', 'media:write', 'content:read', 'content:write',
-  'content:publish', 'blueprint:apply',
+  'content:publish',
 ]
 
 export interface P52Token {
