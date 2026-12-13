@@ -17,10 +17,11 @@ export function createCmsCommentsThreadRouter(deps: Pick<RenderRouterDeps, 'site
     for (const raw of result.items) {
       if (raw.status !== 'published') continue
       const summary = summarizePublicDoc(raw, entity), data = summary.data
-      if (postSlug && data.postSlug !== postSlug) continue
+      const linkedPostSlug = data.postSlug ?? data['post-slug']
+      if (postSlug && linkedPostSlug !== postSlug) continue
       const rawParent = redactPublicDocument(raw, entity).data.parentId
       const id = String(summary.id), parentId = typeof rawParent === 'string' && rawParent.trim() ? rawParent.trim() : null
-      nodes.set(id, { id: summary.id, postSlug: data.postSlug ?? null, parentId, author: summary.author ?? 'Visiteur', handle: summary.author ? slugifyHandle(summary.author) : null, body: String(data.body ?? data.comment ?? data.text ?? ''), likes: summary.likes, createdAt: summary.createdAt, replies: [] })
+      nodes.set(id, { id: summary.id, postSlug: linkedPostSlug ?? null, parentId, author: summary.author ?? 'Visiteur', handle: summary.author ? slugifyHandle(summary.author) : null, body: String(data.body ?? data.comment ?? data.text ?? ''), likes: summary.likes, createdAt: summary.createdAt, replies: [] })
       if (parentId) children.set(parentId, [...(children.get(parentId) ?? []), id])
     }
     const visited = new Set<string>()

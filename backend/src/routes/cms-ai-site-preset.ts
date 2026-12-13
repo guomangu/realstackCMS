@@ -7,7 +7,7 @@ import { ApiError } from '../lib/errors.js'
 export function registerAiSitePresetRoute(router: Hono, auth: Authorizer): void {
   router.post('/api/v1/ai/site-presets/compile', async c => {
     const raw = await c.req.json().catch(() => ({})) as Record<string, unknown>, dryRun = Boolean(raw.dryRun)
-    await auth.authorize(c, 'sites:write')
+    await auth.authorize(c, 'ai:read')
     const expanded = expandSitePreset(raw)
     if (!expanded.ok) throw new ApiError(400, 'PRESET_INVALID', 'Preset invalide.', { errors: expanded.errors })
     const result = compileMacroBlueprint(expanded)

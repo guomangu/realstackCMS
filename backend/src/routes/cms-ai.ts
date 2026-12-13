@@ -1,6 +1,6 @@
 import { Hono } from 'hono'
 import { z } from 'zod'
-import { allowAllAuthorizer, type Authorizer } from '../cms/auth/authorizer.js'
+import { allowAllAuthorizer, assertActorSiteAccess, type Authorizer } from '../cms/auth/authorizer.js'
 import type { SiteStore } from '../cms/admin/site-store.js'
 import type { SchemaRegistry } from '../cms/registry/schema-registry.js'
 import type { CardStore } from '../cms/cards/card-repo.js'
@@ -15,12 +15,9 @@ import { exportBlueprint, rollbackSnapshot, type SnapshotServiceDeps } from '../
 import { buildCapabilities } from '../cms/ai/capabilities-service.js'
 import { generateOpenApi } from '../cms/ai/openapi-generator.js'
 import { generateSdk } from '../cms/ai/sdk-generator.js'
-import { handleMcpRequest, type McpDeps } from '../mcp/cms-mcp-handler.js'
-import { ApiError } from '../lib/errors.js'
-import { assertActorQuerySiteAccess, assertBlueprintSiteAccess } from '../cms/ai/blueprint-site-access.js'
-import { registerSnapshotDiff } from './cms-ai-snapshot-diff.js'
-import { registerAiControlRoutes } from './cms-ai-control-routes.js'
-import { registerAiSitePresetRoute } from './cms-ai-site-preset.js'
+import { handleMcpRequest, type McpDeps } from '../mcp/cms-mcp-handler.js'; import { ApiError } from '../lib/errors.js'
+import { assertActorQuerySiteAccess, assertBlueprintSiteAccess } from '../cms/ai/blueprint-site-access.js'; import { authorizeMcpRequest } from '../cms/ai/mcp-request-access.js'
+import { registerSnapshotDiff } from './cms-ai-snapshot-diff.js'; import { registerAiControlRoutes } from './cms-ai-control-routes.js'; import { registerAiSitePresetRoute } from './cms-ai-site-preset.js'
 export type CmsAiDeps = Partial<ApplierDeps> & Partial<SnapshotServiceDeps> & McpDeps & {
   sites: SiteStore
   registry: SchemaRegistry
@@ -62,9 +59,9 @@ export function createCmsAiRouter(deps: CmsAiDeps): Hono {
     return c.json(generateOpenApi(siteSlug, entityTypes))
   })
   router.get('/api/v1/ai/sdk/:siteSlug', async (c) => {
-    await auth.authorize(c, 'ai:read')
-    const site = await deps.sites.findBySlug(c.req.param('siteSlug'))
+    const actor = await auth.authorize(c, 'ai:read'), site = await deps.sites.findBySlug(c.req.param('siteSlug'))
     if (!site) throw new ApiError(404, 'SITE_NOT_FOUND', 'Site introuvable.')
+    assertActorSiteAccess(actor, site.id, site.slug)
     const schema = await deps.registry.getSchema(site.id)
     return c.text(generateSdk(site.slug, schema), 200, { 'content-type': 'application/typescript; charset=utf-8' })
   })
@@ -75,13 +72,15 @@ export function createCmsAiRouter(deps: CmsAiDeps): Hono {
     return c.json(await applyBlueprint(deps as ApplierDeps, req, actor), req.dryRun ? 200 : 201)
   })
   router.post('/api/v1/ai/snapshots/:snapshotId/rollback', async (c) => {
-    const actor = await auth.authorize(c, 'snapshot:rollback')
-    return c.json(await rollbackSnapshot(deps as SnapshotServiceDeps, c.req.param('snapshotId'), actor))
+    const actor = await auth.authorize(c, 'snapshot:rollback'), id = c.req.param('snapshotId'), snapshot = await deps.snapshots!.findById(id)
+    if (!snapshot) throw new ApiError(404, 'SNAPSHOT_NOT_FOUND', 'Snapshot introuvable.')
+    assertActorSiteAccess(actor, snapshot.siteId, snapshot.siteId)
+    return c.json(await rollbackSnapshot(deps as SnapshotServiceDeps, id, actor))
   })
   router.get('/api/v1/ai/export/:siteSlug', async (c) => {
-    await auth.authorize(c, 'ai:read')
-    const site = await deps.sites.findBySlug(c.req.param('siteSlug'))
+    const actor = await auth.authorize(c, 'ai:read'), site = await deps.sites.findBySlug(c.req.param('siteSlug'))
     if (!site) throw new ApiError(404, 'SITE_NOT_FOUND', 'Site introuvable.')
+    assertActorSiteAccess(actor, site.id, site.slug)
     const includeDocuments = c.req.query('includeDocuments') === 'true'
     return c.json(await exportBlueprint(deps as SnapshotServiceDeps, site.id, includeDocuments))
   })
@@ -93,8 +92,9 @@ export function createCmsAiRouter(deps: CmsAiDeps): Hono {
     return c.json({ items: await deps.snapshots!.listBySite(site.id, 50) })
   })
   router.post('/api/v1/mcp', async (c) => {
-    await auth.authorize(c, 'ai:read')
     const body = z.union([z.record(z.string(), z.unknown()), z.array(z.record(z.string(), z.unknown()))]).parse(await c.req.json().catch(() => ({})))
-    return c.json(await handleMcpRequest(deps as McpDeps, body))
+    const requests = Array.isArray(body) ? body : [body], responses = []
+    for (const raw of requests) { const req = raw as Record<string, any>, args = req.params?.arguments ?? {}, actor = await authorizeMcpRequest(auth, deps.sites, c, String(req.method), String(req.params?.name ?? ''), args); responses.push(await handleMcpRequest(deps as McpDeps, req, actor)) }
+    return c.json(Array.isArray(body) ? responses : responses[0])
   }); return router
 }

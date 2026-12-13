@@ -20,7 +20,7 @@ export function createCmsDocStatsRouter(deps: RenderRouterDeps): Hono {
     for (const commentEntity of schema.entityTypes.filter((item) => item.uid.toLowerCase().includes('comment'))) {
       const comments = await deps.service.documents(site.id, commentEntity.uid).findMany({ status: 'published', limit: 100_000 })
       commentsCount += comments.items.filter((item) => item.status === 'published').map((item) => summarizePublicDoc(item, commentEntity).data)
-        .filter((comment) => comment.postSlug === doc.slug || comment.postId === doc.id || comment.documentId === doc.id || comment.targetDocumentId === doc.id).length
+        .filter((comment) => (comment.postSlug ?? comment['post-slug']) === doc.slug || comment.postId === doc.id || comment.documentId === doc.id || comment.targetDocumentId === doc.id).length
     }
     return c.json({ siteSlug: site.slug, entityUid, slug: doc.slug, title: doc.title, wordCount, readingMinutes: wordCount ? Math.max(1, Math.ceil(wordCount / 200)) : 0, likes: doc.likes, commentsCount })
   })

@@ -49,18 +49,32 @@ describe('generateOpenApi (OpenAPI 3.1 complet)', () => {
     const spec = generateOpenApi(undefined) as any
     const scoped: [string, string, string][] = [
       ['/api/v1/admin/sites', 'post', 'site:write'],
+      ['/api/v1/admin/tokens/{tokenId}', 'delete', 'tokens:manage'], ['/api/v1/admin/sites/{siteSlug}', 'get', 'site:read'],
+      ['/api/v1/admin/sites/{siteSlug}', 'patch', 'site:write'], ['/api/v1/admin/sites/{siteSlug}', 'delete', 'site:write'],
       ['/api/v1/ai/capabilities', 'get', 'ai:read'],
       ['/api/v1/ai/snapshots', 'get', 'ai:read'],
+      ['/api/v1/ai/export/{siteSlug}', 'get', 'ai:read'], ['/api/v1/ai/sdk/{siteSlug}', 'get', 'ai:read'],
       ['/api/v1/ai/blueprint', 'post', 'blueprint:apply'],
       ['/api/v1/ai/blueprint/macro', 'post', 'blueprint:apply'],
       ['/api/v1/admin/sites/{siteSlug}/entity-types', 'post', 'schema:write'],
       ['/api/v1/cms/{siteSlug}/media', 'post', 'media:write'],
-      ['/api/v1/cms/{siteSlug}/{entityUid}', 'post', 'content:write'],
+      ['/api/v1/cms/{siteSlug}/media/{mediaId}', 'get', 'media:read'], ['/api/v1/cms/{siteSlug}/media/{mediaId}', 'delete', 'media:write'],
+      ['/api/v1/cms/{siteSlug}/{entityUid}', 'post', 'content:write'], ['/api/v1/cms/{siteSlug}/{entityUid}/{idOrSlug}', 'delete', 'content:write'],
       ['/api/v1/cms/{siteSlug}/{entityUid}/{id}/publish', 'post', 'content:publish'],
-      ['/api/v1/admin/sites/{siteSlug}/end-users', 'get', 'site:read'],
+      ['/api/v1/admin/sites/{siteSlug}/end-users', 'get', 'site:read'], ['/api/v1/admin/sites/{siteSlug}/end-users/{id}', 'delete', 'site:write'],
       ['/api/v1/admin/sites/{siteSlug}/social/comments/{id}', 'patch', 'site:write'],
     ]
     for (const [path, method, scope] of scoped) assert.equal(spec.paths[path][method]['x-required-scope'], scope, `${method.toUpperCase()} ${path}`)
+    assert.equal(spec.paths['/api/v1/ai/blueprint/patch-compact'].post['x-required-scope'], 'blueprint:apply')
+    assert.equal(spec.paths['/api/v1/ai/blueprint/patch-compact'].post['x-required-scope-dry-run'], 'site:read')
+    assert.equal(spec.paths['/api/v1/ai/mcp'].post['x-required-scope-for-discovery'], 'ai:read')
+    const mcpScopes = spec.paths['/api/v1/ai/mcp'].post['x-required-scope-by-tool']
+    assert.equal(mcpScopes.cms_apply_blueprint, 'blueprint:apply'); assert.equal(mcpScopes.cms_query_documents, 'content:read')
+    assert.equal(mcpScopes.cms_mutate_document.publish, 'content:publish')
+    assert.equal(mcpScopes.cms_mutate_document.create, 'content:write')
+    assert.equal(mcpScopes.cms_preset_compile, 'ai:read'); assert.equal(mcpScopes.cms_capabilities, 'ai:read'); assert.equal(mcpScopes.cms_llms_txt, 'ai:read')
+    assert.equal(spec.paths['/api/v1/ai/mcp'].post['x-required-scope-by-tool'].cms_patch_compact.apply, 'blueprint:apply')
+    assert.equal(spec.paths['/api/v1/ai/site-presets/compile'].post['x-required-scope'], 'ai:read')
     for (const path of [
       '/api/v1/public/{siteSlug}/auth/register', '/api/v1/public/{siteSlug}/auth/login',
       '/api/v1/public/{siteSlug}/social/posts/{entityUid}/{documentId}/like',
@@ -76,6 +90,11 @@ describe('generateOpenApi (OpenAPI 3.1 complet)', () => {
     assert.ok(tokenScopes.includes('media:read'))
     const doc = generateLlmsDoc()
     assert.match(doc, /blueprint\/macro.*blueprint:apply/)
+    assert.match(doc, /social-community.*VisualQueryList/)
+    assert.match(doc, /cms_apply_blueprint.*blueprint:apply/)
+    assert.match(doc, /cms_query_documents.*content:read/)
+    assert.match(doc, /cms_mutate_document.*content:write.*content:publish/)
+    assert.match(doc, /social\/comments.*site:write/)
     assert.doesNotMatch(doc, /sites:write/)
   })
 })

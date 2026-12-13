@@ -2,21 +2,22 @@ import { generateLlmsDoc } from './ai-llms-doc.js'
 import { compileMacroBlueprint } from './ai-macro-blueprint.js'
 import { applyCompactPatch } from './ai-patch-compact.js'
 import { expandSitePreset } from './ai-site-preset-compiler.js'
+import type { ActorContext } from '../auth/authorizer.js'
 export interface McpBridgeDeps {
-  schemaPack: (site?: string) => unknown | Promise<unknown>
+  schemaPack: (site?: string, allowedSiteIds?: string[] | null) => unknown | Promise<unknown>
   siteVerify: (site: string) => unknown | Promise<unknown>
 }
 const tools = [
   { name: 'cms_llms_txt', description: 'Get compact CMS control instructions.', inputSchema: { type: 'object', properties: {} } },
-  { name: 'cms_schema_pack', description: 'Get schema/capabilities for a site.', inputSchema: { type: 'object', properties: { site: { type: 'string' } } } },
-  { name: 'cms_macro_blueprint', description: 'Compile and validate a compact CMS blueprint.', inputSchema: { type: 'object', properties: { blueprint: { type: 'object' }, dryRun: { type: 'boolean' } }, required: ['blueprint'] } },
-  { name: 'cms_preset_compile', description: 'Expand a compact site preset into a full validated blueprint and seed documents.', inputSchema: { type: 'object', properties: { preset: { type: 'string', enum: ['ecommerce','saas','community','blog','portfolio','directory'] }, slug: { type: 'string' }, name: { type: 'string' }, brandColor: { type: 'string' }, locales: { type: 'array', items: { type: 'string' } }, seedCount: { type: 'integer' } }, required: ['preset'] } },
-  { name: 'cms_patch_compact', description: 'Patch a site or preview operations against a supplied blueprint.', inputSchema: { type: 'object', properties: { siteSlug: { type: 'string' }, base: { type: 'object' }, operations: { type: 'array' }, dryRun: { type: 'boolean' } }, required: ['operations'] } },
-  { name: 'cms_site_verify', description: 'Verify a site schema and content configuration.', inputSchema: { type: 'object', properties: { site: { type: 'string' } }, required: ['site'] } },
+  { name: 'cms_schema_pack', description: 'Get schema/capabilities for a site (site:read; site is required for allowlisted tokens).', inputSchema: { type: 'object', properties: { site: { type: 'string' } }, required: ['site'] } },
+  { name: 'cms_macro_blueprint', description: 'Compile and validate a compact CMS blueprint (ai:read; compile only).', inputSchema: { type: 'object', properties: { blueprint: { type: 'object' }, dryRun: { type: 'boolean' } }, required: ['blueprint'] } },
+  { name: 'cms_preset_compile', description: 'Compile a site preset without applying it (ai:read).', inputSchema: { type: 'object', properties: { preset: { type: 'string', enum: ['ecommerce','saas','community','blog','portfolio','directory'] }, slug: { type: 'string' }, name: { type: 'string' }, brandColor: { type: 'string' }, locales: { type: 'array', items: { type: 'string' } }, seedCount: { type: 'integer' } }, required: ['preset'] } },
+  { name: 'cms_patch_compact', description: 'Patch an existing site; siteSlug is required, dryRun needs site:read and apply needs blueprint:apply.', inputSchema: { type: 'object', properties: { siteSlug: { type: 'string' }, base: { type: 'object' }, operations: { type: 'array' }, dryRun: { type: 'boolean' } }, required: ['siteSlug', 'operations'] } },
+  { name: 'cms_site_verify', description: 'Verify a site schema and content configuration (site:read).', inputSchema: { type: 'object', properties: { site: { type: 'string' } }, required: ['site'] } },
 ]
 const error = (id: unknown, code: number, message: string) => ({ jsonrpc: '2.0', id, error: { code, message } })
 /** JSON-RPC 2.0 dispatcher for the native Model Context Protocol tool surface. */
-export async function dispatchMcp(deps: McpBridgeDeps, input: unknown): Promise<Record<string, unknown>> {
+export async function dispatchMcp(deps: McpBridgeDeps, input: unknown, actor?: ActorContext): Promise<Record<string, unknown>> {
   const req = input && typeof input === 'object' ? input as Record<string, any> : {}
   const id = req.id ?? null
   if (req.jsonrpc !== '2.0' || typeof req.method !== 'string') return error(id, -32600, 'Invalid Request')
@@ -28,7 +29,7 @@ export async function dispatchMcp(deps: McpBridgeDeps, input: unknown): Promise<
   try {
     let result: unknown
     if (name === 'cms_llms_txt') result = generateLlmsDoc()
-    else if (name === 'cms_schema_pack') result = await deps.schemaPack(args.site)
+    else if (name === 'cms_schema_pack') result = await deps.schemaPack(args.site, actor?.allowedSiteIds)
     else if (name === 'cms_macro_blueprint') result = compileMacroBlueprint(args)
     else if (name === 'cms_preset_compile') {
       const expanded = expandSitePreset(args)

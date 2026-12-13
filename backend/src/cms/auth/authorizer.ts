@@ -43,7 +43,10 @@ export function assertActorSiteAccess(actor: ActorContext, siteId: string | null
 export async function tryAuthorize(auth: Authorizer, c: Context, scope: string): Promise<ActorContext | null> {
   try {
     return await auth.authorize(c, scope)
-  } catch {
+  } catch (error) {
+    const bearer = c.req.header('authorization')
+    const sessionCookie = /(?:^|;\s*)rsk_access=/.test(c.req.header('cookie') ?? '')
+    if (bearer || sessionCookie) throw error
     return null
   }
 }
