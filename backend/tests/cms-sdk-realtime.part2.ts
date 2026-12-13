@@ -1,4 +1,6 @@
 import { assert, describe, it, createApp, createEventBus, generateSdk, pascalCase, isPreviewEvent, createCmsContext, SiteSchema, createMemoryStores, fakeSchema } from './cms-sdk-realtime.support.js'
+import type { Authorizer } from '../src/cms/auth/authorizer.js'
+import { ApiError } from '../src/lib/errors.js'
 describe('Live Preview SSE', () => {
   it('isPreviewEvent filtre les événements du canal', () => {
     assert.equal(isPreviewEvent('preview.updated'), true)
@@ -36,9 +38,20 @@ describe('Live Preview SSE', () => {
     assert.match(second, /"entityUid":"article"/)
     await reader.cancel()
 
-    // token exigé : 401 sans, 200 avec
-    const appTok = createApp({ realtime: { sites: m.sites, events, previewToken: 'tok123', heartbeatMs: 20 } })
+    // Un token explicite prévaut; son absence autorise la session content:read.
+    const scopes: string[] = []
+    const sessionAuth: Authorizer = { authorize: async (c, scope) => {
+      scopes.push(scope)
+      if (c.req.header('cookie') !== 'studio_session=valid') throw new ApiError(401, 'SESSION_REQUIRED', 'Session required.')
+      return { type: 'user', id: 'user-1', scopes: [scope] }
+    } }
+    const appTok = createApp({ realtime: { sites: m.sites, events, authorizer: sessionAuth, previewToken: 'tok123', heartbeatMs: 20 } })
     assert.equal((await appTok.request('/api/v1/realtime/preview?siteSlug=demo')).status, 401)
+    const sessionRes = await appTok.request('/api/v1/realtime/preview?siteSlug=demo', { headers: { cookie: 'studio_session=valid' } })
+    assert.equal(sessionRes.status, 200)
+    await sessionRes.body?.cancel()
+    assert.deepEqual(scopes, ['content:read', 'content:read'])
+    assert.equal((await appTok.request('/api/v1/realtime/preview?siteSlug=demo&token=bad', { headers: { cookie: 'studio_session=valid' } })).status, 401)
     const tokRes = await appTok.request('/api/v1/realtime/preview?siteSlug=demo&token=tok123')
     assert.equal(tokRes.status, 200)
     await tokRes.body?.cancel()
