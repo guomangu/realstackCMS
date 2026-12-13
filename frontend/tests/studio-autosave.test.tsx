@@ -19,6 +19,15 @@ beforeEach(() => { api.draft.mockResolvedValue({}); api.update.mockResolvedValue
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.clearAllMocks(); });
 
 describe('Studio document autosave status', () => {
+  it('renders web field markers on their matching field containers', () => {
+    render(<DocEditForm siteSlug="demo" entityUid="article" doc={{ id: 'doc-1', data: { title: 'Initial', eyebrow: 'News' }, status: 'draft' } as never} fields={[{ name: 'title', label: 'Titre', fieldType: 'string' } as never, { name: 'eyebrow', label: 'Surtitre', fieldType: 'string' } as never]} onSaved={vi.fn()} onClose={vi.fn()} />);
+    const titleField = document.querySelector('[data-craft-field="title"]');
+    const eyebrowField = document.querySelector('[data-craft-field="eyebrow"]');
+    expect(titleField).toBeTruthy();
+    expect(eyebrowField).toBeTruthy();
+    expect(titleField).not.toBe(eyebrowField);
+    expect(titleField?.querySelector('[placeholder="Field"]')).toBeTruthy();
+  });
   it('debounces edits and announces a successful autosave', async () => {
     vi.useFakeTimers(); let resolveSave!: (value: unknown) => void;
     api.draft.mockImplementationOnce(() => new Promise((resolve) => { resolveSave = resolve; }));
