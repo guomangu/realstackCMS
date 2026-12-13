@@ -10,7 +10,11 @@ function followingResponse(page: Page, demo: P52Demo): Promise<Response> {
 }
 async function readFollowing(responsePromise: Promise<Response>): Promise<FeedItem[]> {
   const response = await responsePromise
-  expect(response.status()).toBe(200)
+  const status = response.status()
+  const payload = status === 200 ? {} as { error?: unknown; code?: unknown } : await response.json().catch(() => ({})) as { error?: unknown; code?: unknown }
+  const candidate = typeof payload.error === 'object' && payload.error !== null && 'code' in payload.error ? payload.error.code : payload.code
+  const code = typeof candidate === 'string' && /^[A-Z][A-Z0-9_]{0,63}$/.test(candidate) ? candidate : 'UNCLASSIFIED'
+  expect(status, `Following API HTTP ${status}, code=${code}`).toBe(200)
   return ((await response.json()) as { items: FeedItem[] }).items
 }
 async function assertFollowingDom(page: Page, demo: P52Demo) {
