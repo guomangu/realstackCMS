@@ -4,6 +4,7 @@ import { StudioBtn } from '@/cms/studio/studio-btn';
 import { ChoiceRow } from '@/cms/studio/choice-row';
 import { ThemedText } from '@/components/themed-text';
 import { renderCanvasWidget } from './canvas-widgets';
+import { CommunityTimelineWidget } from './community-timeline-widget';
 import type { CanvasNode } from '../types-canvas';
 type Row = Record<string, unknown>;
 function layoutStyle(props: Record<string, unknown>): ViewStyle {
@@ -18,6 +19,13 @@ export function CanvasRenderer({ nodes, data = [], siteSlug }: { nodes: CanvasNo
 function CanvasBlock({ node, data, siteSlug, suppressAutomaticPostLike = false }: { node: CanvasNode; data: Row[]; siteSlug?: string; suppressAutomaticPostLike?: boolean }) {
   const [offset, setOffset] = useState(0), [filter, setFilter] = useState('Tous');
   const props = node.resolvedProps ?? node.props ?? {}, children = node.slots?.items ?? node.children ?? [];
+  if (node.type === 'ui.community_timeline') {
+    const query = children[0];
+    if (!query) return null;
+    return <CommunityTimelineWidget siteSlug={siteSlug} entityUid={String(props.entityUid ?? 'post')}
+      general={<CanvasBlock node={query} data={data} siteSlug={siteSlug} suppressAutomaticPostLike={suppressAutomaticPostLike} />}
+      renderRows={(rows) => <CanvasRenderer nodes={node.slots?.itemTemplate ?? query.slots?.itemTemplate ?? []} data={rows} siteSlug={siteSlug} />} />;
+  }
   if (node.type === 'VisualQueryList' || node.type === 'core.visual_query') {
     const resolved = node.slots?.items ?? [], rows = data.length ? data : node.loopItems ?? [];
     const entityUid = typeof props.entityUid === 'string' ? props.entityUid : '';
