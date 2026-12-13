@@ -23,7 +23,7 @@ export interface RealtimeDeps {
 
 /**
  * Live Preview SSE (léger, passe tous les proxies, reconnexion native) :
- * `GET /api/v1/realtime/preview?siteSlug=...` — Bearer (scope content:read) ou `?token=` (previewToken).
+ * `GET /api/v1/realtime/preview?siteSlug=...` — session content:read sans query token, ou `?token=` (previewToken).
  */
 export function createRealtimeRouter(deps: RealtimeDeps): Hono {
   const router = new Hono()
@@ -32,8 +32,8 @@ export function createRealtimeRouter(deps: RealtimeDeps): Hono {
 
   router.get('/api/v1/realtime/preview', async (c) => {
     const queryToken = c.req.query('token')
-    if (deps.previewToken) {
-      if (!queryToken || queryToken !== deps.previewToken) throw new ApiError(401, 'UNAUTHORIZED', 'Token de preview invalide.')
+    if (queryToken !== undefined) {
+      if (!deps.previewToken || queryToken !== deps.previewToken) throw new ApiError(401, 'UNAUTHORIZED', 'Token de preview invalide.')
     } else {
       await auth.authorize(c, 'content:read')
     }
