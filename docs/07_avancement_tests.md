@@ -519,6 +519,19 @@ Table exhaustive des cas en échec (titres statiques, statut Playwright et class
 | `e2e/specs/77-qa-forum.spec.ts` | Q&A forum questions receive answers, votes, and acceptance | unexpected | Assertion |
 
 
+**P47 — Rejouer les timeouts Canvas ciblés (2026-12-13) :** build backend et export Expo Web sous `EXPO_NO_DOTENV=1` réussis (**99 bundles / 94 routes**). Stack jetable `realstackcms-p47` (`compose.test.yaml`), PostgreSQL/PostGIS/pgvector et Redis isolés, API `NODE_ENV=test` sur `127.0.0.1:3002`, preview statique sur `127.0.0.1:8081`; avant le replay, **0 site actif et Redis 0 clé**. Playwright direct, `--workers=1`, uniquement les specs 10–15, `--trace=off`; variables `E2E_*` synthétiques explicites; aucun `.env`, P10 ou NEON utilisé. Résultat : **11 cas, 4 réussis / 7 échoués en 3,3 min**.
+
+| Spec | Résultat et première étape bloquée |
+|---|---|
+| 10 Canvas filtres/médias | API PASS; UI `locator.click` dépasse 60 s en attendant le bouton `Mobile` après navigation Canvas. |
+| 11 Canvas layout/code lab | API PASS; UI `toBeVisible` dépasse 5 s, texte `custom/e2e-banner` / `E2E Banner` absent. |
+| 12 Breadcrumbs/SSR | contrôles SSR PASS; UI `toBeVisible` dépasse 5 s, lien `Accueil` absent. |
+| 13 Canvas IA/feeds | API PASS; UI `locator.click` dépasse 60 s en attendant `+ Section Hero + CTA`. |
+| 14 Audit/visibilité | API PASS; UI `locator.click` dépasse 60 s en attendant `Tablette`. |
+| 15 DLQ/snapshot diff | API échoue en assertion sur le contrat des presets de transformation (ce n’est pas un timeout); UI `toBeVisible` dépasse 5 s sur le texte `DLQ`. |
+
+Les call logs montrent l’absence des locateurs attendus après navigation directe vers des routes dynamiques. Un audit frontend parallèle attribue les échecs Canvas/Studio à l’absence d’initialisation automatique de page sur ces routes; le correctif est dans le worktree frontend, mais n’est pas encore fusionné ni retesté dans ce résultat. Pour le cas API de la spec 15, l’assertion du test ne correspond pas au contrat courant des presets de transformation; ce mismatch est distinct des timeouts et la correction du test reste à valider. Aucun corps de réponse n’est retenu dans ce bilan. Le run a laissé 9 sites actifs; suppression par API puis `GET /api/v1/admin/sites` confirme **0 site**. Redis P47 vidé (**49→0**). API/preview arrêtés; `podman compose -p realstackcms-p47 -f compose.test.yaml down --volumes`; **0 conteneur P47** et ports E2E libérés. Le dossier temporaire privé (jeton synthétique, logs, erreurs/artifacts et captures sur échec) ainsi que `frontend/dist`, absent avant le build, ont été supprimés. Aucun écran produit n’a changé; BrowserOS **NON EXÉCUTÉE**.
+
 **Décision P5 (2026-12-11) :** le natif utilise `@react-native-async-storage/async-storage` `~2.2.0` (licence MIT, compatible avec React Native ≥0.65); le Web garde `localStorage`. Expo SQLite SDK 57 confirme la persistance après redémarrage, mais sa base relationnelle ajouterait une couche inutile à ces clés/valeurs. AsyncStorage n’est pas chiffré : le cache public des pages reste durable, les réponses privées de `useCmsQuery` restent en mémoire, et le cache est purgé à la déconnexion. La file générique hors ligne n’a pas encore de consommateur dans l’app; ne jamais y placer jetons, mots de passe ou données dont la conservation locale n’est pas prévue. Sources : [documentation Expo SQLite SDK 57](https://docs.expo.dev/versions/v57.0.0/sdk/sqlite/) et [licence AsyncStorage](https://github.com/react-native-async-storage/async-storage/blob/main/LICENSE). `npx expo install --check` ne signale pas AsyncStorage, mais retourne 1 à cause de l’écart préexistant React Native `0.86.2` / `0.86.3`.
 
 Sur l’hôte de validation, Podman rootless `5.8.11`, `podman-compose` `1.6.0` et Chromium Playwright sont disponibles; `docker`, `pg_isready` et `psql` ne sont pas installés. Les anciens comptes des cycles datés du 6–7 décembre restent un historique, pas l’état courant.
