@@ -5,12 +5,14 @@ import { REALTIME_EVENT_TYPES, useCmsRealtime, type RealtimeEvent } from '../src
 class FakeEventSource {
   static instances: FakeEventSource[] = []
   url: string
+  options: EventSourceInit | undefined
   onopen: (() => void) | null = null
   onerror: (() => void) | null = null
   listeners = new Map<string, EventListener[]>()
   closed = false
-  constructor(url: string) {
+  constructor(url: string, options?: EventSourceInit) {
     this.url = url
+    this.options = options
     FakeEventSource.instances.push(this)
   }
   addEventListener(type: string, handler: EventListener) {
@@ -36,11 +38,12 @@ describe('useCmsRealtime (SSE Live Preview)', () => {
   it('ouvre un EventSource sur /api/v1/realtime/preview et relaie les événements nommés', () => {
     vi.stubGlobal('EventSource', FakeEventSource as unknown as typeof EventSource)
     const events: RealtimeEvent[] = []
-    const { result, unmount } = renderHook(() => useCmsRealtime('demo', (e) => events.push(e), 'tok'))
+    const { result, unmount } = renderHook(() => useCmsRealtime('demo', (e) => events.push(e)))
     const es = FakeEventSource.instances[0]
     expect(es.url).toContain('/api/v1/realtime/preview?')
     expect(es.url).toContain('siteSlug=demo')
-    expect(es.url).toContain('token=tok')
+    expect(es.url).not.toContain('token=')
+    expect(es.options).toEqual({ withCredentials: true })
     for (const type of REALTIME_EVENT_TYPES) expect(es.listeners.has(type)).toBe(true)
     act(() => {
       es.onopen?.()
