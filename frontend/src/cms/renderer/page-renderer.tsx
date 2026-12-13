@@ -71,7 +71,7 @@ export function PageRenderer({ rendered }: { rendered: RenderedPage }) {
           </View>
         ) : null}
         {canvasNodes.length ? <CanvasRenderer nodes={canvasNodes} siteSlug={site.slug} data={canvasData} /> : null}
-        {page?.pageKind === 'entity_detail' && entity && !(page.blocks ?? []).some((block) => block.type === 'entity_detail') ? <RecursiveCard doc={entity} template={templatesByUid.get(cardTemplates[0]?.uid ?? '') ?? cardTemplates[0]} templatesByUid={templatesByUid} depth={1} siteSlug={site.slug} /> : null}
+        {page?.pageKind === 'entity_detail' && entity && !canvasNodes.length && !(page.blocks ?? []).some((block) => block.type === 'entity_detail') ? <RecursiveCard doc={entity} template={templatesByUid.get(cardTemplates[0]?.uid ?? '') ?? cardTemplates[0]} templatesByUid={templatesByUid} depth={1} siteSlug={site.slug} /> : null}
         {(page?.blocks ?? []).map((block, index) => (
           <View
             key={`${block.type}-${index}`}

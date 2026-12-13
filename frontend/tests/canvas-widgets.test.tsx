@@ -62,4 +62,16 @@ describe('Canvas public widgets', () => {
       `${API_BASE_URL}${mediaPath}`,
     ]);
   });
+
+  it('renders entity detail canvas content once with an accessible title', () => {
+    const rendered = {
+      site: { id: 's1', slug: 'demo', name: 'Demo', domain: null, defaultLocale: 'fr', locales: ['fr'], localeFallback: {}, themeTokens: {}, navigation: [], seoDefaults: {}, status: 'published' },
+      path: '/posts/photo', page: { pageKind: 'entity_detail', blocks: [] }, entity: { id: 'post1', entityUid: 'post', data: { title: 'Photo post', imageUrl: '/photo.png' } },
+      routeParams: {}, views: [], viewsData: {}, cardTemplates: [], seo: {}, etag: 'etag',
+      resolvedTree: [{ id: 'title', type: 'ui.heading_text', resolvedProps: { text: 'Photo post' } }, { id: 'image', type: 'ui.media_banner', resolvedProps: { image: '/photo.png', alt: 'Photo post' } }],
+    } as unknown as RenderedPage;
+    render(<PageRenderer rendered={rendered} />);
+    expect(screen.getByRole('heading', { name: /^Photo post$/ })).toBeTruthy();
+    expect(screen.getAllByRole('img')).toHaveLength(1);
+  });
 });
