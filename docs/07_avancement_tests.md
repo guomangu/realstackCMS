@@ -189,9 +189,10 @@ il a vérifié la photo dans le feed, le détail et le profil, like/unlike, foll
 les deux comptes dans Studio, puis un commentaire approuvé et un rejeté dans la modération;
 après rechargement, l’approuvé est visible et le rejeté absent.
 
-Le run a révélé que la DB accepte `actorKind=system`, pas `service`; le seed utilise
-maintenant `system` et un test de mapping couvre la conversion. Il a aussi révélé un
-détail dupliqué (titre affiché trois fois et deux images); le rendu a été corrigé puis la
+Le run a révélé que la contrainte DB attend l’acteur `system` : le helper émet un jeton
+`actorKind=service`, converti en acteur `system` par le backend avant l’audit DB; un test
+de mapping vérifie cette conversion. Le run a aussi révélé un détail dupliqué (titre
+affiché trois fois et deux images); le rendu a été corrigé puis la
 régression de heading et photo uniques passe **4/4**. Les tests ciblés backend passent
 **19/19**, authorizer **4/4**, frontend `canvas-widgets` **4/4**. TypeScript backend et
 frontend passent; backend build et export Expo Web passent (**99 bundles**). Lint : **0
