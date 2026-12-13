@@ -26,10 +26,18 @@ test('Craft sidebar preserves navigation vocabulary and command launcher', async
     await expect(articleLink).toBeVisible(); await articleLink.click()
     await expect(page).toHaveURL(url => new URL(url).pathname === articlePath); await page.goto(`/studio/${slug}/entities`)
     for (const [label, route] of [['Catégories', 'taxonomies'], ['Médiathèque', 'media'], ['Types de contenu', 'entities'], ['Réglages', 'settings']]) {
-      await sidebar.getByRole('link', { name: label, exact: true }).click(); await expect(page).toHaveURL(new RegExp(`/studio/${slug}/${route}`)); await page.goto(`/studio/${slug}/entities`)
+      const path = `/studio/${slug}/${route}`
+      await sidebar.getByRole('link', { name: label, exact: true }).click(); await expect(page).toHaveURL(url => new URL(url).pathname === path)
+      await page.goto(`/studio/${slug}/entities`)
     }
-    await page.keyboard.press('Control+k'); await page.getByRole('dialog', { name: 'Search Studio features' }).getByRole('button', { name: 'Entrées · Studio', exact: true }).click()
-    await expect(page).toHaveURL(new RegExp(`/studio/${slug}/entries$`))
-    expect(errors).toEqual([]); expect(consoleErrors).toEqual([]); expect(serverErrors).toEqual([])
+    await expect(sidebar).toBeVisible()
+    await expect(sidebar.getByRole('button', { name: 'Entrées', exact: true })).toBeVisible()
+    await page.keyboard.press('Control+k'); const secondLauncher = page.getByRole('dialog', { name: 'Search Studio features' }); await expect(secondLauncher).toBeVisible()
+    await secondLauncher.getByRole('button', { name: 'Entrées · Studio', exact: true }).click()
+    const entriesPath = `/studio/${slug}/entries`
+    await expect(page).toHaveURL(url => new URL(url).pathname === entriesPath)
+    expect(errors.length, `P48_pageerror_count=${errors.length}`).toBe(0)
+    expect(consoleErrors.length, `P48_console_error_count=${consoleErrors.length}`).toBe(0)
+    expect(serverErrors.length, `P48_server_5xx_count=${serverErrors.length}`).toBe(0)
   } finally { await apiFetch(`/api/v1/admin/sites/${slug}`, { method: 'DELETE' }) }
 })
