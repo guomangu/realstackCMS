@@ -27,7 +27,16 @@ export function isPublicIpAddress(address: string): boolean {
   return !isPrivateAddress(address)
 }
 
-export async function assertPublicHttpUrl(value: string, options: { resolveDns?: boolean } = {}): Promise<URL> {
+export interface PublicIpAddress { address: string; family: 4 | 6 }
+export interface ValidatedPublicHttpTarget { url: URL; addresses: readonly PublicIpAddress[] }
+export type PublicAddressLookup = (hostname: string) => Promise<PublicIpAddress[]>
+const systemLookup: PublicAddressLookup = async (host) =>
+  (await lookup(host, { all: true, verbatim: true })).map(({ address, family }) => ({ address, family: family as 4 | 6 }))
+
+export async function resolvePublicHttpTarget(
+  value: string,
+  options: { resolveDns?: boolean; lookupImpl?: PublicAddressLookup } = {},
+): Promise<ValidatedPublicHttpTarget> {
   let url: URL
   try { url = new URL(value) } catch { throw new Error('Invalid public HTTP URL') }
   if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) {
@@ -38,12 +47,16 @@ export async function assertPublicHttpUrl(value: string, options: { resolveDns?:
       host.endsWith('.internal') || host === 'metadata.google.internal') throw new Error('Private URL host is blocked')
   if (isIP(host)) {
     if (isPrivateAddress(host)) throw new Error('Private URL address is blocked')
-    return url
+    return { url, addresses: [{ address: host, family: isIP(host) as 4 | 6 }] }
   }
-  if (options.resolveDns === false) return url
-  const addresses = await lookup(host, { all: true, verbatim: true })
+  if (options.resolveDns === false) return { url, addresses: [] }
+  const addresses = await (options.lookupImpl ?? systemLookup)(host)
   if (!addresses.length || addresses.some(({ address }) => isPrivateAddress(address))) {
     throw new Error('URL resolves to a private address')
   }
-  return url
+  return { url, addresses: addresses.map(({ address, family }) => ({ address, family })) }
+}
+
+export async function assertPublicHttpUrl(value: string, options: { resolveDns?: boolean } = {}): Promise<URL> {
+  return (await resolvePublicHttpTarget(value, options)).url
 }

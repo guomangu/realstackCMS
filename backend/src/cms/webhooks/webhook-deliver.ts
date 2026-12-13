@@ -1,6 +1,7 @@
 import { signWebhookPayload } from './webhook-signer.js'
-import { assertPublicHttpUrl } from '../security/public-http-url.js'
+import { resolvePublicHttpTarget, type PublicAddressLookup } from '../security/public-http-url.js'
 import type { WebhookDef } from './webhook.types.js'
+import { requestPinnedWebhook, type PinnedWebhookRequest, type PinnedWebhookRequestImpl } from './webhook-pinned-transport.js'
 
 export interface DeliverResult {
   delivered: boolean
@@ -10,7 +11,10 @@ export interface DeliverResult {
 }
 
 export interface DeliverDeps {
+  /** Test-only fetch seam; the production default always uses the pinned HTTP transport. */
   fetchImpl?: typeof fetch
+  lookupImpl?: PublicAddressLookup
+  requestImpl?: PinnedWebhookRequestImpl
   timeoutMs?: number
   now?: () => number
 }
@@ -26,7 +30,6 @@ export async function deliverToWebhook(
   attempt: number,
   deps: DeliverDeps = {}
 ): Promise<DeliverResult> {
-  const fetchImpl = deps.fetchImpl ?? fetch
   const timeoutMs = deps.timeoutMs ?? 10_000
   const now = deps.now ?? Date.now
   const ts = Math.floor(now() / 1000)
@@ -35,10 +38,9 @@ export async function deliverToWebhook(
   const timer = setTimeout(() => controller.abort(), timeoutMs)
   const started = now()
   try {
-    await assertPublicHttpUrl(webhook.url, { resolveDns: deps.fetchImpl === undefined })
-    const res = await fetchImpl(webhook.url, {
+    const target = await resolvePublicHttpTarget(webhook.url, { resolveDns: deps.fetchImpl === undefined, lookupImpl: deps.lookupImpl })
+    const init: PinnedWebhookRequest = {
       method: 'POST',
-      redirect: 'error',
       headers: {
         'content-type': 'application/json',
         'x-realstack-signature': signature,
@@ -48,8 +50,12 @@ export async function deliverToWebhook(
       },
       body: payload,
       signal: controller.signal,
-    })
-    return { delivered: res.ok, statusCode: res.status, latencyMs: now() - started, error: res.ok ? null : `HTTP ${res.status}` }
+    }
+    const statusCode = deps.fetchImpl
+      ? (await deps.fetchImpl(target.url, { ...init, redirect: 'error' })).status
+      : await (deps.requestImpl ?? requestPinnedWebhook)(target, init)
+    const delivered = statusCode >= 200 && statusCode < 300
+    return { delivered, statusCode, latencyMs: now() - started, error: delivered ? null : `HTTP ${statusCode}` }
   } catch (error) {
     return { delivered: false, statusCode: null, latencyMs: now() - started, error: error instanceof Error ? error.message : String(error) }
   } finally {
