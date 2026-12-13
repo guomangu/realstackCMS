@@ -32,6 +32,7 @@ test('Craft sidebar preserves navigation vocabulary and command launcher', async
     }
     await expect(sidebar).toBeVisible()
     await expect(sidebar.getByRole('button', { name: 'Entrées', exact: true })).toBeVisible()
+    await expect(sidebar.getByRole('link', { name: 'Articles', exact: true })).toBeVisible()
     await page.keyboard.press('Control+k'); const secondLauncher = page.getByRole('dialog', { name: 'Search Studio features' }); await expect(secondLauncher).toBeVisible()
     await secondLauncher.getByRole('button', { name: 'Entrées · Studio', exact: true }).click()
     const entriesPath = `/studio/${slug}/entries`
