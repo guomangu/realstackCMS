@@ -17,6 +17,7 @@ export type SocialComment = {
   documentId: string;
   createdAt: string;
 };
+export type FollowingPost = { id: string; documentId?: string; entityUid: string; slug: string | null; createdAt: string; data: Record<string, unknown> };
 
 export const VISITOR_SESSION_CHANGED_EVENT = 'rs:visitor-session-changed';
 
@@ -25,6 +26,8 @@ export function notifyVisitorSessionChanged(): void {
 }
 
 export const cmsSocialInteractions = {
+  followingFeed: (siteSlug: string, entityUid: string, jwt: string, signal?: AbortSignal) =>
+    cmsGet<{ items: FollowingPost[] }>(`${publicBase(siteSlug)}/following/${encode(entityUid)}`, signal, { headers: bearer(jwt) }),
   postState: (siteSlug: string, entityUid: string, documentId: string, jwt?: string | null) =>
     cmsGet<SocialPostState>(`${publicBase(siteSlug)}/posts/${encode(entityUid)}/${encode(documentId)}`, undefined, { headers: bearer(jwt) }),
   like: (siteSlug: string, entityUid: string, documentId: string, jwt: string) =>
