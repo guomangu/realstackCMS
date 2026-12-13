@@ -9,7 +9,7 @@ import { assertP54RecipeHasNoForumSeeds } from './helpers-p54-recipe-api'
 
 const photo = resolve(process.cwd(), 'e2e/assets/p12-neutral-photo.png')
 const password = 'P52-Visitor-Password-2026'
-export type P52Demo = { slug: string; siteId: string; title: string; postSlug: string; postId: string; mediaId: string; filename: string; author: { id: string; email: string; handle: string }; otherAuthor: { id: string; email: string; handle: string }; visitor: { id: string; email: string; handle: string }; followingPosts: { included: P53FeedPost[]; excluded: P53FeedPost }; password: string; startedAt: number }
+export type P52Demo = { slug: string; siteId: string; title: string; hashtag: string; postSlug: string; postId: string; mediaId: string; filename: string; author: { id: string; email: string; handle: string }; otherAuthor: { id: string; email: string; handle: string }; visitor: { id: string; email: string; handle: string }; followingPosts: { included: P53FeedPost[]; excluded: P53FeedPost }; password: string; startedAt: number }
 const status = assertP52Status
 export async function registerP52Admin(request: APIRequestContext) {
   const email = process.env.P10_ADMIN_EMAIL, adminPassword = process.env.P10_ADMIN_PASSWORD
@@ -33,11 +33,11 @@ async function registerVisitor(request: APIRequestContext, slug: string, handle:
   return { id: user.id, email, handle }
 }
 export async function seedP52Instagram(request: APIRequestContext, suffix: string): Promise<P52Demo> {
-  const slug = `p52-instagram-${suffix}`, postSlug = `photo-${suffix}`, title = `Photo P52 ${suffix}`, filename = `p52-${suffix}.png`
+  const slug = `p52-instagram-${suffix}`, postSlug = `photo-${suffix}`, title = `Photo P52 ${suffix}`, hashtag = `photo${suffix.replace(/-/g, '')}`, filename = `p52-${suffix}.png`
   const authorHandle = `auteur-${suffix}`, otherAuthorHandle = `auteur-autre-${suffix}`, visitorHandle = `visiteur-${suffix}`
   const siteToken = await issueP52Token(`P52 create site ${suffix}`, ['site:write'])
   let agent: Awaited<ReturnType<typeof issueP52Token>> | undefined, siteRevoked = false
-  const demo: Partial<P52Demo> = { slug, postSlug, title, filename, password }
+  const demo: Partial<P52Demo> = { slug, postSlug, title, hashtag, filename, password }
   let result: P52Demo | undefined, setupError: unknown
   try {
     const startedAt = performance.now()
@@ -61,7 +61,7 @@ export async function seedP52Instagram(request: APIRequestContext, suffix: strin
     const upload = await request.post(`${API}/api/v1/cms/${slug}/media`, { headers: { authorization: `Bearer ${agent.token}` }, multipart: { file: { name: filename, mimeType: 'image/png', buffer: await readFile(photo) }, alt: title } })
     await status(upload, 201, 'photo upload')
     demo.mediaId = (await upload.json() as { id: string }).id
-    const doc = await p52Request(request, agent.token, `/api/v1/cms/${slug}/post`, 'POST', { data: { title, body: `Photo publiée via API ${suffix}`, author: authorHandle, media: demo.mediaId }, slug: postSlug, status: 'draft' })
+    const doc = await p52Request(request, agent.token, `/api/v1/cms/${slug}/post`, 'POST', { data: { title, body: `Photo publiée via API #${hashtag} ${suffix}`, author: authorHandle, media: demo.mediaId }, slug: postSlug, status: 'draft' })
     await status(doc, 201, 'draft creation')
     const photoDraft = await doc.json() as { id: string; createdAt: string }
     demo.postId = photoDraft.id
