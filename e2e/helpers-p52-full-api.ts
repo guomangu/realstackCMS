@@ -5,6 +5,7 @@ import { API } from './helpers'
 import { issueP52Token, p52Request, revokeP52Token, P52_AGENT_SCOPES } from './helpers-p52-token-api'
 import { assertP52Status, cleanupP52Instagram as cleanup, revokeP52AndAssert401 } from './helpers-p52-cleanup'
 import { createP53FeedDraft, publishP53FeedPost, type P53FeedPost } from './helpers-p53-following-api'
+import { assertP54RecipeHasNoForumSeeds } from './helpers-p54-recipe-api'
 
 const photo = resolve(process.cwd(), 'e2e/assets/p12-neutral-photo.png')
 const password = 'P52-Visitor-Password-2026'
@@ -50,6 +51,7 @@ export async function seedP52Instagram(request: APIRequestContext, suffix: strin
     if (agent.allowedSiteIds?.length !== 1 || agent.allowedSiteIds[0] !== demo.siteId) throw new Error('P52 agent token site allowlist is not exact.')
     const macro = await p52Request(request, agent.token, '/api/v1/ai/blueprint/macro', 'POST', { site: { slug, name: `Instagram P52 ${suffix}` }, recipes: ['social-community'] }, { 'Idempotency-Key': slug })
     await status(macro, 201, 'social recipe blueprint')
+    await assertP54RecipeHasNoForumSeeds(request, agent.token, slug)
     const schema = await p52Request(request, agent.token, `/api/v1/admin/sites/${slug}/entity-types`)
     await status(schema, 200, 'recipe schema read')
     const entities = (await schema.json() as { items: { uid: string }[] }).items

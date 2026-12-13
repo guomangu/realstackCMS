@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page } from '@playwright/test'
 import type { P52Demo } from './helpers-p52-full-api'
+import { assertP54SocialDetail, assertP54SocialHome } from './helpers-p54-social-presentation'
 
 export type P52Comments = { approve: { id: string; text: string }; reject: { id: string; text: string } }
 async function assertPhoto(container: Page | Locator) {
@@ -22,14 +23,18 @@ export async function loginP52Visitor(page: Page, demo: P52Demo) {
 }
 export async function verifyP52Feed(page: Page, demo: P52Demo) {
   await page.goto(`/s/${demo.slug}`)
+  await assertP54SocialHome(page, demo)
+  await page.setViewportSize({ width: 1280, height: 720 })
   const card = page.locator(`a[href="/s/${demo.slug}/posts/${demo.postSlug}"]`)
   await expect(card).toHaveCount(1); await expect(card).toContainText(demo.title)
   await assertPhoto(card)
   await card.click(); await expect(page).toHaveURL(`/s/${demo.slug}/posts/${demo.postSlug}`)
+  await assertP54SocialDetail(page, demo)
   const detailTitle = page.getByRole('heading', { name: demo.title, exact: true })
   await expect(detailTitle).toHaveCount(1); await expect(detailTitle).toBeVisible()
   await assertPhoto(page)
   await page.reload(); await expect(page).toHaveURL(`/s/${demo.slug}/posts/${demo.postSlug}`)
+  await assertP54SocialDetail(page, demo)
   await expect(detailTitle).toHaveCount(1); await expect(detailTitle).toBeVisible()
   await assertPhoto(page)
 }
