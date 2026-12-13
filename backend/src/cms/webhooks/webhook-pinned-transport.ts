@@ -33,7 +33,7 @@ export function createPinnedRequestOptions(target: ValidatedPublicHttpTarget, in
   headers['content-length'] = String(Buffer.byteLength(init.body))
   const hostname = target.url.hostname.replace(/^\[|\]$/g, '')
   return {
-    method: init.method, headers, signal: init.signal, lookup: createPinnedLookup(target.addresses),
+    agent: false, method: init.method, headers, signal: init.signal, lookup: createPinnedLookup(target.addresses),
     ...(target.url.protocol === 'https:' && !isIP(hostname) ? { servername: hostname } : {}),
   }
 }
