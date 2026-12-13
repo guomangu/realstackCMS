@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 const social = vi.hoisted(() => ({ jwt: 'visitor-jwt' as string | null, feed: vi.fn() }));
 vi.mock('react-native', () => ({
   View: ({ children, testID }: { children: React.ReactNode; testID?: string }) => <div data-testid={testID}>{children}</div>,
-  Pressable: ({ children, onPress, testID, accessibilityState }: { children: React.ReactNode; onPress?: () => void; testID?: string; accessibilityState?: { selected?: boolean } }) => <button data-testid={testID} aria-pressed={accessibilityState?.selected} onClick={onPress}>{children}</button>,
+  Pressable: ({ children, onPress, testID, accessibilityState }: { children: React.ReactNode; onPress?: () => void; testID?: string; accessibilityState?: { selected?: boolean } }) => <button data-testid={testID} aria-selected={accessibilityState?.selected} onClick={onPress}>{children}</button>,
 }));
 vi.mock('@/cms/studio/studio-btn', () => ({ StudioBtn: ({ children }: { children: React.ReactNode }) => <button>{children}</button> }));
 vi.mock('@/cms/studio/choice-row', () => ({ ChoiceRow: () => null }));
@@ -33,7 +33,7 @@ describe('community timeline following mode', () => {
     fireEvent.click(screen.getByTestId('social-feed-mode-following'));
     expect(await screen.findByText('Post suivi')).toBeTruthy();
     expect(social.feed).toHaveBeenCalledWith('photo', 'post', 'visitor-jwt', expect.any(AbortSignal));
-    first.unmount(); const second = mount(); expect(screen.getByTestId('social-feed-mode-following').getAttribute('aria-pressed')).toBe('true');
+    first.unmount(); const second = mount(); expect(screen.getByTestId('social-feed-mode-following').getAttribute('aria-selected')).toBe('true');
     expect(await screen.findByText('Post suivi')).toBeTruthy(); expect(social.feed).toHaveBeenCalledTimes(2);
     fireEvent.click(screen.getByTestId('social-feed-mode-for-you'));
     expect(screen.getByText('Posts récents')).toBeTruthy();
