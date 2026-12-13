@@ -1,7 +1,7 @@
 import type { CmsContext } from './cms/cms-context.js'
 import type { AuthDeps } from './routes/cms-auth.js'
 import { createArgon2Hasher } from './cms/auth/password-hasher.js'
-import { createRateLimiterFromEnv, RATE_PROFILES } from './lib/rate-limit.js'
+import { createRateLimiterFromEnv, selectAuthRateLimitOptions } from './lib/rate-limit.js'
 
 /** Construit les AuthDeps (hasher Argon2id, rate-limiter, OIDC depuis l'env). */
 export function buildAuthDeps(cms: CmsContext): AuthDeps {
@@ -9,7 +9,7 @@ export function buildAuthDeps(cms: CmsContext): AuthDeps {
     users: cms.users,
     sites: cms.sites,
     hasher: createArgon2Hasher(),
-    rateLimiter: createRateLimiterFromEnv(RATE_PROFILES.auth),
+    rateLimiter: createRateLimiterFromEnv(selectAuthRateLimitOptions(process.env)),
     oidc: process.env.OIDC_ISSUER
       ? {
           config: {
