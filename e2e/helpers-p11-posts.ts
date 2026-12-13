@@ -42,6 +42,7 @@ export async function deleteCreatedSocialPost(page: Page, postId: string, slug: 
   if (matches.length === 0) return
   if (matches.length !== 1) throw new Error(`Refusing to delete ambiguous P11 slug ${slug}.`)
   if (postId && matches[0]?.id !== postId) throw new Error(`Refusing to delete ${slug}: its document ID differs from the created ID.`)
+  const expectedId = postId || matches[0]!.id
   await page.getByLabel('Rechercher des fiches').fill(slug)
   const row = page.getByTestId('entry-row').filter({ hasText: slug })
   await expect(row).toHaveCount(1, { timeout: 10_000 })
@@ -51,8 +52,20 @@ export async function deleteCreatedSocialPost(page: Page, postId: string, slug: 
   const deleted = page.waitForResponse(response => response.url().includes(`/api/v1/cms/${site}/post/bulk/delete`) && response.request().method() === 'POST')
   const refreshed = page.waitForResponse(response => response.url().includes(`/api/v1/cms/${site}/post?`) && response.request().method() === 'GET')
   await page.getByRole('button', { name: 'Supprimer (1)', exact: true }).click()
-  expect((await deleted).status()).toBe(200)
-  await refreshed
+  const deleteResponse = await deleted
+  const requestBody = deleteResponse.request().postDataJSON() as { ids?: string[] }
+  const responseBody = await deleteResponse.text()
+  const requestedIds = requestBody.ids ?? []
+  if (requestedIds.length !== 1 || requestedIds[0] !== expectedId) {
+    throw new Error(`P11 cleanup targeted unexpected document: slug=${slug} expectedId=${expectedId} ids=${JSON.stringify(requestedIds)} status=${deleteResponse.status()} body=${responseBody}`)
+  }
+  if (deleteResponse.status() !== 200) {
+    throw new Error(`P11 cleanup failed: method=${deleteResponse.request().method()} url=${deleteResponse.url()} id=${expectedId} status=${deleteResponse.status()} body=${responseBody}`)
+  }
+  const refreshResponse = await refreshed
+  expect(refreshResponse.status()).toBe(200)
+  const remaining = await refreshResponse.json() as { items?: { id: string; slug: string | null }[] }
+  expect((remaining.items ?? []).some((item) => item.id === expectedId || item.slug === slug)).toBe(false)
   await page.getByLabel('Rechercher des fiches').fill(slug)
   await expect(row).toHaveCount(0)
 }
