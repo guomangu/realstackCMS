@@ -4,6 +4,7 @@ import { exerciseP52Social, loginP52Visitor, verifyP52Feed } from '../helpers-p5
 import { assertP53AnonymousFollowing, exerciseP53Following } from '../helpers-p53-following-ui'
 import { inspectP52Accounts, moderateP52Comments } from '../helpers-p52-studio-ui'
 import { ensureP12AdminSession } from '../helpers-p12-site'
+import { observeRuntimeErrors } from '../helpers-p53-runtime-errors'
 
 test.use({ trace: 'off', screenshot: 'off' })
 
@@ -13,11 +14,7 @@ test('P52 provisions through scoped HTTP and verifies the Instagram journey in U
   test.skip(!email || !password, 'Set P10 admin credentials in the local test environment.')
   const adminContext = await browser.newContext({ baseURL: test.info().project.use.baseURL as string })
   const adminPage = await adminContext.newPage()
-  let pageErrorCount = 0, consoleErrorCount = 0
-  for (const observed of [page, adminPage]) {
-    observed.on('pageerror', () => { pageErrorCount++ })
-    observed.on('console', message => { if (message.type() === 'error') consoleErrorCount++ })
-  }
+  const runtimeErrors = observeRuntimeErrors([page, adminPage])
   const suffix = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`
   let demo: Awaited<ReturnType<typeof seedP52Instagram>> | undefined, complete = false
   let feedReadyMs = 0
@@ -39,7 +36,8 @@ test('P52 provisions through scoped HTTP and verifies the Instagram journey in U
     await page.reload()
     await expect(page.getByText(comments.approve.text, { exact: true })).toBeVisible()
     await expect(page.getByText(comments.reject.text, { exact: true })).toHaveCount(0)
-    expect(pageErrorCount).toBe(0); expect(consoleErrorCount).toBe(0)
+    runtimeErrors.report()
+    expect(runtimeErrors.pageErrorCount()).toBe(0); expect(runtimeErrors.consoleErrorCount()).toBe(0)
     console.info(`P53 complete slug=${demo.slug} duration_ms=${feedReadyMs} accounts=3 media=1 posts=3 approved=1 rejected=1`)
     complete = true
   } finally {
