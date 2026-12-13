@@ -1,0 +1,27 @@
+import React from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+
+const api = vi.hoisted(() => ({ entities: vi.fn(), views: vi.fn(), sites: vi.fn(), push: vi.fn(), replace: vi.fn() }));
+vi.mock('expo-router', () => ({ Link: ({ href, asChild, children, onPress }: { href: string; asChild?: boolean; children: React.ReactElement; onPress?: () => void }) => asChild ? React.cloneElement(children, { href, onPress } as never) : <a href={href}>{children}</a>, useRouter: () => ({ push: api.push, replace: api.replace }), usePathname: () => '/studio/demo/entities' }));
+vi.mock('@/cms/api/cms-admin-client', () => ({ cmsAdmin: { listEntityTypes: api.entities, listSites: api.sites } }));
+vi.mock('@/cms/api/cms-craft-client', () => ({ cmsCraft: { listViews: api.views } }));
+vi.mock('@/cms/api/cms-auth-client', () => ({ cmsAuth: { me: vi.fn().mockResolvedValue({ user: null }) } }));
+vi.mock('@/cms/api/cms-headless-collab-client', () => ({ cmsHeadlessCollab: { unreadMentions: vi.fn().mockResolvedValue({ items: [] }) } }));
+vi.mock('@/cms/api/cms-task-runner-client', () => ({ listAdminTasks: vi.fn().mockResolvedValue({ items: [] }) }));
+import { CraftSidebar } from '../src/cms/studio/craft-sidebar';
+
+afterEach(() => { cleanup(); vi.clearAllMocks(); });
+describe('Craft sidebar entity links', () => {
+  it('exposes an entity href while preserving its exact accessible name', async () => {
+    api.entities.mockResolvedValue({ items: [{ uid: 'article', displayName: 'Articles' }] });
+    api.views.mockResolvedValue({ items: [] }); api.sites.mockResolvedValue({ items: [] });
+    render(<CraftSidebar slug="demo" />);
+    fireEvent.click(screen.getByRole('button', { name: 'Toggle Studio navigation' }));
+    await waitFor(() => expect(api.entities).toHaveBeenCalledWith('demo'));
+    expect(await screen.findByText('Articles')).toBeTruthy();
+    const link = await screen.findByRole('link', { name: 'Articles' });
+    expect(link.getAttribute('href')).toBe('/studio/demo/content/article');
+    expect(api.push).not.toHaveBeenCalled();
+  });
+});

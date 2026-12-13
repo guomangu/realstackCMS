@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
-import { usePathname, useRouter } from 'expo-router';
+import { Link, usePathname, useRouter } from 'expo-router';
 import { cmsAdmin } from '@/cms/api/cms-admin-client';
 import { cmsCraft } from '@/cms/api/cms-craft-client';
 import { ThemedText } from '@/components/themed-text';
@@ -76,7 +76,7 @@ export function CraftSidebar({ slug }: { slug: string }) {
       <ScrollView style={{flex:1}}>
         {groups.map(group => { const activeRoute=(route:string)=>{const base=`/studio/${slug}/${route}`;return pathname===base||pathname.startsWith(`${base}/`)};const groupActive=group.items.some(item=>activeRoute(item.route)) || (group.title==='Entrées'&&pathname.includes('/content/')); const closed=closedGroups.includes(group.title)&&!groupActive; return <View key={group.title}>
           <Pressable accessibilityRole="button" accessibilityLabel={group.a11yTitle ?? group.title} accessibilityState={{expanded:!closed}} onPress={()=>setClosedGroups(v=>closed?v.filter(x=>x!==group.title):[...v,group.title])}><ThemedText style={styles.group}>{closed?'▸':'▾'} {collapsed?group.title.slice(0,2):group.title}</ThemedText></Pressable>
-          {!closed&&group.title==='Entrées'&&entities.map(entity=><Pressable key={entity.uid} accessibilityRole="link" accessibilityLabel={entity.displayName||entity.uid} style={styles.link} onPress={()=>go(`content/${entity.uid}`)}><ThemedText>{collapsed?'▧':entity.displayName||entity.name||entity.uid}</ThemedText></Pressable>)}
+          {!closed&&group.title==='Entrées'&&entities.map(entity=><Link key={entity.uid} href={`/studio/${slug}/content/${entity.uid}` as never} asChild onPress={()=>{setOpen(false);setLauncher(false)}}><Pressable accessibilityRole="link" accessibilityLabel={entity.displayName||entity.uid} style={styles.link}><ThemedText>{collapsed?'▧':entity.displayName||entity.name||entity.uid}</ThemedText></Pressable></Link>)}
           {!closed&&group.title==='Entrées'&&views.map(view=><Pressable key={view.id} accessibilityLabel={view.name} style={styles.saved} onPress={()=>go(`views?craftView=${encodeURIComponent(view.id)}`)}><ThemedText>{collapsed?'▤':`▤ ${view.name}`}</ThemedText></Pressable>)}
           {!closed&&group.items.map((item,index)=>{const selected=activeRoute(item.route);return <Pressable key={`${item.route}-${index}`} accessibilityLabel={item.label} accessibilityRole="link" accessibilityState={{selected}} style={StyleSheet.flatten([styles.link,selected&&styles.active])} onPress={()=>go(item.route)}><ThemedText>{collapsed?item.label.slice(0,2):item.label}</ThemedText></Pressable>})}
         </View>})}
