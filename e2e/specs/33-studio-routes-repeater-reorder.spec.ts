@@ -4,7 +4,7 @@ import { apiFetch, registerFirstUser, trackPageErrors } from '../helpers'
 let temporarySite = ''
 test.afterEach(async () => { if (temporarySite) await apiFetch(`/api/v1/admin/sites/${temporarySite}`, { method: 'DELETE' }); temporarySite = '' })
 test('Plugins route, repeater field reorder persistence and custom theme CSS variables', async ({ page }) => {
-  await registerFirstUser(); temporarySite = `reorder-${Date.now().toString(36)}`
+  const registration = await registerFirstUser(); temporarySite = `reorder-${Date.now().toString(36)}`
   expect((await apiFetch('/api/v1/admin/sites', { method: 'POST', body: JSON.stringify({ slug: temporarySite, name: 'Repeater Reorder E2E' }) })).status()).toBe(201)
   const plugins = await apiFetch('/api/v1/plugins'); expect(plugins.status()).toBe(200)
   const theme = await apiFetch(`/api/v1/admin/sites/${temporarySite}/theme`, { method: 'PATCH', body: JSON.stringify({ colors: { background: '#112233', text: '#ddeeff', border: '#445566' } }) })
@@ -18,7 +18,16 @@ test('Plugins route, repeater field reorder persistence and custom theme CSS var
   const errors = trackPageErrors(page), consoleErrors: string[] = [], failures: string[] = []
   page.on('console', m => { if (m.type() === 'error') consoleErrors.push(m.text()) }); page.on('response', r => { if (r.status() >= 400) failures.push(`${r.status()} ${r.url()}`) })
   await page.goto('/login'); await page.getByPlaceholder('vous@exemple.com').fill('e2e@realstack.test'); await page.getByPlaceholder('••••••••').fill('E2e-Secret-123')
-  await page.getByRole('button', { name: 'Se connecter' }).click(); await expect(page).toHaveURL(/\/studio/); await page.goto(`/studio/${temporarySite}/plugins`)
+  const loginResponsePromise = page.waitForResponse(response => response.url().endsWith('/api/v1/auth/login') && response.request().method() === 'POST')
+  await page.getByRole('button', { name: 'Se connecter' }).click()
+  const loginResponse = await loginResponsePromise, loginPath = new URL(page.url()).pathname
+  let loginError = ''
+  if (!loginResponse.ok()) {
+    const body = await loginResponse.json().catch(() => ({})) as { error?: { code?: unknown; message?: unknown; details?: { retryAfterSec?: unknown } } }
+    loginError = JSON.stringify({ status: loginResponse.status(), code: body.error?.code, message: body.error?.message, retryAfterSec: body.error?.details?.retryAfterSec, finalPath: loginPath })
+  }
+  expect(loginResponse.status(), `POST /api/v1/auth/login ${loginError || 'response body redacted'}; register=${JSON.stringify(registration)}`).toBe(200)
+  await expect.poll(() => new URL(page.url()).pathname).toMatch(/^\/studio(?:\/|$)/); await page.goto(`/studio/${temporarySite}/plugins`)
   await expect(page.locator('main')).toBeVisible(); await expect(page.getByText(/404/)).toHaveCount(0)
   await page.goto(`/s/${temporarySite}/`); await expect(page.getByText('Home', { exact: true }).first()).toBeVisible()
   await expect.poll(() => page.locator('html').evaluate(el => { const s = getComputedStyle(el); return [s.getPropertyValue('--rs-bg').trim(), s.getPropertyValue('--rs-text').trim(), s.getPropertyValue('--rs-border').trim()] })).toEqual(['#112233', '#ddeeff', '#445566'])

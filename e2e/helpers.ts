@@ -1,5 +1,6 @@
 // Helpers E2E : seeding via l'API admin (token bootstrap) contre le backend.
 import type { Page } from '@playwright/test'
+import { createFirstUserRegistrar } from './helpers-auth'
 
 export interface E2eTargets {
   apiUrl: string
@@ -79,10 +80,4 @@ export async function seedDemo(): Promise<void> {
   if (docJson.id) await apiFetch(`/api/v1/cms/demo/article/${docJson.id}/publish`, { method: 'POST', body: JSON.stringify({}) })
 }
 
-export async function registerFirstUser(email = 'e2e@realstack.test', password = 'E2e-Secret-123'): Promise<void> {
-  await fetch(`${API}/api/v1/auth/register`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ email, password, displayName: 'E2E' }),
-  })
-}
+export const registerFirstUser = createFirstUserRegistrar(API)
