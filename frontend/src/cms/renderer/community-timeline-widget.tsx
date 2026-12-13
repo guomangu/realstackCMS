@@ -47,7 +47,7 @@ export function CommunityTimelineWidget({ siteSlug, entityUid, general, renderRo
     setLoading(value === 'following' && !!jwt);
   };
   return <View testID="social-following-feed" style={{ gap: 8 }}>
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+    <View accessibilityRole="tablist" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
       <ModeButton id="for-you" label="Pour vous" selected={mode === 'for-you'} onPress={() => selectMode('for-you')} />
       <ModeButton id="following" label="Abonnements" selected={mode === 'following'} onPress={() => selectMode('following')} />
     </View>
@@ -55,7 +55,7 @@ export function CommunityTimelineWidget({ siteSlug, entityUid, general, renderRo
   </View>;
 }
 function ModeButton({ id, label, selected, onPress }: { id: string; label: string; selected: boolean; onPress: () => void }) {
-  return <Pressable testID={`social-feed-mode-${id}`} accessibilityRole="button" accessibilityState={{ selected }} onPress={onPress} style={{ minHeight: 44, paddingHorizontal: 14, justifyContent: 'center', borderWidth: selected ? 2 : 1, borderColor: selected ? '#4945ff' : '#aaa', borderRadius: 8, backgroundColor: selected ? '#e9e8ff' : 'transparent' }}><ThemedText>{label}</ThemedText></Pressable>;
+  return <Pressable testID={`social-feed-mode-${id}`} accessibilityRole="tab" accessibilityState={{ selected }} aria-selected={selected} tabIndex={selected ? 0 : -1} onPress={onPress} style={{ minHeight: 44, paddingHorizontal: 14, justifyContent: 'center', borderWidth: selected ? 2 : 1, borderColor: selected ? '#4945ff' : '#aaa', borderRadius: 8, backgroundColor: selected ? '#e9e8ff' : 'transparent' }}><ThemedText>{label}</ThemedText></Pressable>;
 }
 function LoginPrompt({ siteSlug }: { siteSlug?: string }) {
   const message = 'Connectez-vous pour voir les publications des comptes suivis.';
