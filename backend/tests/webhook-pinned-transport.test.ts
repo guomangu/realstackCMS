@@ -11,6 +11,7 @@ test('pinned request options retain host/SNI and only return validated addresses
   const options = createPinnedRequestOptions(target, { method: 'POST', headers: {}, body: '{}', signal: new AbortController().signal })
   assert.equal(options.servername, 'hooks.example.test')
   assert.equal(options.headers?.host, target.url.host)
+  assert.equal(options.agent, false)
   assert.equal(typeof options.lookup, 'function')
   const resolved = await new Promise<unknown>((resolve, reject) => (options.lookup as any)('hooks.example.test', { all: true }, (error: Error | null, values: unknown) => error ? reject(error) : resolve(values)))
   assert.deepEqual(resolved, addresses)
