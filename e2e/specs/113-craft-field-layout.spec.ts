@@ -65,7 +65,7 @@ test('Craft field layout persists widths, reusable fields, and editor conditions
     await test.step('verify reusable field persisted on the entity', async () => {
       if (typeof reusableFieldId !== 'string') throw new Error('No reusableFieldId was captured from instantiation')
       const entities = await apiFetch(`/api/v1/admin/sites/${slug}/entity-types`)
-      expect(entities.status).toBe(200)
+      expect(entities.status()).toBe(200)
       const article = (await entities.json() as { items: { uid: string; fields: { name: string; reusableFieldId?: string }[] }[] }).items.find(item => item.uid === 'article')
       expect(article?.fields).toEqual(expect.arrayContaining([expect.objectContaining({ name: 'eyebrow', reusableFieldId })]))
     })
