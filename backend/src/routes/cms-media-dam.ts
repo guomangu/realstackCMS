@@ -7,6 +7,7 @@ import type { MediaDamStore } from '../cms/media/media-dam-store.js'
 import type { StorageDriver } from '../cms/media/storage-driver.js'
 import { replaceMediaAsset } from '../cms/media/media-dam-service.js'
 import { ApiError } from '../lib/errors.js'
+import { deleteMediaVariants } from '../cms/media/variant-cache.js'
 
 const Patch = z.object({ filename: z.string().min(1).max(255).optional(), altText: z.string().max(1000).optional(), caption: z.string().max(1000).optional(), folderId: z.string().uuid().nullable().optional(), focalX: z.number().min(0).max(1).optional(), focalY: z.number().min(0).max(1).optional() })
 const Ids = z.object({ ids: z.array(z.string().min(1)).min(1).max(500) })
@@ -23,6 +24,16 @@ export function createMediaDamRouter(deps: { sites: SiteStore; media: MediaStore
     return c.json(await replaceMediaAsset(deps.dam, deps.storage, media, { buffer: Buffer.from(await file.arrayBuffer()), filename: file.name, mimeType: file.type || 'application/octet-stream', altText: String(body.alt ?? ''), caption: String(body.caption ?? '') }))
   })
   router.post('/api/v1/cms/:siteSlug/media/bulk-move', async (c) => { await auth.authorize(c, 'media:write'); const body = Ids.extend({ folderId: z.string().uuid().nullable() }).parse(await c.req.json()); return c.json({ moved: await deps.dam.move(await siteId(c.req.param('siteSlug')), body.ids, body.folderId) }) })
-  router.post('/api/v1/cms/:siteSlug/media/bulk-delete', async (c) => { await auth.authorize(c, 'media:write'); const { ids } = Ids.parse(await c.req.json()); const records = await deps.dam.delete(await siteId(c.req.param('siteSlug')), ids); await Promise.all(records.map((record) => deps.storage.delete(record.storageKey))); return c.json({ deleted: records.length }) })
+  router.post('/api/v1/cms/:siteSlug/media/bulk-delete', async (c) => {
+    await auth.authorize(c, 'media:write')
+    const { ids } = Ids.parse(await c.req.json())
+    const records = await deps.dam.delete(await siteId(c.req.param('siteSlug')), ids)
+    // Soft-delete rows first; per record, keep variants if removing its original fails.
+    await Promise.all(records.map(async (record) => {
+      await deps.storage.delete(record.storageKey)
+      await deleteMediaVariants(record.storageKey)
+    }))
+    return c.json({ deleted: records.length })
+  })
   return router
 }
