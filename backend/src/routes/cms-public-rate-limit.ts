@@ -1,6 +1,16 @@
 import type { MiddlewareHandler } from 'hono'
 
 type Bucket={start:number;count:number}
+export type PublicRateLimitOptions={limit:number;windowMs:number}
+
+const DEFAULT_PUBLIC_LIMIT=120
+const TEST_PUBLIC_LIMIT=600
+const PUBLIC_WINDOW_MS=60_000
+
+export function selectPublicRateLimitOptions(env:{NODE_ENV?:string}=process.env):PublicRateLimitOptions{
+ return{limit:env.NODE_ENV==='test'?TEST_PUBLIC_LIMIT:DEFAULT_PUBLIC_LIMIT,windowMs:PUBLIC_WINDOW_MS}
+}
+
 export function createPublicRateLimiter(limit=120,windowMs=60_000):MiddlewareHandler{
  const buckets=new Map<string,Bucket>()
  return async(c,next)=>{
