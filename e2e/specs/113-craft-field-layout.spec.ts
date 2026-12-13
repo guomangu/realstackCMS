@@ -22,16 +22,30 @@ test('Craft field layout persists widths, reusable fields, and editor conditions
         return body.fields.find(field => field.name === 'title')?.widthPct
       }).toBe(50)
     })
-    await test.step('create and instantiate reusable field', async () => {
+    await test.step('create reusable field', async () => {
       const manager = page.getByTestId('reusable-fields-manager'); await expect(manager).toBeVisible()
       await manager.getByLabel('Identifiant', { exact: true }).fill('eyebrow')
       await manager.getByLabel('Libellé', { exact: true }).fill('Surtitre E2E')
       await manager.getByRole('button', { name: 'Type de champ : Texte court', exact: true }).click()
       await manager.getByRole('button', { name: 'Texte court', exact: true }).click()
+      const reusableResponse = page.waitForResponse(response => {
+        try { return new URL(response.url()).pathname === `/api/v1/admin/sites/${slug}/craft/reusable-fields` && response.request().method() === 'POST' } catch { return false }
+      })
       await manager.getByRole('button', { name: 'Créer un champ réutilisable', exact: true }).click()
+      expect((await reusableResponse).status()).toBe(201)
       await expect(manager.getByTestId('reusable-fields-success')).toContainText('créé.')
+    })
+    await test.step('instantiate reusable field', async () => {
+      const manager = page.getByTestId('reusable-fields-manager')
       await manager.getByTestId('reusable-field-target').getByRole('button', { name: 'Articles', exact: true }).click()
+      const fieldResponse = page.waitForResponse(response => {
+        try { return new URL(response.url()).pathname === `/api/v1/admin/sites/${slug}/entity-types/article/fields` && response.request().method() === 'POST' } catch { return false }
+      })
       await manager.getByTestId('reusable-field-instantiate').getByRole('button', { name: 'Instancier Surtitre E2E', exact: true }).click()
+      const field = await fieldResponse
+      expect(field.status()).toBe(201)
+      const addedField = await field.json() as { reusableFieldId?: unknown }
+      expect(typeof addedField.reusableFieldId === 'string' && addedField.reusableFieldId.length > 0).toBe(true)
       await expect(manager.getByTestId('reusable-fields-success')).toContainText('ajouté à Articles.')
       const entities = await apiFetch(`/api/v1/admin/sites/${slug}/entity-types`)
       const article = (await entities.json() as { items: { uid: string; fields: { name: string; reusableFieldId?: string }[] }[] }).items.find(item => item.uid === 'article')
