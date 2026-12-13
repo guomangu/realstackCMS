@@ -18,3 +18,11 @@ export async function seedDrupalCanvasSite(slug: string): Promise<void> {
   })
   if (!component.ok) throw new Error(`Component registration failed: ${component.status()}`)
 }
+
+/** Removes a seeded site, tolerating the not-found result when creation failed. */
+export async function deleteDrupalCanvasSite(slug: string): Promise<void> {
+  const deleted = await apiFetch(`/api/v1/admin/sites/${slug}`, { method: 'DELETE' })
+  if (!deleted.ok && deleted.status() !== 404) {
+    throw new Error(`Site cleanup failed for ${slug}: ${deleted.status()}`)
+  }
+}

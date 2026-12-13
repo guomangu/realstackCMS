@@ -1,10 +1,16 @@
 import { test, expect } from '@playwright/test'
 import { API, apiFetch, registerFirstUser, trackPageErrors } from '../helpers'
-import { seedDrupalCanvasSite } from '../helpers-canvas'
+import { deleteDrupalCanvasSite, seedDrupalCanvasSite } from '../helpers-canvas'
 
 const slug = () => `canvas-${Date.now().toString(36)}`
+let temporarySite = ''
+test.afterEach(async () => {
+  if (!temporarySite) return
+  const site = temporarySite; temporarySite = ''
+  await deleteDrupalCanvasSite(site)
+})
 test('Drupal Recipes, Canvas AST & SSR HTML lifecycle', async ({ request }) => {
-  const site = slug(); await seedDrupalCanvasSite(site)
+  const site = slug(); temporarySite = site; await seedDrupalCanvasSite(site)
   const tax = await (await apiFetch(`/api/v1/admin/sites/${site}/taxonomies`)).json() as { data?: { machineName?: string; name?: string }[]; taxonomies?: { machineName?: string; name?: string }[] }
   expect(JSON.stringify(tax)).toContain('categories')
   const regions = await (await apiFetch(`/api/v1/admin/sites/${site}/regions`)).json(); expect(JSON.stringify(regions)).toContain('header')
@@ -19,7 +25,7 @@ test('Drupal Recipes, Canvas AST & SSR HTML lifecycle', async ({ request }) => {
 })
 
 test('Studio Canvas, Taxonomies, Views, Code Components & Public Render', async ({ page }) => {
-  await registerFirstUser(); const site = slug(); await seedDrupalCanvasSite(site)
+  await registerFirstUser(); const site = slug(); temporarySite = site; await seedDrupalCanvasSite(site)
   const errors = trackPageErrors(page), failures: string[] = []
   page.on('response', r => { if (r.status() >= 400) failures.push(`${r.status()} ${r.url()}`) })
   await page.goto('/login'); await page.getByPlaceholder('vous@exemple.com').fill('e2e@realstack.test')
