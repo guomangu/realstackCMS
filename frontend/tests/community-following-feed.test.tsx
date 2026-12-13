@@ -3,10 +3,6 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const social = vi.hoisted(() => ({ jwt: 'visitor-jwt' as string | null, feed: vi.fn() }));
-vi.mock('react-native', () => ({
-  View: ({ children, testID }: { children: React.ReactNode; testID?: string }) => <div data-testid={testID}>{children}</div>,
-  Pressable: ({ children, onPress, testID, accessibilityState }: { children: React.ReactNode; onPress?: () => void; testID?: string; accessibilityState?: { selected?: boolean } }) => <button data-testid={testID} aria-selected={accessibilityState?.selected} onClick={onPress}>{children}</button>,
-}));
 vi.mock('@/cms/studio/studio-btn', () => ({ StudioBtn: ({ children }: { children: React.ReactNode }) => <button>{children}</button> }));
 vi.mock('@/cms/studio/choice-row', () => ({ ChoiceRow: () => null }));
 vi.mock('../src/cms/renderer/canvas-widgets', () => ({ renderCanvasWidget: ({ node, data }: { node: { type: string; props?: Record<string, unknown>; resolvedProps?: Record<string, unknown> }; data: Record<string, unknown>[] }) => {
@@ -30,10 +26,11 @@ describe('community timeline following mode', () => {
   it('keeps Pour vous and loads followed posts after selecting Abonnements', async () => {
     social.feed.mockResolvedValue({ items: [{ id: 'one', entityUid: 'post', slug: 'one', createdAt: '2026-01-02T00:00:00Z', data: { title: 'Post suivi', author: 'alice' } }] });
     const first = mount(); expect(screen.getByText('Posts récents')).toBeTruthy();
-    fireEvent.click(screen.getByTestId('social-feed-mode-following'));
+    expect(screen.getByRole('tablist')).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: 'Abonnements' }));
     expect(await screen.findByText('Post suivi')).toBeTruthy();
     expect(social.feed).toHaveBeenCalledWith('photo', 'post', 'visitor-jwt', expect.any(AbortSignal));
-    first.unmount(); const second = mount(); expect(screen.getByTestId('social-feed-mode-following').getAttribute('aria-selected')).toBe('true');
+    first.unmount(); const second = mount(); expect(screen.getByRole('tab', { name: 'Abonnements' }).getAttribute('aria-selected')).toBe('true');
     expect(await screen.findByText('Post suivi')).toBeTruthy(); expect(social.feed).toHaveBeenCalledTimes(2);
     fireEvent.click(screen.getByTestId('social-feed-mode-for-you'));
     expect(screen.getByText('Posts récents')).toBeTruthy();
