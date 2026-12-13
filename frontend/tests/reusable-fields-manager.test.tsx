@@ -22,7 +22,9 @@ describe('ReusableFieldsManager', () => {
     await screen.findByTestId('reusable-field-item');
     expect(cmsCraft.createReusableField).toHaveBeenCalledWith('demo', { name: 'body', label: 'Corps éditorial', fieldType: 'text', config: {} });
     fireEvent.click(screen.getByRole('button', { name: 'Articles' }));
-    fireEvent.click(screen.getByRole('button', { name: /^Instancier Corps éditorial$/ }));
+    const instantiate = screen.getByRole('button', { name: /^Instancier Corps éditorial$/ });
+    await waitFor(() => expect((instantiate as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(instantiate);
     await waitFor(() => expect(cmsAdmin.addField).toHaveBeenCalledWith('demo', 'article', expect.objectContaining({ name: 'body', label: 'Corps éditorial', fieldType: 'text', reusableFieldId: 'reusable-1' })));
     expect(screen.getByTestId('reusable-fields-success').textContent).toContain('ajouté à Articles');
   });
