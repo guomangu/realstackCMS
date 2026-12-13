@@ -13,11 +13,25 @@ export async function withCraftSite(slug: string, name: string, run: () => Promi
   const created = await apiFetch('/api/v1/admin/sites', { method: 'POST', body: JSON.stringify({ slug, name, defaultLocale: 'fr', locales: ['fr'] }) })
   expect(created.status()).toBe(201)
   try { await run() } finally {
-    const listed = await apiFetch(`/api/v1/admin/sites/${slug}/craft/reusable-fields`)
-    expect(listed.status()).toBe(200)
-    const { items } = await listed.json() as { items: { id: string }[] }
-    for (const field of items) expect((await apiFetch(`/api/v1/admin/sites/${slug}/craft/reusable-fields/${field.id}`, { method: 'DELETE' })).status()).toBe(200)
-    expect((await apiFetch(`/api/v1/admin/sites/${slug}`, { method: 'DELETE' })).status()).toBe(200)
+    const cleanupFailures: string[] = []
+    try {
+      const response = await apiFetch(`/api/v1/cms/${slug}/media?limit=100`)
+      if (response.status() !== 200) cleanupFailures.push('media list')
+      else for (const item of (await response.json() as { items: { id: string }[] }).items) {
+        try { await deleteCraftMedia(slug, item.id) } catch { cleanupFailures.push('media delete') }
+      }
+    } catch { cleanupFailures.push('media list') }
+    try {
+      const response = await apiFetch(`/api/v1/admin/sites/${slug}/craft/reusable-fields`)
+      if (response.status() !== 200) cleanupFailures.push('reusable list')
+      else for (const field of (await response.json() as { items: { id: string }[] }).items) {
+        const deleted = await apiFetch(`/api/v1/admin/sites/${slug}/craft/reusable-fields/${field.id}`, { method: 'DELETE' })
+        if (deleted.status() !== 200) cleanupFailures.push('reusable delete')
+      }
+    } catch { cleanupFailures.push('reusable list') }
+    const site = await apiFetch(`/api/v1/admin/sites/${slug}`, { method: 'DELETE' })
+    if (site.status() !== 200) cleanupFailures.push('site delete')
+    expect(cleanupFailures).toEqual([])
   }
 }
 

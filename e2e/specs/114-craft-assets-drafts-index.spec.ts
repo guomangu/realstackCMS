@@ -1,28 +1,91 @@
 import { test, expect } from '@playwright/test'
+import { basename, resolve } from 'node:path'
 import { apiFetch, trackPageErrors } from '../helpers'
+import { createCraftDocument, createCraftEntity, withCraftSite } from '../helpers-craft-fixture'
 import { loginFirstE2EUser } from '../helpers-sitegu-fixture'
 
-test('Craft index, drafts, relations, and asset controls work together', async ({ page }) => {
-  const slug = `craft-index-${Date.now().toString(36)}`
-  try {
-    expect((await apiFetch('/api/v1/admin/sites', { method: 'POST', body: JSON.stringify({ slug, name: 'Craft Index E2E' }) })).status()).toBe(201)
-    const errors = trackPageErrors(page), consoleErrors: string[] = []
-    page.on('console', m => { if (m.type() === 'error') consoleErrors.push(m.text()) })
+test('Craft index, relations, drafts, revisions, and media controls persist', async ({ page }) => {
+  const slug = `craft-index-${Date.now().toString(36)}`, docSlug = `article-${Date.now().toString(36)}`
+  const authorSlug = `author-${Date.now().toString(36)}`, mediaFile = resolve('e2e/assets/p12-neutral-photo.png')
+  const mediaName = basename(mediaFile), errors = trackPageErrors(page), consoleErrors: string[] = []
+  page.on('console', message => { if (message.type() === 'error') consoleErrors.push(message.text()) })
+  await withCraftSite(slug, 'Craft Index E2E', async () => {
+    await createCraftEntity(slug, 'author', 'Authors', 'Author', 'Authors', [{ name: 'name', label: 'Name', fieldType: 'string' }])
+    await createCraftEntity(slug, 'article', 'Articles', 'Article', 'Articles', [
+      { name: 'title', label: 'Title', fieldType: 'string' },
+      { name: 'author', label: 'Author', fieldType: 'relation', relationConfig: { targetEntityUid: 'author', cardinality: 'manyToOne' } },
+    ])
+    const author = await createCraftDocument(slug, 'author', authorSlug, { name: 'Writer E2E' })
+    const article = await createCraftDocument(slug, 'article', docSlug, { title: 'Seed article', author: [] })
     await loginFirstE2EUser(page)
-    await page.goto(`/studio/${slug}/entries`)
-    await page.getByRole('button', { name: /columns/i }).click()
-    await page.getByLabel(/status/i).check(); await page.getByRole('button', { name: /save view/i }).click()
-    await expect(page.getByText(/saved view/i)).toBeVisible()
-    await page.getByRole('button', { name: /new entry/i }).click()
-    await expect(page.getByTestId('craft-status-pill')).toBeVisible()
-    await page.getByRole('button', { name: /save draft/i }).click()
-    await page.getByRole('button', { name: /named drafts/i }).click()
-    await page.getByRole('button', { name: /auto-save/i }).click()
-    await page.getByRole('button', { name: /revisions/i }).click(); await page.getByRole('button', { name: /restore/i }).first().click()
-    await page.getByRole('button', { name: /create related/i }).click(); await expect(page.getByTestId('relation-create-form')).toBeVisible()
-    await page.goto(`/studio/${slug}/assets`)
-    await page.getByRole('button', { name: /focal point/i }).click(); await expect(page.getByTestId('asset-focal-point')).toBeVisible()
-    await page.getByRole('button', { name: /replace asset/i }).click(); await expect(page.getByTestId('asset-replace-dialog')).toBeVisible()
+    await page.goto(`/studio/${slug}/content/article`)
+    await page.getByRole('button', { name: '⚙ Colonnes', exact: true }).click()
+    await expect(page.getByText('Colonnes visibles', { exact: true })).toBeVisible()
+    await page.getByRole('button', { name: 'Author', exact: true }).click()
+    const columnsWrite = page.waitForResponse(response => response.url().endsWith('/entity-types/article/layouts') && response.request().method() === 'PUT')
+    await page.getByRole('button', { name: 'Enregistrer', exact: true }).click()
+    expect((await columnsWrite).status()).toBe(200)
+    const entityResponse = await apiFetch(`/api/v1/admin/sites/${slug}/entity-types/article`)
+    const entity = await entityResponse.json() as { listConfig?: { columns?: string[] } }
+    expect(entity.listConfig?.columns).toEqual(['title'])
+    await page.getByRole('button', { name: `Ouvrir ${docSlug}`, exact: true }).click()
+    await page.getByRole('button', { name: authorSlug, exact: true }).click()
+    await page.getByRole('button', { name: 'Enregistrer brouillon', exact: true }).click()
+    await expect(page.getByText('Brouillon enregistré.', { exact: true })).toBeVisible()
+    const relationRead = await apiFetch(`/api/v1/cms/${slug}/article/${article.id}`)
+    expect(JSON.stringify((await relationRead.json() as { data: Record<string, unknown> }).data.author)).toContain(author.id)
+    await page.getByRole('button', { name: 'Save named draft', exact: true }).first().click()
+    await page.getByPlaceholder('Draft name', { exact: true }).fill('P48 named draft')
+    const draftWrite = page.waitForResponse(response => response.url().includes(`/craft/documents/${article.id}/draft`) && response.request().method() === 'PUT')
+    await page.getByRole('button', { name: 'Save named draft', exact: true }).last().click()
+    expect((await draftWrite).status()).toBe(201)
+    const draftRead = await apiFetch(`/api/v1/admin/sites/${slug}/craft/documents/${article.id}/draft`)
+    expect(JSON.stringify(await draftRead.json())).toContain('P48 named draft')
+    const title = page.getByLabel('Title', { exact: true })
+    await title.fill('First revision'); await expect(page.getByText('Autosauvegarde enregistrée.', { exact: true })).toBeVisible()
+    await page.getByRole('button', { name: 'Enregistrer brouillon', exact: true }).click()
+    await expect(page.getByText('Brouillon enregistré.', { exact: true })).toBeVisible()
+    await title.fill('Second revision'); await expect(page.getByText('Autosauvegarde enregistrée.', { exact: true })).toBeVisible()
+    await page.getByRole('button', { name: 'Enregistrer brouillon', exact: true }).click()
+    await expect(page.getByText('Brouillon enregistré.', { exact: true })).toBeVisible()
+    await page.getByText('Historique / diff', { exact: true }).click()
+    await expect(page.getByText('Révisions', { exact: true })).toBeVisible()
+    const revisionsResponse = await apiFetch(`/api/v1/cms/${slug}/article/${article.id}/revisions`)
+    const revisions = (await revisionsResponse.json() as { items: { version: number }[] }).items
+    const versions = revisions.map(revision => revision.version).sort((a, b) => b - a)
+    expect(versions.length).toBeGreaterThanOrEqual(2)
+    await page.getByRole('button', { name: `Restaurer v${versions[1]}`, exact: true }).click()
+    await expect.poll(async () => (await (await apiFetch(`/api/v1/cms/${slug}/article/${article.id}`)).json() as { data: { title: string } }).data.title).toBe('First revision')
+    await page.goto(`/studio/${slug}/media`)
+    const uploadChooser = page.waitForEvent('filechooser')
+    await page.getByRole('button', { name: 'Importer des fichiers', exact: true }).click()
+    await (await uploadChooser).setFiles(mediaFile)
+    await expect(page.getByText(mediaName, { exact: true })).toBeVisible()
+    await page.getByRole('button', { name: 'Définir le point focal', exact: true }).click()
+    const card = page.getByText(mediaName, { exact: true }).locator('xpath=..')
+    const focalWrite = page.waitForResponse(response => response.url().includes('/focal') && response.request().method() === 'PATCH')
+    await card.getByRole('button').first().click(); expect((await focalWrite).status()).toBe(200)
+    await card.getByRole('button', { name: 'Détails', exact: true }).click()
+    await expect(page.getByText('Détails du média', { exact: true })).toBeVisible()
+    await expect(page.getByLabel('Texte alternatif', { exact: true })).toBeVisible()
+    const mediaResponse = await apiFetch(`/api/v1/cms/${slug}/media?limit=100`)
+    const media = (await mediaResponse.json() as { items: { id: string; filename: string }[] }).items.find(item => item.filename === mediaName)
+    expect(media?.id).toBeTruthy()
+    const replaceChooser = page.waitForEvent('filechooser')
+    await page.getByRole('button', { name: 'Remplacer le fichier', exact: true }).click()
+    const replacement = page.waitForResponse(response => response.url().includes(`/media/${media!.id}/replace`) && response.request().method() === 'POST')
+    await (await replaceChooser).setFiles(mediaFile)
+    expect((await replacement).status()).toBe(200)
+    await page.getByRole('button', { name: 'Fermer', exact: true }).click()
+    await page.goto(`/studio/${slug}/content/article`)
+    const viewSave = page.waitForResponse(response => response.url().includes('/craft/views') && response.request().method() === 'POST')
+    await page.getByRole('button', { name: 'Enregistrer cette vue', exact: true }).click()
+    const createdView = await viewSave
+    expect(createdView.status()).toBe(201)
+    const view = await createdView.json() as { name: string }
+    expect(view.name).toBeTruthy()
+    await page.reload()
+    await expect(page.getByTestId('craft-sidebar').getByRole('button', { name: view.name, exact: true })).toBeVisible()
     expect(errors).toEqual([]); expect(consoleErrors).toEqual([])
-  } finally { await apiFetch(`/api/v1/admin/sites/${slug}`, { method: 'DELETE' }) }
+  })
 })

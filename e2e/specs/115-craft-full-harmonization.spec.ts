@@ -25,7 +25,7 @@ test('Craft harmonization persists views, drafts, layouts, and dynamic navigatio
     await loginFirstE2EUser(page)
     await page.goto(`/studio/${slug}/entities`)
     const sidebar = page.getByTestId('craft-sidebar')
-    await expect(sidebar.getByText('Entrées', { exact: true })).toBeVisible()
+    await expect(sidebar.getByRole('button', { name: 'Entrées', exact: true })).toBeVisible()
     await page.keyboard.press('Meta+k')
     const launcher = page.getByRole('dialog')
     await expect(launcher).toBeVisible()
