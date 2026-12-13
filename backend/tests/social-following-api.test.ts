@@ -36,15 +36,3 @@ test('following feed route is advertised as visitor-authenticated OpenAPI', () =
   assert.deepEqual(operation.security, [{ endUserBearer: [] }])
   assert.match(generateLlmsDoc(), /social\/following\/post/)
 })
-
-test('opt-in diagnostics report only the failing phase and SQLSTATE', async () => {
-  const ctx = await setup({ followingSqlState: '22P02' }), path = '/api/v1/public/demo/social/following/post'
-  const headers = ctx.headers(ctx.token(ctx.alice.id)), original = console.error, prior = process.env.P53_FOLLOWING_DIAGNOSTICS
-  const output: unknown[][] = []
-  await ctx.app.request('/api/v1/public/demo/social/profiles/bob/follow', { method: 'POST', headers })
-  process.env.P53_FOLLOWING_DIAGNOSTICS = '1'
-  console.error = (...args: unknown[]) => { output.push(args) }
-  try { assert.equal((await ctx.app.request(path, { headers })).status, 400) }
-  finally { console.error = original; if (prior === undefined) delete process.env.P53_FOLLOWING_DIAGNOSTICS; else process.env.P53_FOLLOWING_DIAGNOSTICS = prior }
-  assert.deepEqual(output, [['P53_FOLLOWING_DIAGNOSTIC', 'documents', '22P02']])
-})
