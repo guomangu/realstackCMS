@@ -13,12 +13,14 @@ import { createDrizzleDocumentStore } from '../src/cms/documents/document-repo-f
 import { createDocumentService } from '../src/cms/documents/document-service.js'
 import { createDrizzleDomainStore } from '../src/cms/domains/domain-store.drizzle.js'
 import { createDomainResolverMiddleware, resolvedDomainOf } from '../src/cms/domains/domain-resolver.js'
+import { registerLoyaltyPgIntegrationTest } from './integration-loyalty-pg.support.js'
 import type { ActorContext } from '../src/cms/auth/authorizer.js'
 
 const hasDb = Boolean(process.env.DATABASE_URL)
 const ACTOR: ActorContext = { type: 'system', id: 'integration', scopes: ['*'] }
 
 describe('Intégration PostgreSQL (migrations, filter-sql, relations, domaines)', { skip: !hasDb && 'DATABASE_URL requis (compose.test.yaml / CI)' }, () => {
+  registerLoyaltyPgIntegrationTest()
   const slug = `itest-${Date.now().toString(36)}`
 
   before(async () => {
