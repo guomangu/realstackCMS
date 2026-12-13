@@ -62,4 +62,5 @@ export async function exerciseP53Following(page: Page, demo: P52Demo) {
   await page.reload(); expect((await expired).status()).toBe(401)
   await expect(page.getByRole('alert')).toHaveText('Votre session visiteur a expiré.')
   await expect(page.getByRole('link', { name: 'Reconnectez-vous pour consulter vos abonnements.', exact: true })).toBeVisible()
+  await page.evaluate((slug) => sessionStorage.removeItem(`rs:visitor-jwt:${slug}`), demo.slug)
 }
