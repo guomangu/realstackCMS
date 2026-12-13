@@ -22,6 +22,11 @@ function isPrivateAddress(address: string): boolean {
     host.startsWith('2001:db8:') || !/^([23])[0-9a-f]{3}:/i.test(host)
 }
 
+/** Shared classification for a literal or DNS-resolved address. */
+export function isPublicIpAddress(address: string): boolean {
+  return !isPrivateAddress(address)
+}
+
 export async function assertPublicHttpUrl(value: string, options: { resolveDns?: boolean } = {}): Promise<URL> {
   let url: URL
   try { url = new URL(value) } catch { throw new Error('Invalid public HTTP URL') }

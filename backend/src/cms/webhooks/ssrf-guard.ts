@@ -1,32 +1,34 @@
 import { isIP } from 'node:net'
 import { promises as dns } from 'node:dns'
 import { ApiError } from '../../lib/errors.js'
+import { isPublicIpAddress } from '../security/public-http-url.js'
 
 export interface IpResolver {
   resolve4: (host: string) => Promise<string[]>
   resolve6?: (host: string) => Promise<string[]>
 }
 
-const BLOCKED_V4 = [
-  /^0\./, /^10\./, /^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./, /^127\./, /^169\.254\./,
-  /^172\.(1[6-9]|2\d|3[01])\./, /^192\.0\.0\./, /^192\.0\.2\./, /^192\.168\./,
-  /^198\.1[89]\./, /^198\.51\.100\./, /^203\.0\.113\./, /^22[4-9]\./, /^2[3-4]\d\./,
-]
-
 /** Vrai si l'IP est publique (bloque loopback, privées, link-local, CGNAT, doc, multicast, IPv6 ULA/loopback). */
 export function isPublicIp(ip: string): boolean {
-  const v = ip.toLowerCase().trim()
-  if (v.startsWith('::ffff:')) return isPublicIp(v.slice(7))
-  const kind = isIP(v)
-  if (kind === 4) return !BLOCKED_V4.some((re) => re.test(v))
-  if (kind === 6) {
-    return !(v === '::' || v === '::1' || v.startsWith('fc') || v.startsWith('fd') || /^fe[89ab]/.test(v))
-  }
-  return false
+  const value = ip.trim()
+  return isIP(value) !== 0 && isPublicIpAddress(value)
 }
 
 function defaultResolver(): IpResolver {
   return { resolve4: (h) => dns.resolve4(h), resolve6: (h) => dns.resolve6(h) }
+}
+
+type FamilyResolution = { ips: string[]; failed: boolean }
+
+function isNoRecordsError(error: unknown): boolean {
+  const code = error && typeof error === 'object' && 'code' in error ? String(error.code) : ''
+  return code === 'ENODATA' || code === 'EAI_NODATA'
+}
+
+async function resolveFamily(resolve: ((host: string) => Promise<string[]>) | undefined, host: string): Promise<FamilyResolution> {
+  if (!resolve) return { ips: [], failed: false }
+  try { return { ips: await resolve(host), failed: false } }
+  catch (error) { return { ips: [], failed: !isNoRecordsError(error) } }
 }
 
 /**
@@ -49,19 +51,15 @@ export async function assertPublicHttpUrl(raw: string, deps: { resolver?: IpReso
     return url
   }
   const resolver = deps.resolver ?? defaultResolver()
-  let ips: string[] = []
-  try {
-    ips = await resolver.resolve4(host)
-  } catch {
-    try {
-      ips = (await resolver.resolve6?.(host)) ?? []
-    } catch {
-      ips = []
-    }
-  }
+  const [v4, v6] = await Promise.all([
+    resolveFamily((name) => resolver.resolve4(name), host),
+    resolveFamily(resolver.resolve6 ? (name) => resolver.resolve6!(name) : undefined, host),
+  ])
+  const ips = [...v4.ips, ...v6.ips]
   if (ips.length === 0) throw new ApiError(400, 'SSRF_UNRESOLVABLE', `Hôte non résoluble : ${host}.`)
   for (const ip of ips) {
     if (!isPublicIp(ip)) throw new ApiError(400, 'SSRF_BLOCKED', `${host} résout vers une IP privée/interdite (${ip}).`)
   }
+  if (v4.failed || v6.failed) throw new ApiError(400, 'SSRF_UNRESOLVABLE', `Résolution DNS incomplète : ${host}.`)
   return url
 }
