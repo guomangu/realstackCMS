@@ -7,8 +7,8 @@ export async function inspectP52Accounts(page: Page, demo: P52Demo) {
   await page.goto(`/studio/${demo.slug}/end-users`)
   expect((await loaded).status()).toBe(200)
   const rows = page.getByTestId(/^end-user-row-/)
-  await expect(rows).toHaveCount(2)
-  for (const user of [demo.author, demo.visitor]) {
+  await expect(rows).toHaveCount(3)
+  for (const user of [demo.author, demo.otherAuthor, demo.visitor]) {
     const row = page.getByTestId(`end-user-row-${user.id}`)
     await expect(row).toContainText(user.email)
   }

@@ -36,6 +36,17 @@ Likewise, `cms_patch_compact` and direct HTTP
 enforce site-scoped access: dry run uses `site:read`, apply uses `blueprint:apply`.
 The Instagram Quickstart uses only the tested direct macro apply path.
 
+## Public social feed
+
+`GET /api/v1/public/:siteSlug/social/following/:entityUid` is an HTTP public API,
+not an MCP tool. It requires a visitor JWT issued for that same site. It returns published
+documents whose recipe `data.author` matches a confirmed followed account, ordered by
+`createdAt` descending. Missing or expired sessions receive `401 AUTH_REQUIRED`; the
+public UI asks the visitor to sign in again. The general “Pour vous” feed remains
+available alongside “Abonnements”. The verified behavior follows Meta’s narrow
+[chronological Following description](https://about.fb.com/news/2022/03/two-new-ways-to-control-your-instagram-feed/);
+it does not claim Stories, Reels, DMs, or algorithmic ranking.
+
 ```json
 {"jsonrpc":"2.0","id":1,"method":"tools/list"}
 ```

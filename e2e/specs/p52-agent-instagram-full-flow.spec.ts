@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { registerP52Admin, seedP52Instagram, cleanupP52Instagram } from '../helpers-p52-full-api'
 import { exerciseP52Social, loginP52Visitor, verifyP52Feed } from '../helpers-p52-public-ui'
+import { assertP53AnonymousFollowing, exerciseP53Following } from '../helpers-p53-following-ui'
 import { inspectP52Accounts, moderateP52Comments } from '../helpers-p52-studio-ui'
 import { ensureP12AdminSession } from '../helpers-p12-site'
 
@@ -25,10 +26,12 @@ test('P52 provisions through scoped HTTP and verifies the Instagram journey in U
     demo = await seedP52Instagram(request, suffix)
     await verifyP52Feed(page, demo)
     feedReadyMs = Math.round(performance.now() - demo.startedAt)
+    await assertP53AnonymousFollowing(page, request, demo)
     await loginP52Visitor(page, demo)
     await page.goto(`/s/${demo.slug}/posts/${demo.postSlug}`)
     await expect(page).toHaveURL(`/s/${demo.slug}/posts/${demo.postSlug}`)
     const comments = await exerciseP52Social(page, demo)
+    await exerciseP53Following(page, demo)
     await ensureP12AdminSession(adminPage, email!, password!)
     await inspectP52Accounts(adminPage, demo)
     await moderateP52Comments(adminPage, demo, comments)
@@ -37,7 +40,7 @@ test('P52 provisions through scoped HTTP and verifies the Instagram journey in U
     await expect(page.getByText(comments.approve.text, { exact: true })).toBeVisible()
     await expect(page.getByText(comments.reject.text, { exact: true })).toHaveCount(0)
     expect(pageErrorCount).toBe(0); expect(consoleErrorCount).toBe(0)
-    console.info(`P52 complete slug=${demo.slug} duration_ms=${feedReadyMs} accounts=2 media=1 posts=1 approved=1 rejected=1`)
+    console.info(`P53 complete slug=${demo.slug} duration_ms=${feedReadyMs} accounts=3 media=1 posts=3 approved=1 rejected=1`)
     complete = true
   } finally {
     try { if (demo && !(complete && process.env.P52_RETAIN_DEMO === '1')) await cleanupP52Instagram(request, demo) }
