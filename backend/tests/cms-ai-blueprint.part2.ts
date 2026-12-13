@@ -1,7 +1,7 @@
 import { assert, describe, it, createApp, createSchemaLoader, createSchemaService, createSchemaRegistry, createDocumentService, createMemoryTagCache, createTokenAuthorizer, generateToken, createMemoryStores, createMemoryDocStore, createMemoryPresentationStores, createMemoryAiStores, BlueprintRequest, BOOTSTRAP, blueprint, setup } from './cms-ai-blueprint.support.js'
 describe('Phase 4 — blueprint IA bout en bout', () => {
   it('dryRun n\u2019\u00e9crit rien, apply cr\u00e9e le site complet, idempotencyKey \u00e9vite les doublons, export + rollback + MCP', async () => {
-    const { app, token, pres, service, stores, forms } = await setup()
+    const { app, token, pres, service, stores, forms, ai } = await setup()
     const headers = { 'content-type': 'application/json', authorization: `Bearer ${token}` }
     const post = (path: string, body: unknown) => app.request(path, { method: 'POST', headers, body: JSON.stringify(body) })
 
@@ -39,6 +39,13 @@ describe('Phase 4 — blueprint IA bout en bout', () => {
     const homeJson = (await home.json()) as { viewsData: Record<string, { items: unknown[] }> }
     assert.equal(homeJson.viewsData['v-list'].items.length, 1)
 
+    const allowedSite = (await stores.sites.findBySlug('ia-site'))!, foreign = await stores.sites.create({ slug: 'foreign-export', name: 'Foreign' }), scoped = generateToken()
+    await ai.tokens.create({ name: 'scoped-export', scopes: ['ai:read'], allowedSiteIds: [allowedSite.id] }, scoped.prefix, scoped.hash)
+    const scopedHeaders = { authorization: `Bearer ${scoped.plaintext}` }
+    for (const route of ['/api/v1/ai/export', '/api/v1/ai/sdk']) {
+      assert.equal((await app.request(`${route}/ia-site`, { headers: scopedHeaders })).status, 200)
+      assert.equal((await app.request(`${route}/${foreign.slug}`, { headers: scopedHeaders })).status, 403)
+    }
     const exp = await app.request('/api/v1/ai/export/ia-site', { headers: { authorization: `Bearer ${token}` } })
     assert.equal(exp.status, 200)
     const exported = (await exp.json()) as { entityTypes: { uid: string }[]; site: { slug: string }; forms: { uid: string; steps?: unknown[] }[] }

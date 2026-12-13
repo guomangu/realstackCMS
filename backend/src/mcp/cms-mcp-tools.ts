@@ -1,10 +1,7 @@
 import type { ActorContext } from '../cms/auth/authorizer.js'; import type { DocumentQuery } from '../cms/documents/document.types.js'; import type { CardInput } from '../cms/cards/card-repo.js'; import { ApiError } from '../lib/errors.js'; import { createDocumentService } from '../cms/documents/document-service.js'; import { buildCapabilities } from '../cms/ai/capabilities-service.js'; import { applyBlueprint, type ApplierDeps } from '../cms/ai/blueprint-applier.js'; import { rollbackSnapshot, type SnapshotServiceDeps } from '../cms/ai/snapshot-service.js'; import { BlueprintRequestSchema } from '../cms/ai/blueprint.schema.js'; import { createDomain, setPrimaryDomain, verifyDomainNow } from '../cms/domains/domain-service.js'; import { DomainInputSchema } from '../cms/domains/domain.types.js'; import { handleTranslateTool } from './cms-mcp-translate.js'; import { handleBlueprintDiffTool, handleSemanticSearchTool } from './cms-mcp-semantic.js'
-import type { McpDeps } from './cms-mcp-handler.js'; import { callCanvasMcp } from './mcp-canvas-tools.js'
-import { callFormsMcp } from './mcp-forms-tools.js'; import { callFeatureMcp } from './cms-mcp-feature-tools.js'
-import { FEATURE_TOOL_NAMES, callFeatureMcpV2 } from './cms-mcp-feature-tools-v2.js'
-import { FEATURE_TOOL_NAMES_V3, callFeatureMcpV3 } from './cms-mcp-feature-tools-v3.js'
-import { FEATURE_TOOL_NAMES_V4, callFeatureMcpV4 } from './cms-mcp-feature-tools-v4.js'
-import { FEATURE_TOOL_NAMES_V5, callFeatureMcpV5 } from './cms-mcp-feature-tools-v5.js'; import { updateSiteTheme } from './mcp-site-theme.js'; import { CRAFT_PLATFORM_TOOL_NAMES, callCraftPlatformTool } from '../cms/mcp/cms-mcp-feature-tools-v7.js';
+import type { McpDeps } from './cms-mcp-handler.js'; import { callCanvasMcp } from './mcp-canvas-tools.js'; import { assertActorSiteAccess } from '../cms/auth/authorizer.js'; import { callFormsMcp } from './mcp-forms-tools.js'
+import { callFeatureMcp } from './cms-mcp-feature-tools.js'; import { FEATURE_TOOL_NAMES, callFeatureMcpV2 } from './cms-mcp-feature-tools-v2.js'; import { FEATURE_TOOL_NAMES_V3, callFeatureMcpV3 } from './cms-mcp-feature-tools-v3.js'
+import { FEATURE_TOOL_NAMES_V4, callFeatureMcpV4 } from './cms-mcp-feature-tools-v4.js'; import { FEATURE_TOOL_NAMES_V5, callFeatureMcpV5 } from './cms-mcp-feature-tools-v5.js'; import { updateSiteTheme } from './mcp-site-theme.js'; import { CRAFT_PLATFORM_TOOL_NAMES, callCraftPlatformTool } from '../cms/mcp/cms-mcp-feature-tools-v7.js';
 export const MCP_TOOL_NAMES = [
   'cms_capabilities',
   'cms_apply_blueprint',
@@ -28,29 +25,32 @@ export const MCP_TOOL_NAMES = [
   ...CRAFT_PLATFORM_TOOL_NAMES,
 ] as const
 const aiActor: ActorContext = { type: 'ai', id: 'mcp', scopes: ['*'] }
-/** Ex\u00e9cute un outil MCP par nom (6 outils pr\u00eats pour tout client MCP). */ export async function callMcpTool(deps: McpDeps, name: string, args: Record<string, unknown>): Promise<unknown> {
+const authenticated = (actor?: ActorContext) => { if (!actor) throw new ApiError(403, 'MCP_ACTOR_REQUIRED', 'Authenticated tool actor required.'); return actor }
+/** Ex\u00e9cute un outil MCP par nom (6 outils pr\u00eats pour tout client MCP). */ export async function callMcpTool(deps: McpDeps, name: string, args: Record<string, unknown>, actor?: ActorContext): Promise<unknown> {
   switch (name) {
     case 'cms_update_site_theme': return updateSiteTheme(deps, args)
     case 'cms_capabilities':
-      return buildCapabilities(deps, args.siteSlug as string | undefined)
-    case 'cms_apply_blueprint':
-      return applyBlueprint(deps as ApplierDeps, BlueprintRequestSchema.parse(args), aiActor)
+      { const current = authenticated(actor); return buildCapabilities(deps, args.siteSlug as string | undefined, current.allowedSiteIds) }
+    case 'cms_apply_blueprint': {
+      const current = authenticated(actor), request = BlueprintRequestSchema.parse(args), slug = request.blueprint.site.slug, site = await deps.sites.findBySlug(slug)
+      assertActorSiteAccess(current, site?.id ?? null, slug); return applyBlueprint(deps as ApplierDeps, request, current)
+    }
     case 'cms_query_documents': {
-      const site = await deps.sites.findBySlug(String(args.siteSlug))
+      const current = authenticated(actor), slug = String(args.siteSlug ?? ''), site = await deps.sites.findBySlug(slug)
       if (!site) throw new ApiError(404, 'SITE_NOT_FOUND', 'Site introuvable.')
+      assertActorSiteAccess(current, site.id, slug)
       const service = createDocumentService({ store: deps.docStore, registry: deps.registry, tagCache: deps.tagCache })
       return service.documents(site.id, String(args.entityUid)).findMany(args.query as DocumentQuery)
     }
     case 'cms_mutate_document': {
-      const site = await deps.sites.findBySlug(String(args.siteSlug))
+      const current = authenticated(actor), slug = String(args.siteSlug ?? ''), site = await deps.sites.findBySlug(slug)
       if (!site) throw new ApiError(404, 'SITE_NOT_FOUND', 'Site introuvable.')
+      assertActorSiteAccess(current, site.id, slug)
       const service = createDocumentService({ store: deps.docStore, registry: deps.registry, tagCache: deps.tagCache })
       const api = service.documents(site.id, String(args.entityUid))
       const op = String(args.op)
-      if (op === 'create') return api.create(args.input as never, aiActor)
-      if (op === 'update') return api.update(String(args.id), args.input as never, aiActor)
-      if (op === 'delete') return api.delete(String(args.id), aiActor)
-      if (op === 'publish') return api.publish(String(args.id), (args.opts ?? {}) as never, aiActor)
+      if (op === 'create') return api.create(args.input as never, current); if (op === 'update') return api.update(String(args.id), args.input as never, current)
+      if (op === 'delete') return api.delete(String(args.id), current); if (op === 'publish') return api.publish(String(args.id), (args.opts ?? {}) as never, current)
       throw new ApiError(400, 'INVALID_OP', `op inconnu: ${op}`)
     }
     case 'cms_upsert_card_template': {
@@ -59,7 +59,7 @@ const aiActor: ActorContext = { type: 'ai', id: 'mcp', scopes: ['*'] }
       return deps.cards.upsert(site.id, args.input as CardInput)
     }
     case 'cms_rollback_snapshot':
-      return rollbackSnapshot(deps as SnapshotServiceDeps, String(args.snapshotId), aiActor)
+      { const current = authenticated(actor), snapshot = await deps.snapshots.findById(String(args.snapshotId)); if (!snapshot) throw new ApiError(404, 'SNAPSHOT_NOT_FOUND', 'Snapshot introuvable.'); assertActorSiteAccess(current, snapshot.siteId, snapshot.siteId); return rollbackSnapshot(deps as SnapshotServiceDeps, String(args.snapshotId), current) }
     case 'cms_expo_rollback_release': {
       const expo = deps.expo
       if (!expo) throw new ApiError(501, 'EXPO_DISABLED', 'Store Expo non branché.')
@@ -84,7 +84,7 @@ const aiActor: ActorContext = { type: 'ai', id: 'mcp', scopes: ['*'] }
       throw new ApiError(400, 'BAD_ACTION', `action inconnue: ${action}`)
     }
     case 'cms_translate_document_blueprint': return handleTranslateTool(deps, args, aiActor)
-    case 'cms_semantic_search': return handleSemanticSearchTool(deps, args, aiActor)
+    case 'cms_semantic_search': return handleSemanticSearchTool(deps, args, authenticated(actor))
     case 'cms_blueprint_diff': return handleBlueprintDiffTool(deps, args)
     case 'cms_list_canvas_components': case 'cms_validate_canvas_tree': case 'cms_save_page_tree': case 'cms_generate_canvas_tree': return callCanvasMcp(deps, name, args)
     case 'cms_apply_recipe': case 'cms_audit_links': case 'cms_react_document': case 'cms_public_search': return callCanvasMcp(deps, name, args)

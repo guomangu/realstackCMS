@@ -12,6 +12,19 @@ Use JSON over HTTPS. Authenticate with a bearer access token; never put credenti
 - \`GET /api/v1/ai/schema-pack\`: field types, supported recipes, canvas blocks and macro contract.
 - \`GET /api/v1/ai/llms.txt\`: this guide.
 
+## API-only provisioning and scopes
+Register the first Studio administrator at \`POST /api/v1/auth/register\`, then authenticate and mint an initial token at \`POST /api/v1/admin/tokens\` with \`tokens:manage\`. Use that unrestricted setup token to create the first site with \`POST /api/v1/admin/sites\` (\`site:write\`). Create the automation token afterward with \`allowedSiteIds: [canonicalSiteId]\`; allowlists contain site IDs, while requests use site slugs. A restricted token must name its site on scoped MCP calls and cannot use global site creation.
+
+For the scoped token, use \`GET /api/v1/ai/capabilities?siteSlug=SLUG\` and \`GET /api/v1/ai/snapshots?siteSlug=SLUG\` with \`ai:read\`. Apply a blueprint or macro with \`blueprint:apply\`; schema writes use \`schema:write\`, media upload uses \`media:write\`, media reads use \`media:read\`, document create/update/delete uses \`content:write\`, and publish uses \`content:publish\`. The canonical routes are \`POST /api/v1/admin/sites/:siteSlug/entity-types\`, \`POST /api/v1/cms/:siteSlug/media\`, \`POST /api/v1/cms/:siteSlug/:entityUid\`, and \`POST /api/v1/cms/:siteSlug/:entityUid/:id/publish\`. Studio end-user list/create use \`GET/POST /api/v1/admin/sites/:siteSlug/end-users\` with \`site:read/site:write\`.
+
+## Social community recipe
+Apply \`POST /api/v1/ai/blueprint/macro\` with \`recipes: ["social-community"]\` and an idempotency key. It creates post and comment entities, seeds, forms, a post card and carousel view, one home page with a VisualQueryList of ContentCards linked by \`loop_item.url\` and a reaction bar, plus a post detail tree with reactions and comments. A site-scoped token can apply the recipe only to its canonical site ID.
+
+Public feed and author routes are \`GET /api/v1/render/:siteSlug/social/feed\` and \`GET /api/v1/render/:siteSlug/authors/:handle\`. End-user registration/login use \`POST /api/v1/public/:siteSlug/auth/register\` and \`POST /api/v1/public/:siteSlug/auth/login\`. Post interaction state is \`GET /api/v1/public/:siteSlug/social/posts/:entityUid/:documentId\`; like/unlike use POST/DELETE on its \`/like\` child, and comment list/submit use GET/POST on \`/comments\`. Profiles use \`GET /api/v1/public/:siteSlug/social/profiles/:handle\`; follow/unfollow use POST/DELETE on its \`/follow\` child. Writes require an end-user access token. Studio moderation uses \`GET /api/v1/admin/sites/:siteSlug/social/comments\` and \`PATCH /api/v1/admin/sites/:siteSlug/social/comments/:id\` with \`site:write\`.
+
+## Scoped MCP tools
+MCP discovery requires \`ai:read\`. \`cms_apply_blueprint\` requires \`blueprint:apply\`; \`cms_query_documents\` requires \`content:read\`; \`cms_mutate_document\` requires \`content:write\` for create/update/delete and \`content:publish\` for publish. \`cms_patch_compact\` requires \`site:read\` for dryRun and \`blueprint:apply\` to apply. \`cms_preset_compile\` and \`cms_macro_blueprint\` only compile and require \`ai:read\`. Site-scoped tools require a site slug and reject IDs outside the token allowlist.
+
 ## Compact macro format
 Canonical keys are also accepted. Short keys: \`s\` site, \`e\` entities, \`f\` fields, \`p\` pages, \`ca\` cards, \`v\` views, \`nav\` navigation, \`tax\` taxonomies, \`regions\` canvas/global regions, \`d\` seed documents, \`r\` recipes/forms. Entity \`u\` is uid, \`n\` display name; field \`n\` name, \`t\` type, \`l\` label, \`r\` required. Defaults create a collection, string fields, localized site defaults, and published content. Use explicit canonical keys for advanced options. Pages need slug, path and title. Relations need targetEntityUid and cardinality. Seed relation references use \`$ref\` values.
 
