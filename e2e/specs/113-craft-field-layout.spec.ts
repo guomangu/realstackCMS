@@ -3,12 +3,12 @@ import { apiFetch, trackPageErrors } from '../helpers'
 import { createCraftDocument, createCraftEntity, withCraftSite } from '../helpers-craft-fixture'
 import { loginFirstE2EUser } from '../helpers-sitegu-fixture'
 
-const p48diag = { reusableCreateStatus: null as number | null, targetSelected: false, instantiateEnabled: false, requestStarted: false, instantiateStatus: null as number | null, reusableFieldIdPresent: null as boolean | null }
+const p48diag = { reusableCreateStatus: null as number | null, targetSelected: false, reusableItemCount: 0, successVisible: false, errorVisible: false, instantiateEnabled: false, instantiateDisabled: false, ariaDisabled: false, requestStarted: false, instantiateStatus: null as number | null, reusableFieldIdPresent: null as boolean | null }
 test.afterEach(() => console.log(`P48_113_DIAG ${JSON.stringify(p48diag)}`))
 
 test('Craft field layout persists widths, reusable fields, and editor conditions', async ({ page }) => {
   const slug = `craft-layout-${Date.now().toString(36)}`, docSlug = `layout-${Date.now().toString(36)}`
-  Object.assign(p48diag, { reusableCreateStatus: null, targetSelected: false, instantiateEnabled: false, requestStarted: false, instantiateStatus: null, reusableFieldIdPresent: null })
+  Object.assign(p48diag, { reusableCreateStatus: null, targetSelected: false, reusableItemCount: 0, successVisible: false, errorVisible: false, instantiateEnabled: false, instantiateDisabled: false, ariaDisabled: false, requestStarted: false, instantiateStatus: null, reusableFieldIdPresent: null })
   const fieldPath = `/api/v1/admin/sites/${slug}/entity-types/article/fields`
   const isFieldPost = (url: string, method: string) => { try { return new URL(url).pathname === fieldPath && method === 'POST' } catch { return false } }
   page.on('request', request => { if (isFieldPost(request.url(), request.method())) p48diag.requestStarted = true })
@@ -53,7 +53,13 @@ test('Craft field layout persists widths, reusable fields, and editor conditions
     await test.step('instantiate reusable field', async () => {
       const manager = page.getByTestId('reusable-fields-manager')
       const instantiate = manager.getByTestId('reusable-field-instantiate').getByRole('button', { name: 'Instancier Surtitre E2E', exact: true })
-      await expect(instantiate).toBeVisible({ timeout: 5000 }); await expect(instantiate).toBeEnabled({ timeout: 5000 }); p48diag.instantiateEnabled = true
+      p48diag.reusableItemCount = await manager.getByTestId('reusable-field-item').count()
+      p48diag.successVisible = await manager.getByTestId('reusable-fields-success').isVisible()
+      p48diag.errorVisible = await manager.getByTestId('reusable-fields-error').isVisible()
+      await expect(instantiate).toBeVisible({ timeout: 5000 })
+      p48diag.instantiateEnabled = await instantiate.isEnabled(); p48diag.instantiateDisabled = await instantiate.isDisabled()
+      p48diag.ariaDisabled = await instantiate.getAttribute('aria-disabled') === 'true'
+      await expect(instantiate).toBeEnabled({ timeout: 5000 })
       const requestWait = page.waitForRequest(request => isFieldPost(request.url(), request.method()), { timeout: 10000 }).catch(() => null)
       const responseWait = page.waitForResponse(response => isFieldPost(response.url(), response.request().method()), { timeout: 10000 }).catch(() => null)
       await instantiate.click({ timeout: 5000 })
