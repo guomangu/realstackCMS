@@ -20,7 +20,7 @@ test('Craft sidebar preserves navigation vocabulary and command launcher', async
     await page.keyboard.press('Meta+k'); const launcher = page.getByRole('dialog', { name: 'Search Studio features' }); await expect(launcher).toBeVisible()
     for (const label of ['Flux visuels', 'Correspondance API', 'Identité visuelle']) await expect(launcher.getByText(label, { exact: true })).toBeVisible()
     await page.keyboard.press('Escape')
-    const articleLink = sidebar.getByLabel('Articles', { exact: true })
+    const articleLink = sidebar.getByRole('link', { name: 'Articles', exact: true })
     await expect(articleLink).toBeVisible(); await articleLink.click()
     await expect(page).toHaveURL(new RegExp(`/studio/${slug}/content/article`)); await page.goto(`/studio/${slug}/entities`)
     for (const [label, route] of [['Catégories', 'taxonomies'], ['Médiathèque', 'media'], ['Types de contenu', 'entities'], ['Réglages', 'settings']]) {
