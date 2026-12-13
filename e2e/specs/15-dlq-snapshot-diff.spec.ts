@@ -31,6 +31,12 @@ test('AI capabilities, blueprint snapshot diff and DLQ replay-all API', async ()
 
 test('Studio renders DLQ controls and interactive blueprint diff preview', async ({ page }) => {
   await registerFirstUser(); temporarySite = newSlug(); await seedDrupalCanvasSite(temporarySite)
+  const exported = await apiFetch(`/api/v1/ai/export/${temporarySite}`)
+  expect(exported.status()).toBe(200)
+  const applied = await apiFetch('/api/v1/ai/blueprint', { method: 'POST', body: JSON.stringify({ blueprint: await exported.json() }) })
+  expect(applied.status()).toBe(201)
+  const result = await applied.json() as { snapshotId?: string; snapshot?: { id?: string } }
+  expect(result.snapshotId ?? result.snapshot?.id).toBeTruthy()
   const errors = trackPageErrors(page), consoleErrors: string[] = [], failures: string[] = []
   page.on('console', message => { if (message.type() === 'error') consoleErrors.push(message.text()) })
   page.on('response', r => { if (r.status() >= 400) failures.push(`${r.status()} ${r.url()}`) })
@@ -43,6 +49,6 @@ test('Studio renders DLQ controls and interactive blueprint diff preview', async
   await page.goto(`/studio/${temporarySite}/ai`)
   await expect(page).toHaveURL(new RegExp(`/studio/${temporarySite}/ai$`))
   await expect(page.getByRole('heading', { name: `Console IA — /${temporarySite}`, exact: true })).toBeVisible()
-  const preview = page.getByRole('button', { name: 'Prévisualiser le diff' }); await expect(preview).toBeVisible(); await preview.click()
+  const preview = page.getByRole('button', { name: 'Prévisualiser le diff', exact: true }); await expect(preview).toBeVisible(); await preview.click()
   expect(failures).toEqual([]); expect(errors).toEqual([]); expect(consoleErrors).toEqual([])
 })
