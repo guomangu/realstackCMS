@@ -5,7 +5,7 @@ describe('Chantier 7 — routes transform + focal', () => {
     process.env.CMS_MEDIA_DIR = dir
     try {
       const stores = createMemoryStores()
-      await stores.sites.create({ slug: 'demo', name: 'Démo' })
+      const site = await stores.sites.create({ slug: 'demo', name: 'Démo' })
       const media = createMemoryMediaStore()
       let transforms = 0
       const countingSharp = (input: Buffer) => {
@@ -15,7 +15,7 @@ describe('Chantier 7 — routes transform + focal', () => {
       const storage = new LocalDiskDriver()
       const app = createApp({ media: { sites: stores.sites, media, storage, sharpImpl: countingSharp } })
       const png = await twoTonePng()
-      const record = await uploadMedia({ media, storage }, { siteId: 's1', filename: 'p.png', mimeType: 'image/png', buffer: png })
+      const record = await uploadMedia({ media, storage }, { siteId: site.id, filename: 'p.png', mimeType: 'image/png', buffer: png })
 
       const t1 = await app.request(`/api/v1/cms/demo/media/${record.id}/transform?preset=thumb`)
       assert.equal(t1.status, 200)
