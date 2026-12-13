@@ -2,6 +2,7 @@ import { z } from 'zod'
 import type { Context } from 'hono'
 import { ApiError } from '../../lib/errors.js'
 import { replaceMediaAsset } from '../media/media-dam-service.js'
+import { deleteMediaVariants } from '../media/variant-cache.js'
 import { getCraftSite } from './craft-route-context.js'
 
 export function craftMediaHandlers(deps: any) {
@@ -15,7 +16,8 @@ export function craftMediaHandlers(deps: any) {
       const media = await deps.cms.media.findById(id)
       if (!media || media.siteId !== site.id) throw new ApiError(404, 'MEDIA_NOT_FOUND', 'Not found')
       if (input.focalX !== undefined || input.focalY !== undefined) {
-        await deps.cms.media.updateFocal(id, input.focalX ?? media.focalX, input.focalY ?? media.focalY)
+        const updated = await deps.cms.media.updateFocal(id, input.focalX ?? media.focalX, input.focalY ?? media.focalY)
+        await deleteMediaVariants(updated.storageKey)
       }
       if (input.cropRect !== undefined || input.rotateDeg !== undefined) {
         await deps.cms.media.updateProcessed(id, { width: media.width, height: media.height,

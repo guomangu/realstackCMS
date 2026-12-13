@@ -5,7 +5,7 @@ import { allowAllAuthorizer, type Authorizer } from '../cms/auth/authorizer.js'
 import type { SiteStore } from '../cms/admin/site-store.js'
 import type { MediaStore } from '../cms/media/media-repo.js'
 import type { StorageDriver } from '../cms/media/storage-driver.js'
-import { hashParams, readVariant, variantPathFor, writeVariant } from '../cms/media/variant-cache.js'
+import { deleteMediaVariants, hashParams, readVariant, variantPathFor, writeVariant } from '../cms/media/variant-cache.js'
 import { resolveTransform, transformBuffer, type TransformParams } from '../cms/media/media-transformer.js'
 import type { Sharp } from 'sharp'
 
@@ -70,7 +70,9 @@ export function createMediaTransformRouter(deps: MediaTransformDeps): Hono {
     await auth.authorize(c, 'media:write')
     const found = await mediaForSite(c.req.param('siteSlug'), c.req.param('mediaId'))
     const input = FocalSchema.parse(await c.req.json().catch(() => ({})))
-    return c.json(await deps.media.updateFocal(found.id, input.focalX, input.focalY))
+    const updated = await deps.media.updateFocal(found.id, input.focalX, input.focalY)
+    await deleteMediaVariants(updated.storageKey)
+    return c.json(updated)
   })
 
   return router
