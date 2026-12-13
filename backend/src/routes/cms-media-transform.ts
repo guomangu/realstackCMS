@@ -29,10 +29,16 @@ export interface MediaTransformDeps {
 export function createMediaTransformRouter(deps: MediaTransformDeps): Hono {
   const router = new Hono()
   const auth = deps.authorizer ?? allowAllAuthorizer
+  const mediaForSite = async (siteSlug: string, mediaId: string) => {
+    const site = await deps.sites.findBySlug(siteSlug)
+    if (!site) throw new ApiError(404, 'SITE_NOT_FOUND', 'Site introuvable.')
+    const media = await deps.media.findById(mediaId)
+    if (!media || media.siteId !== site.id) throw new ApiError(404, 'MEDIA_NOT_FOUND', 'Média introuvable.')
+    return media
+  }
 
   router.get('/api/v1/cms/:siteSlug/media/:mediaId/transform', async (c) => {
-    const found = await deps.media.findById(c.req.param('mediaId'))
-    if (!found) throw new ApiError(404, 'MEDIA_NOT_FOUND', 'Média introuvable.')
+    const found = await mediaForSite(c.req.param('siteSlug'), c.req.param('mediaId'))
     if (!found.mimeType.startsWith('image/') || found.mimeType === 'image/svg+xml') {
       throw new ApiError(400, 'NOT_AN_IMAGE', 'Transformation réservée aux images raster.')
     }
@@ -62,8 +68,7 @@ export function createMediaTransformRouter(deps: MediaTransformDeps): Hono {
 
   router.patch('/api/v1/cms/:siteSlug/media/:mediaId/focal', async (c) => {
     await auth.authorize(c, 'media:write')
-    const found = await deps.media.findById(c.req.param('mediaId'))
-    if (!found) throw new ApiError(404, 'MEDIA_NOT_FOUND', 'Média introuvable.')
+    const found = await mediaForSite(c.req.param('siteSlug'), c.req.param('mediaId'))
     const input = FocalSchema.parse(await c.req.json().catch(() => ({})))
     return c.json(await deps.media.updateFocal(found.id, input.focalX, input.focalY))
   })
