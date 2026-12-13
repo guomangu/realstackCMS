@@ -213,8 +213,9 @@ artefacts, fichiers temporaires, média et export ont été supprimés. Les port
 
 **P53 — scénario Following ajouté, runtime en attente (2026-12-13) :** le même scénario
 API-only crée trois comptes et trois posts réels (photo + deux textes) associés à deux
-auteurs, avec `createdAt` distincts. Il vérifie le flux général, puis « Abonnements » :
-seul l’auteur suivi apparaît, ordre décroissant, persistance après reload et retrait après
+auteurs, avec `createdAt` et `publishedAt` distincts et ordres différents. Il vérifie le
+flux général, puis « Abonnements » : seul l’auteur suivi apparaît, tri `publishedAt DESC`
+(repli `createdAt` pour documents legacy), persistance après reload et retrait après
 unfollow. Le cas anonyme vérifie `401 AUTH_REQUIRED` et le message de connexion; le cas
 JWT expiré vérifie `401` et l’invite de reconnexion. Likes, commentaire pending, modération
 Studio et relecture publique de P52 restent dans le parcours. Tests Playwright `--list`

@@ -96,10 +96,11 @@ Content-Type: application/json
 
 Publier avec `POST /api/v1/cms/community-photo/post/<postId>/publish` et `{}`. Vérifier
 le document par `GET /api/v1/cms/community-photo/post?status=published`.
-Pour éprouver le flux personnalisé, créer aussi deux posts texte par le même endpoint :
-un avec `data.author="auteur-photo"`, l’autre avec
-`data.author="auteur-non-suivi"`. Publier les deux et espacer les créations afin que
-leurs `createdAt` soient distincts; la fixture Playwright vérifie leur ordre réel.
+Pour éprouver le flux personnalisé, créer les trois posts comme brouillons avant de les
+publier : le post photo, un texte avec `data.author="auteur-photo"`, puis un texte avec
+`data.author="auteur-non-suivi"`. Les `createdAt` doivent différer. Publier ensuite le
+texte suivi, le texte non suivi, puis la photo, en espaçant les appels. Cela rend l’ordre
+de création différent de l’ordre de publication et éprouve le tri `publishedAt`.
 
 ## 4. Inscrire des membres et tester les interactions
 
@@ -119,7 +120,8 @@ Après le login et le `POST .../profiles/<handle>/follow`, appeler
 `Authorization: Bearer <VISITOR_JWT>`. Le JWT doit appartenir à ce site; sans JWT ou avec
 une session expirée, l’API répond `401 AUTH_REQUIRED`. La réponse `items` contient les
 posts publiés dont `data.author` correspond à un compte confirmé suivi, triés par
-`createdAt` décroissant. Après unfollow, les posts de cet auteur disparaissent du résultat.
+`publishedAt` décroissant; `createdAt` ne sert de repli qu’aux anciens documents sans
+date de publication. Après unfollow, les posts de cet auteur disparaissent du résultat.
 
 ## 5. Vérifier le site public et modérer dans Studio
 
