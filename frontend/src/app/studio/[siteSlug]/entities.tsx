@@ -15,6 +15,7 @@ import { FieldLayoutUiElements } from '@/cms/studio/field-layout-ui-elements';
 import { FieldConfigPanel } from '@/cms/studio/field-config-panel';
 import { EntitySettingsBubble } from '@/cms/studio/entity-settings-bubble';
 import { EntityFoldersPanel } from '@/cms/studio/entity-folders-panel';
+import { ReusableFieldsManager } from '@/cms/studio/reusable-fields-manager';
 import type { CmsEntityType, CmsField } from '@/cms/types';
 
 const layoutOf = (field: CmsField): LayoutField => {
@@ -66,6 +67,7 @@ export default function EntitiesScreen() {
       </View>)}
     </AsyncSection>
     <EntityCreateBubble siteSlug={slug} onCreated={reload} />
+    <ReusableFieldsManager siteSlug={slug} entities={data?.items ?? []} onInstantiated={reload} />
     {data?.items[0] ? <><FieldLayoutTab key={data.items[0].uid} fields={data.items[0].fields.map(layoutOf)} onChange={fields=>void cmsCraft.layout(slug,data.items[0].uid,{fields}).catch(()=>undefined)}/><FieldLayoutUiElements onAdd={(element,text)=>void cmsCraft.layout(slug,data.items[0].uid,{fields:data.items[0].fields.map(layoutOf),uiElements:[{element,text}]}).catch(()=>undefined)}/></> : null}
   </ScreenShell>;
 }
