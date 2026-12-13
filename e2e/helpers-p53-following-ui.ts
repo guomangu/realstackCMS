@@ -21,7 +21,11 @@ async function assertFollowingDom(page: Page, demo: P52Demo) {
   const expected = newestPublishedFirst(demo.followingPosts.included)
   const cards = page.getByTestId(/^social-following-post-/)
   await expect(cards).toHaveCount(expected.length)
-  for (const post of expected) await expect(page.getByTestId(`social-following-post-${post.slug}`)).toContainText(post.title)
+  for (const post of expected) {
+    const card = page.getByTestId(`social-following-post-${post.slug}`)
+    await expect(card).toContainText(post.title)
+    await expect(card.locator('img[src*="/api/v1/media/"]')).toHaveCount(1)
+  }
   await expect(page.getByTestId(`social-following-post-${demo.followingPosts.excluded.slug}`)).toHaveCount(0)
 }
 async function assertFollowing(page: Page, demo: P52Demo, responsePromise: Promise<Response>) {
@@ -38,6 +42,7 @@ export async function assertP53AnonymousFollowing(page: Page, request: APIReques
   for (const post of [...demo.followingPosts.included, demo.followingPosts.excluded]) {
     const card = page.locator(`a[href="/s/${demo.slug}/posts/${post.slug}"]`)
     await expect(card).toHaveCount(1); await expect(card).toContainText(post.title)
+    await expect(card.locator('img[src*="/api/v1/media/"]')).toHaveCount(1)
   }
   await page.getByTestId('social-feed-mode-following').click()
   await expect(page.getByText('Connectez-vous pour voir les publications des comptes suivis.')).toBeVisible()

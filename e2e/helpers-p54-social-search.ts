@@ -22,7 +22,9 @@ export async function assertP54SocialSearch(page: Page, demo: P52Demo) {
   expect(result.status()).toBe(200)
   const payload = await result.json() as { items: { slug: string }[] }
   expect(payload.items.map(item => item.slug)).toEqual([demo.postSlug])
-  await expect(drawer.getByRole('link', { name: demo.title, exact: true })).toHaveAttribute('href', `/s/${demo.slug}/posts/${demo.postSlug}`)
+  const photoLink = drawer.locator(`a[href="/s/${demo.slug}/posts/${demo.postSlug}"]`)
+  await expect(photoLink).toHaveCount(1)
+  await expect(photoLink.getByText(demo.title, { exact: true })).toHaveCount(1)
   await drawer.getByRole('button', { name: /Fermer/ }).click()
   await expect(drawer).toBeHidden()
   await open.click()
