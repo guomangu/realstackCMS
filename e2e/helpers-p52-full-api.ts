@@ -45,6 +45,8 @@ export async function seedP52Instagram(request: APIRequestContext, suffix: strin
     await revokeP52Token(siteToken.id); siteRevoked = true
     await assertP52Status(await p52Request(request, siteToken.token, '/api/v1/admin/sites', 'POST', { slug, name: 'must not be created' }), 401, 'revoked site token')
     agent = await issueP52Token(`P52 agent ${suffix}`, P52_AGENT_SCOPES, [demo.siteId])
+    if ([...agent.scopes].sort().join(',') !== [...P52_AGENT_SCOPES].sort().join(',')) throw new Error('P52 agent token scopes differ from the required exact set.')
+    if (agent.allowedSiteIds?.length !== 1 || agent.allowedSiteIds[0] !== demo.siteId) throw new Error('P52 agent token site allowlist is not exact.')
     const macro = await p52Request(request, agent.token, '/api/v1/ai/blueprint/macro', 'POST', { site: { slug, name: `Instagram P52 ${suffix}` }, recipes: ['social-community'] }, { 'Idempotency-Key': slug })
     await status(macro, 201, 'social recipe blueprint')
     const schema = await p52Request(request, agent.token, `/api/v1/admin/sites/${slug}/entity-types`)
