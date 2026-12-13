@@ -1,4 +1,5 @@
 import { cmsGet, cmsSend } from './client-base';
+import { requestJson } from '@/lib/api';
 
 const encode = encodeURIComponent;
 const publicBase = (siteSlug: string) => `/api/v1/public/${encode(siteSlug)}/social`;
@@ -27,7 +28,7 @@ export function notifyVisitorSessionChanged(): void {
 
 export const cmsSocialInteractions = {
   followingFeed: (siteSlug: string, entityUid: string, jwt: string, signal?: AbortSignal) =>
-    cmsGet<{ items: FollowingPost[] }>(`${publicBase(siteSlug)}/following/${encode(entityUid)}`, signal, { headers: bearer(jwt) }),
+    requestJson<{ items: FollowingPost[] }>(`${publicBase(siteSlug)}/following/${encode(entityUid)}`, { signal, headers: bearer(jwt) }),
   postState: (siteSlug: string, entityUid: string, documentId: string, jwt?: string | null) =>
     cmsGet<SocialPostState>(`${publicBase(siteSlug)}/posts/${encode(entityUid)}/${encode(documentId)}`, undefined, { headers: bearer(jwt) }),
   like: (siteSlug: string, entityUid: string, documentId: string, jwt: string) =>

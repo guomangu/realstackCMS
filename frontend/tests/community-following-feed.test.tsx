@@ -40,7 +40,8 @@ describe('community timeline following mode', () => {
     social.jwt = null; const anonymous = mount(); fireEvent.click(screen.getByTestId('social-feed-mode-following'));
     expect(screen.getByRole('link', { name: /Connectez-vous pour voir/ }).getAttribute('href')).toBe('/s/photo/compte');
     anonymous.unmount(); social.jwt = 'visitor-jwt'; social.feed.mockRejectedValueOnce({ status: 401 }); const expired = mount();
-    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('session visiteur a expiré'));
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toBe('Votre session visiteur a expiré.'));
+    expect(screen.getByRole('link', { name: 'Reconnectez-vous pour consulter vos abonnements.' }).getAttribute('href')).toBe('/s/photo/compte');
     expired.unmount(); social.feed.mockResolvedValueOnce({ items: [] }); mount();
     await waitFor(() => expect(screen.getByText('Aucune publication des comptes suivis.')).toBeTruthy());
   });
