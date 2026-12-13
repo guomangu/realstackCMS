@@ -60,7 +60,7 @@ export default function ContentScreen() {
           ) : null}
         </View>
         {creating && entity ? <DocCreateBubble siteSlug={slug} entity={entity} onCreated={() => { setCreating(false); docs.reload(); }} onClose={() => setCreating(false)} /> : null}
-        {entity?.kind === 'single' ? (docs.data?.items[0] ? null : <Pressable onPress={() => void cmsContent.putSingle(slug, entityUid, { data: {} }).then(docs.reload)}><ThemedText>Créer et modifier la fiche unique</ThemedText></Pressable>) : <><DisplayModePicker mode={mode} onChange={setMode} /><LivePreviewPane siteSlug={slug} onEdit={docEditor.onEdit} /><ContentTableView siteSlug={slug} entityUid={entityUid} documents={docs.data?.items ?? []} fields={entityFields} site={site.data ?? null} onOpen={(doc) => docEditor.open(doc, '')} onReload={docs.reload} /></>}
+        {entity?.kind === 'single' ? (docs.data?.items[0] ? null : <Pressable onPress={() => void cmsContent.putSingle(slug, entityUid, { data: {} }).then(docs.reload)}><ThemedText>Créer et modifier la fiche unique</ThemedText></Pressable>) : <><DisplayModePicker mode={mode} onChange={setMode} /><LivePreviewPane siteSlug={slug} onEdit={docEditor.onEdit} /><ContentTableView siteSlug={slug} entityUid={entityUid} documents={docs.data?.items ?? []} fields={entityFields} listConfig={entity?.listConfig} site={site.data ?? null} onOpen={(doc) => docEditor.open(doc, '')} onReload={docs.reload} /></>}
         {docEditor.editing ? (
           <DocEditorOverlay siteSlug={slug} entityUid={entityUid} doc={docEditor.editing.doc} site={site.data ?? null} fields={entityFields} focusField={docEditor.editing.field} onSaved={docEditor.handleSaved} onClose={docEditor.close} />
         ) : null}
