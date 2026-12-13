@@ -26,7 +26,11 @@ export async function verifyP52Feed(page: Page, demo: P52Demo) {
   await expect(card).toHaveCount(1); await expect(card).toContainText(demo.title)
   await assertPhoto(card)
   await card.click(); await expect(page).toHaveURL(`/s/${demo.slug}/posts/${demo.postSlug}`)
-  await expect(page.getByText(demo.title, { exact: true })).toBeVisible()
+  const detailTitle = page.getByRole('heading', { name: demo.title, exact: true })
+  await expect(detailTitle).toHaveCount(1); await expect(detailTitle).toBeVisible()
+  await assertPhoto(page)
+  await page.reload(); await expect(page).toHaveURL(`/s/${demo.slug}/posts/${demo.postSlug}`)
+  await expect(detailTitle).toHaveCount(1); await expect(detailTitle).toBeVisible()
   await assertPhoto(page)
 }
 async function submitP52Comment(page: Page, demo: P52Demo, text: string) {
