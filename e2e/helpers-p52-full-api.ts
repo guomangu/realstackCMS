@@ -60,13 +60,14 @@ export async function seedP52Instagram(request: APIRequestContext, suffix: strin
     demo.author = author; demo.otherAuthor = otherAuthor; demo.visitor = visitor
     const upload = await request.post(`${API}/api/v1/cms/${slug}/media`, { headers: { authorization: `Bearer ${agent.token}` }, multipart: { file: { name: filename, mimeType: 'image/png', buffer: await readFile(photo) }, alt: title } })
     await status(upload, 201, 'photo upload')
-    demo.mediaId = (await upload.json() as { id: string }).id
+    const uploaded = await upload.json() as { id: string }
+    demo.mediaId = uploaded.id
     const doc = await p52Request(request, agent.token, `/api/v1/cms/${slug}/post`, 'POST', { data: { title, body: `Photo publiée via API #${hashtag} ${suffix}`, author: authorHandle, media: demo.mediaId }, slug: postSlug, status: 'draft' })
     await status(doc, 201, 'draft creation')
     const photoDraft = await doc.json() as { id: string; createdAt: string }
     demo.postId = photoDraft.id
-    const laterDraft = await createP53FeedDraft(request, agent.token, slug, `suivi-${suffix}`, `Publication suivie ${suffix}`, authorHandle)
-    const excludedDraft = await createP53FeedDraft(request, agent.token, slug, `autre-${suffix}`, `Publication non suivie ${suffix}`, otherAuthorHandle)
+    const laterDraft = await createP53FeedDraft(request, agent.token, slug, `suivi-${suffix}`, `Publication suivie ${suffix}`, authorHandle, uploaded.id)
+    const excludedDraft = await createP53FeedDraft(request, agent.token, slug, `autre-${suffix}`, `Publication non suivie ${suffix}`, otherAuthorHandle, uploaded.id)
     const later = await publishP53FeedPost(request, agent.token, slug, laterDraft)
     const excluded = await publishP53FeedPost(request, agent.token, slug, excludedDraft)
     const photoPost = await publishP53FeedPost(request, agent.token, slug, { ...photoDraft, slug: postSlug, title })
