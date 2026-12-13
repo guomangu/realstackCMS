@@ -13,8 +13,8 @@ export function CraftLauncher({ visible, slug, onClose, onSelect }: { visible: b
   useEffect(() => {
     if (!visible || Platform.OS !== 'web') return;
     const closeOnEscape = (event: KeyboardEvent) => { if (event.key === 'Escape') { event.preventDefault(); onClose(); } };
-    window.addEventListener('keydown', closeOnEscape);
-    return () => window.removeEventListener('keydown', closeOnEscape);
+    window.addEventListener('keydown', closeOnEscape, true);
+    return () => window.removeEventListener('keydown', closeOnEscape, true);
   }, [visible, onClose]);
   const items = useMemo(() => {
     const indexed = new Map<string, Item>();
