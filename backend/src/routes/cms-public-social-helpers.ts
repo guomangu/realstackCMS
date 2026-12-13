@@ -6,6 +6,8 @@ import type { Authorizer } from '../cms/auth/authorizer.js'
 import type { SiteStore } from '../cms/admin/site-store.js'
 import type { SocialInteractionStore } from '../cms/social-interactions/social-interaction-store.js'
 import type { createDocumentService } from '../cms/documents/document-service.js'
+import type { SchemaRegistry } from '../cms/registry/schema-registry.js'
+import type { MediaStore } from '../cms/media/media-repo.js'
 import { slugifyHandle } from '../cms/documents/public-doc-summary.js'
 import { ApiError } from '../lib/errors.js'
 
@@ -17,7 +19,8 @@ const postIdParam = z.string().trim().min(1).max(128)
 
 export interface PublicSocialInteractionDeps {
   sites: SiteStore; users: EndUserStore; store: SocialInteractionStore; secret: string
-  documents: ReturnType<typeof createDocumentService>; authorizer?: Authorizer
+  documents: ReturnType<typeof createDocumentService>; registry: SchemaRegistry
+  media?: Pick<MediaStore, 'findById'>; authorizer?: Authorizer
 }
 
 export function createSocialInteractionContext(deps: PublicSocialInteractionDeps) {

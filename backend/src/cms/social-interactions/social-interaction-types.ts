@@ -38,4 +38,5 @@ export interface SocialInteractionStore {
   moderateComment(siteId: string, commentId: string, status: Exclude<SocialModerationStatus, 'pending'>, moderatedBy?: string): Promise<SocialComment | null>
   getProfileCounts(siteId: string, targetUserId: string, viewerId?: string): Promise<SocialProfileCounts>
   setFollow(siteId: string, followerId: string, followedId: string, follow: boolean): Promise<SocialProfileCounts>
+  listFollowing(siteId: string, followerId: string): Promise<string[]>
 }

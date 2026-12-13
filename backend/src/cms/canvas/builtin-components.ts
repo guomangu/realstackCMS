@@ -1,6 +1,7 @@
 import type { ComponentContract } from './canvas.types.js'
 const make = (uid: string, props: Record<string, string> = {}, slots: ComponentContract['slotsSchema'] = {}): ComponentContract => ({ uid, name: uid.split('.').pop()!, description: `Render ${uid}`, usageHints: [], examples: [], propsSchema: props, slotsSchema: slots })
 const cardSlots = { actions: { allowedComponents: ['*'] } }, itemSlots = { items: { allowedComponents: ['*'] } }, queryProps = { view: 'string', viewUid: 'string', entityUid: 'string', entity: 'string', filterLogic: 'string', contextualFilters: 'any', sort: 'string', viewMode: 'string', limit: 'number' }
+const communityTimelineSlots = { items: { allowedComponents: ['core.visual_query', 'VisualQueryList'] }, itemTemplate: { allowedComponents: ['*'] } }
 export const BUILTIN_COMPONENTS: ComponentContract[] = [
   make('ui.horizontal_carousel', { columns: 'number', gap: 'number' }, { items: { allowedComponents: ['core.visual_query', 'VisualQueryList'] } }),
   make('core.visual_query', queryProps, { itemTemplate: { allowedComponents: ['*'] } }),
@@ -71,6 +72,7 @@ export const BUILTIN_COMPONENTS: ComponentContract[] = [
   make('ui.status_board', { title: 'string' }),
   make('ui.ab_variant', { experimentKey: 'string', title: 'string' }),
   make('ui.social_feed', { limit: 'number', title: 'string' }),
+  make('ui.community_timeline', { entityUid: 'string' }, communityTimelineSlots),
   make('ui.client_portal', { accessToken: 'string', title: 'string' }),
   make('ui.invoice_viewer', { invoiceNumber: 'string', title: 'string' }),
   make('ui.external_entity_list', { siteId: 'string', title: 'string' }),

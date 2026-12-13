@@ -32,7 +32,8 @@ export function recipeHomeTree(recipe: (typeof RECIPE_CATALOG)[number]): any[] {
  const card={type:'ContentCard',props:{title:{source:'loop_item',path:field},image:{source:'loop_item',path:'imageUrl'},summary:{source:'loop_item',path:summary},href:{source:'loop_item',path:'url'}}}
  const reactions=recipe.entityUid==='post'?[{type:'ui.reaction_bar',props:{entityUid:{source:'loop_item',path:'entityUid'},docId:{source:'loop_item',path:'id'},likes:{source:'loop_item',path:'likes'}}}]:[]
  const query={type:'VisualQueryList',props:{entityUid:recipe.entityUid,limit:6,viewMode:'Carte'},slots:{itemTemplate:[card,...reactions]}}
- return [...embeds,{type:'HorizontalCarousel',slots:{items:[query]}}]
+ const feed=recipe.id==='social-community'?{type:'ui.community_timeline',props:{entityUid:'post'},slots:{items:[query],itemTemplate:[card,...reactions]}}:{type:'HorizontalCarousel',slots:{items:[query]}}
+ return [...embeds,feed]
 }
 export async function applyRecipe(deps: CmsContext & { taxonomies: TaxonomyStore; forms?: FormStore }, siteSlug: string, recipeId: string) {
  const recipe=RECIPE_CATALOG.find(x=>x.id===recipeId); if(!recipe) throw new ApiError(404,'RECIPE_NOT_FOUND','Recipe not found')

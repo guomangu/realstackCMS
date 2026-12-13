@@ -41,6 +41,7 @@ export const OPENAPI_API_ONLY_PATHS: Record<string, unknown> = {
   '/api/v1/public/{siteSlug}/social/posts/{entityUid}/{documentId}/comments': { get: publicOp('List approved comments and own pending comments', undefined, 'optional-end-user'), post: publicOp('Submit comment for moderation', json(object({ body: { type: 'string', minLength: 1, maxLength: 2000 } }, ['body'])), 'required-end-user') },
   '/api/v1/public/{siteSlug}/social/profiles/{handle}': { get: publicOp('Read public social profile and follow counts', undefined, 'optional-end-user') },
   '/api/v1/public/{siteSlug}/social/profiles/{handle}/follow': { post: publicOp('Follow profile', undefined, 'required-end-user'), delete: publicOp('Unfollow profile', undefined, 'required-end-user') },
+  '/api/v1/public/{siteSlug}/social/following/{entityUid}': { get: publicOp('List published posts by followed authors, newest first', undefined, 'required-end-user') },
   '/api/v1/admin/sites/{siteSlug}/social/comments': { get: secured('List comments for moderation', 'site:write') },
   '/api/v1/admin/sites/{siteSlug}/social/comments/{id}': { patch: secured('Approve or reject comment', 'site:write', json(object({ status: { type: 'string', enum: ['approved', 'rejected'] } }, ['status']))) },
 }

@@ -88,5 +88,8 @@ export function createDrizzleSocialInteractionStore(): SocialInteractionStore {
       else await db().delete(cmsSocialFollows).where(target)
       return profileCounts(siteId, followedId, followerId)
     },
+    listFollowing: async (siteId, followerId) => (await db().select({ followedId: cmsSocialFollows.followedId })
+      .from(cmsSocialFollows).where(and(eq(cmsSocialFollows.siteId, siteId), eq(cmsSocialFollows.followerId, followerId))))
+      .map((row) => row.followedId),
   }
 }

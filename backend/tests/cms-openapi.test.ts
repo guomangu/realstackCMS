@@ -79,7 +79,7 @@ describe('generateOpenApi (OpenAPI 3.1 complet)', () => {
       '/api/v1/public/{siteSlug}/auth/register', '/api/v1/public/{siteSlug}/auth/login',
       '/api/v1/public/{siteSlug}/social/posts/{entityUid}/{documentId}/like',
       '/api/v1/public/{siteSlug}/social/posts/{entityUid}/{documentId}/comments',
-      '/api/v1/public/{siteSlug}/social/profiles/{handle}/follow',
+      '/api/v1/public/{siteSlug}/social/profiles/{handle}/follow', '/api/v1/public/{siteSlug}/social/following/{entityUid}',
     ]) assert.ok(path in spec.paths, `missing OpenAPI path ${path}`)
     assert.ok('/api/v1/admin/sites/{siteSlug}/entity-types' in spec.paths)
     assert.ok(!('/api/v1/admin/sites/{siteSlug}/entities' in spec.paths))
