@@ -1,27 +1,50 @@
 import { test, expect } from '@playwright/test'
 import { apiFetch, trackPageErrors } from '../helpers'
+import { createCraftDocument, createCraftEntity, withCraftSite } from '../helpers-craft-fixture'
 import { loginFirstE2EUser } from '../helpers-sitegu-fixture'
 
-test('Craft field layout designer configures tabs, widths, rules, and reusable fields', async ({ page }) => {
-  const slug = `craft-layout-${Date.now().toString(36)}`
-  try {
-    expect((await apiFetch('/api/v1/admin/sites', { method: 'POST', body: JSON.stringify({ slug, name: 'Craft Layout E2E' }) })).status()).toBe(201)
-    const errors = trackPageErrors(page), consoleErrors: string[] = []
-    page.on('console', m => { if (m.type() === 'error') consoleErrors.push(m.text()) })
+test('Craft field layout persists widths, reusable fields, and editor conditions', async ({ page }) => {
+  const slug = `craft-layout-${Date.now().toString(36)}`, docSlug = `layout-${Date.now().toString(36)}`
+  const errors = trackPageErrors(page), consoleErrors: string[] = []
+  page.on('console', message => { if (message.type() === 'error') consoleErrors.push(message.text()) })
+  await withCraftSite(slug, 'Craft Layout E2E', async () => {
+    await createCraftEntity(slug, 'article', 'Articles', 'Article', 'Articles', [{ name: 'title', label: 'Title', fieldType: 'string' }])
+    await createCraftDocument(slug, 'article', docSlug, { title: 'Layout seed' })
     await loginFirstE2EUser(page)
-    await page.goto(`/studio/${slug}/settings/fields`)
+    await page.goto(`/studio/${slug}/entities`)
     const designer = page.getByTestId('field-layout-designer')
     await expect(designer).toBeVisible()
-    for (const tab of ['Content', 'SEO', 'Settings']) await expect(designer.getByRole('tab', { name: tab })).toBeVisible()
-    await designer.getByRole('tab', { name: 'Content' }).click()
-    for (const width of ['25%', '50%', '75%', '100%']) {
-      await designer.getByRole('button', { name: width, exact: true }).click()
-      await expect(designer.getByTestId('selected-field')).toHaveAttribute('data-width', width)
-    }
-    await designer.getByRole('button', { name: /conditional visibility/i }).click()
-    await expect(designer.getByTestId('visibility-rule')).toBeVisible()
-    await designer.getByRole('button', { name: /instantiate reusable field/i }).click()
-    await expect(designer.getByText(/reusable field/i)).toBeVisible()
+    for (const tab of ['Contenu', 'SEO & Partage', 'Relations & API']) await expect(designer.getByRole('tab', { name: tab, exact: true })).toBeVisible()
+    await designer.getByRole('tab', { name: 'Contenu', exact: true }).click()
+    await designer.getByRole('button', { name: 'title 50% de largeur', exact: true }).click()
+    await expect.poll(async () => {
+      const response = await apiFetch(`/api/v1/admin/sites/${slug}/craft/entities/article/layout`)
+      const body = await response.json() as { fields: { name: string; widthPct: number }[] }
+      return body.fields.find(field => field.name === 'title')?.widthPct
+    }).toBe(50)
+    const manager = page.getByTestId('reusable-fields-manager')
+    await expect(manager).toBeVisible()
+    await manager.getByLabel('Identifiant', { exact: true }).fill('eyebrow')
+    await manager.getByLabel('Libellé', { exact: true }).fill('Surtitre E2E')
+    await manager.getByRole('button', { name: 'Type de champ : Texte court', exact: true }).click()
+    await manager.getByRole('button', { name: 'Texte court', exact: true }).click()
+    await manager.getByRole('button', { name: 'Créer un champ réutilisable', exact: true }).click()
+    await expect(manager.getByTestId('reusable-fields-success')).toContainText('créé.')
+    await manager.getByTestId('reusable-field-target').getByRole('button', { name: 'Articles', exact: true }).click()
+    await manager.getByTestId('reusable-field-instantiate').getByRole('button', { name: 'Instancier Surtitre E2E', exact: true }).click()
+    await expect(manager.getByTestId('reusable-fields-success')).toContainText('ajouté à Articles.')
+    const entities = await apiFetch(`/api/v1/admin/sites/${slug}/entity-types`)
+    const article = (await entities.json() as { items: { uid: string; fields: { name: string; reusableFieldId?: string }[] }[] }).items.find(item => item.uid === 'article')
+    expect(article?.fields).toEqual(expect.arrayContaining([expect.objectContaining({ name: 'eyebrow', reusableFieldId: expect.any(String) })]))
+    await page.goto(`/studio/${slug}/content/article`)
+    await page.getByRole('button', { name: `Ouvrir ${docSlug}`, exact: true }).click()
+    const titleField = page.locator('[data-craft-field="title"]')
+    await expect(titleField.getByPlaceholder('Field', { exact: true })).toBeVisible()
+    await expect(titleField.getByPlaceholder('equals', { exact: true })).toBeVisible()
+    await titleField.getByPlaceholder('Field', { exact: true }).fill('title')
+    await titleField.getByPlaceholder('equals', { exact: true }).fill('Ready')
+    await page.getByRole('button', { name: 'Enregistrer brouillon', exact: true }).click()
+    await expect(page.getByText('Brouillon enregistré.', { exact: true })).toBeVisible()
     expect(errors).toEqual([]); expect(consoleErrors).toEqual([])
-  } finally { await apiFetch(`/api/v1/admin/sites/${slug}`, { method: 'DELETE' }) }
+  })
 })
