@@ -18,21 +18,24 @@ export async function setup(options: { siteSlug?: string; siteStatus?: string } 
   const blocked = await users.createUser(siteId, { email: 'blocked@example.test', username: 'blocked', passwordHash: 'hash', confirmed: true, blocked: true })
   const foreign = await users.createUser('site-other', { email: 'foreign@example.test', username: 'foreign', passwordHash: 'hash', confirmed: true })
   const posts = [
-    { id: 'bob-new', entityUid: 'post', status: 'published', createdAt: '2026-03-03T00:00:00.000Z', data: { author: 'bob', secret: 'private', media: 'photo' } },
-    { id: 'alice-post', entityUid: 'post', status: 'published', createdAt: '2026-03-02T00:00:00.000Z', data: { author: 'alice' } },
-    { id: 'bob-old', entityUid: 'post', status: 'published', createdAt: '2026-03-01T00:00:00.000Z', data: { author: 'bob' } },
-    { id: 'bob-draft', entityUid: 'post', status: 'draft', createdAt: '2026-03-04T00:00:00.000Z', data: { author: 'bob' } },
+    { id: 'bob-new', entityUid: 'post', status: 'published', createdAt: '2026-03-01T00:00:00.000Z', publishedAt: '2026-03-04T00:00:00.000Z', data: { author: 'bob', secret: 'private', media: 'photo' } },
+    { id: 'alice-post', entityUid: 'post', status: 'published', createdAt: '2026-03-05T00:00:00.000Z', publishedAt: '2026-03-05T00:00:00.000Z', data: { author: 'alice' } },
+    { id: 'bob-legacy', entityUid: 'post', status: 'published', createdAt: '2026-03-02T12:00:00.000Z', publishedAt: null, data: { author: 'bob' } },
+    { id: 'bob-old', entityUid: 'post', status: 'published', createdAt: '2026-03-03T00:00:00.000Z', publishedAt: '2026-03-02T00:00:00.000Z', data: { author: 'bob' } },
+    { id: 'bob-draft', entityUid: 'post', status: 'draft', createdAt: '2026-03-06T00:00:00.000Z', publishedAt: null, data: { author: 'bob' } },
   ]
+  let documentSort: string | string[] | undefined
   const docs = { documents: (requestedSiteId: string) => ({ findOne: async (id: string, query?: { status?: string }) => {
     const doc = id === 'post-1' ? { id, entityUid: 'post', status: 'published', data: { likes: 0 } }
       : id === 'draft-post' ? { id, entityUid: 'post', status: 'draft', data: { likes: 9 } } : null
     return doc && (!query?.status || doc.status === query.status) ? doc : null
-  }, findMany: async (query: { status?: string; filters?: { author?: { $in?: string[] } }; sort?: string; limit?: number }) => {
+  }, findMany: async (query: { status?: string; filters?: { author?: { $in?: string[] } }; sort?: string | string[]; limit?: number }) => {
+    documentSort = query.sort
     if (requestedSiteId !== siteId) return { items: [], total: 0, limit: query.limit ?? 20, offset: 0 }
     const authors = query.filters?.author?.$in ?? []
     const items = posts.filter((post) => post.status === query.status && authors.includes(String(post.data.author)))
-      .sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, query.limit)
-    return { items: items.map((item) => ({ ...item, documentId: item.id, locale: 'fr', relations: {}, computed: {}, version: 1, publishedAt: item.createdAt })), total: items.length, limit: query.limit ?? 20, offset: 0 }
+      .sort((a, b) => Date.parse(b.publishedAt ?? b.createdAt) - Date.parse(a.publishedAt ?? a.createdAt)).slice(0, query.limit)
+    return { items: items.map((item) => ({ ...item, documentId: item.id, locale: 'fr', relations: {}, computed: {}, version: 1 })), total: items.length, limit: query.limit ?? 20, offset: 0 }
   } }) }
   const registry = { entity: async (_id: string, uid: string) => {
     if (uid !== 'post') throw new ApiError(404, 'ENTITY_TYPE_NOT_FOUND', 'Missing entity.')
@@ -61,5 +64,5 @@ export async function setup(options: { siteSlug?: string; siteStatus?: string } 
   const token = (sub: string, tokenSite = siteId) => signEndUserJwt({ sub, siteId: tokenSite, exp: Date.now() + 60_000 }, secret)
   const expiredToken = (sub: string) => signEndUserJwt({ sub, siteId, exp: Date.now() - 1 }, secret)
   const headers = (jwt: string) => ({ authorization: `Bearer ${jwt}`, 'content-type': 'application/json' })
-  return { app, store, users, alice, bob, blocked, foreign, token, expiredToken, headers, setCanWrite: (value: boolean) => { canWrite = value } }
+  return { app, store, users, alice, bob, blocked, foreign, token, expiredToken, headers, documentSort: () => documentSort, setCanWrite: (value: boolean) => { canWrite = value } }
 }

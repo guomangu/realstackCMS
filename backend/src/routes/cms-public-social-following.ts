@@ -26,8 +26,9 @@ export function mountPublicSocialFollowingRoutes(router: Hono, deps: PublicSocia
     const authorValues = [...new Set(users.flatMap((user) => [user.username!, slugifyHandle(user.username!) ]))]
     if (!authorValues.length) return c.json({ items: [] })
     const limit = limitQuery.parse(c.req.query('limit') ?? 20)
-    const page = await deps.documents.documents(site.id, entityUid).findMany({ status: 'published', sort: 'createdAt:desc', limit, filters: { author: { $in: authorValues } } })
+    const page = await deps.documents.documents(site.id, entityUid).findMany({ status: 'published', sort: ['publishedAt:desc', 'createdAt:desc'], limit, filters: { author: { $in: authorValues } } })
     const matching = page.items.filter((doc) => typeof doc.data.author === 'string' && handles.has(slugifyHandle(doc.data.author)))
+      .sort((a, b) => Date.parse(b.publishedAt ?? b.createdAt) - Date.parse(a.publishedAt ?? a.createdAt) || Date.parse(b.createdAt) - Date.parse(a.createdAt))
     const items = await Promise.all(matching.map((doc) => hydratePublicMedia(redactPublicDocument(doc, entity), site.id, deps.media)))
     return c.json({ items })
   })
