@@ -1,4 +1,4 @@
-import { sql, type SQL } from 'drizzle-orm'
+import { inArray, notInArray, sql, type SQL } from 'drizzle-orm'
 import { cmsDocumentRelations, cmsDocuments } from '../../db/schema.js'
 import type { FieldDef } from '../registry/registry.types.js'
 import type { FilterAst } from './filter-compiler.js'
@@ -38,9 +38,9 @@ function cmpSql(node: Extract<FilterAst, { kind: 'cmp' }>, def: FieldDef | undef
     case '$lte':
       return sql`${col} <= ${node.value as string}`
     case '$in':
-      return sql`${col} = ANY(${node.value as string[]})`
+      return inArray(col, node.value as string[])
     case '$notIn':
-      return sql`NOT (${col} = ANY(${node.value as string[]}))`
+      return notInArray(col, node.value as string[])
     case '$contains':
       return sql`${col} LIKE ${`%${likeEscape(String(node.value))}%`}`
     case '$containsi':

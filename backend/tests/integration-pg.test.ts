@@ -70,6 +70,10 @@ describe('Intégration PostgreSQL (migrations, filter-sql, relations, domaines)'
     const filtered = await service.documents(site.id, 'article').findMany({ status: 'published', filters: { prix: { $gte: 10 } } })
     assert.equal(filtered.total, 1)
     assert.equal(filtered.items[0].data.titre, 'Cher')
+    assert.equal((await service.documents(site.id, 'article').findMany({ filters: { titre: { $in: ['Pas cher', 'Cher'] } } })).total, 2)
+    assert.equal((await service.documents(site.id, 'article').findMany({ filters: { titre: { $notIn: ['Pas cher'] } } })).total, 1)
+    assert.equal((await service.documents(site.id, 'article').findMany({ filters: { titre: { $in: [] } } })).total, 0)
+    assert.equal((await service.documents(site.id, 'article').findMany({ filters: { titre: { $notIn: [] } } })).total, 2)
 
     const byText = await service.documents(site.id, 'article').findMany({ status: 'published', q: 'cher' })
     assert.ok(byText.total >= 1)
