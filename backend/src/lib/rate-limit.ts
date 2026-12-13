@@ -25,6 +25,13 @@ export const RATE_PROFILES = {
   ai: { windowMs: 60_000, max: 30 },
 } as const
 
+/** Use a bounded test-only budget without changing the production profile. */
+export function selectAuthRateLimitOptions(env: { NODE_ENV?: string }): RateLimitOptions {
+  return env.NODE_ENV === 'test'
+    ? { windowMs: 60_000, max: 100 }
+    : { windowMs: RATE_PROFILES.auth.windowMs, max: RATE_PROFILES.auth.max }
+}
+
 /** Rate-limiter mémoire (fenêtre glissante) — repli dev sans Redis. */
 export function createMemoryRateLimiter(opts: RateLimitOptions): RateLimiter {
   const hits = new Map<string, number[]>()
