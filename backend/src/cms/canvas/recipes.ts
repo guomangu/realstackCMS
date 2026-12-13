@@ -14,30 +14,34 @@ export const recipeCardSlots = (fields: Record<string, unknown>[]) => {
 }
 export const recipeFormFields = (fields: Record<string, unknown>[], terms: string[]) => fields.filter((f) => ['string', 'text', 'number', 'date', 'taxonomy'].includes(String(f.fieldType))).map((f) => ({ name: String(f.name), label: String(f.label), type: f.fieldType === 'taxonomy' ? 'select' : f.fieldType === 'string' ? 'text' : f.fieldType === 'text' ? 'textarea' : String(f.fieldType), required: f.required === true, ...(f.fieldType === 'taxonomy' ? { options: terms } : {}) }))
 export const recipeDetailTree = (entityUid: string, formUid: string, formTitle = 'Contribuer'): any[] => [
- { id: 'detail-title', type: 'ui.heading_text', props: { text: { source: 'route_entity', path: 'title' } } },
- ...(entityUid === 'post' ? [{ id: 'detail-image', type: 'ui.media_banner', props: { image: { source: 'route_entity', path: 'imageUrl' }, title: { source: 'route_entity', path: 'title' }, alt: { source: 'route_entity', path: 'imageAlt' } } }] : []),
- { id: 'detail-body', type: 'ui.callout_box', props: { variant: { source: 'static', value: 'info' }, text: { source: 'route_entity', path: 'body' } } },
- { id: 'detail-reactions', type: 'ui.reaction_bar', props: { entityUid: { source: 'static', value: entityUid }, docId: { source: 'route_entity', path: 'id' }, likes: { source: 'route_entity', path: 'likes' } } },
- ...(entityUid === 'post' ? [{ id: 'detail-comments', type: 'ui.comment_list', props: { entityUid: 'comment', postSlug: { source: 'route_entity', path: 'slug' }, title: 'Commentaires' } }] : []),
+ { id: 'detail-title', type: 'ui.heading_text', props: { text: { source: 'route_entity', path: 'title' }, ...(entityUid === 'post' ? { presentation: 'social-post' } : {}) } },
+ ...(entityUid === 'post' ? [{ id: 'detail-image', type: 'ui.media_banner', props: { image: { source: 'route_entity', path: 'imageUrl' }, title: { source: 'route_entity', path: 'title' }, alt: { source: 'route_entity', path: 'imageAlt' }, presentation: 'social-post' } }] : []),
+ { id: 'detail-body', type: 'ui.callout_box', props: { variant: { source: 'static', value: 'info' }, text: { source: 'route_entity', path: 'body' }, ...(entityUid === 'post' ? { presentation: 'social-post' } : {}) } },
+ { id: 'detail-reactions', type: 'ui.reaction_bar', props: { entityUid: { source: 'static', value: entityUid }, docId: { source: 'route_entity', path: 'id' }, likes: { source: 'route_entity', path: 'likes' }, ...(entityUid === 'post' ? { presentation: 'social-post' } : {}) } },
+ ...(entityUid === 'post' ? [{ id: 'detail-comments', type: 'ui.comment_list', props: { entityUid: 'comment', postSlug: { source: 'route_entity', path: 'slug' }, title: 'Commentaires', presentation: 'social-post' } }] : []),
  ...(entityUid === 'wiki-page' ? [{ id: 'detail-wiki-toc', type: 'ui.wiki_toc', props: { title: 'Sommaire du Wiki' } }] : []),
  ...(entityUid === 'wiki-page' ? [{ id: 'wiki-history', type: 'ui.wiki_history', props: { entityUid: { source: 'static', value: 'wiki-page' }, slug: { source: 'route_entity', path: 'slug' }, title: { source: 'static', value: 'Historique du Wiki' } } }] : []),
  ...(entityUid === 'wiki-page' ? [{ id: 'wiki-backlinks', type: 'ui.wiki_backlinks', props: { slug: { source: 'route_entity', path: 'slug' }, title: { source: 'static', value: 'Liens entrants' } } }] : []),
- { id: 'detail-form', type: 'ui.form_embed', props: { formUid: { source: 'static', value: formUid }, title: { source: 'static', value: formTitle } } },
+ ...(entityUid === 'post' ? [] : [{ id: 'detail-form', type: 'ui.form_embed', props: { formUid: { source: 'static', value: formUid }, title: { source: 'static', value: formTitle } } }]),
 ]
 export function recipeHomeTree(recipe: (typeof RECIPE_CATALOG)[number]): any[] {
  const field=recipe.titleField??(recipe.fields.some(item=>item.name==='name')?'name':'title')
  const summary=recipe.summaryField??String(recipe.fields.find(item=>item.fieldType==='text')?.name??'description')
- const embeds:any[]=recipe.form?[{id:'community-form',type:'ui.form_embed',props:{formUid:{source:'static',value:recipe.form.uid},title:{source:'static',value:recipe.form.name}}}]:[]
+ const embeds:any[]=recipe.form?[{id:'community-form',type:'ui.form_embed',props:{formUid:{source:'static',value:recipe.form.uid},title:{source:'static',value:recipe.form.name},...(recipe.id==='social-community'?{presentation:'social-composer'}:{})}}]:[]
  if(recipe.id==='wiki-knowledge') embeds.push({id:'wiki-toc-nav',type:'ui.wiki_toc',props:{title:{source:'static',value:'Sommaire du Wiki'}}})
- const card={type:'ContentCard',props:{title:{source:'loop_item',path:field},image:{source:'loop_item',path:'imageUrl'},summary:{source:'loop_item',path:summary},href:{source:'loop_item',path:'url'}}}
- const reactions=recipe.entityUid==='post'?[{type:'ui.reaction_bar',props:{entityUid:{source:'loop_item',path:'entityUid'},docId:{source:'loop_item',path:'id'},likes:{source:'loop_item',path:'likes'}}}]:[]
- const query={type:'VisualQueryList',props:{entityUid:recipe.entityUid,limit:6,viewMode:'Carte'},slots:{itemTemplate:[card,...reactions]}}
- const feed=recipe.id==='social-community'?{type:'ui.community_timeline',props:{entityUid:'post'},slots:{items:[query],itemTemplate:[card,...reactions]}}:{type:'HorizontalCarousel',slots:{items:[query]}}
+ const card=()=>({type:'ContentCard',props:{title:{source:'loop_item',path:field},image:{source:'loop_item',path:'imageUrl'},summary:{source:'loop_item',path:summary},href:{source:'loop_item',path:'url'},...(recipe.id==='social-community'?{presentation:'social-post'}:{})}})
+ const reactions=()=>recipe.entityUid==='post'?[{type:'ui.reaction_bar',props:{entityUid:{source:'loop_item',path:'entityUid'},docId:{source:'loop_item',path:'id'},likes:{source:'loop_item',path:'likes'},presentation:'social-post'}}]:[]
+ const query={type:'VisualQueryList',props:{entityUid:recipe.entityUid,limit:6,viewMode:'Carte'},slots:{itemTemplate:[card(),...reactions()]}}
+ const feed=recipe.id==='social-community'?{type:'ui.community_timeline',props:{entityUid:'post',presentation:'social-home'},slots:{items:[query],itemTemplate:[card(),...reactions()]}}:{type:'HorizontalCarousel',slots:{items:[query]}}
  return [...embeds,feed]
 }
 export async function applyRecipe(deps: CmsContext & { taxonomies: TaxonomyStore; forms?: FormStore }, siteSlug: string, recipeId: string) {
  const recipe=RECIPE_CATALOG.find(x=>x.id===recipeId); if(!recipe) throw new ApiError(404,'RECIPE_NOT_FOUND','Recipe not found')
  const site=await deps.sites.findBySlug(siteSlug); if(!site) throw new ApiError(404,'SITE_NOT_FOUND','Site not found')
+ const siteVariables={...(site.siteVariables??{})}
+ if(recipe.id==='social-community') siteVariables.recipeId='social-community'
+ else if(siteVariables.recipeId==='social-community') delete siteVariables.recipeId
+ if(siteVariables.recipeId!==site.siteVariables?.recipeId) await deps.sites.update(site.id,{siteVariables})
  const created={taxonomies:0,terms:0,entities:0,views:0,cards:0,pages:0,regions:0,documents:0,forms:0}
  let taxonomy=(await deps.taxonomies.list(site.id)).find(x=>x.uid===recipe.taxonomy)
  if(!taxonomy){taxonomy=await deps.taxonomies.create(site.id,{uid:recipe.taxonomy,name:recipe.taxonomy});created.taxonomies++}

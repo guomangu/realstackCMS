@@ -38,6 +38,7 @@ function expand(input: Dict): Dict {
   })
   const cards = recipes.map(r => ({ uid: r.card, name: r.title, entityUid: r.entityUid, slots: r.id === 'social-community' ? recipeCardSlots(r.fields) : {} }))
   const social = recipes.filter(r => r.id === 'social-community')
+  const siteVariables = { ...obj(site.siteVariables), ...(social.length ? { recipeId: 'social-community' } : {}) }
   const views = social.map(r => ({ uid: `view-${r.entityUid}`, name: r.title, entityUid: r.entityUid, cardTemplateUid: r.card, displayMode: 'carousel', filterLogic: 'AND', viewMode: 'card', queryConfig: { limit: 6 } }))
   const detailPages = recipes.map(r => ({
     slug: r.entityUid, path: r.path.replace(/:[a-z-]+/g, ':slug'), title: r.title, pageKind: 'entity_detail', boundEntityUid: r.entityUid,
@@ -52,7 +53,7 @@ function expand(input: Dict): Dict {
   ])
   return { dryRun: input.dryRun ?? false, idempotencyKey: input.idempotencyKey, strategy: input.strategy ?? 'upsert', blueprint: {
     ...raw,
-    site: { ...site, slug: site.slug ?? site.u ?? raw.slug ?? 'new-site', name: site.name ?? site.n ?? 'New site', themeTokens: site.themeTokens ?? raw.brandKit ?? raw.brand ?? {}, navigation: site.navigation ?? raw.navigation ?? raw.nav ?? [] },
+    site: { ...site, slug: site.slug ?? site.u ?? raw.slug ?? 'new-site', name: site.name ?? site.n ?? 'New site', themeTokens: site.themeTokens ?? raw.brandKit ?? raw.brand ?? {}, siteVariables, navigation: site.navigation ?? raw.navigation ?? raw.nav ?? [] },
     entityTypes: entities, components: list(raw.components ?? raw.c),
     cardTemplates: mergeBy(cards, list(raw.cardTemplates ?? raw.cards ?? raw.ca), item => String(item.uid)),
     views: mergeBy(views, list(raw.views ?? raw.v), item => String(item.uid)), pages,
