@@ -23,6 +23,12 @@ describe('clients CMS typés (chemins et méthodes)', () => {
     expect(url).toContain('preset=thumb')
     expect(url).toContain('w=80')
     expect(url).toContain('format=png')
+    const focalUrl = cmsMedia.transformUrl('demo', 'm1', { preset: 'thumb', w: 80 }, '0.25,0.75')
+    const changedFocalUrl = cmsMedia.transformUrl('demo', 'm1', { preset: 'thumb', w: 80 }, '0.75,0.25')
+    expect(focalUrl).not.toBe(changedFocalUrl)
+    expect(new URL(focalUrl).searchParams.get('fv')).toBe('0.25,0.75')
+    expect(new URL(focalUrl).searchParams.get('preset')).toBe('thumb')
+    expect(new URL(focalUrl).searchParams.get('w')).toBe('80')
     await cmsMedia.setFocal('demo', 'm1', 0.25, 1)
     const [furl, finit] = fetchMock.mock.calls[1]
     expect(furl).toMatch(/\/media\/m1\/focal$/)
