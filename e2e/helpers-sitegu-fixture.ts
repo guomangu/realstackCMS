@@ -1,5 +1,18 @@
 import { randomUUID } from 'node:crypto'
-import { apiFetch } from './helpers'
+import { expect, type Page } from '@playwright/test'
+import { apiFetch, FIRST_E2E_USER, registerFirstUser } from './helpers'
+
+/** Registers the synthetic first admin when needed, then exercises the UI login. */
+export async function loginFirstE2EUser(page: Page): Promise<void> {
+  const registration = await registerFirstUser()
+  expect([201, 403]).toContain(registration.status)
+  if (registration.status === 403) expect(registration.code).toBe('INVITATION_REQUIRED')
+  await page.goto('/login')
+  await page.getByPlaceholder('vous@exemple.com').fill(FIRST_E2E_USER.email)
+  await page.getByPlaceholder('••••••••').fill(FIRST_E2E_USER.password)
+  await page.getByRole('button', { name: 'Se connecter' }).click()
+  await expect(page).toHaveURL(/\/studio(?:\/|$)/)
+}
 
 /** Crée un site isolé puis le supprime, même si le scénario Studio échoue. */
 export async function withSiteGuFixture(run: (slug: string) => Promise<void>): Promise<void> {
