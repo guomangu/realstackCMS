@@ -51,7 +51,10 @@ export async function deleteVisitor(page: Page, id: string, email: string) {
   await expect(row).toContainText(email)
   const deleted = page.waitForResponse(response => response.url().includes(`/api/v1/admin/sites/${site}/end-users/${id}`) && response.request().method() === 'DELETE')
   await row.getByRole('button', { name: `Supprimer ${email}` }).click()
-  expect((await deleted).status()).toBe(200)
+  const response = await deleted
+  if (response.status() !== 200) {
+    throw new Error(`P11 visitor cleanup failed: method=${response.request().method()} url=${response.url()} email=${email} id=${id} status=${response.status()} body=${await response.text()}`)
+  }
   await expect(row).toHaveCount(0)
 }
 
