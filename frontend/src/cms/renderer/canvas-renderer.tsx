@@ -42,7 +42,7 @@ function CanvasBlock({ node, data, siteSlug, suppressAutomaticPostLike = false, 
       const visible = filter === 'Tous' ? cards : cards.filter((x, idx) => cards.length === rows.length ? (rows[idx] ? valueOf(rows[idx]) === filter : true) : rows.some(r => valueOf(r) === filter && (r.title === x.resolvedProps?.title || r.name === x.resolvedProps?.title)));
       const start = filter === 'Tous' ? Number(props.offset ?? 0) : 0, count = Number(props.columns ?? (visible.length || 3));
       const hasReactionBar = resolved.some((item) => item.type === 'ui.reaction_bar') && resolved.some((item) => ['ContentCard', 'ui.content_card'].includes(item.type));
-      return <View style={{ gap: 8 }}>{cats.length ? <ChoiceRow options={['Tous', ...cats]} selected={filter} onSelect={setFilter} /> : null}<View style={{ flexDirection: 'row', gap: 8 }}>{visible.slice(start, start + count).map((item, i) => {
+      return <View style={{ gap: 8 }}>{cats.length ? <ChoiceRow options={['Tous', ...cats]} selected={filter} onSelect={setFilter} /> : null}<View testID={socialPhotoOnly ? 'social-photo-card-stack' : 'canvas-card-row'} style={{ flexDirection: socialPhotoOnly ? 'column' : 'row', width: '100%', gap: 8 }}>{visible.slice(start, start + count).map((item, i) => {
         const rowIndex = cards.indexOf(item);
         const cardTitle = String(item.resolvedProps?.title ?? item.props?.title ?? '');
         const cardHref = String(item.resolvedProps?.href ?? item.props?.href ?? item.resolvedProps?.slug ?? item.props?.slug ?? '');
