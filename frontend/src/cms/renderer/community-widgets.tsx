@@ -37,6 +37,7 @@ import { NewsletterSignupWidget } from './newsletter-signup-widget';
 import { BookingCalendarWidget } from './booking-calendar-widget';
 import { FederatedFeedWidget } from './federated-feed-widget';
 import { COMMERCE_COMMUNITY_RENDERERS } from './commerce-community-renderers';
+import { SocialComposerWidget } from './social-composer-widget';
 type Props = Record<string, unknown>;
 const str = (p: Props, k: string, fallback = '') => String(p[k] ?? fallback);
 const opt = (p: Props, k: string) => str(p, k) || undefined;
@@ -44,7 +45,7 @@ const num = (p: Props, k: string) => Number(p[k]) || undefined;
 type Renderer = (p: Props, siteSlug?: string) => ReactNode;
 export const COMMUNITY_WIDGET_RENDERERS: Record<string, Renderer> = {
  ...COMMERCE_COMMUNITY_RENDERERS,
- 'ui.form_embed': (p,s) => s ? <View style={{gap:8}}>{p.title?<ThemedText type="subtitle">{str(p,'title')}</ThemedText>:null}<FormEmbedWidget siteSlug={s} formUid={str(p,'formUid')}/></View> : null,
+ 'ui.form_embed': (p,s) => s ? p.presentation === 'social-composer' ? <SocialComposerWidget siteSlug={s} formUid={str(p,'formUid')}/> : <View style={{gap:8}}>{p.title?<ThemedText type="subtitle">{str(p,'title')}</ThemedText>:null}<FormEmbedWidget siteSlug={s} formUid={str(p,'formUid')}/></View> : null,
  'ui.forms_directory': (p,s) => s?<FormsDirectoryWidget siteSlug={s} title={opt(p,'title')} limit={num(p,'limit')}/>:null,
  'ui.form_stats': (p,s) => s?<FormStatsWidget siteSlug={s} uid={opt(p,'uid')} title={opt(p,'title')}/>:null,
  'ui.popular_pages': (p,s) => s?<PopularPagesWidget siteSlug={s} limit={num(p,'limit')}/>:null,
@@ -54,7 +55,7 @@ export const COMMUNITY_WIDGET_RENDERERS: Record<string, Renderer> = {
  'ui.federated_feed': (_p,s) => s?<FederatedFeedWidget siteSlug={s}/>:null,
  'ui.reaction_bar': (p,s) => <ReactionBarWidget siteSlug={s} entityUid={str(p,'entityUid')} docId={str(p,'docId')} count={Number(p.count??p.likes??0)} type={str(p,'reactionType','like')}/>,
  'ui.wiki_toc': (_p,s) => s?<WikiTocWidget siteSlug={s}/>:null,
- 'ui.comment_list': (p,s) => s?<CommentThreadWidget siteSlug={s} entityUid={opt(p,'entityUid')} postSlug={opt(p,'postSlug')} targetEntityUid={opt(p,'targetEntityUid')} documentId={opt(p,'documentId')} title={opt(p,'title')}/>:null,
+ 'ui.comment_list': (p,s) => s?<CommentThreadWidget siteSlug={s} entityUid={opt(p,'entityUid')} postSlug={opt(p,'postSlug')} targetEntityUid={opt(p,'targetEntityUid')} documentId={opt(p,'documentId')} title={opt(p,'title')} presentation={opt(p,'presentation')}/>:null,
  'ui.wiki_history': (p,s) => s?<WikiHistoryWidget siteSlug={s} slug={str(p,'slug')} entityUid={opt(p,'entityUid')} title={opt(p,'title')}/>:null,
  'ui.notification_bell': (p,s) => s?<NotificationFeedWidget siteSlug={s} handle={opt(p,'handle')} title={opt(p,'title')}/>:null,
  'ui.theme_switcher': p=><ThemeModeSwitcher title={str(p,'title','Apparence')}/>,
@@ -72,7 +73,7 @@ export const COMMUNITY_WIDGET_RENDERERS: Record<string, Renderer> = {
  'ui.share_bar': (p,s) => s?<ShareBarWidget siteSlug={s} path={opt(p,'path')} title={opt(p,'title')} label={opt(p,'label')}/>:null,
  'ui.site_nav': (p,s) => s?<SiteNavWidget siteSlug={s} title={opt(p,'title')} orientation={opt(p,'orientation')}/>:null,
  'ui.reading_stats': (p,s) => s?<ReadingStatsWidget siteSlug={s} entityUid={opt(p,'entityUid')} slug={opt(p,'slug')} title={opt(p,'title')}/>:null,
- 'ui.callout_box': p=><CalloutBoxWidget variant={str(p,'variant','info')} title={str(p,'title')} text={str(p,'text')}/>,
+ 'ui.callout_box': p=><CalloutBoxWidget variant={str(p,'variant','info')} title={str(p,'title')} text={str(p,'text')} presentation={opt(p,'presentation')}/>,
 };
 export function renderCommunityWidget(node: CanvasNode, siteSlug?: string) {
  const render=COMMUNITY_WIDGET_RENDERERS[node.type]; return render ? render(node.resolvedProps??node.props??{},siteSlug) : null;

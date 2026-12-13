@@ -74,4 +74,15 @@ describe('Canvas public widgets', () => {
     expect(screen.getByRole('heading', { name: /^Photo post$/ })).toBeTruthy();
     expect(screen.getAllByRole('img')).toHaveLength(1);
   });
+
+  it('renders social cards as linked photo-first posts without exposing media URLs', () => {
+    render(<CanvasRenderer siteSlug="demo" data={[{ title: 'Balade', author: 'Lina', body: 'Une belle journée.', imageUrl: '/api/v1/media/photo.jpg', slug: 'balade' }]} nodes={[
+      { id: 'card', type: 'ContentCard', props: { presentation: 'social-post', title: { source: 'loop_item', path: 'title' }, author: { source: 'loop_item', path: 'author' }, summary: { source: 'loop_item', path: 'body' }, image: { source: 'loop_item', path: 'imageUrl' }, href: '/posts/balade' } },
+      { id: 'banner', type: 'ui.media_banner', props: { presentation: 'social-post', image: '/api/v1/media/photo.jpg', alt: 'Photo de balade' } },
+    ]} />);
+    expect(screen.getByRole('link', { name: /@Lina/ }).getAttribute('href')).toBe('/s/demo/posts/balade');
+    expect(screen.getAllByRole('img')).toHaveLength(2);
+    expect(screen.queryByText('/api/v1/media/photo.jpg')).toBeNull();
+    expect(screen.getByText('Une belle journée.')).toBeTruthy();
+  });
 });
