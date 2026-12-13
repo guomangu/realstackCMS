@@ -1,13 +1,14 @@
 import { test, expect } from '@playwright/test'
-import { apiFetch, registerFirstUser, trackPageErrors } from '../helpers'
+import { apiFetch, trackPageErrors } from '../helpers'
+import { loginFirstE2EUser } from '../helpers-sitegu-fixture'
 
 test('Craft split-screen preview supports devices, targets, and live drafts', async ({ page }) => {
   const slug = `craft-preview-${Date.now().toString(36)}`
-  await registerFirstUser()
   try {
     expect((await apiFetch('/api/v1/admin/sites', { method: 'POST', body: JSON.stringify({ slug, name: 'Craft Preview E2E' }) })).status()).toBe(201)
     const errors = trackPageErrors(page), consoleErrors: string[] = []
     page.on('console', m => { if (m.type() === 'error') consoleErrors.push(m.text()) })
+    await loginFirstE2EUser(page)
     await page.goto(`/studio/${slug}/entries/new`)
     await page.getByRole('button', { name: /live preview/i }).click()
     const preview = page.getByTestId('live-preview')
