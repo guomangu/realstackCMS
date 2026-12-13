@@ -3,8 +3,8 @@ import { apiFetch, registerFirstUser, trackPageErrors } from '../helpers'
 
 test('AI llms/schema/macro APIs and siteGu AI Studio route work without errors', async ({ page }) => {
   const slug = `quickstart-${Date.now().toString(36)}`
-  await registerFirstUser()
   try {
+    await registerFirstUser()
     const llms = await apiFetch('/api/v1/ai/llms.txt')
     expect(llms.ok).toBeTruthy(); expect(await llms.text()).toMatch(/AI|CMS|schema/i)
     const schema = await apiFetch('/api/v1/ai/schema-pack')
@@ -19,8 +19,11 @@ test('AI llms/schema/macro APIs and siteGu AI Studio route work without errors',
     expect(email).toBeTruthy(); expect(password).toBeTruthy()
     await page.goto('/login'); await page.getByPlaceholder('vous@exemple.com').fill(email!)
     await page.getByPlaceholder('••••••••').fill(password!); await page.getByRole('button', { name: 'Se connecter' }).click()
-    await expect(page).toHaveURL(/\/studio/); await page.goto('/studio/sitegu/ai')
+    await expect(page).toHaveURL(/\/studio/); await page.goto(`/studio/${slug}/ai`)
     await expect(page.locator('main').first()).toBeVisible(); await expect(page.locator('h1').first()).toBeVisible()
     expect(errors).toEqual([]); expect(consoleErrors).toEqual([]); expect(networkErrors).toEqual([])
-  } finally { await apiFetch(`/api/v1/admin/sites/${slug}`, { method: 'DELETE' }) }
+  } finally {
+    const deleted = await apiFetch(`/api/v1/admin/sites/${slug}`, { method: 'DELETE' })
+    if (!deleted.ok && deleted.status() !== 404) throw new Error(`Quickstart site cleanup failed: ${deleted.status()}`)
+  }
 })
