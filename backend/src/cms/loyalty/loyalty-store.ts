@@ -19,7 +19,7 @@ export interface LoyaltyLedgerEntry {
   createdAt: Date
 }
 
-interface StoredGiftCard extends Omit<GiftCardSummary, 'code'> {
+interface StoredGiftCard extends GiftCardSummary {
   codeHash: string
 }
 
@@ -67,8 +67,8 @@ export class LoyaltyStore {
     return { siteId, account, points }
   }
 
-  async adjustPoints(siteId: string, account: string, points: number, reason = 'adjustment') {
-    const entry = { id: randomUUID(), siteId, account, points, reason, createdAt: new Date() }
+  async adjustPoints(siteId: string, account: string, points: number, reason = 'adjustment'): Promise<LoyaltyLedgerEntry> {
+    const entry: LoyaltyLedgerEntry = { id: randomUUID(), siteId, account, points, reason, createdAt: new Date() }
     this.ledger.push(entry)
     return entry
   }
