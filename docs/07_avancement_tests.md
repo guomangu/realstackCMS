@@ -180,23 +180,35 @@ backend lancée accidentellement a terminé à **379/381**, avec deux échecs no
 le filtre demandé n’a pas été transmis par le script npm. Les tests P12 isolés passent
 et restent le résultat attribuable à ce jalon.
 
-**P52 — parcours agent Instagram (validation statique uniquement, 2026-12-13) :** le
-spec `e2e/specs/p52-agent-instagram-full-flow.spec.ts` et ses helpers couvrent un seed
-HTTP, la lecture publique, les interactions visiteur et la modération Studio. Le Playwright
-`--list` liste **1 test / 1 fichier** avec des variables factices réservées au chargement de
-configuration; le typecheck E2E ciblé passe et la garde de 100 lignes passe sur **2 224
-fichiers**. Aucun service n’a été lancé et le parcours E2E n’a pas été exécuté : aucune
-durée jusqu’au feed/photo prêt n’est donc mesurée. Aucune revue BrowserOS n’a été faite, et
-ce test ne valide pas un filtre de flux Following. Le seed appelle le macro
-`social-community`; le backend confirme le contrat page d’accueil/vue/carte et arbre
-interactif, avec le test ciblé compiler/applier à **1/1**. Le test E2E complet reste à
-exécuter dans un environnement isolé avec les services requis. Le parcours défini couvre
-photo du feed au détail puis au profil, like/unlike, follow/unfollow et commentaires en
-attente puis approuvé/rejeté. Le cleanup exige `200` sur chaque DELETE et `401` après
-révocation du token; ces contrôles restent des assertions statiques, pas des résultats live.
-Aucune parité n’est revendiquée pour Following, Stories, Reels, DM ou le classement
-algorithmique. Après le runtime, ajouter durée écoulée, URL, comptes,
-santé API/frontend et état de revue BrowserOS.
+**P52 — parcours agent Instagram (2026-12-13) :** la spec Playwright cible `1/1` via
+`--list`; le parcours complet avec provisionnement HTTP et vérification publique/Studio
+passe **1/1 en 16,6 s**. Le seed utilise le macro `social-community` et le slug synthétique
+`p52-instagram-mxma0cca-14p3x`. Entre le premier POST de création du site et le feed avec
+la photo chargés, `duration_ms=3696`. Le run a créé **2 comptes**, **1 média** et **1 post**;
+il a vérifié la photo dans le feed, le détail et le profil, like/unlike, follow/unfollow,
+les deux comptes dans Studio, puis un commentaire approuvé et un rejeté dans la modération;
+après rechargement, l’approuvé est visible et le rejeté absent.
+
+Le run a révélé que la DB accepte `actorKind=system`, pas `service`; le seed utilise
+maintenant `system` et un test de mapping couvre la conversion. Il a aussi révélé un
+détail dupliqué (titre affiché trois fois et deux images); le rendu a été corrigé puis la
+régression de heading et photo uniques passe **4/4**. Les tests ciblés backend passent
+**19/19**, authorizer **4/4**, frontend `canvas-widgets` **4/4**. TypeScript backend et
+frontend passent; backend build et export Expo Web passent (**99 bundles**). Lint : **0
+erreur**, **56 avertissements préexistants**. La garde 100 lignes passe (**2 229 fichiers**)
+et `git diff --check` passe.
+
+BrowserOS Neo : `ensure-running` a trouvé le processus actif, mais aucun MCP BrowserOS
+n’était exposé; revue manuelle **BLOQUÉE / NON EXÉCUTÉE**, sans navigateur de remplacement.
+La similarité vérifiée couvre uniquement photo feed→détail→profil, likes, état follow,
+commentaires et modération. Aucun flux Following, Stories, Reels, DM ou classement
+algorithmique n’est revendiqué.
+
+Après le run normal, l’API confirme **0 site actif**; Redis test passe de **15 clés à 0**
+après vidage. Compose `down --volumes` a retiré stack, conteneurs, réseau et volumes;
+artefacts, fichiers temporaires, média et export ont été supprimés. Les ports
+**3000/3002/8080/8081/5433/6380** sont libres. Aucun site n’est conservé; un run avec
+`P52_RETAIN_DEMO=1` est prévu après intégration P53.
 
 > **Cycle de validation Concepteur #2 — Vague 7 (2026-12-07) :** Testeur-Contrôleur Codex `gpt-6-luna` (`cx_mxci5mab_8b4e53`, 6 auto-corrections directes sur place) + contrôles hôte 100 % verts, `0` fichier code `> 100` lignes (`backend/src`, `frontend/src`, `harvester/src`, `packages`, `e2e`) : Backend `182/182` (`cms-canvas-v7.test.ts`, `/audit/links`, `visibilityRules`) + PG `2/2`, Harvester `34/34`, Frontend (`expo lint` `0` erreur/warning, Vitest `26` fichiers / `98` tests dont `canvas-v7.test.tsx`), CLI `20/20` (`audit links`), Expo SDUI `16/16` (`matchesRegionVisibility`), Playwright `21` tests listés dans `14` specs (`14-canvas-audit-visibility.spec.ts` inclus). QA live `:3000` (`GET /audit/links` `200`, `PATCH /regions/:id` `visibilityRules` excluant `/articles` sans perdre `tree` -> `home=1`, `article=0`) et QA navigateur DOM-only `:8081` (`Visibilité de · Header`, `Appliquer visibilité` `200`, `Tablette`, `Annuler` / `Rétablir`, `Auditer les liens du site` `200`, `0` erreur console / `0` HTTP `>= 400`).
 > **Cycle de validation Concepteur #2 — Vague 6 (2026-12-07) :** Testeur-Contrôleur Codex `gpt-6-luna` (`cx_mxchqf2t_e8dff8`, 2 auto-corrections directes) + contrôles hôte 100 % verts : Backend `181/181` + PG `2/2`, Harvester `34/34`, Frontend `25` fichiers / `95` tests, CLI `19/19`, Expo SDUI `15/15`, Playwright `19` tests / `13` specs.
