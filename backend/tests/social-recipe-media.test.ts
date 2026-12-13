@@ -13,7 +13,8 @@ test('social recipe configures optional image media in its cards and post detail
   assert.deepEqual(recipeCardSlots(recipe.fields).media, [{ id: 'recipe-media', kind: 'field', path: 'media', widget: 'image' }])
   assert.ok(!recipeFormFields(recipe.fields, recipe.terms).some((field) => field.name === 'media'))
   const home = recipeHomeTree(recipe), detail = recipeDetailTree('post', 'ajouter-commentaire')
-  const card = home[1].slots.items[0].slots.itemTemplate[0]
+  assert.equal(home[1].type, 'ui.community_timeline')
+  const card = home[1].slots.itemTemplate[0]
   assert.equal(card.props.image.path, 'imageUrl')
   assert.equal(detail.find((node) => node.type === 'ui.media_banner')?.props.image.path, 'imageUrl')
   assert.equal(detail.find((node) => node.id === 'detail-body')?.type, 'ui.callout_box')
@@ -30,14 +31,15 @@ test('public homepage hydrates media refs and changes its ETag when the feed gai
   } as never
   const first = await resolvePath(deps, 'social', '/', 'fr')
   assert.ok('resolvedTree' in first)
-  const carousel = first.resolvedTree?.find((node) => node.type === 'HorizontalCarousel')!
-  const firstCard = carousel.slots.items[0].slots.items[0]
+  const timeline = first.resolvedTree?.find((node) => node.type === 'ui.community_timeline')!
+  const firstCard = timeline.slots.items[0].slots.items[0]
+  assert.equal(timeline.slots.itemTemplate[0].props.image.path, 'imageUrl')
   assert.equal(firstCard.props.image, `/api/v1/media/${mediaId}`)
   posts = [...posts, { ...posts[0], id: 'post-2', documentId: 'post-2', slug: 'photo-2', version: 1 }]
   const second = await resolvePath(deps, 'social', '/', 'fr')
   assert.notEqual(first.etag, second.etag)
   assert.deepEqual(
-    second.resolvedTree?.find((node) => node.type === 'HorizontalCarousel')?.slots.items[0].loopItems?.map((item) => item.slug),
+    second.resolvedTree?.find((node) => node.type === 'ui.community_timeline')?.slots.items[0].loopItems?.map((item) => item.slug),
     ['photo-1', 'photo-2'],
   )
 })

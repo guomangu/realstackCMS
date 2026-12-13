@@ -13,6 +13,9 @@ test('social-community macro compiles and applies an interactive home and detail
   const home = blueprint.pages.find(page => page.path === '/')!
   const detail = blueprint.pages.find(page => page.path === '/posts/:slug')!
   assert.match(kinds(home.tree), /VisualQueryList.*ContentCard/)
+  assert.match(kinds(home.tree), /ui\.community_timeline/)
+  assert.match(kinds(home.tree), /"items":\[\{"type":"VisualQueryList"/)
+  assert.match(kinds(home.tree), /"itemTemplate":\[/)
   assert.match(kinds(home.tree), /loop_item.*url/)
   assert.match(kinds(home.tree), /ui\.reaction_bar/)
   assert.match(kinds(detail.tree), /ui\.reaction_bar.*ui\.comment_list/)

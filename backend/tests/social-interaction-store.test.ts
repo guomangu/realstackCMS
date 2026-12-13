@@ -37,3 +37,15 @@ test('follows are unique, reversible, and isolated by site', async () => {
   assert.equal((await store.getProfileCounts('site-b', 'u2')).followerCount, 0)
   assert.deepEqual(await store.setFollow('site-a', 'u1', 'u2', false), { userId: 'u2', followerCount: 0, followingCount: 0, followedByMe: false })
 })
+
+test('following lists only distinct followed users for the requested site', async () => {
+  const store = createMemorySocialInteractionStore()
+  await store.setFollow('site-a', 'u1', 'u2', true)
+  await store.setFollow('site-a', 'u1', 'u3', true)
+  await store.setFollow('site-b', 'u1', 'u4', true)
+  await store.setFollow('site-a', 'u1', 'u2', true)
+  assert.deepEqual(await store.listFollowing('site-a', 'u1'), ['u2', 'u3'])
+  assert.deepEqual(await store.listFollowing('site-b', 'u1'), ['u4'])
+  await store.setFollow('site-a', 'u1', 'u2', false)
+  assert.deepEqual(await store.listFollowing('site-a', 'u1'), ['u3'])
+})

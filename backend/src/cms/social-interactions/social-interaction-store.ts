@@ -58,5 +58,8 @@ export function createMemorySocialInteractionStore(): SocialInteractionStore {
       if (!follow && index >= 0) follows.splice(index, 1)
       return profileState(siteId, followedId, followerId)
     },
+    listFollowing: async (siteId, followerId) => follows
+      .filter((row) => row.siteId === siteId && row.followerId === followerId)
+      .map((row) => row.followedId),
   }
 }
