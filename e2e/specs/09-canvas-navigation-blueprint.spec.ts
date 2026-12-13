@@ -1,10 +1,16 @@
 import { test, expect } from '@playwright/test'
 import { API, apiFetch, registerFirstUser, trackPageErrors } from '../helpers'
-import { seedDrupalCanvasSite } from '../helpers-canvas'
+import { deleteDrupalCanvasSite, seedDrupalCanvasSite } from '../helpers-canvas'
 
 const newSlug = () => `blueprint-${Date.now().toString(36)}`
+let temporarySite = ''
+test.afterEach(async () => {
+  if (!temporarySite) return
+  const site = temporarySite; temporarySite = ''
+  await deleteDrupalCanvasSite(site)
+})
 test('Canvas Pathauto URLs & Blueprint export/apply parity', async ({ request }) => {
-  const site = newSlug(); await seedDrupalCanvasSite(site)
+  const site = newSlug(); temporarySite = site; await seedDrupalCanvasSite(site)
   const resolved = await (await request.get(`${API}/api/v1/render/${site}/resolve?path=/`)).json() as { resolvedTree?: unknown }
   const tree = JSON.stringify(resolved.resolvedTree)
   expect(tree).toMatch(/ContentCard/); expect(tree).toMatch(/"href":"[^"]*\/articles\/article-/)
@@ -18,7 +24,7 @@ test('Canvas Pathauto URLs & Blueprint export/apply parity', async ({ request })
 })
 
 test('Browser ContentCard click-through to entity detail + Studio Global Region create', async ({ page }) => {
-  await registerFirstUser(); const site = newSlug(); await seedDrupalCanvasSite(site)
+  await registerFirstUser(); const site = newSlug(); temporarySite = site; await seedDrupalCanvasSite(site)
   const errors = trackPageErrors(page), failures: string[] = []
   page.on('response', r => { if (r.status() >= 400) failures.push(`${r.status()} ${r.url()}`) })
   await page.goto('/login'); await page.getByPlaceholder('vous@exemple.com').fill('e2e@realstack.test')
