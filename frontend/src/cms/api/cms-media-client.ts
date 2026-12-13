@@ -48,11 +48,13 @@ export const cmsMedia = {
   },
   remove: (siteSlug: string, mediaId: string, signal?: AbortSignal) =>
     cmsSend('DELETE', `/api/v1/cms/${siteSlug}/media/${mediaId}`, undefined, signal),
-  transformUrl: (siteSlug: string, mediaId: string, params: TransformParams = {}) => {
+  transformUrl: (siteSlug: string, mediaId: string, params: TransformParams = {}, cacheVersion?: string | number) => {
     const qs = new URLSearchParams();
     for (const [key, value] of Object.entries(params)) {
       if (value !== undefined) qs.set(key, String(value));
     }
+    // URL-only cache version; the transform parser strips this unknown query key.
+    if (cacheVersion !== undefined) qs.set('fv', String(cacheVersion));
     const suffix = qs.size > 0 ? `?${qs.toString()}` : '';
     return `${API_BASE_URL}/api/v1/cms/${siteSlug}/media/${mediaId}/transform${suffix}`;
   },

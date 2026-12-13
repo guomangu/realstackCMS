@@ -60,7 +60,7 @@ export function MediaCard({
         disabled={busy}
         onPress={(e) => void onTap(e.nativeEvent.locationX ?? 0, e.nativeEvent.locationY ?? 0)}
         onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
-        <Image source={{ uri: cmsMedia.transformUrl(siteSlug, item.id, { preset: 'thumb' }) }} style={styles.thumb} contentFit="cover" />
+        <Image source={{ uri: cmsMedia.transformUrl(siteSlug, item.id, { preset: 'thumb' }, `${item.focalX},${item.focalY}`) }} style={styles.thumb} contentFit="cover" />
         {focalMode ? <ThemedText style={styles.focalHint}>tap = point focal ({item.focalX}, {item.focalY})</ThemedText> : null}
       </Pressable>
       <ThemedText style={styles.name} numberOfLines={1}>{item.filename}</ThemedText>
