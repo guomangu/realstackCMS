@@ -11,7 +11,7 @@ const SYSTEM_ORDER: Record<string, SQL> = {
   id: sql`${cmsDocuments.id}`,
   createdAt: sql`${cmsDocuments.createdAt}`,
   updatedAt: sql`${cmsDocuments.updatedAt}`,
-  publishedAt: sql`${cmsDocuments.publishedAt}`,
+  publishedAt: sql`COALESCE(${cmsDocuments.publishedAt}, ${cmsDocuments.createdAt})`,
   slug: sql`${cmsDocuments.slug}`,
   status: sql`${cmsDocuments.status}`,
   version: sql`${cmsDocuments.version}`,

@@ -17,9 +17,12 @@ test('following feed requires a same-site visitor and returns only followed publ
   assert.equal((await ctx.app.request(`${path.replace('/following/post', '/profiles/bob')}/follow`, { method: 'POST', headers })).status, 200)
   const response = await ctx.app.request(path, { headers })
   assert.equal(response.status, 200)
-  const items = (await response.json() as { items: { id: string; createdAt: string; data: Record<string, unknown> }[] }).items
-  assert.deepEqual(items.map((item) => item.id), ['bob-new', 'bob-old'])
-  assert.ok(Date.parse(items[0]!.createdAt) > Date.parse(items[1]!.createdAt))
+  const items = (await response.json() as { items: { id: string; createdAt: string; publishedAt: string | null; data: Record<string, unknown> }[] }).items
+  assert.deepEqual(items.map((item) => item.id), ['bob-new', 'bob-legacy', 'bob-old'])
+  assert.deepEqual(ctx.documentSort(), ['publishedAt:desc', 'createdAt:desc'])
+  assert.equal(items[0]!.publishedAt, '2026-03-04T00:00:00.000Z')
+  assert.equal(items[1]!.publishedAt, null)
+  assert.ok(Date.parse(items[0]!.publishedAt ?? items[0]!.createdAt) > Date.parse(items[1]!.createdAt))
   assert.equal('secret' in items[0]!.data, false)
   assert.equal(items[0]!.data.author, 'bob')
   assert.equal(items[0]!.data.imageUrl, '/api/v1/media/photo')
