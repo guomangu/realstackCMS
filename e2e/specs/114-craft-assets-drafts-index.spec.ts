@@ -17,6 +17,7 @@ test('Craft index, relations, drafts, revisions, and media controls persist', as
     ])
     const author = await createCraftDocument(slug, 'author', authorSlug, { name: 'Writer E2E' })
     const article = await createCraftDocument(slug, 'article', docSlug, { title: 'Seed article', author: [] })
+    await test.step('configure index columns', async () => {
     await loginFirstE2EUser(page)
     await page.goto(`/studio/${slug}/content/article`)
     await page.getByRole('button', { name: '⚙ Colonnes', exact: true }).click()
@@ -28,6 +29,8 @@ test('Craft index, relations, drafts, revisions, and media controls persist', as
     const entityResponse = await apiFetch(`/api/v1/admin/sites/${slug}/entity-types/article`)
     const entity = await entityResponse.json() as { listConfig?: { columns?: string[] } }
     expect(entity.listConfig?.columns).toEqual(['title'])
+    })
+    await test.step('edit relation, draft, and restore revision', async () => {
     await page.getByRole('button', { name: `Ouvrir ${docSlug}`, exact: true }).click()
     await page.getByRole('button', { name: authorSlug, exact: true }).click()
     await page.getByRole('button', { name: 'Enregistrer brouillon', exact: true }).click()
@@ -56,6 +59,8 @@ test('Craft index, relations, drafts, revisions, and media controls persist', as
     expect(versions.length).toBeGreaterThanOrEqual(2)
     await page.getByRole('button', { name: `Restaurer v${versions[1]}`, exact: true }).click()
     await expect.poll(async () => (await (await apiFetch(`/api/v1/cms/${slug}/article/${article.id}`)).json() as { data: { title: string } }).data.title).toBe('First revision')
+    })
+    await test.step('upload and replace media', async () => {
     await page.goto(`/studio/${slug}/media`)
     const uploadChooser = page.waitForEvent('filechooser')
     await page.getByRole('button', { name: 'Importer des fichiers', exact: true }).click()
@@ -76,6 +81,8 @@ test('Craft index, relations, drafts, revisions, and media controls persist', as
     const replacement = page.waitForResponse(response => response.url().includes(`/media/${media!.id}/replace`) && response.request().method() === 'POST')
     await (await replaceChooser).setFiles(mediaFile)
     expect((await replacement).status()).toBe(200)
+    })
+    await test.step('save named index view', async () => {
     await page.getByRole('button', { name: 'Fermer', exact: true }).click()
     await page.goto(`/studio/${slug}/content/article`)
     const viewSave = page.waitForResponse(response => response.url().includes('/craft/views') && response.request().method() === 'POST')
@@ -86,6 +93,7 @@ test('Craft index, relations, drafts, revisions, and media controls persist', as
     expect(view.name).toBeTruthy()
     await page.reload()
     await expect(page.getByTestId('craft-sidebar').getByRole('button', { name: view.name, exact: true })).toBeVisible()
+    })
     expect(errors.length, 'pageerror_count').toBe(0); expect(consoleErrors.length, 'console_error_count').toBe(0)
   })
 })
