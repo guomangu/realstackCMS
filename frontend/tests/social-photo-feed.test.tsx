@@ -17,4 +17,15 @@ describe('social photo feed', () => {
     expect(screen.getByRole('status').textContent).toContain('Aucune publication photo pour le moment.');
     expect(screen.queryByText('Un sujet de forum')).toBeNull();
   });
+  it('stacks social photos vertically and keeps generic query cards horizontal', () => {
+    const cards: CanvasNode[] = ['photo-1', 'photo-2'].map((slug, index) => ({ id: slug, type: 'ContentCard', props: { presentation: 'social-post', title: { source: 'loop_item', path: 'title' }, image: { source: 'loop_item', path: 'imageUrl' }, href: `/posts/${slug}` } }));
+    const query: CanvasNode = { id: 'query', type: 'VisualQueryList', props: { entityUid: 'post' }, slots: { items: cards } };
+    const rows = cards.map((_card, index) => ({ id: `post-${index}`, slug: `photo-${index + 1}`, title: `Photo ${index + 1}`, imageUrl: `/api/v1/media/${index + 1}.jpg` }));
+    const timeline: CanvasNode = { id: 'timeline', type: 'ui.community_timeline', props: { presentation: 'social-home' }, slots: { items: [query] } };
+    const { unmount } = render(<CanvasRenderer siteSlug="demo" data={rows} nodes={[timeline]}/>);
+    expect(screen.getByTestId('social-photo-card-stack').getAttribute('style')).toContain('flex-direction: column');
+    unmount();
+    render(<CanvasRenderer siteSlug="demo" data={rows} nodes={[query]}/>);
+    expect(screen.getByTestId('canvas-card-row').getAttribute('style')).toContain('flex-direction: row');
+  });
 });
