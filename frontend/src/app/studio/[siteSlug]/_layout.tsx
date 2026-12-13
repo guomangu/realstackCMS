@@ -76,7 +76,7 @@ export default function StudioSiteLayout() {
         <Tabs.Screen name="webhooks" options={{ title: 'Webhooks', href: null }} />
         <Tabs.Screen name="forms" options={{ title: 'Formulaires', tabBarButton: () => null }} />
         <Tabs.Screen name="mobile" options={{ title: 'Mobile', href: null }} />
-        <Tabs.Screen name="ai" options={{ title: 'IA', href: null }} />
+        <Tabs.Screen name="ai" options={{ title: 'IA', tabBarButton: () => null }} />
         <Tabs.Screen name="plugins" options={{ title: 'Extensions', tabBarButton: () => null }} />
         <Tabs.Screen name="plugin/[name]" options={{ href: null }} />
         <Tabs.Screen name="workflows" options={{ href: null }} />
