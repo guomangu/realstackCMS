@@ -18,6 +18,7 @@ test('social recipe configures optional image media in its cards and post detail
   assert.equal(home[1].type, 'ui.community_timeline')
   assert.equal(home[0].props.presentation, 'social-composer')
   assert.equal(home[1].props.presentation, 'social-home')
+  assert.equal(home[1].slots.items[0].props.sort, 'publishedAt:desc')
   const card = home[1].slots.itemTemplate[0]
   assert.equal(card.props.presentation, 'social-post')
   assert.equal(card.props.image.path, 'imageUrl')
@@ -50,4 +51,27 @@ test('public homepage hydrates media refs and changes its ETag when the feed gai
     second.resolvedTree?.find((node) => node.type === 'ui.community_timeline')?.slots.items[0].loopItems?.map((item) => item.slug),
     ['photo-1', 'photo-2'],
   )
+})
+
+test('social feed puts the newest published photo before a later-created older text post', async () => {
+  const rows = [
+    { id: 'old', documentId: 'old', entityUid: 'post', slug: 'old-text', createdAt: '2026-03-20', publishedAt: '2026-03-25', data: { title: 'Old text' } },
+    { id: 'photo', documentId: 'photo', entityUid: 'post', slug: 'new-photo', createdAt: '2026-03-10', publishedAt: '2026-03-30', data: { title: 'New photo', media: mediaId } },
+  ]
+  let appliedSort = ''
+  const deps = {
+    sites: { findBySlug: async () => ({ id: 'site-1', slug: 'social' }) },
+    pages: { listBySite: async () => [{ id: 'home', path: '/', title: 'Social', status: 'published', locale: 'fr', tree: recipeHomeTree(recipe), blocks: [] }] },
+    aliases: { findBySource: async () => null }, views: { listBySite: async () => [] }, cards: { listBySite: async () => [] }, registry: undefined,
+    documents: () => ({ findMany: async (query: { sort?: string }) => {
+      appliedSort = query.sort ?? ''
+      const field = appliedSort.startsWith('publishedAt') ? 'publishedAt' : 'createdAt'
+      return { items: [...rows].sort((a, b) => Date.parse(b[field]) - Date.parse(a[field])) }
+    } }), canvas: { listRegions: async () => [] }, media,
+  } as never
+  const rendered = await resolvePath(deps, 'social', '/', 'fr')
+  assert.ok('resolvedTree' in rendered)
+  const timeline = rendered.resolvedTree?.find((node) => node.type === 'ui.community_timeline')!
+  assert.equal(appliedSort, 'publishedAt:desc')
+  assert.deepEqual(timeline.slots.items[0].loopItems?.map((row) => row.slug), ['new-photo', 'old-text'])
 })

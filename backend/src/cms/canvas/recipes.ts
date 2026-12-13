@@ -31,7 +31,7 @@ export function recipeHomeTree(recipe: (typeof RECIPE_CATALOG)[number]): any[] {
  if(recipe.id==='wiki-knowledge') embeds.push({id:'wiki-toc-nav',type:'ui.wiki_toc',props:{title:{source:'static',value:'Sommaire du Wiki'}}})
  const card=()=>({type:'ContentCard',props:{title:{source:'loop_item',path:field},image:{source:'loop_item',path:'imageUrl'},summary:{source:'loop_item',path:summary},href:{source:'loop_item',path:'url'},...(recipe.id==='social-community'?{presentation:'social-post'}:{})}})
  const reactions=()=>recipe.entityUid==='post'?[{type:'ui.reaction_bar',props:{entityUid:{source:'loop_item',path:'entityUid'},docId:{source:'loop_item',path:'id'},likes:{source:'loop_item',path:'likes'},presentation:'social-post'}}]:[]
- const query={type:'VisualQueryList',props:{entityUid:recipe.entityUid,limit:6,viewMode:'Carte'},slots:{itemTemplate:[card(),...reactions()]}}
+ const query={type:'VisualQueryList',props:{entityUid:recipe.entityUid,limit:6,viewMode:'Carte',...(recipe.id==='social-community'?{sort:'publishedAt:desc'}:{})},slots:{itemTemplate:[card(),...reactions()]}}
  const feed=recipe.id==='social-community'?{type:'ui.community_timeline',props:{entityUid:'post',presentation:'social-home'},slots:{items:[query],itemTemplate:[card(),...reactions()]}}:{type:'HorizontalCarousel',slots:{items:[query]}}
  return [...embeds,feed]
 }
