@@ -3,8 +3,16 @@ import { apiFetch, trackPageErrors } from '../helpers'
 import { createCraftDocument, createCraftEntity, withCraftSite } from '../helpers-craft-fixture'
 import { loginFirstE2EUser } from '../helpers-sitegu-fixture'
 
+const p48diag = { reusableCreateStatus: null as number | null, targetSelected: false, instantiateEnabled: false, requestStarted: false, instantiateStatus: null as number | null, reusableFieldIdPresent: null as boolean | null }
+test.afterEach(() => console.log(`P48_113_DIAG ${JSON.stringify(p48diag)}`))
+
 test('Craft field layout persists widths, reusable fields, and editor conditions', async ({ page }) => {
   const slug = `craft-layout-${Date.now().toString(36)}`, docSlug = `layout-${Date.now().toString(36)}`
+  Object.assign(p48diag, { reusableCreateStatus: null, targetSelected: false, instantiateEnabled: false, requestStarted: false, instantiateStatus: null, reusableFieldIdPresent: null })
+  const fieldPath = `/api/v1/admin/sites/${slug}/entity-types/article/fields`
+  const isFieldPost = (url: string, method: string) => { try { return new URL(url).pathname === fieldPath && method === 'POST' } catch { return false } }
+  page.on('request', request => { if (isFieldPost(request.url(), request.method())) p48diag.requestStarted = true })
+  page.on('response', response => { if (isFieldPost(response.url(), response.request().method())) p48diag.instantiateStatus = response.status() })
   const errors = trackPageErrors(page), consoleErrors: string[] = []
   page.on('console', message => { if (message.type() === 'error') consoleErrors.push(message.text()) })
   await withCraftSite(slug, 'Craft Layout E2E', async () => {
@@ -32,20 +40,30 @@ test('Craft field layout persists widths, reusable fields, and editor conditions
         try { return new URL(response.url()).pathname === `/api/v1/admin/sites/${slug}/craft/reusable-fields` && response.request().method() === 'POST' } catch { return false }
       })
       await manager.getByRole('button', { name: 'Créer un champ réutilisable', exact: true }).click()
-      expect((await reusableResponse).status()).toBe(201)
+      p48diag.reusableCreateStatus = (await reusableResponse).status()
+      expect(p48diag.reusableCreateStatus).toBe(201)
       await expect(manager.getByTestId('reusable-fields-success')).toContainText('créé.')
+    })
+    await test.step('select Articles target', async () => {
+      const manager = page.getByTestId('reusable-fields-manager')
+      const target = manager.getByTestId('reusable-field-target').getByRole('button', { name: 'Articles', exact: true })
+      await expect(target).toBeVisible({ timeout: 5000 }); await target.click({ timeout: 5000 })
+      await expect(target).toContainText('● Articles', { timeout: 5000 }); p48diag.targetSelected = true
     })
     await test.step('instantiate reusable field', async () => {
       const manager = page.getByTestId('reusable-fields-manager')
-      await manager.getByTestId('reusable-field-target').getByRole('button', { name: 'Articles', exact: true }).click()
-      const fieldResponse = page.waitForResponse(response => {
-        try { return new URL(response.url()).pathname === `/api/v1/admin/sites/${slug}/entity-types/article/fields` && response.request().method() === 'POST' } catch { return false }
-      })
-      await manager.getByTestId('reusable-field-instantiate').getByRole('button', { name: 'Instancier Surtitre E2E', exact: true }).click()
-      const field = await fieldResponse
-      expect(field.status()).toBe(201)
+      const instantiate = manager.getByTestId('reusable-field-instantiate').getByRole('button', { name: 'Instancier Surtitre E2E', exact: true })
+      await expect(instantiate).toBeVisible({ timeout: 5000 }); await expect(instantiate).toBeEnabled({ timeout: 5000 }); p48diag.instantiateEnabled = true
+      const requestWait = page.waitForRequest(request => isFieldPost(request.url(), request.method()), { timeout: 10000 }).catch(() => null)
+      const responseWait = page.waitForResponse(response => isFieldPost(response.url(), response.request().method()), { timeout: 10000 }).catch(() => null)
+      await instantiate.click({ timeout: 5000 })
+      expect(await requestWait).not.toBeNull()
+      const field = await responseWait; expect(field).not.toBeNull()
+      if (!field) throw new Error('No instantiation response')
+      p48diag.instantiateStatus = field.status(); expect(p48diag.instantiateStatus).toBe(201)
       const addedField = await field.json() as { reusableFieldId?: unknown }
-      expect(typeof addedField.reusableFieldId === 'string' && addedField.reusableFieldId.length > 0).toBe(true)
+      p48diag.reusableFieldIdPresent = typeof addedField.reusableFieldId === 'string' && addedField.reusableFieldId.length > 0
+      expect(p48diag.reusableFieldIdPresent).toBe(true)
       await expect(manager.getByTestId('reusable-fields-success')).toContainText('ajouté à Articles.')
       const entities = await apiFetch(`/api/v1/admin/sites/${slug}/entity-types`)
       const article = (await entities.json() as { items: { uid: string; fields: { name: string; reusableFieldId?: string }[] }[] }).items.find(item => item.uid === 'article')
