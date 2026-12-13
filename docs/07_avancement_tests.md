@@ -201,29 +201,37 @@ et `git diff --check` passe.
 
 BrowserOS Neo : `ensure-running` a trouvé le processus actif, mais aucun MCP BrowserOS
 n’était exposé; revue manuelle **BLOQUÉE / NON EXÉCUTÉE**, sans navigateur de remplacement.
-La similarité vérifiée couvre uniquement photo feed→détail→profil, likes, état follow,
-commentaires et modération. Aucun flux Following, Stories, Reels, DM ou classement
-algorithmique n’est revendiqué.
+À la clôture de P52, la similarité vérifiée couvrait photo feed→détail→profil, likes,
+état follow, commentaires et modération. P53 ajoute la vérification du flux Following
+chronologique; Stories, Reels, DM et classement algorithmique ne sont pas revendiqués.
 
 Après le run normal, l’API confirme **0 site actif**; Redis test passe de **15 clés à 0**
 après vidage. Compose `down --volumes` a retiré stack, conteneurs, réseau et volumes;
 artefacts, fichiers temporaires, média et export ont été supprimés. Les ports
-**3000/3002/8080/8081/5433/6380** sont libres. Aucun site n’est conservé; un run avec
-`P52_RETAIN_DEMO=1` est prévu après intégration P53.
+**3000/3002/8080/8081/5433/6380** étaient libres après ce run P52 normal; la démonstration
+finale P53 décrite ci-dessous a ensuite été conservée sur `localhost:8080`.
 
-**P53 — scénario Following ajouté, runtime en attente (2026-12-13) :** le même scénario
-API-only crée trois comptes et trois posts réels (photo + deux textes) associés à deux
-auteurs, avec `createdAt` et `publishedAt` distincts et ordres différents. Il vérifie le
-flux général, puis « Abonnements » : seul l’auteur suivi apparaît, tri `publishedAt DESC`
-(repli `createdAt` pour documents legacy), persistance après reload et retrait après
-unfollow. Le cas anonyme vérifie `401 AUTH_REQUIRED` et le message de connexion; le cas
-JWT expiré vérifie `401` et l’invite de reconnexion. Likes, commentaire pending, modération
-Studio et relecture publique de P52 restent dans le parcours. Tests Playwright `--list`
-**1/1**, compilation TypeScript E2E et `git diff --check` passent; aucun serveur/test live
-n’a été lancé par le worker avant intégration. Le replay complet retenu, la mesure de
-création→feed prêt et la revue BrowserOS restent à valider par l’orchestrateur. La similarité
-reste limitée au flux chronologique des comptes suivis décrit par [Meta](https://about.fb.com/news/2022/03/two-new-ways-to-control-your-instagram-feed/); Stories, Reels,
-messages directs et classement algorithmique ne sont pas revendiqués.
+**P53 — flux Following chronologique et démonstration retenue (2026-12-13) :** le parcours
+Playwright complet passe **1/1**. Le seed HTTP CMS seulement crée **3 comptes**, **3 posts
+explicites** (photo + deux textes) pour deux auteurs, et **1 média**; l’API confirme **6
+posts publiés** au total, les trois autres venant des exemples de la recette. Le scénario
+vérifie « Pour vous », le JWT de visiteur limité au site, puis « Abonnements » : posts d’un
+auteur suivi uniquement, ordre `publishedAt DESC` (repli `createdAt` pour les documents
+legacy), persistance après reload et disparition après unfollow. Les états anonyme et JWT
+expiré vérifient le message de connexion, le `401` et le lien de reconnexion. Likes,
+commentaire pending, modération Studio, approbation/rejet et relecture publique de P52
+passent aussi. **`pageerror=0`**, **0 console.error inattendue**, et **1 console HTTP 401
+attendue** corrélée au statut 401 et au chemin exact du flux Following expiré.
+
+La génération depuis la première requête API de création du site jusqu’à la photo visible
+dans le feed prend **3 728 ms**. Slug conservé : `p52-instagram-mxmdbco6-zz3vz`.
+`P52_RETAIN_DEMO=1` laisse le site, ses comptes, ses posts et son média pour revue manuelle
+sur **http://localhost:8080**; l’API **3002**, PostgreSQL **5433** et Redis **6380** restent
+actifs. Ne pas nettoyer cette instance avant le retour utilisateur.
+
+BrowserOS Neo : `ensure-running` trouve Neo ouvert, mais les outils MCP ne sont pas exposés;
+revue **BLOQUÉE / NON EXÉCUTÉE**, sans navigateur de remplacement. Le comportement comparé
+est uniquement le feed chronologique des comptes suivis décrit par [Meta](https://about.fb.com/news/2022/03/two-new-ways-to-control-your-instagram-feed/). Stories, Reels, messages directs et classement algorithmique ne sont pas revendiqués.
 
 > **Cycle de validation Concepteur #2 — Vague 7 (2026-12-07) :** Testeur-Contrôleur Codex `gpt-6-luna` (`cx_mxci5mab_8b4e53`, 6 auto-corrections directes sur place) + contrôles hôte 100 % verts, `0` fichier code `> 100` lignes (`backend/src`, `frontend/src`, `harvester/src`, `packages`, `e2e`) : Backend `182/182` (`cms-canvas-v7.test.ts`, `/audit/links`, `visibilityRules`) + PG `2/2`, Harvester `34/34`, Frontend (`expo lint` `0` erreur/warning, Vitest `26` fichiers / `98` tests dont `canvas-v7.test.tsx`), CLI `20/20` (`audit links`), Expo SDUI `16/16` (`matchesRegionVisibility`), Playwright `21` tests listés dans `14` specs (`14-canvas-audit-visibility.spec.ts` inclus). QA live `:3000` (`GET /audit/links` `200`, `PATCH /regions/:id` `visibilityRules` excluant `/articles` sans perdre `tree` -> `home=1`, `article=0`) et QA navigateur DOM-only `:8081` (`Visibilité de · Header`, `Appliquer visibilité` `200`, `Tablette`, `Annuler` / `Rétablir`, `Auditer les liens du site` `200`, `0` erreur console / `0` HTTP `>= 400`).
 > **Cycle de validation Concepteur #2 — Vague 6 (2026-12-07) :** Testeur-Contrôleur Codex `gpt-6-luna` (`cx_mxchqf2t_e8dff8`, 2 auto-corrections directes) + contrôles hôte 100 % verts : Backend `181/181` + PG `2/2`, Harvester `34/34`, Frontend `25` fichiers / `95` tests, CLI `19/19`, Expo SDUI `15/15`, Playwright `19` tests / `13` specs.
