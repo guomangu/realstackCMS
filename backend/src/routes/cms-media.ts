@@ -9,6 +9,7 @@ import { createMediaTransformRouter } from './cms-media-transform.js'
 import type { Sharp } from 'sharp'
 import { ApiError } from '../lib/errors.js'
 import { resolveTransform, transformBuffer } from '../cms/media/media-transformer.js'
+import { deleteMediaVariants } from '../cms/media/variant-cache.js'
 
 export interface CmsMediaDeps {
   sites: SiteStore
@@ -66,8 +67,10 @@ export function createCmsMediaRouter(deps: CmsMediaDeps): Hono {
     const found = await deps.media.findById(c.req.param('mediaId'))
     if (!found) throw new ApiError(404, 'MEDIA_NOT_FOUND', 'M\u00e9dia introuvable.')
     if (found.siteId !== await siteId(c)) throw new ApiError(404, 'MEDIA_NOT_FOUND', 'M\u00e9dia introuvable.')
+    // Keep the row soft-deleted before removing storage; invalidate cache only after original deletion succeeds.
     await deps.media.softDelete(found.id)
     await storage.delete(found.storageKey)
+    await deleteMediaVariants(found.storageKey)
     return c.json({ id: found.id, deleted: true })
   })
 

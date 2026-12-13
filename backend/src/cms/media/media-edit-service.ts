@@ -1,6 +1,7 @@
 import type { MediaDamRecord, MediaDamStore } from './media-dam-store.js'
 import type { StorageDriver } from './storage-driver.js'
 import { validateMediaContent } from './media-validation.js'
+import { deleteMediaVariants } from './variant-cache.js'
 
 export interface MediaEditDeps { store: MediaDamStore; storage: StorageDriver }
 export interface MediaEditInput { siteId: string; mediaId: string; altText?: string; crop?: unknown; rotateDeg?: number; flipH?: boolean; flipV?: boolean }
@@ -27,6 +28,7 @@ export async function replaceMediaFile(deps: MediaEditDeps, input: { siteId: str
   if (!input.buffer.length || input.buffer.length > MAX_IMAGE_BYTES) throw new Error('Image size is invalid')
   const content = validateMediaContent(input.mimeType, input.buffer)
   await deps.storage.put(media.storageKey, content, input.mimeType)
+  await deleteMediaVariants(media.storageKey)
   const updated = await deps.store.patch(input.siteId, media.id, { filename: input.originalName, mimeType: input.mimeType, sizeBytes: content.length })
   if (!updated) throw new Error('Media not found')
   return updated
