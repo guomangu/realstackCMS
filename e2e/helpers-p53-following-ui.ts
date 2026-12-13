@@ -30,7 +30,7 @@ export async function assertP53AnonymousFollowing(page: Page, request: APIReques
   const unauth = await request.get(`${API}${endpoint(demo.slug)}`)
   expect(unauth.status()).toBe(401)
   await page.goto(`/s/${demo.slug}`)
-  await expect(page.getByTestId('social-feed-mode-for-you')).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByTestId('social-feed-mode-for-you')).toHaveAttribute('aria-selected', 'true')
   for (const post of [...demo.followingPosts.included, demo.followingPosts.excluded]) {
     const card = page.locator(`a[href="/s/${demo.slug}/posts/${post.slug}"]`)
     await expect(card).toHaveCount(1); await expect(card).toContainText(post.title)
@@ -47,7 +47,7 @@ export async function exerciseP53Following(page: Page, demo: P52Demo) {
   const reloaded = followingResponse(page, demo)
   await page.reload(); await assertFollowing(page, demo, reloaded)
   const tab = page.getByTestId('social-feed-mode-following')
-  await expect(tab).toHaveAttribute('aria-pressed', 'true'); await assertFollowingDom(page, demo)
+  await expect(tab).toHaveAttribute('aria-selected', 'true'); await assertFollowingDom(page, demo)
   await page.goto(`/s/${demo.slug}/membre/${demo.author.handle}`); await follow.click(); await expect(follow).toHaveText(/^Suivre$/)
   const afterUnfollow = followingResponse(page, demo)
   await page.goto(`/s/${demo.slug}`)
