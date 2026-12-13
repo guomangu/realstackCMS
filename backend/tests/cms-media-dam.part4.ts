@@ -1,6 +1,6 @@
 import { assert, describe, it, mkdtemp, rm, tmpdir, path, sharp, ZodError, createApp, ApiError, sha256Hex, signRequestV4, S3CompatibleDriver, LocalDiskDriver, hashParams, readVariant, variantPathFor, writeVariant, MEDIA_PRESETS, resolveTransform, transformBuffer, uploadMedia, MediaRecord, createMemoryStores, createMemoryMediaStore, CREDS, twoTonePng } from './cms-media-dam.support.js'
 describe('Chantier 7 — routes transform + focal', () => {
-  it('GET transform (miss puis hit cache, immutable) + PATCH focal 0..1', async () => {
+  it('GET transform (miss, hit, revalidation) + PATCH focal 0..1', async () => {
     const dir = await mkdtemp(path.join(tmpdir(), 'dam-'))
     process.env.CMS_MEDIA_DIR = dir
     try {
@@ -20,7 +20,7 @@ describe('Chantier 7 — routes transform + focal', () => {
       const t1 = await app.request(`/api/v1/cms/demo/media/${record.id}/transform?preset=thumb`)
       assert.equal(t1.status, 200)
       assert.match(t1.headers.get('content-type') ?? '', /image\/webp/)
-      assert.equal(t1.headers.get('cache-control'), 'public, max-age=31536000, immutable')
+      assert.equal(t1.headers.get('cache-control'), 'public, max-age=0, must-revalidate')
       assert.equal(t1.headers.get('x-cache'), 'miss')
       assert.equal(t1.headers.get('x-variant'), '160x160')
 
