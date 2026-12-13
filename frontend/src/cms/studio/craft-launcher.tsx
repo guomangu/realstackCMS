@@ -1,5 +1,5 @@
-import { Modal, Pressable, ScrollView, TextInput, View } from 'react-native';
-import { useMemo, useState } from 'react';
+import { Modal, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
+import { useEffect, useMemo, useState } from 'react';
 import { ThemedText } from '@/components/themed-text';
 import { useTheme } from '@/hooks/use-theme';
 import { craftSidebarGroups } from './craft-sidebar-data';
@@ -10,6 +10,12 @@ type Item = { route: string; label: string; group: string };
 const actions: Item[] = [{ route: '__new_entry', label: 'Nouvelle entrée', group: 'Actions rapides' }, { route: '__toggle_theme', label: 'Basculer le thème clair / sombre', group: 'Actions rapides' }];
 export function CraftLauncher({ visible, slug, onClose, onSelect }: { visible: boolean; slug: string; onClose: () => void; onSelect: (route: string) => void }) {
   const [query, setQuery] = useState(''); const theme = useTheme();
+  useEffect(() => {
+    if (!visible || Platform.OS !== 'web') return;
+    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === 'Escape') { event.preventDefault(); onClose(); } };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [visible, onClose]);
   const items = useMemo(() => {
     const indexed = new Map<string, Item>();
     craftSidebarGroups(slug).forEach((group) => group.items.forEach((item) => indexed.set(item.route, { route: item.route, label: routeLabels[item.route] ?? item.label, group: group.title })));
