@@ -1,6 +1,6 @@
 // Helpers E2E : seeding via l'API admin (token bootstrap) contre le backend.
 import type { Page } from '@playwright/test'
-import { createFirstUserRegistrar } from './helpers-auth'
+import { createFirstUserRegistrar, FIRST_E2E_USER } from './helpers-auth'
 
 export interface E2eTargets {
   apiUrl: string
@@ -81,3 +81,4 @@ export async function seedDemo(): Promise<void> {
 }
 
 export const registerFirstUser = createFirstUserRegistrar(API)
+export { FIRST_E2E_USER }

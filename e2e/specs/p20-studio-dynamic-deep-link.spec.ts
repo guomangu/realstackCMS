@@ -1,17 +1,17 @@
 import { expect, test } from '@playwright/test'
-import { API, trackPageErrors } from '../helpers'
+import { API, FIRST_E2E_USER, registerFirstUser, trackPageErrors } from '../helpers'
 import { loginAdmin } from '../helpers-p10-photo'
 import { createP12Site } from '../helpers-p12-site'
 
 test('Studio ouvre et recharge un deep link de contenu dynamique', async ({ page }) => {
-  const email = process.env.P10_ADMIN_EMAIL, password = process.env.P10_ADMIN_PASSWORD
-  expect(email, 'P10_ADMIN_EMAIL is required for the local Studio E2E').toBeTruthy()
-  expect(password, 'P10_ADMIN_PASSWORD is required for the local Studio E2E').toBeTruthy()
+  const registration = await registerFirstUser()
+  expect([201, 403]).toContain(registration.status)
+  if (registration.status === 403) expect(registration.code).toBe('INVITATION_REQUIRED')
   const site = `p20-deep-${Date.now().toString(36)}`, entry = `p20-entry-${Date.now().toString(36)}`
   const errors = trackPageErrors(page), hydrationErrors: string[] = []
   page.on('console', message => { if (message.type() === 'error' && message.text().includes('#418')) hydrationErrors.push(message.text()) })
   let siteCreated = false
-  await loginAdmin(page, email!, password!)
+  await loginAdmin(page, FIRST_E2E_USER.email, FIRST_E2E_USER.password)
   try {
     await createP12Site(page, 'P20 Dynamic Route QA', site, () => { siteCreated = true })
     const entity = await page.request.post(`${API}/api/v1/admin/sites/${site}/entity-types`, { data: { uid: 'article', displayName: 'Articles', singularName: 'Article', pluralName: 'Articles', fields: [{ name: 'title', label: 'Titre', fieldType: 'string' }] } })

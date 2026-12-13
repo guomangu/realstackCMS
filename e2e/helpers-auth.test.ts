@@ -1,15 +1,17 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { createFirstUserRegistrar } from './helpers-auth.js'
+import { createFirstUserRegistrar, FIRST_E2E_USER } from './helpers-auth.js'
 
 const response = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
 
 test('caches the successful default admin registration without retaining tokens', async () => {
   let calls = 0
-  const register = createFirstUserRegistrar('http://e2e.test/', async () => { calls++; return response(201, { tokens: { accessToken: 'secret', refreshToken: 'secret' } }) })
+  let credentials = ''
+  const register = createFirstUserRegistrar('http://e2e.test/', async (_url, init) => { calls++; credentials = String(init?.body); return response(201, { tokens: { accessToken: 'secret', refreshToken: 'secret' } }) })
   assert.deepEqual(await register(), { status: 201 })
   assert.deepEqual(await register(), { status: 201 })
   assert.equal(calls, 1)
+  assert.deepEqual(JSON.parse(credentials), { email: FIRST_E2E_USER.email, password: FIRST_E2E_USER.password, displayName: 'E2E' })
 })
 
 test('caches the expected existing-admin invitation response', async () => {
