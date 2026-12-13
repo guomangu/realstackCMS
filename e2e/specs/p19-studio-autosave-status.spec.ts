@@ -1,14 +1,14 @@
 import { expect, test } from '@playwright/test'
-import { API, trackPageErrors } from '../helpers'
+import { API, FIRST_E2E_USER, registerFirstUser, trackPageErrors } from '../helpers'
 import { loginAdmin } from '../helpers-p10-photo'
 import { createP12Site } from '../helpers-p12-site'
 
 test('Studio reports autosave network failure and keeps manual save available', async ({ page }) => {
   const slug = `autosave-${Date.now().toString(36)}`
-  const email = process.env.P10_ADMIN_EMAIL, password = process.env.P10_ADMIN_PASSWORD
-  expect(email, 'P10_ADMIN_EMAIL is required for the local Studio E2E').toBeTruthy()
-  expect(password, 'P10_ADMIN_PASSWORD is required for the local Studio E2E').toBeTruthy()
-  await loginAdmin(page, email!, password!)
+  const registration = await registerFirstUser()
+  expect([201, 403]).toContain(registration.status)
+  if (registration.status === 403) expect(registration.code).toBe('INVITATION_REQUIRED')
+  await loginAdmin(page, FIRST_E2E_USER.email, FIRST_E2E_USER.password)
   const errors = trackPageErrors(page)
   let siteCreated = false
   try {
