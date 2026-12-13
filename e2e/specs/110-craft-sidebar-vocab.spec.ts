@@ -19,10 +19,12 @@ test('Craft sidebar preserves navigation vocabulary and command launcher', async
     for (const label of ['Catégories', 'Médiathèque', 'Types de contenu', 'Réglages']) await expect(sidebar.getByRole('link', { name: label, exact: true })).toBeVisible()
     await page.keyboard.press('Meta+k'); const launcher = page.getByRole('dialog', { name: 'Search Studio features' }); await expect(launcher).toBeVisible()
     for (const label of ['Flux visuels', 'Correspondance API', 'Identité visuelle']) await expect(launcher.getByText(label, { exact: true })).toBeVisible()
-    await page.keyboard.press('Escape')
+    await page.keyboard.press('Escape'); await expect(launcher).toBeHidden()
+    const articlePath = `/studio/${slug}/content/article`
     const articleLink = sidebar.getByRole('link', { name: 'Articles', exact: true })
+    await expect(articleLink).toHaveAttribute('href', articlePath)
     await expect(articleLink).toBeVisible(); await articleLink.click()
-    await expect(page).toHaveURL(new RegExp(`/studio/${slug}/content/article`)); await page.goto(`/studio/${slug}/entities`)
+    await expect(page).toHaveURL(url => new URL(url).pathname === articlePath); await page.goto(`/studio/${slug}/entities`)
     for (const [label, route] of [['Catégories', 'taxonomies'], ['Médiathèque', 'media'], ['Types de contenu', 'entities'], ['Réglages', 'settings']]) {
       await sidebar.getByRole('link', { name: label, exact: true }).click(); await expect(page).toHaveURL(new RegExp(`/studio/${slug}/${route}`)); await page.goto(`/studio/${slug}/entities`)
     }
