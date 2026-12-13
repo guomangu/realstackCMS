@@ -27,6 +27,6 @@ test('Craft Matrix blocks preserve ordering and nested editing actions', async (
     const content = drawer.getByLabel('Block content', { exact: true }); await content.fill('Nested edit'); await expect(content).toHaveValue('Nested edit')
     await page.getByRole('button', { name: 'Collapse all', exact: true }).click(); await expect(blocks).toHaveCount(0)
     await page.getByRole('button', { name: 'Expand all', exact: true }).click(); await expect(blocks).toHaveCount(3)
-    expect(errors).toEqual([]); expect(consoleErrors).toEqual([])
+    expect(errors.length, 'pageerror_count').toBe(0); expect(consoleErrors.length, 'console_error_count').toBe(0)
   })
 })

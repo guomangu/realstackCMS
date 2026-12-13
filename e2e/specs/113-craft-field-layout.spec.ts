@@ -45,6 +45,6 @@ test('Craft field layout persists widths, reusable fields, and editor conditions
     await titleField.getByPlaceholder('equals', { exact: true }).fill('Ready')
     await page.getByRole('button', { name: 'Enregistrer brouillon', exact: true }).click()
     await expect(page.getByText('Brouillon enregistré.', { exact: true })).toBeVisible()
-    expect(errors).toEqual([]); expect(consoleErrors).toEqual([])
+    expect(errors.length, 'pageerror_count').toBe(0); expect(consoleErrors.length, 'console_error_count').toBe(0)
   })
 })

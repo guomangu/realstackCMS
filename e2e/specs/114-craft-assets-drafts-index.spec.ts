@@ -86,6 +86,6 @@ test('Craft index, relations, drafts, revisions, and media controls persist', as
     expect(view.name).toBeTruthy()
     await page.reload()
     await expect(page.getByTestId('craft-sidebar').getByRole('button', { name: view.name, exact: true })).toBeVisible()
-    expect(errors).toEqual([]); expect(consoleErrors).toEqual([])
+    expect(errors.length, 'pageerror_count').toBe(0); expect(consoleErrors.length, 'console_error_count').toBe(0)
   })
 })

@@ -26,6 +26,6 @@ test('Craft split preview reflects the selected target, device, and edited draft
     }
     await page.getByLabel('Title', { exact: true }).fill('Draft preview updated')
     await expect(page.getByText('{"title":"Draft preview updated"}', { exact: true })).toBeVisible()
-    expect(errors).toEqual([]); expect(consoleErrors).toEqual([])
+    expect(errors.length, 'pageerror_count').toBe(0); expect(consoleErrors.length, 'console_error_count').toBe(0)
   })
 })
