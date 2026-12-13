@@ -9,7 +9,7 @@ import { createPublicSocialInteractionsRouter } from '../../src/routes/cms-publi
 
 const secret = 'social-interaction-test-secret-0123456789'
 
-export async function setup(options: { siteSlug?: string; siteStatus?: string } = {}) {
+export async function setup(options: { siteSlug?: string; siteStatus?: string; followingSqlState?: string } = {}) {
   const users = createMemoryEndUserStore(), store = createMemorySocialInteractionStore(), siteId = 'site-demo'
   const siteSlug = options.siteSlug ?? 'demo', siteStatus = options.siteStatus ?? 'published'
   const sites = { findBySlug: async (slug: string) => slug === siteSlug ? { id: siteId, slug, name: 'Demo', status: siteStatus } : slug === 'foreign' ? { id: 'site-other', slug, name: 'Other', status: 'published' } : null }
@@ -31,6 +31,7 @@ export async function setup(options: { siteSlug?: string; siteStatus?: string } 
     return doc && (!query?.status || doc.status === query.status) ? doc : null
   }, findMany: async (query: { status?: string; filters?: { author?: { $in?: string[] } }; sort?: string | string[]; limit?: number }) => {
     documentSort = query.sort
+    if (options.followingSqlState) throw Object.assign(new Error('redacted fixture failure'), { code: options.followingSqlState })
     if (requestedSiteId !== siteId) return { items: [], total: 0, limit: query.limit ?? 20, offset: 0 }
     const authors = query.filters?.author?.$in ?? []
     const items = posts.filter((post) => post.status === query.status && authors.includes(String(post.data.author)))
