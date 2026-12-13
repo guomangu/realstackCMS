@@ -17,6 +17,7 @@ import { generateOpenApi } from '../cms/ai/openapi-generator.js'
 import { generateSdk } from '../cms/ai/sdk-generator.js'
 import { handleMcpRequest, type McpDeps } from '../mcp/cms-mcp-handler.js'
 import { ApiError } from '../lib/errors.js'
+import { assertActorQuerySiteAccess, assertBlueprintSiteAccess } from '../cms/ai/blueprint-site-access.js'
 import { registerSnapshotDiff } from './cms-ai-snapshot-diff.js'
 import { registerAiControlRoutes } from './cms-ai-control-routes.js'
 import { registerAiSitePresetRoute } from './cms-ai-site-preset.js'
@@ -37,16 +38,19 @@ export function createCmsAiRouter(deps: CmsAiDeps): Hono {
   router.get('/api/v1/ai/llms.txt', (c) => c.text(generateLlmsDoc(), 200, { 'content-type': 'text/markdown; charset=utf-8' }))
   router.get('/api/v1/ai/schema-pack', (c) => c.json({ fieldTypes: ['string','text','richtext','number','boolean','date','datetime','email','url','relation','media','json','geo_point'], recipes: RECIPE_CATALOG.map(recipe => recipe.id), canvasBlocks: ['ui.text','ui.image','ui.button','ui.card','ui.form_embed','ui.reaction_bar'], macroSchema: { required: ['blueprint.site.slug','blueprint.site.name'], optional: ['idempotencyKey','dryRun','strategy','blueprint.entityTypes','blueprint.cardTemplates','blueprint.views','blueprint.pages','blueprint.forms'] } }))
   router.post('/api/v1/ai/blueprint/macro', async (c) => {
-    const actor = await auth.authorize(c, 'sites:write'), raw = await c.req.json().catch(() => ({})) as Record<string, unknown>, key = c.req.header('Idempotency-Key')
+    const actor = await auth.authorize(c, 'blueprint:apply'), raw = await c.req.json().catch(() => ({})) as Record<string, unknown>, key = c.req.header('Idempotency-Key')
     const compiled = compileMacroBlueprint({ ...raw, ...(key ? { idempotencyKey: key } : {}) })
     if (!compiled.ok) throw new ApiError(400, 'MACRO_BLUEPRINT_INVALID', 'Macro blueprint invalide.', { errors: compiled.errors })
-    const req = BlueprintRequestSchema.parse(compiled.request), result = await applyBlueprint(deps as ApplierDeps, req, actor) as Record<string, any>
+    const req = BlueprintRequestSchema.parse(compiled.request)
+    await assertBlueprintSiteAccess(deps.sites, c, actor, req.blueprint.site.slug)
+    const result = await applyBlueprint(deps as ApplierDeps, req, actor) as Record<string, any>
     const summary = result.summary ?? {}
     return c.json({ applied: result.applied, dryRun: req.dryRun ?? false, replayed: result.replayed ?? false, siteSlug: result.siteSlug, snapshotId: result.snapshotId, summary: { created: summary.created ?? 0, updated: summary.updated ?? 0, skipped: summary.skipped ?? 0 } }, req.dryRun ? 200 : 201)
   })
   router.get('/api/v1/ai/capabilities', async (c) => {
-    await auth.authorize(c, 'ai:read')
-    return c.json(await buildCapabilities(deps, c.req.query('siteSlug')))
+    const actor = await auth.authorize(c, 'ai:read'), siteSlug = c.req.query('siteSlug')
+    await assertActorQuerySiteAccess(deps.sites, actor, siteSlug)
+    return c.json(await buildCapabilities(deps, siteSlug, actor.allowedSiteIds))
   })
   router.get('/api/v1/openapi.json', async (c) => {
     const siteSlug = c.req.query('siteSlug')
@@ -67,6 +71,7 @@ export function createCmsAiRouter(deps: CmsAiDeps): Hono {
   router.post('/api/v1/ai/blueprint', async (c) => {
     const actor = await auth.authorize(c, 'blueprint:apply')
     const req = BlueprintRequestSchema.parse(await c.req.json().catch(() => ({})))
+    await assertBlueprintSiteAccess(deps.sites, c, actor, req.blueprint.site.slug)
     return c.json(await applyBlueprint(deps as ApplierDeps, req, actor), req.dryRun ? 200 : 201)
   })
   router.post('/api/v1/ai/snapshots/:snapshotId/rollback', async (c) => {
@@ -81,8 +86,8 @@ export function createCmsAiRouter(deps: CmsAiDeps): Hono {
     return c.json(await exportBlueprint(deps as SnapshotServiceDeps, site.id, includeDocuments))
   })
   router.get('/api/v1/ai/snapshots', async (c) => {
-    await auth.authorize(c, 'ai:read')
-    const siteSlug = c.req.query('siteSlug')
+    const actor = await auth.authorize(c, 'ai:read'), siteSlug = c.req.query('siteSlug')
+    await assertActorQuerySiteAccess(deps.sites, actor, siteSlug)
     const site = siteSlug ? await deps.sites.findBySlug(siteSlug) : null
     if (!site) throw new ApiError(404, 'SITE_NOT_FOUND', 'Site introuvable.')
     return c.json({ items: await deps.snapshots!.listBySite(site.id, 50) })

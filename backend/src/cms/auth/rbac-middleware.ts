@@ -3,6 +3,7 @@ import { ApiError } from '../../lib/errors.js'
 import { hasScope, type ActorContext, type Authorizer } from './authorizer.js'
 import { hashToken, safeEqualHash, tokenPrefixOf } from './token-service.js'
 import type { TokenStore } from './token-store.js'
+import type { SiteStore } from '../admin/site-store.js'
 
 /** Client Redis minimal pour le rate-limit glissant (INCR + EXPIRE 60). */
 export interface RateLimitRedis {
@@ -14,6 +15,7 @@ export interface TokenAuthorizerDeps {
   tokens: TokenStore
   redis?: RateLimitRedis
   bootstrapToken?: string
+  sites?: Pick<SiteStore, 'findBySlug'>
 }
 
 function unauthorized(code: string, message: string): never {
@@ -42,7 +44,7 @@ export function createTokenAuthorizer(deps: TokenAuthorizerDeps): Authorizer {
         if (record.expiresAt && record.expiresAt.getTime() <= Date.now()) {
           unauthorized('TOKEN_EXPIRED', 'Token expir\u00e9.')
         }
-        actor = { type: record.actorKind as ActorContext['type'], id: record.id, scopes: record.scopes }
+        actor = { type: record.actorKind as ActorContext['type'], id: record.id, scopes: record.scopes, allowedSiteIds: record.allowedSiteIds }
         rateLimitKey = record.id
         rateLimitRpm = record.rateLimitRpm
       } else if (deps.bootstrapToken && safeEqualHash(hashToken(deps.bootstrapToken), hashToken(plaintext))) {
@@ -61,8 +63,11 @@ export function createTokenAuthorizer(deps: TokenAuthorizerDeps): Authorizer {
         throw new ApiError(403, 'SITE_MISMATCH', 'The site header does not match the route site.')
       }
       const siteSlug = routeSite ?? headerSite
-      if (record?.allowedSiteIds && siteSlug && !record.allowedSiteIds.includes(siteSlug)) {
-        throw new ApiError(403, 'SITE_NOT_ALLOWED', `Ce token n'est pas autoris\u00e9 sur le site ${siteSlug}.`)
+      if (record?.allowedSiteIds != null && siteSlug) {
+        const site = await deps.sites?.findBySlug(siteSlug)
+        if (!site || !record.allowedSiteIds.includes(site.id)) {
+          throw new ApiError(403, 'SITE_NOT_ALLOWED', `Ce token n'est pas autoris\u00e9 sur le site ${siteSlug}.`)
+        }
       }
       await rateLimit(deps, rateLimitKey, rateLimitRpm)
       if (record) await deps.tokens.touchLastUsed(record.id).catch(() => {})

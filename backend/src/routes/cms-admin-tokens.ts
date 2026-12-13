@@ -8,7 +8,7 @@ import { ApiError } from '../lib/errors.js'
 const SCOPES = [
   '*', 'ai:read', 'site:read', 'site:write', 'schema:read', 'schema:write', 'cards:read', 'cards:write',
   'views:read', 'views:write', 'pages:read', 'pages:write', 'content:read', 'content:write', 'content:publish',
-  'media:write', 'blueprint:apply', 'snapshot:rollback', 'tokens:manage',
+  'media:read', 'media:write', 'blueprint:apply', 'snapshot:rollback', 'tokens:manage',
 ] as const
 
 const TokenInputSchema = z.object({

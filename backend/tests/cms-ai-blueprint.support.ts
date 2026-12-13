@@ -71,7 +71,7 @@ async function setup() {
   const service = createDocumentService({ store: docStore, registry, tagCache: createMemoryTagCache(), aliases: pres.aliases })
   const generated = generateToken()
   await ai.tokens.create({ name: 'ia-test', scopes: ['ai:read', 'blueprint:apply', 'snapshot:rollback', 'content:read'] }, generated.prefix, generated.hash)
-  const authorizer = createTokenAuthorizer({ tokens: ai.tokens, bootstrapToken: BOOTSTRAP })
+  const authorizer = createTokenAuthorizer({ tokens: ai.tokens, sites: stores.sites, bootstrapToken: BOOTSTRAP })
   const app = createApp({
     authorizer,
     documents: { sites: stores.sites, service },

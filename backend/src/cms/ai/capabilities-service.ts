@@ -18,8 +18,8 @@ export interface CapabilitiesDeps {
 }
 
 /** Manifeste compact du AI Control Plane (\u22644 Ko sans site). */
-export async function buildCapabilities(deps: CapabilitiesDeps, siteSlug?: string) {
-  const sites = await deps.sites.listActive()
+export async function buildCapabilities(deps: CapabilitiesDeps, siteSlug?: string, allowedSiteIds?: string[] | null) {
+  const sites = (await deps.sites.listActive()).filter((site) => allowedSiteIds == null || allowedSiteIds.includes(site.id))
   const manifest: Record<string, unknown> = {
     protocolVersion: '1.0',
     fieldTypes: FIELD_TYPES,

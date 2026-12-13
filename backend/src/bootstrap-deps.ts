@@ -32,7 +32,7 @@ export async function buildAppDeps(cms: CmsContext): Promise<{ appDeps: AppDeps;
     siteResolver: (siteId) => cms.sites.findById(siteId),
   })
   const cmsFull: CmsContext = { ...cms, documents }, email = createEmailService(), authDeps = Object.assign(buildAuthDeps(cms), { email })
-  const tokenAuth = process.env.CMS_BOOTSTRAP_ADMIN_TOKEN ? createTokenAuthorizer({ tokens: cms.tokens, bootstrapToken: process.env.CMS_BOOTSTRAP_ADMIN_TOKEN }) : null
+  const tokenAuth = process.env.CMS_BOOTSTRAP_ADMIN_TOKEN ? createTokenAuthorizer({ tokens: cms.tokens, sites: cms.sites, bootstrapToken: process.env.CMS_BOOTSTRAP_ADMIN_TOKEN }) : null
   const userAuth = createUserAuthorizer({ users: cms.users, sites: cms.sites })
   const authorizer = createCompositeAuthorizer([...(tokenAuth ? [tokenAuth] : []), userAuth])
   const taxonomyStore = createDrizzleTaxonomyStore()

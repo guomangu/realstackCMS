@@ -1,4 +1,5 @@
 import type { Context } from 'hono'
+import { ApiError } from '../../lib/errors.js'
 
 import type { FieldRules, RowRules } from './field-row-rules.js'
 
@@ -7,6 +8,8 @@ export interface ActorContext {
   type: 'user' | 'ai' | 'harvester' | 'system'
   id: string
   scopes: string[]
+  /** Null/undefined means unrestricted; arrays contain canonical site IDs. */
+  allowedSiteIds?: string[] | null
   rowRules?: RowRules
   fieldRules?: FieldRules
 }
@@ -26,6 +29,14 @@ export function hasScope(actor: ActorContext, scope: string): boolean {
   return actor.scopes.some(
     (s) => s === '*' || s === scope || (s.endsWith(':*') && scope.startsWith(s.slice(0, -1)))
   )
+}
+
+/** Enforces the same site boundary for routes whose target site is carried in the body. */
+export function assertActorSiteAccess(actor: ActorContext, siteId: string | null, siteSlug: string): void {
+  if (actor.allowedSiteIds == null) return
+  if (!siteId || !actor.allowedSiteIds.includes(siteId)) {
+    throw new ApiError(403, 'SITE_NOT_ALLOWED', `Site non autorisé : ${siteSlug}.`)
+  }
 }
 
 /** Essaie d'autoriser sans lever : retourne null si non authentifié (lecture publique). */
