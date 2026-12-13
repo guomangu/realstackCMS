@@ -24,6 +24,7 @@ describe('Phase 2 — rate-limit v2 & métriques Prometheus', () => {
     const blocked = createRedisRateLimiter({ windowMs: 1000, max: 5 }, { eval: async () => [0, 0, 7] })
     const out = await blocked.check('ip-1')
     assert.equal(out.allowed, false)
+    assert.equal(out.remaining, 0)
     assert.equal(out.retryAfterSec, 7)
   })
 
