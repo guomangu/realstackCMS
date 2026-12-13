@@ -12,6 +12,7 @@ import { cmsCanvas } from '@/cms/api/cms-canvas-client';
 import { CanvasEditor } from '@/cms/studio/canvas/canvas-editor';
 import { RegionVisibility } from '@/cms/studio/canvas/region-visibility';
 import { carouselPreset } from '@/cms/studio/canvas/catalog';
+import { resolveCanvasPageSelection } from '@/cms/studio/canvas-page-selection';
 import type { CanvasNode } from '@/cms/types-canvas';
 const regionsToCreate = [['header', '+ En-tête'], ['footer', '+ Pied de page'], ['announcement', '+ Bandeau'], ['sidebar', '+ Barre latérale']];
 export default function CanvasScreen() {
@@ -23,7 +24,9 @@ export default function CanvasScreen() {
   const contracts = useCmsQuery(useCallback((s: AbortSignal) => cmsCanvas.components(slug, s), [slug]), `canvas-components:${slug}`);
   const regions = useCmsQuery(useCallback((s: AbortSignal) => cmsCanvas.regions(slug, s), [slug]), `canvas-regions:${slug}`);
   const patterns = useCmsQuery(useCallback((s: AbortSignal) => cmsCanvas.patterns(slug, s), [slug]), `canvas-patterns:${slug}`);
-  const items = (pages.data?.items ?? []) as { id: string; title: string; tree?: CanvasNode[] }[], page = items.find(x => x.id === pageId);
+  const items = (pages.data?.items ?? []) as { id: string; title: string; tree?: CanvasNode[] }[];
+  const selectedPageId = resolveCanvasPageSelection(items, pageId);
+  const page = items.find((item) => item.id === selectedPageId);
   const region = regions.data?.items.find(x => x.id === regionId), pattern = patterns.data?.items.find(x => x.id === patternId);
   const fields = entities.data?.items.flatMap(x => x.fields.map(f => f.name)) ?? [], entityUids = entities.data?.items.map(x => x.uid) ?? [];
   const save = async (tree: CanvasNode[]) => {
