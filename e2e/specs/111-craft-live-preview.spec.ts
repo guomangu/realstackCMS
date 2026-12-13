@@ -1,29 +1,31 @@
 import { test, expect } from '@playwright/test'
-import { apiFetch, trackPageErrors } from '../helpers'
+import { trackPageErrors } from '../helpers'
+import { createCraftDocument, createCraftEntity, withCraftSite } from '../helpers-craft-fixture'
 import { loginFirstE2EUser } from '../helpers-sitegu-fixture'
 
-test('Craft split-screen preview supports devices, targets, and live drafts', async ({ page }) => {
-  const slug = `craft-preview-${Date.now().toString(36)}`
-  try {
-    expect((await apiFetch('/api/v1/admin/sites', { method: 'POST', body: JSON.stringify({ slug, name: 'Craft Preview E2E' }) })).status()).toBe(201)
-    const errors = trackPageErrors(page), consoleErrors: string[] = []
-    page.on('console', m => { if (m.type() === 'error') consoleErrors.push(m.text()) })
+test('Craft split preview reflects the selected target, device, and edited draft', async ({ page }) => {
+  const slug = `craft-preview-${Date.now().toString(36)}`, docSlug = `preview-${Date.now().toString(36)}`
+  const errors = trackPageErrors(page), consoleErrors: string[] = []
+  page.on('console', message => { if (message.type() === 'error') consoleErrors.push(message.text()) })
+  await withCraftSite(slug, 'Craft Preview E2E', async () => {
+    await createCraftEntity(slug, 'article', 'Articles', 'Article', 'Articles', [{ name: 'title', label: 'Title', fieldType: 'string' }])
+    await createCraftDocument(slug, 'article', docSlug, { title: 'Seed preview title' })
     await loginFirstE2EUser(page)
-    await page.goto(`/studio/${slug}/entries/new`)
-    await page.getByRole('button', { name: /live preview/i }).click()
-    const preview = page.getByTestId('live-preview')
-    await expect(preview).toBeVisible()
-    for (const device of ['Desktop', 'Tablette', 'Mobile']) {
-      await page.getByRole('button', { name: device, exact: true }).click()
-      await expect(preview).toHaveAttribute('data-device', device.toLowerCase())
-    }
-    for (const target of ['Page', 'Carte', 'Social']) {
+    await page.goto(`/studio/${slug}/content/article`)
+    await page.getByRole('button', { name: `Ouvrir ${docSlug}`, exact: true }).click()
+    await page.getByRole('button', { name: 'Activer l’aperçu fractionné', exact: true }).click()
+    const previewText = (target: string, device: string) => page.getByText(`${target} · ${device}`, { exact: true })
+    await expect(previewText('Page dédiée', 'Desktop')).toBeVisible()
+    for (const target of ['Carte', 'Résultats', 'Page dédiée']) {
       await page.getByRole('button', { name: target, exact: true }).click()
-      await expect(preview).toHaveAttribute('data-target', target.toLowerCase())
+      await expect(previewText(target, 'Desktop')).toBeVisible()
     }
-    const title = page.getByLabel(/title/i).first()
-    await title.fill('Draft preview updated')
-    await expect(preview).toContainText('Draft preview updated')
+    for (const device of ['Tablette', 'Mobile', 'Desktop']) {
+      await page.getByRole('button', { name: device, exact: true }).click()
+      await expect(previewText('Page dédiée', device)).toBeVisible()
+    }
+    await page.getByLabel('Title', { exact: true }).fill('Draft preview updated')
+    await expect(page.getByText('{"title":"Draft preview updated"}', { exact: true })).toBeVisible()
     expect(errors).toEqual([]); expect(consoleErrors).toEqual([])
-  } finally { await apiFetch(`/api/v1/admin/sites/${slug}`, { method: 'DELETE' }) }
+  })
 })
