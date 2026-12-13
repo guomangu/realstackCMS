@@ -18,7 +18,8 @@ test('comment builtin validates and SSR escapes post slug and title', () => {
 test('social and wiki recipe detail trees include comments or wiki toc', () => {
   const social = recipeDetailTree('post', 'ajouter-commentaire')
   assert.equal(social.find((n) => n.type === 'ui.comment_list')?.props.postSlug.path, 'slug')
-  assert.equal(social.at(-1)?.props.formUid.value, 'ajouter-commentaire')
+  assert.equal(social.some((n) => n.type === 'ui.form_embed'), false)
+  assert.equal(social.at(-1)?.type, 'ui.comment_list')
   const wiki = recipeDetailTree('wiki-page', 'proposer-edition')
   assert.ok(wiki.some((n) => n.type === 'ui.wiki_toc'))
   assert.equal(wiki.at(-1)?.props.formUid.value, 'proposer-edition')

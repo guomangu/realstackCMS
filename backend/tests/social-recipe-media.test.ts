@@ -3,21 +3,29 @@ import { test } from 'node:test'
 import { recipeCardSlots, recipeDetailTree, recipeFormFields, recipeHomeTree } from '../src/cms/canvas/recipes.js'
 import { RECIPE_CATALOG } from '../src/cms/canvas/recipe-catalog.js'
 import { resolvePath } from '../src/cms/pages/page-renderer.js'
+import { validateCanvasTree } from '../src/cms/canvas/canvas-validator.js'
 
 const recipe = RECIPE_CATALOG.find((item) => item.id === 'social-community')!
 const mediaId = 'c77ec5d2-972c-4c64-a769-1abebc72c7f7'
 const media = { findById: async () => ({ id: mediaId, siteId: 'site-1', url: `/api/v1/media/${mediaId}`, altText: 'Photo test' }) }
 
 test('social recipe configures optional image media in its cards and post detail', () => {
+  assert.equal(recipe.samples.length + recipe.secondary!.samples.length, 0)
   assert.equal(recipe.fields.find((field) => field.name === 'media')?.fieldType, 'media')
   assert.deepEqual(recipeCardSlots(recipe.fields).media, [{ id: 'recipe-media', kind: 'field', path: 'media', widget: 'image' }])
   assert.ok(!recipeFormFields(recipe.fields, recipe.terms).some((field) => field.name === 'media'))
   const home = recipeHomeTree(recipe), detail = recipeDetailTree('post', 'ajouter-commentaire')
   assert.equal(home[1].type, 'ui.community_timeline')
+  assert.equal(home[0].props.presentation, 'social-composer')
+  assert.equal(home[1].props.presentation, 'social-home')
   const card = home[1].slots.itemTemplate[0]
+  assert.equal(card.props.presentation, 'social-post')
   assert.equal(card.props.image.path, 'imageUrl')
   assert.equal(detail.find((node) => node.type === 'ui.media_banner')?.props.image.path, 'imageUrl')
   assert.equal(detail.find((node) => node.id === 'detail-body')?.type, 'ui.callout_box')
+  assert.equal(detail.some((node) => node.type === 'ui.form_embed'), false)
+  assert.equal(detail.find((node) => node.type === 'ui.comment_list')?.props.presentation, 'social-post')
+  assert.deepEqual(validateCanvasTree([...home, ...detail]), [])
 })
 
 test('public homepage hydrates media refs and changes its ETag when the feed gains a post', async () => {

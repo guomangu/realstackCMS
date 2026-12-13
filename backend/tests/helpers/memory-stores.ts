@@ -29,7 +29,7 @@ export function createMemoryStores() {
         id: randomUUID(), slug: input.slug, name: input.name, domain: input.domain ?? null,
         defaultLocale: input.defaultLocale ?? 'fr', locales: input.locales ?? ['fr'],
         localeFallback: input.localeFallback ?? {},
-        themeTokens: input.themeTokens ?? {}, navigation: input.navigation ?? [],
+        themeTokens: input.themeTokens ?? {}, siteVariables: input.siteVariables ?? {}, navigation: input.navigation ?? [],
         seoDefaults: input.seoDefaults ?? {}, status: input.status ?? 'draft',
         createdAt: now(), updatedAt: now(), deletedAt: null,
       }
