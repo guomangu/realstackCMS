@@ -48,6 +48,22 @@ available alongside “Abonnements”. The verified behavior follows Meta’s na
 [chronological Following description](https://about.fb.com/news/2022/03/two-new-ways-to-control-your-instagram-feed/);
 it does not claim Stories, Reels, DMs, or algorithmic ranking.
 
+## Social-community photo site
+
+Apply the `social-community` macro through the site-scoped API with
+`blueprint:apply`. Its Canvas home is a photo-first community feed with “Pour vous”
+and “Abonnements”; the site shell provides social navigation and a “Créer une
+publication” CTA that opens the real `publier-post` CMS form. The recipe does not
+seed unrelated forum posts or orphan comments. Upload images to the site's media API,
+then create and publish `post` documents that reference the returned media ID. The
+post detail and author profile render the same published photo, with real like, comment,
+follow, and unfollow APIs; comments remain pending until an administrator moderates
+them in Studio. The public Following feed requires that site's visitor JWT.
+
+The verified Instagram-like surface is limited to a photo feed, post detail, author
+profile, likes, follows, chronological Following, and comment moderation. Stories,
+Reels, direct messages, and algorithmic ranking are not implemented or claimed.
+
 ```json
 {"jsonrpc":"2.0","id":1,"method":"tools/list"}
 ```
