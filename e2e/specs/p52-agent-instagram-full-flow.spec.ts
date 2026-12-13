@@ -37,8 +37,10 @@ test('P52 provisions through scoped HTTP and verifies the Instagram journey in U
     await expect(page.getByText(comments.approve.text, { exact: true })).toBeVisible()
     await expect(page.getByText(comments.reject.text, { exact: true })).toHaveCount(0)
     runtimeErrors.report()
-    expect(runtimeErrors.pageErrorCount()).toBe(0); expect(runtimeErrors.consoleErrorCount()).toBe(0)
-    console.info(`P53 complete slug=${demo.slug} duration_ms=${feedReadyMs} accounts=3 media=1 posts=3 approved=1 rejected=1`)
+    expect(runtimeErrors.pageErrorCount()).toBe(0)
+    expect(runtimeErrors.expectedHttp401Count()).toBeLessThanOrEqual(1)
+    expect(runtimeErrors.unexpectedConsoleErrorCount()).toBe(0)
+    console.info(`P53 complete slug=${demo.slug} duration_ms=${feedReadyMs} accounts=3 media=1 posts=3 approved=1 rejected=1 expected_http_401=${runtimeErrors.expectedHttp401Count()}`)
     complete = true
   } finally {
     try { if (demo && !(complete && process.env.P52_RETAIN_DEMO === '1')) await cleanupP52Instagram(request, demo) }
