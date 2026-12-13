@@ -1,5 +1,6 @@
 import { expect, type Page } from '@playwright/test'
 import type { P52Demo } from './helpers-p52-full-api'
+import { assertP54SocialSearch } from './helpers-p54-social-search'
 
 export async function assertP54SocialHome(page: Page, demo: P52Demo) {
   const shell = page.getByTestId('social-site-shell')
@@ -12,6 +13,7 @@ export async function assertP54SocialHome(page: Page, demo: P52Demo) {
   }
   await expect(page.getByRole('heading', { name: 'Réseau Social Communautaire', exact: true })).toHaveCount(0)
   await expect(page.getByLabel('Titre')).toHaveCount(0)
+  await assertP54SocialSearch(page, demo)
   const composer = page.getByRole('button', { name: 'Créer une publication', exact: true })
   await expect(composer).toBeVisible()
   const feed = page.getByTestId('social-home-feed')
