@@ -31,7 +31,7 @@ test('Plugins route, repeater field reorder persistence and custom theme CSS var
   const plusRoute = `/studio/${temporarySite}/plus`, pluginsRoute = `/studio/${temporarySite}/plugins`
   await page.goto(plusRoute)
   await expect.poll(() => new URL(page.url()).pathname).toBe(plusRoute)
-  await page.getByRole('button', { name: /^Extensions/ }).click()
+  await page.getByRole('main').getByRole('button', { name: /Extensions.*Ajoutez des fonctionnalités à votre site/ }).click()
   await expect.poll(() => new URL(page.url()).pathname).toBe(pluginsRoute)
   await expect(page.getByText('Extensions (plugins)', { exact: true })).toBeVisible()
   await page.goto(pluginsRoute)
