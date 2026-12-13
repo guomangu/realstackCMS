@@ -4,7 +4,7 @@ import { resolve } from 'node:path'
 import { API } from './helpers'
 import { issueP52Token, p52Request, revokeP52Token, P52_AGENT_SCOPES } from './helpers-p52-token-api'
 import { assertP52Status, cleanupP52Instagram as cleanup, revokeP52AndAssert401 } from './helpers-p52-cleanup'
-import { createP53FeedPost, type P53FeedPost } from './helpers-p53-following-api'
+import { createP53FeedDraft, publishP53FeedPost, type P53FeedPost } from './helpers-p53-following-api'
 
 const photo = resolve(process.cwd(), 'e2e/assets/p12-neutral-photo.png')
 const password = 'P52-Visitor-Password-2026'
@@ -61,13 +61,17 @@ export async function seedP52Instagram(request: APIRequestContext, suffix: strin
     demo.mediaId = (await upload.json() as { id: string }).id
     const doc = await p52Request(request, agent.token, `/api/v1/cms/${slug}/post`, 'POST', { data: { title, body: `Photo publiée via API ${suffix}`, author: authorHandle, media: demo.mediaId }, slug: postSlug, status: 'draft' })
     await status(doc, 201, 'draft creation')
-    const photoPost = await doc.json() as { id: string; createdAt: string }
-    demo.postId = photoPost.id
-    await status(await p52Request(request, agent.token, `/api/v1/cms/${slug}/post/${demo.postId}/publish`, 'POST', {}), 200, 'post publish')
-    const later = await createP53FeedPost(request, agent.token, slug, `suivi-${suffix}`, `Publication suivie ${suffix}`, authorHandle)
-    const excluded = await createP53FeedPost(request, agent.token, slug, `autre-${suffix}`, `Publication non suivie ${suffix}`, otherAuthorHandle)
-    if (new Set([photoPost.createdAt, later.createdAt, excluded.createdAt]).size !== 3) throw new Error('Following fixture requires three distinct post timestamps.')
-    demo.followingPosts = { included: [{ id: photoPost.id, slug: postSlug, title, createdAt: photoPost.createdAt }, later], excluded }
+    const photoDraft = await doc.json() as { id: string; createdAt: string }
+    demo.postId = photoDraft.id
+    const laterDraft = await createP53FeedDraft(request, agent.token, slug, `suivi-${suffix}`, `Publication suivie ${suffix}`, authorHandle)
+    const excludedDraft = await createP53FeedDraft(request, agent.token, slug, `autre-${suffix}`, `Publication non suivie ${suffix}`, otherAuthorHandle)
+    const later = await publishP53FeedPost(request, agent.token, slug, laterDraft)
+    const excluded = await publishP53FeedPost(request, agent.token, slug, excludedDraft)
+    const photoPost = await publishP53FeedPost(request, agent.token, slug, { ...photoDraft, slug: postSlug, title })
+    const userPosts = [photoPost, later, excluded]
+    if (new Set(userPosts.map(post => post.createdAt)).size !== 3 || new Set(userPosts.map(post => post.publishedAt)).size !== 3) throw new Error('Following fixture requires distinct creation and publication timestamps.')
+    if (Date.parse(photoPost.createdAt) >= Date.parse(later.createdAt) || Date.parse(photoPost.publishedAt) <= Date.parse(later.publishedAt)) throw new Error('Following fixture must distinguish publication order from creation order.')
+    demo.followingPosts = { included: [photoPost, later], excluded }
     await status(await p52Request(request, agent.token, `/api/v1/cms/${slug}/media/${demo.mediaId}`), 200, 'photo read')
     await status(await p52Request(request, agent.token, `/api/v1/cms/${slug}/post?status=published`), 200, 'published post read')
     demo.startedAt = startedAt
