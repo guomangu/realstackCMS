@@ -1,6 +1,6 @@
 # AI CMS Quickstart — Instagram par API
 
-Ce parcours crée un site social, publie une photo et vérifie les interactions publiques.
+Ce parcours crée un site social, publie trois posts pour deux auteurs et vérifie le flux public.
 Le token agent reste limité au site créé et n’est jamais envoyé au navigateur.
 
 ## 1. Créer le site et un token limité
@@ -96,11 +96,16 @@ Content-Type: application/json
 
 Publier avec `POST /api/v1/cms/community-photo/post/<postId>/publish` et `{}`. Vérifier
 le document par `GET /api/v1/cms/community-photo/post?status=published`.
+Pour éprouver le flux personnalisé, créer aussi deux posts texte par le même endpoint :
+un avec `data.author="auteur-photo"`, l’autre avec
+`data.author="auteur-non-suivi"`. Publier les deux et espacer les créations afin que
+leurs `createdAt` soient distincts; la fixture Playwright vérifie leur ordre réel.
 
 ## 4. Inscrire des membres et tester les interactions
 
-Créer l’auteur et le visiteur par `POST /api/v1/public/community-photo/auth/register`
-avec `email`, `username` et `password`. Le parcours Playwright connecte le visiteur dans
+Créer les deux auteurs (`auteur-photo` et `auteur-non-suivi`) et le visiteur par
+`POST /api/v1/public/community-photo/auth/register` avec `email`, `username` et
+`password`. Le parcours Playwright connecte le visiteur dans
 l’interface `/s/community-photo/compte`; pour un client HTTP, `POST
 /api/v1/public/community-photo/auth/login` fournit le JWT à envoyer comme bearer pour :
 
@@ -109,14 +114,24 @@ l’interface `/s/community-photo/compte`; pour un client HTTP, `POST
   `{"body":"..."}`. Le commentaire est en attente jusqu’à modération;
 - `POST` puis `DELETE /api/v1/public/community-photo/social/profiles/<handle>/follow`.
 
+Après le login et le `POST .../profiles/<handle>/follow`, appeler
+`GET /api/v1/public/community-photo/social/following/post` avec
+`Authorization: Bearer <VISITOR_JWT>`. Le JWT doit appartenir à ce site; sans JWT ou avec
+une session expirée, l’API répond `401 AUTH_REQUIRED`. La réponse `items` contient les
+posts publiés dont `data.author` correspond à un compte confirmé suivi, triés par
+`createdAt` décroissant. Après unfollow, les posts de cet auteur disparaissent du résultat.
+
 ## 5. Vérifier le site public et modérer dans Studio
 
 Dans le navigateur, ouvrir `/s/community-photo`, suivre la carte vers
 `/s/community-photo/posts/photo-intro`, puis vérifier l’image dans le détail et le profil
-`/s/community-photo/membre/<handle>`. Les likes et le suivi doivent survivre à un
-rechargement. `/studio/community-photo/end-users` doit montrer exactement les deux
-comptes de cette exécution; `/studio/community-photo/social` permet d’approuver un
-commentaire et d’en rejeter un autre. Après rechargement du détail, le commentaire approuvé
+`/s/community-photo/membre/<handle>`. « Pour vous » garde le flux général; « Abonnements »
+requiert le login et montre seulement les posts des auteurs suivis, du plus récent au plus
+ancien. Le parcours vérifie ce contenu après reload et son retrait après unfollow. Les
+likes et le suivi doivent survivre à un rechargement. `/studio/community-photo/end-users`
+doit montrer exactement les trois comptes de cette exécution;
+`/studio/community-photo/social` permet d’approuver un commentaire et d’en rejeter un
+autre. Après rechargement du détail, le commentaire approuvé
 est visible et celui rejeté ne l’est pas.
 
 Pour nettoyer la démo, créer un autre token temporaire lié au seul `siteId` créé, avec les
@@ -132,9 +147,9 @@ Content-Type: application/json
 {"name":"community-photo cleanup","actorKind":"service","scopes":["site:write","content:write","media:write"],"allowedSiteIds":["<siteId>"],"expiresAt":"<UTC expiry, ISO-8601>"}
 ```
 
-Avec ce token, supprimer les deux seuls comptes créés par
+Avec ce token, supprimer les trois seuls comptes créés par
 `DELETE /api/v1/admin/sites/community-photo/end-users/<userId>`, le post par
-`DELETE /api/v1/cms/community-photo/post/<postId>`, le média par
+`DELETE /api/v1/cms/community-photo/post/<postId>` (répéter pour chacun des trois posts), le média par
 `DELETE /api/v1/cms/community-photo/media/<mediaId>`, puis le site par
 `DELETE /api/v1/admin/sites/community-photo`. Chaque suppression doit répondre `200`.
 Révoquer enfin le token cleanup puis vérifier qu’une nouvelle requête authentifiée avec
@@ -142,3 +157,7 @@ lui reçoit `401`. En cas d’échec, exécuter ce cleanup dans `finally`; en d�
 réussie, `P52_RETAIN_DEMO=1` conserve le site et ses données. Utiliser un slug synthétique
 unique et ne supprimer que les IDs créés par ce parcours. Ne jamais inscrire tokens,
 credentials ou bodies de réponse dans les logs.
+
+Le choix vérifié « Abonnements » reprend uniquement le principe du fil chronologique des
+comptes suivis décrit par [Meta](https://about.fb.com/news/2022/03/two-new-ways-to-control-your-instagram-feed/).
+Ce parcours ne revendique pas Stories, Reels, messages directs ni classement algorithmique.

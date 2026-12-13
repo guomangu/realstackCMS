@@ -62,10 +62,5 @@ export async function exerciseP52Social(page: Page, demo: P52Demo): Promise<P52C
   await expect(photo).toHaveCount(1); await expect(photo).toBeVisible()
   await expect(photo).toHaveAttribute('src', /\/api\/v1\/media\//)
   await expect.poll(() => photo.evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
-  const follow = page.getByTestId('social-follow-button')
-  await expect(follow).toHaveText(/^Suivre$/); await follow.click()
-  await expect(follow).toHaveText(/Abonné·e/); await page.reload(); await expect(follow).toHaveText(/Abonné·e/)
-  await follow.click(); await expect(page.getByText('Abonnés : 0', { exact: true })).toBeVisible()
-  await page.reload(); await expect(follow).toHaveText(/^Suivre$/)
   return comments
 }

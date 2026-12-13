@@ -4,10 +4,11 @@ import { resolve } from 'node:path'
 import { API } from './helpers'
 import { issueP52Token, p52Request, revokeP52Token, P52_AGENT_SCOPES } from './helpers-p52-token-api'
 import { assertP52Status, cleanupP52Instagram as cleanup, revokeP52AndAssert401 } from './helpers-p52-cleanup'
+import { createP53FeedPost, type P53FeedPost } from './helpers-p53-following-api'
 
 const photo = resolve(process.cwd(), 'e2e/assets/p12-neutral-photo.png')
 const password = 'P52-Visitor-Password-2026'
-export type P52Demo = { slug: string; siteId: string; title: string; postSlug: string; postId: string; mediaId: string; filename: string; author: { id: string; email: string; handle: string }; visitor: { id: string; email: string; handle: string }; password: string; startedAt: number }
+export type P52Demo = { slug: string; siteId: string; title: string; postSlug: string; postId: string; mediaId: string; filename: string; author: { id: string; email: string; handle: string }; otherAuthor: { id: string; email: string; handle: string }; visitor: { id: string; email: string; handle: string }; followingPosts: { included: P53FeedPost[]; excluded: P53FeedPost }; password: string; startedAt: number }
 const status = assertP52Status
 export async function registerP52Admin(request: APIRequestContext) {
   const email = process.env.P10_ADMIN_EMAIL, adminPassword = process.env.P10_ADMIN_PASSWORD
@@ -32,7 +33,7 @@ async function registerVisitor(request: APIRequestContext, slug: string, handle:
 }
 export async function seedP52Instagram(request: APIRequestContext, suffix: string): Promise<P52Demo> {
   const slug = `p52-instagram-${suffix}`, postSlug = `photo-${suffix}`, title = `Photo P52 ${suffix}`, filename = `p52-${suffix}.png`
-  const authorHandle = `auteur-${suffix}`, visitorHandle = `visiteur-${suffix}`
+  const authorHandle = `auteur-${suffix}`, otherAuthorHandle = `auteur-autre-${suffix}`, visitorHandle = `visiteur-${suffix}`
   const siteToken = await issueP52Token(`P52 create site ${suffix}`, ['site:write'])
   let agent: Awaited<ReturnType<typeof issueP52Token>> | undefined, siteRevoked = false
   const demo: Partial<P52Demo> = { slug, postSlug, title, filename, password }
@@ -53,15 +54,20 @@ export async function seedP52Instagram(request: APIRequestContext, suffix: strin
     await status(schema, 200, 'recipe schema read')
     const entities = (await schema.json() as { items: { uid: string }[] }).items
     if (!entities.some((entity) => entity.uid === 'post') || !entities.some((entity) => entity.uid === 'comment')) throw new Error('Social recipe schema is incomplete.')
-    const author = await registerVisitor(request, slug, authorHandle), visitor = await registerVisitor(request, slug, visitorHandle)
-    demo.author = author; demo.visitor = visitor
+    const author = await registerVisitor(request, slug, authorHandle), otherAuthor = await registerVisitor(request, slug, otherAuthorHandle), visitor = await registerVisitor(request, slug, visitorHandle)
+    demo.author = author; demo.otherAuthor = otherAuthor; demo.visitor = visitor
     const upload = await request.post(`${API}/api/v1/cms/${slug}/media`, { headers: { authorization: `Bearer ${agent.token}` }, multipart: { file: { name: filename, mimeType: 'image/png', buffer: await readFile(photo) }, alt: title } })
     await status(upload, 201, 'photo upload')
     demo.mediaId = (await upload.json() as { id: string }).id
     const doc = await p52Request(request, agent.token, `/api/v1/cms/${slug}/post`, 'POST', { data: { title, body: `Photo publiée via API ${suffix}`, author: authorHandle, media: demo.mediaId }, slug: postSlug, status: 'draft' })
     await status(doc, 201, 'draft creation')
-    demo.postId = (await doc.json() as { id: string }).id
+    const photoPost = await doc.json() as { id: string; createdAt: string }
+    demo.postId = photoPost.id
     await status(await p52Request(request, agent.token, `/api/v1/cms/${slug}/post/${demo.postId}/publish`, 'POST', {}), 200, 'post publish')
+    const later = await createP53FeedPost(request, agent.token, slug, `suivi-${suffix}`, `Publication suivie ${suffix}`, authorHandle)
+    const excluded = await createP53FeedPost(request, agent.token, slug, `autre-${suffix}`, `Publication non suivie ${suffix}`, otherAuthorHandle)
+    if (new Set([photoPost.createdAt, later.createdAt, excluded.createdAt]).size !== 3) throw new Error('Following fixture requires three distinct post timestamps.')
+    demo.followingPosts = { included: [{ id: photoPost.id, slug: postSlug, title, createdAt: photoPost.createdAt }, later], excluded }
     await status(await p52Request(request, agent.token, `/api/v1/cms/${slug}/media/${demo.mediaId}`), 200, 'photo read')
     await status(await p52Request(request, agent.token, `/api/v1/cms/${slug}/post?status=published`), 200, 'published post read')
     demo.startedAt = startedAt
