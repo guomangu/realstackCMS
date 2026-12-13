@@ -1,5 +1,6 @@
 import { Hono } from 'hono'
 import { z } from 'zod'
+import { createHash } from 'node:crypto'
 import { ApiError } from '../lib/errors.js'
 import { allowAllAuthorizer, type Authorizer } from '../cms/auth/authorizer.js'
 import type { SiteStore } from '../cms/admin/site-store.js'
@@ -15,7 +16,18 @@ const FocalSchema = z.object({
 })
 
 const EXT_BY_FORMAT = { webp: '.webp', avif: '.avif', jpeg: '.jpg', png: '.png' } as const
-const IMMUTABLE = 'public, max-age=31536000, immutable'
+const REVALIDATABLE = 'public, max-age=0, must-revalidate'
+
+function variantEtag(bytes: Buffer): string {
+  return `"${createHash('sha256').update(bytes).digest('hex')}"`
+}
+
+function matchesIfNoneMatch(header: string | undefined, etag: string): boolean {
+  return (header ?? '').split(',').some((value) => {
+    const candidate = value.trim()
+    return candidate === '*' || candidate.replace(/^W\//, '') === etag
+  })
+}
 
 export interface MediaTransformDeps {
   sites: SiteStore
@@ -53,15 +65,18 @@ export function createMediaTransformRouter(deps: MediaTransformDeps): Hono {
     const variantPath = variantPathFor(found.storageKey, hash, EXT_BY_FORMAT[params.format])
     const cached = await readVariant(variantPath)
     if (cached) {
-      return c.body(cached as never, 200, { 'content-type': `image/${params.format}`, 'cache-control': IMMUTABLE, 'x-cache': 'hit' })
+      const etag = variantEtag(cached), headers = { etag, 'cache-control': REVALIDATABLE, 'x-cache': 'hit' }
+      if (matchesIfNoneMatch(c.req.header('if-none-match'), etag)) return c.body(null, 304, headers)
+      return c.body(cached as never, 200, { ...headers, 'content-type': `image/${params.format}` })
     }
     const original = await deps.storage.get(found.storageKey)
     const out = await transformBuffer(original, params, { x: found.focalX, y: found.focalY }, deps.sharpImpl)
     await writeVariant(variantPath, out.buffer)
+    const etag = variantEtag(out.buffer), headers = { etag, 'cache-control': REVALIDATABLE, 'x-cache': 'miss' }
+    if (matchesIfNoneMatch(c.req.header('if-none-match'), etag)) return c.body(null, 304, headers)
     return c.body(out.buffer as never, 200, {
       'content-type': out.mimeType,
-      'cache-control': IMMUTABLE,
-      'x-cache': 'miss',
+      ...headers,
       'x-variant': `${out.width}x${out.height}`,
     })
   })
