@@ -6,6 +6,17 @@ import { loginFirstE2EUser } from '../helpers-sitegu-fixture'
 test('Craft split preview reflects the selected target, device, and edited draft', async ({ page }) => {
   const slug = `craft-preview-${Date.now().toString(36)}`, docSlug = `preview-${Date.now().toString(36)}`
   const pageErrors: { name: string; script: string; line: number }[] = [], consoleErrors: { category: string; path: string }[] = []
+  const realtime: { event: string; resourceType: string; status?: number; errorCode?: string; path: string }[] = []
+  const isPreviewFeed = (url: string) => { try { return new URL(url).pathname === '/api/v1/realtime/preview' } catch { return false } }
+  const resourceType = (type: string) => ['eventsource', 'websocket', 'fetch', 'xhr'].includes(type) ? type : 'other'
+  page.on('response', response => {
+    if (isPreviewFeed(response.url())) realtime.push({ event: 'response', resourceType: resourceType(response.request().resourceType()), status: response.status(), path: '/api/v1/realtime/preview' })
+  })
+  page.on('requestfailed', request => {
+    if (!isPreviewFeed(request.url())) return
+    const code = request.failure()?.errorText.match(/ERR_[A-Z0-9_]+/)?.[0] ?? 'unknown'
+    realtime.push({ event: 'requestfailed', resourceType: resourceType(request.resourceType()), errorCode: code, path: '/api/v1/realtime/preview' })
+  })
   page.on('pageerror', error => {
     const frame = error.stack?.split('\n').find(value => /(?:https?:\/\/|file:\/\/).+:\d+:\d+/.test(value)) ?? ''
     const match = frame.match(/((?:https?:\/\/|file:\/\/).+):(\d+):(\d+)/)
@@ -44,7 +55,7 @@ test('Craft split preview reflects the selected target, device, and edited draft
     }
     await page.getByLabel('Title', { exact: true }).fill('Draft preview updated')
     await expect(page.getByText('{"title":"Draft preview updated"}', { exact: true })).toBeVisible()
-    console.log(`P48_111_DIAG page=${JSON.stringify(pageErrors)} console=${JSON.stringify(consoleErrors)}`)
+    console.log(`P48_111_DIAG page=${JSON.stringify(pageErrors)} console=${JSON.stringify(consoleErrors)} realtime=${JSON.stringify(realtime)}`)
     expect(pageErrors.length, 'pageerror_count').toBe(0); expect(consoleErrors.length, 'console_error_count').toBe(0)
   })
 })
