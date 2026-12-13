@@ -32,7 +32,7 @@ test('Studio Canvas Rétablir, Tablette viewport & /ai audit links', async ({ pa
   await page.getByRole('button', { name: 'Tablette' }).click()
   await page.goto(`/studio/${site}/ai`)
   await expect(page).toHaveURL(new RegExp(`/studio/${site}/ai$`))
-  await expect(page.getByRole('heading', { name: 'Assistant IA', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: `Console IA — /${site}`, exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Auditer les liens du site' }).click()
   expect(failures).toEqual([]); expect(errors).toEqual([]); expect(consoleErrors).toEqual([])
 })
