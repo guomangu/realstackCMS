@@ -2,8 +2,9 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { Hono } from 'hono'
 import { createTokenAuthorizer } from '../src/cms/auth/rbac-middleware.js'
+import { generateToken } from '../src/cms/auth/token-service.js'
 import { createCompositeAuthorizer } from '../src/cms/auth/user-authorizer.js'
-import type { TokenStore } from '../src/cms/auth/token-store.js'
+import type { TokenRecord, TokenStore } from '../src/cms/auth/token-store.js'
 import { ApiError, registerErrorHandlers } from '../src/lib/errors.js'
 
 test('bootstrap token enforces site header mismatch and accepts matching site', async () => {
@@ -45,4 +46,24 @@ test('composite authorizer propagates bootstrap site denial but falls back on 40
   const matching = await app.request('/api/v1/admin/sites/site-a/pages', { headers: { authorization: `Bearer ${token}`, 'X-Site-Slug': 'site-a' } })
   assert.equal(matching.status, 200)
   assert.equal(fallbackCalls, 1)
+})
+
+test('token allowedSiteIds resolve the route slug to the canonical site ID', async () => {
+  const generated = generateToken(), allowedId = 'c3e6ab17-29fc-49bd-a192-43b64977fc09'
+  const record: TokenRecord = { id: 'token-id', name: 'scoped', prefix: generated.prefix, hash: generated.hash, actorKind: 'ai', scopes: ['site:read'], allowedSiteIds: [allowedId], rateLimitRpm: 120, expiresAt: null, revokedAt: null, kind: 'api', description: '' }
+  const authorizer = createTokenAuthorizer({
+    tokens: { findByPrefix: async (prefix) => prefix === generated.prefix ? record : null, touchLastUsed: async () => {} } as unknown as TokenStore,
+    sites: { findBySlug: async (slug) => slug === 'allowed-site' ? { id: allowedId } as never : slug === 'other-site' ? { id: '48dfcc9c-9e90-4d3e-80f8-e8c1eaa8df77' } as never : null },
+  })
+  const app = new Hono()
+  app.get('/api/v1/admin/sites/:siteSlug/pages', async (c) => { await authorizer.authorize(c, 'site:read'); return c.json({ ok: true }) })
+  registerErrorHandlers(app)
+  const headers = { authorization: `Bearer ${generated.plaintext}` }
+
+  assert.equal((await app.request('/api/v1/admin/sites/allowed-site/pages', { headers })).status, 200)
+  for (const slug of ['other-site', 'unknown-site']) {
+    const denied = await app.request(`/api/v1/admin/sites/${slug}/pages`, { headers })
+    assert.equal(denied.status, 403)
+    assert.equal(((await denied.json()) as { error: { code: string } }).error.code, 'SITE_NOT_ALLOWED')
+  }
 })

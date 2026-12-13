@@ -7,10 +7,10 @@ Use JSON over HTTPS. Authenticate with a bearer access token; never put credenti
 
 ## Control API
 - \`GET /api/v1/ai/capabilities?siteSlug=SLUG\`: field types, widgets, operators, limits and active sites.
-- \`POST /api/v1/ai/blueprint\`: canonical request: \`{dryRun, idempotencyKey, strategy, blueprint}\`.
-- \`POST /api/v1/ai/blueprint/macro\`: accepts canonical or compact specs, expands defaults/aliases and recipes, then applies the validated blueprint.
+- \`POST /api/v1/ai/blueprint\`: canonical request: \`{dryRun, idempotencyKey, strategy, blueprint}\`; requires \`blueprint:apply\`.
+- \`POST /api/v1/ai/blueprint/macro\`: accepts canonical or compact specs, expands defaults/aliases and recipes, then applies the validated blueprint; requires \`blueprint:apply\`.
 - \`GET /api/v1/ai/schema-pack\`: field types, supported recipes, canvas blocks and macro contract.
-- \`GET /api/v1/ai/llms.txt\`: this guide. Macro requests require a token with \`sites:write\`.
+- \`GET /api/v1/ai/llms.txt\`: this guide.
 
 ## Compact macro format
 Canonical keys are also accepted. Short keys: \`s\` site, \`e\` entities, \`f\` fields, \`p\` pages, \`ca\` cards, \`v\` views, \`nav\` navigation, \`tax\` taxonomies, \`regions\` canvas/global regions, \`d\` seed documents, \`r\` recipes/forms. Entity \`u\` is uid, \`n\` display name; field \`n\` name, \`t\` type, \`l\` label, \`r\` required. Defaults create a collection, string fields, localized site defaults, and published content. Use explicit canonical keys for advanced options. Pages need slug, path and title. Relations need targetEntityUid and cardinality. Seed relation references use \`$ref\` values.

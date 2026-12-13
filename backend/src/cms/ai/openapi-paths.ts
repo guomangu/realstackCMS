@@ -5,7 +5,6 @@ export const OPENAPI_SYSTEM_PATHS: Record<string, unknown> = {
   '/api/v1/auth/status': { get: { summary: 'État bootstrap premier administrateur et OIDC', responses: { '200': { description: 'OK' } } } },
   '/api/v1/auth/login': { post: { summary: 'Connexion email / mot de passe (cookies HttpOnly)', responses: { '200': { description: 'Connecté' }, '401': { description: 'Identifiants invalides' } } } },
   '/api/v1/admin/sites': { get: { summary: 'Liste des sites', responses: { '200': { description: 'OK' } } }, post: { summary: 'Créer un site', responses: { '201': { description: 'Créé' } } } },
-  '/api/v1/admin/sites/{siteSlug}/entities': { get: { summary: 'Types de fiches du site', responses: { '200': { description: 'OK' } } } },
   '/api/v1/admin/sites/{siteSlug}/views': { get: { summary: 'Listes intelligentes du site', responses: { '200': { description: 'OK' } } }, post: { summary: 'Créer ou mettre à jour une liste', responses: { '201': { description: 'Créée' } } } },
   '/api/v1/admin/sites/{siteSlug}/pages': { get: { summary: 'Pages du site', responses: { '200': { description: 'OK' } } } },
   '/api/v1/admin/sites/{siteSlug}/forms': { get: { summary: 'Lister les formulaires' }, post: { summary: 'Créer ou mettre à jour un formulaire' } },
@@ -49,14 +48,7 @@ export const OPENAPI_SYSTEM_PATHS: Record<string, unknown> = {
   '/api/v1/render/{siteSlug}/search': { get: { summary: 'Recherche publique multi-entités' } },
   '/api/v1/render/{siteSlug}/resolve': { get: { summary: 'Résout un chemin public (ETag/304)', responses: { '200': { description: 'Page hydratée' } } } },
   '/api/v1/ai/capabilities': { get: { summary: 'Manifeste des capacités IA', responses: { '200': { description: 'OK' } } } },
-  '/api/v1/ai/blueprint': { post: { summary: 'Applique un blueprint (dryRun/apply)', responses: { '200': { description: 'OK' }, '400': { description: 'Blueprint invalide' } } } },
   '/api/v1/plugins': { get: { summary: 'Manifeste des plugins actifs', responses: { '200': { description: 'OK' } } } },
-  /** Ajout d'une vérification de sécurité pour les routes IA */
-  '/api/v1/ai/blueprint/apply': { post: { 
-    summary: 'Applique un blueprint IA avec validation', 
-    security: [{ bearerAuth: [] }], 
-    responses: { '200': { description: 'Blueprint appliqué' }, '400': { description: 'Blueprint invalide' }, '401': { description: 'Non autorisé' } } 
-  }},
   '/api/v1/metrics': { get: { summary: 'Métriques système', responses: { '200': { description: 'OK' } } } },
   '/api/v1/admin/recipes': { get: { summary: 'List starter recipes' } },
   '/api/v1/admin/sites/{siteSlug}/recipes/{recipeId}/apply': { post: { summary: 'Apply a starter recipe' } },

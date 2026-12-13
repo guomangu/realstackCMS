@@ -1,5 +1,5 @@
 import { Hono } from 'hono'
-import { allowAllAuthorizer, type Authorizer } from '../cms/auth/authorizer.js'
+import { allowAllAuthorizer, assertActorSiteAccess, type Authorizer } from '../cms/auth/authorizer.js'
 import { SiteInputSchema, SitePatchSchema } from '../cms/admin/admin-schemas.js'
 import type { SiteStore } from '../cms/admin/site-store.js'
 import { ApiError } from '../lib/errors.js'
@@ -17,12 +17,14 @@ export function createAdminSitesRouter(deps: AdminSitesDeps): Hono {
   router.route('/', createAdminSiteThemeRouter(deps))
 
   router.get('/api/v1/admin/sites', async (c) => {
-    await auth.authorize(c, 'site:read')
-    return c.json({ items: await deps.sites.listActive() })
+    const actor = await auth.authorize(c, 'site:read'), sites = await deps.sites.listActive()
+    const items = actor.allowedSiteIds == null ? sites : sites.filter((site) => actor.allowedSiteIds!.includes(site.id))
+    return c.json({ items })
   })
 
   router.post('/api/v1/admin/sites', async (c) => {
-    await auth.authorize(c, 'site:write')
+    const actor = await auth.authorize(c, 'site:write')
+    assertActorSiteAccess(actor, null, 'new site')
     const input = SiteInputSchema.parse(await c.req.json().catch(() => ({})))
     return c.json(await deps.sites.create(input), 201)
   })
