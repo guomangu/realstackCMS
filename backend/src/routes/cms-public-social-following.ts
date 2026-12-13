@@ -9,9 +9,12 @@ import { createSocialInteractionContext } from './cms-public-social-helpers.js'
 
 const limitQuery = z.coerce.number().int().min(1).max(100).default(20)
 const sqlStateOf = (error: unknown): string => {
-  if (!error || typeof error !== 'object' || !('code' in error)) return 'none'
-  const code = String(error.code)
-  return /^[0-9A-Z]{5}$/.test(code) ? code : 'none'
+  let current = error
+  for (let depth = 0; depth < 4 && current && typeof current === 'object'; depth++) {
+    if ('code' in current && /^[0-9A-Z]{5}$/.test(String(current.code))) return String(current.code)
+    current = 'cause' in current ? current.cause : null
+  }
+  return 'none'
 }
 
 export function mountPublicSocialFollowingRoutes(router: Hono, deps: PublicSocialInteractionDeps): void {
