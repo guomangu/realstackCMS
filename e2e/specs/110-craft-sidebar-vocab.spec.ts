@@ -1,15 +1,16 @@
 import { test, expect } from '@playwright/test'
-import { apiFetch, registerFirstUser, trackPageErrors } from '../helpers'
+import { apiFetch, trackPageErrors } from '../helpers'
+import { loginFirstE2EUser } from '../helpers-sitegu-fixture'
 
 test('Craft sidebar preserves navigation vocabulary and command launcher', async ({ page }) => {
   const slug = `craft-sidebar-${Date.now().toString(36)}`
-  await registerFirstUser()
   try {
     expect((await apiFetch('/api/v1/admin/sites', { method: 'POST', body: JSON.stringify({ slug, name: 'Craft Sidebar E2E' }) })).status()).toBe(201)
     expect((await apiFetch(`/api/v1/admin/sites/${slug}/entity-types`, { method: 'POST', body: JSON.stringify({ uid: 'article', displayName: 'Articles', singularName: 'Article', pluralName: 'Articles', fields: [] }) })).status()).toBe(201)
     const errors = trackPageErrors(page), consoleErrors: string[] = [], serverErrors: string[] = []
     page.on('console', m => { if (m.type() === 'error') consoleErrors.push(m.text()) })
     page.on('response', r => { if (r.status() >= 500) serverErrors.push(r.url()) })
+    await loginFirstE2EUser(page)
     await page.goto(`/studio/${slug}/entities`)
     const sidebar = page.getByTestId('craft-sidebar')
     await expect(sidebar).toBeVisible()

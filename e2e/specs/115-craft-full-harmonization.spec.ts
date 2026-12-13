@@ -1,10 +1,10 @@
 import { test, expect } from '@playwright/test'
-import { apiFetch, registerFirstUser, trackPageErrors } from '../helpers'
+import { apiFetch, trackPageErrors } from '../helpers'
+import { loginFirstE2EUser } from '../helpers-sitegu-fixture'
 import { randomUUID } from 'node:crypto'
 
 test('Craft harmonization persists views, drafts, layouts, and dynamic navigation', async ({ page }) => {
   const slug = `craft-harmonized-${Date.now().toString(36)}`, entity = 'article', docId = randomUUID()
-  await registerFirstUser()
   try {
     expect((await apiFetch('/api/v1/admin/sites', { method: 'POST', body: JSON.stringify({ slug, name: 'Craft Harmonization E2E' }) })).status()).toBe(201)
     expect((await apiFetch(`/api/v1/admin/sites/${slug}/entity-types`, { method: 'POST', body: JSON.stringify({ uid: entity, displayName: 'Articles', singularName: 'Article', pluralName: 'Articles', fields: [{ name: 'body', label: 'Body', fieldType: 'text' }] }) })).status()).toBe(201)
@@ -22,6 +22,7 @@ test('Craft harmonization persists views, drafts, layouts, and dynamic navigatio
     expect(layoutRead.ok).toBeTruthy(); expect(JSON.stringify(await layoutRead.json())).toContain('Content')
     const errors = trackPageErrors(page), consoleErrors: string[] = []
     page.on('console', message => { if (message.type() === 'error') consoleErrors.push(message.text()) })
+    await loginFirstE2EUser(page)
     await page.goto(`/studio/${slug}/entities`)
     const sidebar = page.getByTestId('craft-sidebar')
     await expect(sidebar.getByText('Entrées', { exact: true })).toBeVisible()
