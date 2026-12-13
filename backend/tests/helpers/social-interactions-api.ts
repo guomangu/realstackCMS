@@ -31,7 +31,7 @@ export async function setup(options: { siteSlug?: string; siteStatus?: string; f
     return doc && (!query?.status || doc.status === query.status) ? doc : null
   }, findMany: async (query: { status?: string; filters?: { author?: { $in?: string[] } }; sort?: string | string[]; limit?: number }) => {
     documentSort = query.sort
-    if (options.followingSqlState) throw Object.assign(new Error('redacted fixture failure'), { code: options.followingSqlState })
+    if (options.followingSqlState) throw Object.assign(new Error('redacted fixture failure'), { cause: { code: options.followingSqlState } })
     if (requestedSiteId !== siteId) return { items: [], total: 0, limit: query.limit ?? 20, offset: 0 }
     const authors = query.filters?.author?.$in ?? []
     const items = posts.filter((post) => post.status === query.status && authors.includes(String(post.data.author)))
