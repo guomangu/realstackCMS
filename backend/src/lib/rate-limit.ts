@@ -54,7 +54,7 @@ redis.call('ZREMRANGEBYSCORE', key, 0, now - windowMs)
 local count = redis.call('ZCARD', key)
 if count >= max then
   local oldest = redis.call('ZRANGE', key, 0, 0, 'WITHSCORES')[2]
-  return {0, math.max(1, math.ceil((tonumber(oldest) + windowMs - now) / 1000)), 0}
+  return {0, 0, math.max(1, math.ceil((tonumber(oldest) + windowMs - now) / 1000))}
 end
 redis.call('ZADD', key, now, tostring(now) .. ':' .. tostring(math.random()))
 redis.call('PEXPIRE', key, windowMs)
