@@ -27,8 +27,16 @@ test('Plugins route, repeater field reorder persistence and custom theme CSS var
     loginError = JSON.stringify({ status: loginResponse.status(), code: body.error?.code, message: body.error?.message, retryAfterSec: body.error?.details?.retryAfterSec, finalPath: loginPath })
   }
   expect(loginResponse.status(), `POST /api/v1/auth/login ${loginError || 'response body redacted'}; register=${JSON.stringify(registration)}`).toBe(200)
-  await expect.poll(() => new URL(page.url()).pathname).toMatch(/^\/studio(?:\/|$)/); await page.goto(`/studio/${temporarySite}/plugins`)
-  await expect(page.locator('main')).toBeVisible(); await expect(page.getByText(/404/)).toHaveCount(0)
+  await expect.poll(() => new URL(page.url()).pathname).toMatch(/^\/studio(?:\/|$)/)
+  const plusRoute = `/studio/${temporarySite}/plus`, pluginsRoute = `/studio/${temporarySite}/plugins`
+  await page.goto(plusRoute)
+  await expect.poll(() => new URL(page.url()).pathname).toBe(plusRoute)
+  await page.getByText('Extensions', { exact: true }).click()
+  await expect.poll(() => new URL(page.url()).pathname).toBe(pluginsRoute)
+  await expect(page.getByText('Extensions (plugins)', { exact: true })).toBeVisible()
+  await page.goto(pluginsRoute)
+  await expect.poll(() => new URL(page.url()).pathname).toBe(pluginsRoute)
+  await expect(page.getByText('Extensions (plugins)', { exact: true })).toBeVisible()
   await page.goto(`/s/${temporarySite}/`); await expect(page.getByText('Home', { exact: true }).first()).toBeVisible()
   await expect.poll(() => page.locator('html').evaluate(el => { const s = getComputedStyle(el); return [s.getPropertyValue('--rs-bg').trim(), s.getPropertyValue('--rs-text').trim(), s.getPropertyValue('--rs-border').trim()] })).toEqual(['#112233', '#ddeeff', '#445566'])
   const addRow = page.getByRole('button', { name: '+ Ajouter', exact: true })
