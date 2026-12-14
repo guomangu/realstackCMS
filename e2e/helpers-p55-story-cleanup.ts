@@ -14,7 +14,7 @@ export async function cleanupP55Stories(request: APIRequestContext, target: P55S
   const ids = sites.map((site) => site.id).filter((id) => validId(id))
   let token: Awaited<ReturnType<typeof issueP52Token>> | undefined
   if (ids.length) try {
-    const issued = await issueP52Token('P55 scoped cleanup', ['site:write', 'content:write', 'media:write'], ids)
+    const issued = await issueP52Token('P55 scoped cleanup', ['site:write', 'content:write', 'content:publish', 'media:write'], ids)
     if ([...(issued.allowedSiteIds ?? [])].sort().join(',') !== [...ids].sort().join(',')) { await revokeP52Token(issued.id); throw new Error('P55 cleanup token site allowlist is not exact.') }
     token = issued
   } catch (error) { errors.push(error) }
