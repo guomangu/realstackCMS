@@ -9,7 +9,7 @@ export function createFocalTransformRouter(deps: { sites: SiteStore; media: any 
     const site = await deps.sites.findBySlug(c.req.param('siteSlug'))
     if (!site) throw new ApiError(404, 'SITE_NOT_FOUND', 'Not found')
     const media = await deps.media.findById(c.req.param('id'))
-    if (!media || media.siteId !== site.id) throw new ApiError(404, 'MEDIA_NOT_FOUND', 'Not found')
+    if (!media || media.siteId !== site.id || media.variants.storyScoped === true) throw new ApiError(404, 'MEDIA_NOT_FOUND', 'Not found')
     const width = z.coerce.number().int().positive().max(4096).default(400).parse(c.req.query('w'))
     const height = z.coerce.number().int().positive().max(4096).default(300).parse(c.req.query('h'))
     const fit = z.enum(['crop', 'contain', 'cover', 'fill']).default('crop').parse(c.req.query('fit'))

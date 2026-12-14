@@ -15,6 +15,7 @@ export function mountPublicSocialFollowingRoutes(router: Hono, deps: PublicSocia
     const site = await ctx.site(c.req.param('siteSlug'))
     const viewer = await ctx.viewer(c, site.id, true)
     const entityUid = z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,99}$/).parse(c.req.param('entityUid'))
+    if (entityUid === 'story') throw new ApiError(409, 'FOLLOWING_NOT_CONFIGURED', 'Stories ne sont pas une collection Following.')
     const entity = await deps.registry.entity(site.id, entityUid)
     if (!entity.fields.some((field) => field.name === 'author')) {
       throw new ApiError(409, 'FOLLOWING_NOT_CONFIGURED', 'Cette collection ne définit pas de champ auteur.')
