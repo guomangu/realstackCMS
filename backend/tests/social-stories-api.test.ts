@@ -44,6 +44,8 @@ test('stories reject foreign media and keep foreign-site story IDs isolated', as
     const response = await createStory(ctx, 'demo', ctx.alice.id, 'site-demo', mediaId)
     assert.equal(response.status, 404); assert.equal(((await response.json()) as any).error.code, 'MEDIA_NOT_FOUND')
   }
+  const video = await createStory(ctx, 'demo', ctx.alice.id, 'site-demo', ctx.video)
+  assert.equal(video.status, 415); assert.equal(((await video.json()) as any).error.code, 'STORY_IMAGE_REQUIRED')
   const foreign = await createStory(ctx, 'foreign', ctx.foreign.id, 'site-other', ctx.foreignPhoto)
   assert.equal(foreign.status, 201)
   const foreignId = ((await foreign.json()) as { story: { id: string } }).story.id
