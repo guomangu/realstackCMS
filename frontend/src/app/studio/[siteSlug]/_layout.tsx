@@ -90,7 +90,7 @@ export default function StudioSiteLayout() {
         <Tabs.Screen name="canvas" options={{ title: 'Canvas', tabBarButton: () => null }} />
         <Tabs.Screen name="taxonomies" options={{ title: 'Taxonomies', tabBarButton: () => null }} />
         <Tabs.Screen name="code-components" options={{ title: 'Code Components', tabBarButton: () => null }} />
-        <Tabs.Screen name="index" options={{ href: null }} /><Tabs.Screen name="dashboard" options={{ tabBarButton: () => null }} /><Tabs.Screen name="utilities" options={{ href: null }} />
+        <Tabs.Screen name="index" options={{ href: null }} /><Tabs.Screen name="dashboard" options={{ tabBarButton: () => null }} /><Tabs.Screen name="utilities" options={{ tabBarButton: () => null }} />
       </Tabs>
       </View>
       </View>
