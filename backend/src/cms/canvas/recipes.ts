@@ -63,6 +63,12 @@ export async function applyRecipe(deps: CmsContext & { taxonomies: TaxonomyStore
   for(const sample of sec.samples){const doc=await secApi.findOne(String(sample.slug),{status:'all'});if(!doc){const createdDoc=await secApi.create({data:sample,slug:String(sample.slug),status:'published',locale:site.defaultLocale},actor);await secApi.publish(createdDoc.id,{},actor);created.documents++}}
   if(deps.forms){const prior=await deps.forms.findFormByUid(site.id,String(sec.form.uid));await deps.forms.upsertForm({...sec.form,siteId:site.id,fields:recipeFormFields(sec.fields,recipe.terms)} as never);if(!prior)created.forms++}
  }
+ for (const support of recipe.supportingEntities ?? []) {
+  if (!await deps.entities.findByUid(site.id, support.entityUid)) {
+   await deps.schemaService.createEntity(site.id, { uid: support.entityUid, displayName: support.title, singularName: support.title, pluralName: support.title, slugField: null, draftAndPublish: true, pathPattern: support.path }, support.fields as any)
+   created.entities++
+  }
+ }
  const tree:any[]=recipeHomeTree(recipe)
  if (!site.navigation?.length) await deps.sites.update(site.id,{navigation:[{label:'Accueil',path:'/'}]})
  const pages=await deps.pages.listBySite(site.id), existingHome=pages.find(p=>p.path==='/'), existingDetail=pages.find(p=>p.path===recipe.path)

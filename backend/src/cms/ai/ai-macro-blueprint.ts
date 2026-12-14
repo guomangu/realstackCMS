@@ -31,6 +31,7 @@ function expand(input: Dict): Dict {
   const recipeEntities = recipes.flatMap(r => [
     { uid: r.entityUid, displayName: r.title, singularName: r.title, pluralName: r.title, pathPattern: r.path, fields: r.fields },
     ...(r.secondary ? [{ uid: r.secondary.entityUid, displayName: r.secondary.title, singularName: r.secondary.title, pluralName: r.secondary.title, pathPattern: r.secondary.path, fields: recipeFields(r.secondary.fields) }] : []),
+    ...(r.supportingEntities ?? []).map((entity) => ({ uid: entity.entityUid, displayName: entity.title, singularName: entity.title, pluralName: entity.title, pathPattern: entity.path, fields: recipeFields(entity.fields) })),
   ])
   const entities = [...recipeEntities, ...list(raw.entityTypes ?? raw.entities ?? raw.e)].map((value, i) => {
     const e = obj(value), uid = e.uid ?? e.u ?? `entity-${i + 1}`, name = e.displayName ?? e.name ?? e.n ?? title(uid)
@@ -50,6 +51,7 @@ function expand(input: Dict): Dict {
   const seeds = recipes.flatMap(r => [
     ...r.samples.map(data => ({ entityUid: r.entityUid, data })),
     ...(r.secondary?.samples.map(data => ({ entityUid: r.secondary!.entityUid, data: recipeData(data, r.secondary!.fields) })) ?? []),
+    ...(r.supportingEntities ?? []).flatMap(entity => entity.samples.map(data => ({ entityUid: entity.entityUid, data: recipeData(data, entity.fields) }))),
   ])
   return { dryRun: input.dryRun ?? false, idempotencyKey: input.idempotencyKey, strategy: input.strategy ?? 'upsert', blueprint: {
     ...raw,

@@ -2,6 +2,10 @@ const json = (schema: Record<string, unknown>) => ({ required: true, content: { 
 const object = (properties: Record<string, unknown>, required: string[] = []) => ({ type: 'object', properties, ...(required.length ? { required } : {}) })
 const secured = (summary: string, scope: string, requestBody?: unknown) => ({ summary, security: [{ bearerAuth: [] }, { sessionCookie: [] }], 'x-required-scope': scope, ...(requestBody ? { requestBody } : {}), responses: { '200': { description: 'OK' }, '201': { description: 'Created' }, '400': { description: 'Validation error' }, '401': { description: 'Authentication required' }, '403': { description: 'Forbidden' } } })
 const publicOp = (summary: string, requestBody?: unknown, auth?: 'optional-end-user' | 'required-end-user') => ({ summary, ...(auth === 'optional-end-user' ? { security: [{}, { endUserBearer: [] }] } : auth === 'required-end-user' ? { security: [{ endUserBearer: [] }] } : { security: [] }), ...(requestBody ? { requestBody } : {}), responses: { '200': { description: 'OK' }, '201': { description: 'Created' }, '400': { description: 'Validation error' }, '401': { description: 'Authentication required' } } })
+const storyOp = (summary: string, requestBody?: unknown, extra: Record<string, unknown> = {}) => {
+  const operation = publicOp(summary, requestBody, 'required-end-user')
+  return { ...operation, responses: { ...operation.responses, ...extra } }
+}
 const optionalCms = (summary: string) => ({ summary, security: [{}, { bearerAuth: [] }, { sessionCookie: [] }], 'x-required-scope-if-status-all': 'content:read', responses: { '200': { description: 'OK' }, '401': { description: 'Authentication required for non-public status' } } })
 const site = object({ slug: { type: 'string' }, name: { type: 'string' }, defaultLocale: { type: 'string' }, locales: { type: 'array', items: { type: 'string' } }, status: { type: 'string', enum: ['draft', 'published', 'archived'] } }, ['slug', 'name'])
 const blueprint = object({ dryRun: { type: 'boolean' }, idempotencyKey: { type: 'string' }, strategy: { type: 'string', enum: ['upsert', 'replace_presentation'] }, blueprint: object({ site: object({ slug: { type: 'string' }, name: { type: 'string' } }, ['slug', 'name']), entityTypes: { type: 'array', items: { type: 'object' } }, pages: { type: 'array', items: { type: 'object' } }, views: { type: 'array', items: { type: 'object' } }, seedDocuments: { type: 'array', items: { type: 'object' } } }, ['site']) }, ['blueprint'])
@@ -42,6 +46,12 @@ export const OPENAPI_API_ONLY_PATHS: Record<string, unknown> = {
   '/api/v1/public/{siteSlug}/social/profiles/{handle}': { get: publicOp('Read public social profile and follow counts', undefined, 'optional-end-user') },
   '/api/v1/public/{siteSlug}/social/profiles/{handle}/follow': { post: publicOp('Follow profile', undefined, 'required-end-user'), delete: publicOp('Unfollow profile', undefined, 'required-end-user') },
   '/api/v1/public/{siteSlug}/social/following/{entityUid}': { get: publicOp('List published posts by followed authors, newest first', undefined, 'required-end-user') },
+  '/api/v1/public/{siteSlug}/social/stories': {
+    get: { ...storyOp('List active stories from the viewer and followed accounts', undefined, { '404': { description: 'Unknown site' } }), 'x-story-expiration': 'Only stories with expires-at later than now are returned.', 'x-response-shape': '{items:[{id,author,authorId,media,createdAt,expiresAt,seenByMe,isOwn}]}' },
+    post: { ...storyOp('Create a photo story expiring in 24 hours', json(object({ mediaId: { type: 'string', format: 'uuid' }, caption: { type: 'string', maxLength: 500 } }, ['mediaId'])), { '404': { description: 'Unknown site or media' }, '415': { description: 'Media is not an image' } }), 'x-forced-fields': ['owner-id', 'author', 'expires-at'], 'x-media-requirement': 'media must be an image owned by this site' },
+  },
+  '/api/v1/public/{siteSlug}/social/stories/{storyId}/seen': { post: { ...storyOp('Mark an active own/followed story as seen; idempotent', undefined, { '404': { description: 'Story is unavailable to this viewer' } }), 'x-response-shape': '{storyId,seenByMe:true}' } },
+  '/api/v1/public/{siteSlug}/social/stories/{storyId}': { delete: { ...storyOp('Delete own story', undefined, { '404': { description: 'Story not found or not owned by viewer' } }), 'x-response-shape': '{deleted:true,storyId}' } },
   '/api/v1/admin/sites/{siteSlug}/social/comments': { get: secured('List comments for moderation', 'site:write') },
   '/api/v1/admin/sites/{siteSlug}/social/comments/{id}': { patch: secured('Approve or reject comment', 'site:write', json(object({ status: { type: 'string', enum: ['approved', 'rejected'] } }, ['status']))) },
 }
