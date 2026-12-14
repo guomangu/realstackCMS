@@ -946,10 +946,10 @@ pré-correction a établi trois retours incorrects vers `/studio/p63-launcher-ro
 avec H1 `Entrées` : clic launcher `Statistiques`, URL racine du site alors que `index.tsx`
 redirige vers `dashboard`, et deep link `/plugin/p63-test-slot`. Le correctif FE intégré
 a été contrôlé par une spec Playwright dédiée; elle garde la couverture runtime
-représentative pour analytics/commerce, tandis que la garde structurelle du worker FE
-couvre les 54 routes launcher qui avaient `href: null`. `index` et `plugin/[name]` sont
-hors de `allRoutes`; la garde inclut aussi `plugin/[name]` et exclut seulement `index`.
-La spec Playwright vérifie les chemins directs racine et plugin.
+représentative pour analytics/commerce. La boucle `allRoutes` couvre 82 destinations,
+dont les 54 précédemment déclarées `href: null`; la garde structurelle vérifie aussi
+explicitement l'entrée Tabs `index` et sa redirection vers `dashboard`, ainsi que
+`plugin/[name]`. La spec Playwright vérifie les chemins directs racine et plugin.
 
 La spec `e2e/specs/p63-studio-launcher-href-null.spec.ts` authentifie un utilisateur
 E2E, utilise un site isolé, puis vérifie la redirection racine vers `/dashboard` et le
