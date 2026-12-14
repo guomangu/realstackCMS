@@ -9,9 +9,9 @@ export type CraftFieldFixture = {
 }
 export type CraftDocumentFixture = { id: string; slug: string }
 
-async function deleteCraftDocuments(slug: string, failures: string[]): Promise<void> {
+async function deleteCraftDocuments(slug: string, failures: string[]): Promise<string[]> {
   const response = await apiFetch(`/api/v1/admin/sites/${slug}/entity-types`)
-  if (response.status() !== 200) { failures.push('entity list'); return }
+  if (response.status() !== 200) { failures.push('entity list'); return [] }
   const entities = (await response.json() as { items: { uid: string }[] }).items
   for (const entity of entities) {
     const path = `/api/v1/cms/${slug}/${encodeURIComponent(entity.uid)}`
@@ -25,33 +25,41 @@ async function deleteCraftDocuments(slug: string, failures: string[]): Promise<v
       } catch { failures.push('document delete') }
     }
   }
+  return entities.map(entity => entity.uid)
+}
+
+export async function cleanupCraftSite(slug: string): Promise<void> {
+  const cleanupFailures: string[] = []
+  let entityUids: string[] = []
+  try { entityUids = await deleteCraftDocuments(slug, cleanupFailures) } catch { cleanupFailures.push('document cleanup') }
+  try {
+    const response = await apiFetch(`/api/v1/cms/${slug}/media?limit=100`)
+    if (response.status() !== 200) cleanupFailures.push('media list')
+    else for (const item of (await response.json() as { items: { id: string }[] }).items) {
+      try { await deleteCraftMedia(slug, item.id) } catch { cleanupFailures.push('media delete') }
+    }
+  } catch { cleanupFailures.push('media list') }
+  try {
+    const response = await apiFetch(`/api/v1/admin/sites/${slug}/craft/reusable-fields`)
+    if (response.status() !== 200) cleanupFailures.push('reusable list')
+    else for (const field of (await response.json() as { items: { id: string }[] }).items) {
+      const deleted = await apiFetch(`/api/v1/admin/sites/${slug}/craft/reusable-fields/${field.id}`, { method: 'DELETE' })
+      if (deleted.status() !== 200) cleanupFailures.push('reusable delete')
+    }
+  } catch { cleanupFailures.push('reusable list') }
+  for (const uid of entityUids) {
+    const deleted = await apiFetch(`/api/v1/admin/sites/${slug}/entity-types/${encodeURIComponent(uid)}`, { method: 'DELETE' })
+    if (deleted.status() !== 200) cleanupFailures.push('entity delete')
+  }
+  const site = await apiFetch(`/api/v1/admin/sites/${slug}`, { method: 'DELETE' })
+  if (site.status() !== 200 && site.status() !== 404) cleanupFailures.push('site delete')
+  expect(cleanupFailures).toEqual([])
 }
 
 export async function withCraftSite(slug: string, name: string, run: () => Promise<void>): Promise<void> {
   const created = await apiFetch('/api/v1/admin/sites', { method: 'POST', body: JSON.stringify({ slug, name, defaultLocale: 'fr', locales: ['fr'] }) })
   expect(created.status()).toBe(201)
-  try { await run() } finally {
-    const cleanupFailures: string[] = []
-    try { await deleteCraftDocuments(slug, cleanupFailures) } catch { cleanupFailures.push('document cleanup') }
-    try {
-      const response = await apiFetch(`/api/v1/cms/${slug}/media?limit=100`)
-      if (response.status() !== 200) cleanupFailures.push('media list')
-      else for (const item of (await response.json() as { items: { id: string }[] }).items) {
-        try { await deleteCraftMedia(slug, item.id) } catch { cleanupFailures.push('media delete') }
-      }
-    } catch { cleanupFailures.push('media list') }
-    try {
-      const response = await apiFetch(`/api/v1/admin/sites/${slug}/craft/reusable-fields`)
-      if (response.status() !== 200) cleanupFailures.push('reusable list')
-      else for (const field of (await response.json() as { items: { id: string }[] }).items) {
-        const deleted = await apiFetch(`/api/v1/admin/sites/${slug}/craft/reusable-fields/${field.id}`, { method: 'DELETE' })
-        if (deleted.status() !== 200) cleanupFailures.push('reusable delete')
-      }
-    } catch { cleanupFailures.push('reusable list') }
-    const site = await apiFetch(`/api/v1/admin/sites/${slug}`, { method: 'DELETE' })
-    if (site.status() !== 200) cleanupFailures.push('site delete')
-    expect(cleanupFailures).toEqual([])
-  }
+  try { await run() } finally { await cleanupCraftSite(slug) }
 }
 
 export async function createCraftEntity(slug: string, uid: string, displayName: string, singularName: string, pluralName: string, fields: CraftFieldFixture[]): Promise<void> {

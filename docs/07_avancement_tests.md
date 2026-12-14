@@ -725,6 +725,35 @@ documents, médias, jobs et scheduler. Aucun Playwright ni BrowserOS n'a été e
 ce lot QA; ces résultats valident le worker et le store, pas une revue navigateur.
 Commandes sous verrou partagé : `env -u DATABASE_URL -u REDIS_URL node scripts/with-test-lock.mjs -- npx tsx --test backend/tests/story-media-retention.test.ts`; `env -u REDIS_URL DATABASE_URL=postgres://postgres:postgres_password@127.0.0.1:5433/universal_test node scripts/with-test-lock.mjs -- npx tsx --test backend/tests/integration-story-media-retention.test.ts`; `DATABASE_URL=postgres://postgres:postgres_password@127.0.0.1:5433/universal_test REDIS_URL=redis://127.0.0.1:6380 node scripts/with-test-lock.mjs -- npx tsx --test backend/tests/story-media-retention-queue.test.ts`.
 
+**P59 — baseline E2E Craft 120/122/123/124 (2026-12-14, après ajout du login fixture) :**
+replay Playwright direct, séquentiel (`--workers=1`) et sous verrou partagé, sans `.env`,
+sur l'API `127.0.0.1:3002` et la preview `127.0.0.1:8081` avec PostgreSQL `5433` et
+Redis `6380`. Résultat brut : **0/4 réussi, 4/4 échoués**. Les traces conservées sous
+`test-results/p59-final/` montrent que l'authentification est cette fois active.
+
+- 120 reste sur `/studio/<site>/entries`, qui affiche le sélecteur de source, sans
+  bouton « New entry ». La page réelle pour les entrées est `/content/article`; le test
+  clique Articles, crée une fiche via « + Nouvelle fiche », puis ouvre le document Matrix
+  prérempli par sa ligne et vérifie les contrôles Matrix accessibles et visibles.
+- 122 demande `/dashboard`, mais la navigation finit sur `/entries` avant l'assertion.
+  Sur cette route, `aria-current=page` marque correctement « Entrées »; le test conserve
+  l'assertion d'un dashboard actif. Le correctif frontend `093a4ac` rend la route
+  dashboard navigable; le replay de cette correction reste à faire.
+- 123 ouvre bien le dialogue de notifications. Son assertion globale trouvait à la fois
+  le bouton de la barre latérale et le titre du dialogue; elle est désormais limitée au
+  dialogue et vérifie aussi l'état vide avant/après « Tout marquer comme lu ».
+- 124 ouvre bien `/content/article`, mais le `data-testid=entry-index` attendu n'existe
+  pas dans le composant. Le test vérifie maintenant la ligne et le contrôle de déplacement
+  du mode Structure, puis la sélection et les champs réels du mode édition inline.
+
+Les quatre specs sont corrigées côté QA et passent le typecheck statique; le correctif
+frontend de navigation est intégré. Aucun nouveau Playwright n'a été lancé depuis cette
+analyse et aucun résultat
+de reprise n'est revendiqué ici. L'exploration BrowserOS de ce lot reste partielle : les
+routes et contrôles observés ont guidé les locators, mais elle ne remplace pas le replay
+automatisé final. Les seuls résidus historiques encore connus appartiennent au volume
+jetable P59 pré-teardown; aucun nettoyage SQL global n'a été effectué.
+
 ## 3. Roadmap du projet
 
 Les jalons, priorités et statuts du projet sont maintenus dans la [roadmap canonique](../ROADMAP.md). Ce document conserve les résultats et l’historique des validations; il ne duplique pas la liste des chantiers.
