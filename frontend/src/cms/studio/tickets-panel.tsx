@@ -1,2 +1,57 @@
-import { useEffect,useState } from 'react'; import { ScrollView,TextInput,Pressable,View } from 'react-native'; import { ThemedText } from '@/components/themed-text'; import { useTheme } from '@/hooks/use-theme'; import { Ticket,listAdminTickets,replyAdminTicket,updateAdminTicketStatus } from '@/cms/api/cms-tickets-client';
-export function TicketsPanel({siteSlug}:{siteSlug:string}){const t=useTheme(),[items,I]=useState<Ticket[]>([]),[filter,F]=useState(''),[reply,R]=useState('');const load=()=>listAdminTickets(siteSlug,filter||undefined).then(x=>I(x.items??[])).catch(()=>{});useEffect(()=>{load();},[siteSlug,filter]);return <ScrollView contentContainerStyle={{padding:16,gap:9}}><ThemedText type="subtitle">Demandes de support</ThemedText><TextInput value={filter} onChangeText={F} placeholder="Filtrer par statut"/>{items.map(x=><View key={x.id} style={{gap:6}}><ThemedText>{x.subject} · {x.email} · {x.status}</ThemedText><TextInput value={reply} onChangeText={R} placeholder="Votre réponse"/><Pressable onPress={()=>void replyAdminTicket(siteSlug,x.id,{body:reply}).then(load)} style={{padding:8,backgroundColor:t.surface}}><ThemedText>Répondre</ThemedText></Pressable>{(['open','pending','resolved'] as const).map(s=><Pressable key={s} onPress={()=>void updateAdminTicketStatus(siteSlug,x.id,s).then(load)}><ThemedText>{s}</ThemedText></Pressable>)}</View>)}</ScrollView>;}
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ScrollView, TextInput, View } from 'react-native';
+import { ThemedText } from '@/components/themed-text';
+import { StudioBtn } from '@/cms/studio/studio-btn';
+import { Ticket, listAdminTickets, replyAdminTicket, updateAdminTicketStatus } from '@/cms/api/cms-tickets-client';
+
+type Feedback = { message: string; error: boolean };
+const errorMessage = (error: unknown, fallback: string) => error instanceof Error ? error.message : fallback;
+
+export function TicketsPanel({ siteSlug }: { siteSlug: string }) {
+  const [items, setItems] = useState<Ticket[]>([]), [filter, setFilter] = useState('');
+  const [drafts, setDrafts] = useState<Record<string, string>>({}), [feedback, setFeedback] = useState<Feedback | null>(null);
+  const [loading, setLoading] = useState(true), [listError, setListError] = useState('');
+  const [pending, setPending] = useState<Set<string>>(new Set());
+  const pendingRef = useRef(new Set<string>()), requestRef = useRef(0);
+  const load = useCallback(async () => {
+    const request = ++requestRef.current;
+    setLoading(true); setListError('');
+    try { const result = await listAdminTickets(siteSlug); if (request === requestRef.current) setItems(result.items ?? []); }
+    catch (error) { if (request === requestRef.current) { setItems([]); setListError(errorMessage(error, 'Impossible de charger les tickets.')); } }
+    finally { if (request === requestRef.current) setLoading(false); }
+  }, [siteSlug]);
+  useEffect(() => { void load(); return () => { requestRef.current += 1; }; }, [load]);
+
+  const run = async (key: string, action: () => Promise<unknown>, success: string, afterSuccess?: () => void) => {
+    if (pendingRef.current.has(key)) return;
+    pendingRef.current.add(key); setPending(new Set(pendingRef.current)); setFeedback(null);
+    try { await action(); afterSuccess?.(); setFeedback({ message: success, error: false }); await load(); }
+    catch (error) { setFeedback({ message: errorMessage(error, 'Action impossible.'), error: true }); }
+    finally { pendingRef.current.delete(key); setPending(new Set(pendingRef.current)); }
+  };
+  const sendReply = (ticket: Ticket) => {
+    const body = (drafts[ticket.id] ?? '').trim();
+    if (!body) { setFeedback({ message: 'Saisissez une réponse avant de l’envoyer.', error: true }); return; }
+    void run(`reply:${ticket.id}`, () => replyAdminTicket(siteSlug, ticket.id, { body }), 'Réponse envoyée.', () => setDrafts(current => ({ ...current, [ticket.id]: '' })));
+  };
+
+  const visibleItems = items.filter(ticket => !filter.trim() || ticket.status.toLowerCase().includes(filter.trim().toLowerCase()));
+  return <ScrollView contentContainerStyle={{ padding: 16, gap: 9 }}>
+    <ThemedText type="subtitle">Demandes de support</ThemedText>
+    <TextInput accessibilityLabel="Filtrer les tickets par statut" value={filter} onChangeText={setFilter} placeholder="Filtrer par statut" />
+    {feedback ? <ThemedText accessibilityRole={feedback.error ? 'alert' : undefined} accessibilityLiveRegion={feedback.error ? 'assertive' : 'polite'}>{feedback.message}</ThemedText> : null}
+    {loading ? <ThemedText accessibilityLiveRegion="polite">Chargement des tickets…</ThemedText> : null}
+    {listError ? <View accessibilityLiveRegion="assertive"><ThemedText accessibilityRole="alert">{listError}</ThemedText><StudioBtn onPress={() => void load()}><ThemedText>Réessayer</ThemedText></StudioBtn></View> : null}
+    {!loading && !listError && items.length === 0 ? <ThemedText>Aucun ticket.</ThemedText> : null}
+    {!loading && !listError && items.length > 0 && visibleItems.length === 0 ? <ThemedText>Aucun ticket pour ce filtre.</ThemedText> : null}
+    {!listError ? visibleItems.map(ticket => {
+      const replyKey = `reply:${ticket.id}`, statusKey = `status:${ticket.id}`;
+      return <View key={ticket.id} style={{ gap: 6 }}>
+        <ThemedText>{ticket.subject} · {ticket.customerEmail ?? ''} · {ticket.status}</ThemedText>
+        <TextInput accessibilityLabel={`Réponse au ticket ${ticket.subject}`} value={drafts[ticket.id] ?? ''} onChangeText={value => setDrafts(current => ({ ...current, [ticket.id]: value }))} placeholder="Votre réponse" multiline />
+        <StudioBtn disabled={pending.has(replyKey) || !(drafts[ticket.id] ?? '').trim()} onPress={() => sendReply(ticket)}><ThemedText>{pending.has(replyKey) ? 'Envoi…' : 'Répondre'}</ThemedText></StudioBtn>
+        {(['open', 'in_progress', 'resolved', 'closed'] as const).map(status => <StudioBtn key={status} disabled={pending.has(statusKey)} onPress={() => void run(statusKey, () => updateAdminTicketStatus(siteSlug, ticket.id, status), `Statut mis à jour : ${status}.`)}><ThemedText>{pending.has(statusKey) ? 'Mise à jour…' : status}</ThemedText></StudioBtn>)}
+      </View>;
+    }) : null}
+  </ScrollView>;
+}
