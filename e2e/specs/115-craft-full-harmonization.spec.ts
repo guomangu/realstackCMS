@@ -9,7 +9,7 @@ test('Craft harmonization persists views, drafts, layouts, and dynamic navigatio
     expect((await apiFetch('/api/v1/admin/sites', { method: 'POST', body: JSON.stringify({ slug, name: 'Craft Harmonization E2E' }) })).status()).toBe(201)
     expect((await apiFetch(`/api/v1/admin/sites/${slug}/entity-types`, { method: 'POST', body: JSON.stringify({ uid: entity, displayName: 'Articles', singularName: 'Article', pluralName: 'Articles', fields: [{ name: 'body', label: 'Body', fieldType: 'text' }] }) })).status()).toBe(201)
     const view = await apiFetch(`/api/v1/admin/sites/${slug}/craft/views`, { method: 'POST', body: JSON.stringify({ entityUid: entity, name: 'E2E saved view', config: { columns: ['title', 'status'], filters: { status: 'draft' } } }) })
-    expect(view.ok).toBeTruthy(); const savedView = await view.json()
+    expect(view.ok).toBeTruthy(); const savedView = await view.json() as { name: string }
     const viewRead = await apiFetch(`/api/v1/admin/sites/${slug}/craft/views`)
     expect(viewRead.ok).toBeTruthy(); expect(JSON.stringify(await viewRead.json())).toContain(savedView.name)
     const draft = await apiFetch(`/api/v1/admin/sites/${slug}/craft/documents/${docId}/draft`, { method: 'PUT', body: JSON.stringify({ name: 'E2E draft', isAutosave: false, content: { body: 'Saved content' } }) })
