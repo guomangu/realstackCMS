@@ -25,6 +25,21 @@ describe('Craft sidebar links', () => {
     render(<CraftSidebar slug="demo" />); fireEvent.click(screen.getByRole('button', { name: 'Toggle Studio navigation' }));
     expect((await screen.findByRole('link', { name: 'Tableau de bord' })).getAttribute('aria-current')).toBe('page');
   });
+  it('renders expanded state for sidebar disclosure controls', () => {
+    render(<CraftSidebar slug="demo" />);
+    const mobileNav = screen.getByRole('button', { name: 'Toggle Studio navigation' });
+    expect(mobileNav.getAttribute('aria-expanded')).toBe('false'); fireEvent.click(mobileNav);
+    expect(mobileNav.getAttribute('aria-expanded')).toBe('true');
+    const rail = screen.getByRole('button', { name: 'Toggle sidebar width' });
+    expect(rail.getAttribute('aria-expanded')).toBe('true'); fireEvent.click(rail);
+    expect(rail.getAttribute('aria-expanded')).toBe('false');
+    const group = screen.getByRole('button', { name: 'Entrées' });
+    expect(group.getAttribute('aria-expanded')).toBe('true'); fireEvent.click(group);
+    expect(group.getAttribute('aria-expanded')).toBe('false');
+    const user = screen.getByRole('button', { name: 'User menu' });
+    expect(user.getAttribute('aria-expanded')).toBe('false'); fireEvent.click(user);
+    expect(user.getAttribute('aria-expanded')).toBe('true');
+  });
   it('exposes an entity href while preserving its exact accessible name', async () => {
     api.entities.mockResolvedValue({ items: [{ uid: 'article', displayName: 'Articles' }] });
     api.views.mockResolvedValue({ items: [] }); api.sites.mockResolvedValue({ items: [] });
