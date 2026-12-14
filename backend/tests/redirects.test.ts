@@ -5,7 +5,10 @@ import { InMemoryRedirectStore } from '../src/cms/redirects/redirect-store.js'
 import { createSsrRouter } from '../src/routes/cms-ssr.js'
 import { createRedirectsRouter } from '../src/routes/cms-redirect-routes.js'
 import { createSeoRouter } from '../src/routes/cms-seo.js'
+import { createTokenAuthorizer } from '../src/cms/auth/rbac-middleware.js'
+import { generateToken } from '../src/cms/auth/token-service.js'
 import { createMemoryRedirectStore } from './helpers/memory-redirect-store.js'
+import { registerErrorHandlers } from '../src/lib/errors.js'
 
 const json = (body: unknown) => ({
   method: 'POST',
@@ -53,4 +56,24 @@ test('legacy redirect bulk route stays available at cms-redirects', async () => 
     body: JSON.stringify([{ sourcePath: '/a', targetUrl: '/b', statusCode: 302 }]),
   })
   assert.equal(response.status, 201)
+})
+
+test('site-scoped token cannot update or delete another site redirect', async () => {
+  const siteA = { id: 'site-a-id', slug: 'site-a' }, siteB = { id: 'site-b-id', slug: 'site-b' }
+  const sites = { findBySlug: async (slug: string) => slug === siteA.slug ? siteA : slug === siteB.slug ? siteB : null } as any
+  const seoStore = createMemoryRedirectStore(), redirect = await seoStore.create(siteB.id, { sourcePath: '/old', targetPath: '/original', statusCode: 301 })
+  const token = generateToken(), record = { id: 'scoped', prefix: token.prefix, hash: token.hash, actorKind: 'ai', scopes: ['site:write'], allowedSiteIds: [siteA.id], rateLimitRpm: 120, expiresAt: null }
+  const authorizer = createTokenAuthorizer({ tokens: { findByPrefix: async () => record, touchLastUsed: async () => {} } as any, sites })
+  const app = new Hono()
+  app.route('/', createSeoRouter({ redirects: seoStore, sites, authorizer }))
+  registerErrorHandlers(app)
+  const headers = { authorization: `Bearer ${token.plaintext}`, 'content-type': 'application/json' }
+  const patch = await app.request(`/api/v1/admin/sites/site-a/redirects/${redirect.id}`, { method: 'PATCH', headers, body: JSON.stringify({ targetPath: '/changed' }) })
+  assert.equal(patch.status, 404)
+  assert.equal(((await patch.json()) as { error: { code: string } }).error.code, 'REDIRECT_NOT_FOUND')
+  assert.equal((await seoStore.listBySite(siteB.id))[0]?.targetPath, '/original')
+  const deletion = await app.request(`/api/v1/admin/sites/site-a/redirects/${redirect.id}`, { method: 'DELETE', headers })
+  assert.equal(deletion.status, 404)
+  assert.equal(((await deletion.json()) as { error: { code: string } }).error.code, 'REDIRECT_NOT_FOUND')
+  assert.equal((await seoStore.listBySite(siteB.id)).some((row) => row.id === redirect.id), true)
 })

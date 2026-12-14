@@ -52,18 +52,28 @@ export function createSeoRouter(deps: SeoDeps): Hono {
 
   router.patch('/api/v1/admin/sites/:siteSlug/redirects/:id', async (c) => {
     await auth.authorize(c, 'site:write')
+    const site = await siteOr404(deps, c)
+    const id = c.req.param('id') as string
+    if (!(await deps.redirects.listBySite(site.id)).some((redirect) => redirect.id === id)) {
+      throw new ApiError(404, 'REDIRECT_NOT_FOUND', 'Redirection introuvable.')
+    }
     const input = RedirectInputSchema.partial().parse(await c.req.json().catch(() => ({})))
     const patch = { ...input }
     if (patch.sourcePath !== undefined) patch.sourcePath = normalizeRedirectPath(patch.sourcePath)
     if (patch.targetPath !== undefined) patch.targetPath = normalizeRedirectPath(patch.targetPath)
     if (Object.keys(input).length > 0) validateRedirectInput({ sourcePath: patch.sourcePath ?? '/', targetPath: patch.targetPath ?? '/', statusCode: patch.statusCode ?? 301, isRegex: patch.isRegex })
-    const updated = await deps.redirects.update(c.req.param('id') as string, patch)
+    const updated = await deps.redirects.update(id, patch)
     return c.json(updated)
   })
 
   router.delete('/api/v1/admin/sites/:siteSlug/redirects/:id', async (c) => {
     await auth.authorize(c, 'site:write')
-    await deps.redirects.delete(c.req.param('id') as string)
+    const site = await siteOr404(deps, c)
+    const id = c.req.param('id') as string
+    if (!(await deps.redirects.listBySite(site.id)).some((redirect) => redirect.id === id)) {
+      throw new ApiError(404, 'REDIRECT_NOT_FOUND', 'Redirection introuvable.')
+    }
+    await deps.redirects.delete(id)
     return c.json({ deleted: true })
   })
 
