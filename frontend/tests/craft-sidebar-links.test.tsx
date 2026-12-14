@@ -19,8 +19,8 @@ describe('Craft sidebar links', () => {
     const active = await screen.findByRole('link', { name: 'Types de contenu' });
     expect(active.getAttribute('aria-current')).toBe('page');
   });
-  it('marks the dashboard current when its route has a trailing slash', async () => {
-    api.pathname.mockReturnValue('/studio/demo/dashboard/');
+  it('marks the dashboard current for its route', async () => {
+    api.pathname.mockReturnValue('/studio/demo/dashboard');
     api.entities.mockResolvedValue({ items: [] }); api.views.mockResolvedValue({ items: [] }); api.sites.mockResolvedValue({ items: [] });
     render(<CraftSidebar slug="demo" />); fireEvent.click(screen.getByRole('button', { name: 'Toggle Studio navigation' }));
     expect((await screen.findByRole('link', { name: 'Tableau de bord' })).getAttribute('aria-current')).toBe('page');

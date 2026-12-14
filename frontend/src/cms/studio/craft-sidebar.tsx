@@ -20,7 +20,7 @@ export function CraftSidebar({ slug }: { slug: string }) {
   const router = useRouter();
   const pathname = usePathname();
   const { width } = useWindowDimensions();
-  const mobile = width < 760, currentPathname = pathname.replace(/\/+$/, '');
+  const mobile = width < 760;
   const systemScheme=useColorScheme();
   const [open, setOpen] = useState(false);
   const [collapsed,setCollapsed]=useState(false);
@@ -74,7 +74,7 @@ export function CraftSidebar({ slug }: { slug: string }) {
       <Pressable accessibilityRole="button" accessibilityLabel="Boîte de réception" onPress={()=>setInbox(true)}><ThemedText>{collapsed?'♧':'♧ Boîte de réception'}</ThemedText></Pressable>
       <Pressable accessibilityRole="button" accessibilityLabel="Search Studio features" onPress={() => setLauncher(true)} style={styles.search}><ThemedText>{collapsed?'⌕':'⌕ Rechercher · ⌘K'}</ThemedText><ThemedText>{collapsed?mentions||'':'Mentions · '+mentions}</ThemedText></Pressable>
       <ScrollView style={{flex:1}}>
-        {groups.map(group => { const activeRoute=(route:string)=>{const base=`/studio/${slug}/${route}`;return currentPathname===base||currentPathname.startsWith(`${base}/`)};const groupActive=group.items.some(item=>activeRoute(item.route)) || (group.title==='Entrées'&&currentPathname.includes('/content/')); const closed=closedGroups.includes(group.title)&&!groupActive; return <View key={group.title}>
+        {groups.map(group => { const activeRoute=(route:string)=>{const base=`/studio/${slug}/${route}`;return pathname===base||pathname.startsWith(`${base}/`)};const groupActive=group.items.some(item=>activeRoute(item.route)) || (group.title==='Entrées'&&pathname.includes('/content/')); const closed=closedGroups.includes(group.title)&&!groupActive; return <View key={group.title}>
           <Pressable accessibilityRole="button" accessibilityLabel={group.a11yTitle ?? group.title} accessibilityState={{expanded:!closed}} aria-expanded={!closed} onPress={()=>setClosedGroups(v=>closed?v.filter(x=>x!==group.title):[...v,group.title])}><ThemedText style={styles.group}>{closed?'▸':'▾'} {collapsed?group.title.slice(0,2):group.title}</ThemedText></Pressable>
           {!closed&&group.title==='Entrées'&&entities.map(entity=><Link key={entity.uid} href={`/studio/${slug}/content/${entity.uid}` as never} asChild onPress={()=>{setOpen(false);setLauncher(false)}}><Pressable accessibilityRole="link" accessibilityLabel={entity.displayName||entity.uid} style={styles.link}><ThemedText>{collapsed?'▧':entity.displayName||entity.name||entity.uid}</ThemedText></Pressable></Link>)}
           {!closed&&group.title==='Entrées'&&views.map(view=><Pressable key={view.id} accessibilityRole="button" accessibilityLabel={view.name} style={styles.saved} onPress={()=>go(`views?craftView=${encodeURIComponent(view.id)}`)}><ThemedText>{collapsed?'▤':`▤ ${view.name}`}</ThemedText></Pressable>)}
