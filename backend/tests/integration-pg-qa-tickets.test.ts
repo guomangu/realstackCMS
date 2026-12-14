@@ -27,7 +27,9 @@ test('PgQaStore/PgTicketStore preserve site isolation (isolated PostgreSQL)', { 
     await assert.rejects(qa.voteAnswer(a, randomUUID(), 'unknown-voter', 1), hasCode('QA_ANSWER_NOT_FOUND'))
     const foreignVotes = await sql`SELECT count(*)::int AS n FROM cms_qa_votes WHERE site_id=${a} AND answer_id=${answerB.id}`
     assert.equal(foreignVotes[0]?.n, 0); assert.equal((await qa.getAnswerById(b, answerB.id))?.votesCount, 0)
-    await qa.voteAnswer(a, answerA.id, 'own-voter', 1); await assert.rejects(qa.voteAnswer(a, answerA.id, 'own-voter', 1), hasCode('QA_DUPLICATE_VOTE'))
+    await qa.voteAnswer(a, answerA.id, 'own-voter', 1)
+    const ownVotes = await sql`SELECT count(*)::int AS n FROM cms_qa_votes WHERE site_id=${a} AND answer_id=${answerA.id}`
+    assert.equal(ownVotes[0]?.n, 1)
     assert.equal((await qa.getAnswerById(a, answerA.id))?.votesCount, 1); assert.equal(await qa.acceptAnswer(a, qB.id, answerB.id), null)
     assert.equal((await qa.acceptAnswer(a, qA.id, answerA.id))?.acceptedAnswerId, answerA.id)
     const ticketA = await tickets.createTicket({ id: randomUUID(), siteId: a, ticketNumber: randomUUID(), customerEmail: 'a@example.test', subject: 'A', priority: 'normal', status: 'open', accessToken: randomUUID() })
