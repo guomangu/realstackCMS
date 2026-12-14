@@ -15,9 +15,6 @@ export function usePreviewEdit(siteSlug: string, onSaved: () => void) {
   );
   const open = useCallback((doc: CmsDocument, field: string) => setEditing({ doc, field }), []);
   const close = useCallback(() => setEditing(null), []);
-  const handleSaved = useCallback(() => {
-    setEditing(null);
-    onSaved();
-  }, [onSaved]);
+  const handleSaved = useCallback(() => onSaved(), [onSaved]);
   return { editing, onEdit, open, close, handleSaved };
 }
