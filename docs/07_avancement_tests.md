@@ -243,6 +243,24 @@ Validations après intégration : backend ciblé **7/7**, typecheck et build PAS
 
 BrowserOS Neo **PASS** dans l'onglet dédié réutilisé (groupe `3B7BE…`, page 5) : revue du home photo-first à **824×871**, du drawer de recherche et du composer à l'ouverture/fermeture, de l'état Following, de la demande de connexion anonyme et du détail sans breadcrumb/titre recette répété; la page est revenue sur l'accueil. Aucun rapport console BrowserOS dédié n'a été collecté; l'absence d'erreurs de page/console provient du Playwright automatisé. La démo `p52-instagram-mxmdbco6-zz3vz` et les services restent actifs sur **http://localhost:8080**, API **3002**, DB et Redis; ne pas nettoyer cette instance avant le retour utilisateur. Aucun claim Stories, Reels, DM ou classement algorithmique.
 
+**P55 — Stories photo éphémères (2026-12-14, validation API isolée) :** le contrat API
+permet au visiteur authentifié du même site de publier une image, lister ses Stories et
+celles des comptes suivis, marquer une Story comme vue et supprimer uniquement ses propres
+Stories. L'expiration est calculée côté serveur à 24 h; la liste écarte les documents
+expirés et les comptes non suivis. L'E2E `e2e/specs/p55-social-stories-api.spec.ts`
+provisionne le site, ses visiteurs, le média et les Stories uniquement par l'API CMS,
+puis nettoie dans `finally`. Les tests Hono ciblés passent **2/2**, le Playwright API-only
+**1/1 en 0,92 s**, et le viewer frontend ciblé **3/3** avec typecheck/export web passés.
+
+La stack E2E utilise une base PostgreSQL jetable distincte de la démo P52; son démarrage
+a appliqué les **90 migrations**, dont `0089_cms_social_story_views.sql`. Le store Drizzle
+réel a été contrôlé sur cette base pour l'unicité/idempotence, l'isolation du viewer et les
+listes vides. Après l'E2E, aucun site `p55-*` ne reste et Redis a été ramené à zéro clé.
+Une fixture Stories synthétique séparée est conservée temporairement sur la stack P55
+isolée pour la revue BrowserOS. Cette revue et le nettoyage final de la fixture ne sont
+pas consignés ici comme terminés; ils sont suivis par le mini-orchestrateur QA. La démo
+P52 et sa base n'ont pas été modifiées.
+
 > **Cycle de validation Concepteur #2 — Vague 7 (2026-12-07) :** Testeur-Contrôleur Codex `gpt-6-luna` (`cx_mxci5mab_8b4e53`, 6 auto-corrections directes sur place) + contrôles hôte 100 % verts, `0` fichier code `> 100` lignes (`backend/src`, `frontend/src`, `harvester/src`, `packages`, `e2e`) : Backend `182/182` (`cms-canvas-v7.test.ts`, `/audit/links`, `visibilityRules`) + PG `2/2`, Harvester `34/34`, Frontend (`expo lint` `0` erreur/warning, Vitest `26` fichiers / `98` tests dont `canvas-v7.test.tsx`), CLI `20/20` (`audit links`), Expo SDUI `16/16` (`matchesRegionVisibility`), Playwright `21` tests listés dans `14` specs (`14-canvas-audit-visibility.spec.ts` inclus). QA live `:3000` (`GET /audit/links` `200`, `PATCH /regions/:id` `visibilityRules` excluant `/articles` sans perdre `tree` -> `home=1`, `article=0`) et QA navigateur DOM-only `:8081` (`Visibilité de · Header`, `Appliquer visibilité` `200`, `Tablette`, `Annuler` / `Rétablir`, `Auditer les liens du site` `200`, `0` erreur console / `0` HTTP `>= 400`).
 > **Cycle de validation Concepteur #2 — Vague 6 (2026-12-07) :** Testeur-Contrôleur Codex `gpt-6-luna` (`cx_mxchqf2t_e8dff8`, 2 auto-corrections directes) + contrôles hôte 100 % verts : Backend `181/181` + PG `2/2`, Harvester `34/34`, Frontend `25` fichiers / `95` tests, CLI `19/19`, Expo SDUI `15/15`, Playwright `19` tests / `13` specs.
 > **Cycle de validation Concepteur #2 — Vague 5 (2026-12-07) :** Passes **Testeur-Contrôleur Codex `gpt-6-luna`** (`cx_mxcgv4u0_f428d1` + `cx_mxch220u_089fed`) + contrôles hôte 100 % verts : Backend `180/180` + PG `2/2`, Harvester `34/34`, Frontend `24` fichiers / `92` tests, CLI `18/18`, Expo SDUI `14/14`, Playwright `17` tests / `12` specs.

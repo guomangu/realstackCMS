@@ -8,6 +8,9 @@ export type P55StoryDemo = {
   stories: Partial<P55StoryIds>
 }
 export type P55StoryCleanupTarget = {
-  main?: Pick<P55StorySite, 'slug' | 'id'>; foreign?: Pick<P55StorySite, 'slug' | 'id'>
+  main?: Partial<P55StorySite>; foreign?: Partial<P55StorySite>
+  actors?: Partial<Record<'viewer' | 'followed' | 'stranger' | 'foreign', Pick<P55StoryActor, 'id'>>>
+  stories?: Partial<P55StoryIds>
   agent?: { id: string; token: string }
+  creator?: { id: string; token: string }
 }

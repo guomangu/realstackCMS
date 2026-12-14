@@ -27,10 +27,8 @@ export async function listP55Stories(request: APIRequestContext, slug: string, j
   await assertP52Status(response, 200, 'P55 story listing')
   return (await response.json() as { items: P55StoryItem[] }).items
 }
-export async function seedP55ExpiredStory(request: APIRequestContext, token: string, slug: string, mediaId: string, ownerId: string, author: string) {
-  const response = await p52Request(request, token, `/api/v1/cms/${slug}/story`, 'POST', { slug: `expired-${Date.now()}`, status: 'draft', data: { media: mediaId, 'owner-id': ownerId, author, 'expires-at': new Date(Date.now() - 60_000).toISOString() } })
-  await assertP52Status(response, 201, 'P55 expired story fixture')
-  const story = await response.json() as { id: string }
-  await assertP52Status(await p52Request(request, token, `/api/v1/cms/${slug}/story/${story.id}/publish`, 'POST', {}), 200, 'P55 expired story publish')
-  return story.id
+export async function expireP55Story(request: APIRequestContext, token: string, slug: string, id: string, mediaId: string, ownerId: string, author: string) {
+  const response = await p52Request(request, token, `/api/v1/cms/${slug}/story/${id}`, 'PATCH', { data: { media: mediaId, 'owner-id': ownerId, author, 'expires-at': new Date(Date.now() - 60_000).toISOString() } })
+  await assertP52Status(response, 200, 'P55 expired story fixture patch')
+  return id
 }
