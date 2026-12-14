@@ -6,6 +6,7 @@ import { Hono } from 'hono'
 import { createMemoryStores } from './helpers/memory-stores.js'
 import { createMemoryWebhookStore } from './helpers/memory-webhook-store.js'
 import { createMemoryDlqStore } from './helpers/memory-dlq-store.js'
+import './cms-dlq.part2.js'
 
 async function setup() {
   const stores = createMemoryStores()

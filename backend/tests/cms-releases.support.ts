@@ -14,10 +14,12 @@ import { createMemoryStores } from './helpers/memory-stores.js'
 import { createMemoryDocStore } from './helpers/memory-doc-store.js'
 import { createMemoryPresentationStores } from './helpers/memory-presentation-stores.js'
 import { createMemoryReleaseStore } from './helpers/memory-release-store.js'
+import type { Authorizer } from '../src/cms/auth/authorizer.js'
+import type { ReleasesDeps } from '../src/routes/cms-releases-helpers.js'
 
 const ACTOR: ActorContext = { type: 'ai', id: 'mcp', scopes: ['*'] }
 
-async function setup() {
+async function setup(authorizer?: Authorizer, pageReleases?: ReleasesDeps['pageReleases']) {
   const stores = createMemoryStores()
   const pres = createMemoryPresentationStores()
   const docStore = createMemoryDocStore()
@@ -39,9 +41,9 @@ async function setup() {
   await service.documents(site.id, 'article').update(docB.id, { data: { titre: 'Version B v2' } }, ACTOR)
   const enqueued: { queue: string; name: string; payload: unknown }[] = []
   const app = createApp({
-    releases: { sites: stores.sites, releases, docStore, tagCache, events, enqueue: async (q, n, p) => void enqueued.push({ queue: q, name: n, payload: p }) },
+    releases: { sites: stores.sites, releases, docStore, tagCache, events, authorizer, pageReleases, enqueue: async (q, n, p) => void enqueued.push({ queue: q, name: n, payload: p }) },
     render: { sites: stores.sites, pages: pres.pages, aliases: pres.aliases, views: pres.views, cards: pres.cards, registry, redirects: undefined, documents: (s, u) => service.documents(s, u), service, previewToken: 'tok' },
   })
-  return { stores, docStore, releases, service, app, site, docA, docB, enqueued }
+  return { stores, docStore, releases, service, app, site, docA, docB, enqueued, schemaService }
 }
 export { assert, describe, it, createApp, ApiError, createSchemaLoader, createSchemaService, createSchemaRegistry, createDocumentService, createMemoryTagCache, createEventBus, publishRelease, rollbackRelease, snapshotOfDoc, ActorContext, createMemoryStores, createMemoryDocStore, createMemoryPresentationStores, createMemoryReleaseStore, ACTOR, setup }
