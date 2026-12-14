@@ -1,33 +1,17 @@
-import { and, desc, eq, isNull } from 'drizzle-orm'
+import { and, desc, eq, isNull, sql } from 'drizzle-orm'
 import { getDb } from '../../db/client.js'
 import { cmsMedia } from '../../db/schema.js'
 import { ApiError } from '../../lib/errors.js'
 
 export interface MediaRecord {
-  id: string
-  siteId: string
-  filename: string
-  mimeType: string
-  sizeBytes: number
-  storageKey: string
-  url: string
-  width: number | null
-  height: number | null
-  focalX: number
-  focalY: number
-  blurhash: string | null
-  altText: string
-  variants: Record<string, unknown>
+  id: string; siteId: string; filename: string; mimeType: string; sizeBytes: number
+  storageKey: string; url: string; width: number | null; height: number | null
+  focalX: number; focalY: number; blurhash: string | null; altText: string; variants: Record<string, unknown>
 }
 
 export interface MediaInput {
-  siteId: string
-  filename: string
-  mimeType: string
-  sizeBytes: number
-  storageKey: string
-  url: string
-  altText?: string
+  siteId: string; filename: string; mimeType: string; sizeBytes: number
+  storageKey: string; url: string; altText?: string
 }
 
 export interface MediaStore {
@@ -36,6 +20,7 @@ export interface MediaStore {
   findByStorageKey: (key: string) => Promise<MediaRecord | null>
   listBySite: (siteId: string, limit?: number) => Promise<MediaRecord[]>
   softDelete: (id: string) => Promise<void>
+  markStoryScoped: (id: string) => Promise<MediaRecord>
   updateProcessed: (id: string, patch: { width: number | null; height: number | null; variants: Record<string, unknown> }) => Promise<void>
   updateFocal: (id: string, focalX: number, focalY: number) => Promise<MediaRecord>
 }
@@ -56,6 +41,12 @@ const rowToMedia = (r: Record<string, unknown>): MediaRecord => ({
   altText: String(r.altText ?? ''),
   variants: (r.variants ?? {}) as Record<string, unknown>,
 })
+
+export function mergeMediaVariants(patch: Record<string, unknown>) {
+  const merged = sql`${cmsMedia.variants} || ${JSON.stringify(patch)}::jsonb`
+  return sql`CASE WHEN ${cmsMedia.variants}->'storyScoped' = 'true'::jsonb
+    THEN jsonb_set(${merged}, '{storyScoped}', 'true'::jsonb, true) ELSE ${merged} END`
+}
 
 /** MediaStore Drizzle. */
 export function createDrizzleMediaStore(): MediaStore {
@@ -86,8 +77,14 @@ export function createDrizzleMediaStore(): MediaStore {
       const [row] = await db().update(cmsMedia).set({ deletedAt: new Date() }).where(and(eq(cmsMedia.id, id), isNull(cmsMedia.deletedAt))).returning()
       if (!row) throw new ApiError(404, 'MEDIA_NOT_FOUND', 'M\u00e9dia introuvable.')
     },
+    markStoryScoped: async (id) => {
+      const [row] = await db().update(cmsMedia).set({ variants: mergeMediaVariants({ storyScoped: true }) })
+        .where(and(eq(cmsMedia.id, id), isNull(cmsMedia.deletedAt))).returning()
+      if (!row) throw new ApiError(404, 'MEDIA_NOT_FOUND', 'M\u00e9dia introuvable.')
+      return rowToMedia(row)
+    },
     updateProcessed: async (id, patch) => {
-      await db().update(cmsMedia).set({ width: patch.width, height: patch.height, variants: patch.variants }).where(eq(cmsMedia.id, id))
+      await db().update(cmsMedia).set({ width: patch.width, height: patch.height, variants: mergeMediaVariants(patch.variants) }).where(eq(cmsMedia.id, id))
     },
     updateFocal: async (id, focalX, focalY) => {
       const [row] = await db().update(cmsMedia).set({ focalX, focalY }).where(and(eq(cmsMedia.id, id), isNull(cmsMedia.deletedAt))).returning()
