@@ -82,7 +82,7 @@ export default function StudioSiteLayout() {
         <Tabs.Screen name="workflows" options={{ href: null }} />
         <Tabs.Screen name="api-mapper" options={{ tabBarButton: () => null }} />
         <Tabs.Screen name="flows" options={{ href: null }} />
-        <Tabs.Screen name="graphql" options={{ href: null }} /><Tabs.Screen name="staging" options={{ href: null }} />
+        <Tabs.Screen name="graphql" options={{ tabBarButton: () => null }} /><Tabs.Screen name="staging" options={{ tabBarButton: () => null }} />
         <Tabs.Screen name="audit-logs" options={{ href: null }} />
         <Tabs.Screen name="transfer" options={{ href: null }} />
         <Tabs.Screen name="end-users" options={{ tabBarButton: () => null }} />
