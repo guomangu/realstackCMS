@@ -20,6 +20,8 @@ test('PgQaStore/PgTicketStore preserve site isolation (isolated PostgreSQL)', { 
     const answerA = await qa.addAnswer({ id: randomUUID(), siteId: a, questionId: qA.id, body: 'A answer', authorEmail: 'a@example.test', votesCount: 0 })
     const answerB = await qa.addAnswer({ id: randomUUID(), siteId: b, questionId: qB.id, body: 'B answer', authorEmail: 'b@example.test', votesCount: 0 })
     await assert.rejects(qa.addAnswer({ id: randomUUID(), siteId: a, questionId: qB.id, body: 'orphan', authorEmail: 'x@example.test', votesCount: 0 }), hasCode('QA_QUESTION_NOT_FOUND'))
+    const orphanAnswers = await sql`SELECT count(*)::int AS n FROM cms_answers WHERE site_id=${a} AND question_id=${qB.id}`
+    assert.equal(orphanAnswers[0]?.n, 0)
     assert.equal(await qa.getQuestionById(a, qB.id), null); assert.equal(await qa.getAnswerById(a, answerB.id), null)
     await assert.rejects(qa.voteAnswer(a, answerB.id, 'cross-voter', 1), hasCode('QA_ANSWER_NOT_FOUND'))
     await assert.rejects(qa.voteAnswer(a, randomUUID(), 'unknown-voter', 1), hasCode('QA_ANSWER_NOT_FOUND'))
@@ -32,9 +34,11 @@ test('PgQaStore/PgTicketStore preserve site isolation (isolated PostgreSQL)', { 
     const ticketB = await tickets.createTicket({ id: randomUUID(), siteId: b, ticketNumber: randomUUID(), customerEmail: 'b@example.test', subject: 'B', priority: 'normal', status: 'open', accessToken: randomUUID() })
     assert.equal(await tickets.getTicketById(a, ticketB.id), null)
     await assert.rejects(tickets.addMessage({ id: randomUUID(), siteId: a, ticketId: ticketB.id, senderType: 'agent', body: 'orphan' }), hasCode('TICKET_NOT_FOUND'))
-    await assert.rejects(tickets.addMessage({ id: randomUUID(), siteId: a, ticketId: randomUUID(), senderType: 'agent', body: 'missing' }), hasCode('TICKET_NOT_FOUND'))
+    const missingTicketId = randomUUID()
+    await assert.rejects(tickets.addMessage({ id: randomUUID(), siteId: a, ticketId: missingTicketId, senderType: 'agent', body: 'missing' }), hasCode('TICKET_NOT_FOUND'))
     const orphanMessages = await sql`SELECT count(*)::int AS n FROM cms_ticket_messages WHERE site_id=${a} AND ticket_id=${ticketB.id}`
-    assert.equal(orphanMessages[0]?.n, 0); assert.equal((await tickets.listTickets(b)).find((t) => t.id === ticketB.id)?.status, 'open')
+    const missingMessages = await sql`SELECT count(*)::int AS n FROM cms_ticket_messages WHERE site_id=${a} AND ticket_id=${missingTicketId}`
+    assert.equal(orphanMessages[0]?.n, 0); assert.equal(missingMessages[0]?.n, 0); assert.equal((await tickets.listTickets(b)).find((t) => t.id === ticketB.id)?.status, 'open')
     assert.equal((await tickets.addMessage({ id: randomUUID(), siteId: a, ticketId: ticketA.id, senderType: 'agent', body: 'A reply' })).ticketId, ticketA.id)
   } finally {
     for (const id of ids) { await sql`DELETE FROM cms_qa_votes WHERE site_id=${id}`; await sql`DELETE FROM cms_answers WHERE site_id=${id}`; await sql`DELETE FROM cms_questions WHERE site_id=${id}`; await sql`DELETE FROM cms_ticket_messages WHERE site_id=${id}`; await sql`DELETE FROM cms_tickets WHERE site_id=${id}`; await sql`DELETE FROM cms_sites WHERE id=${id}` }

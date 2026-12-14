@@ -19,8 +19,8 @@ test('ticket admin reply is scoped to parent site and preserves foreign ticket',
   const headers = { authorization: `Bearer ${scoped.token}`, 'content-type': 'application/json' }, before = store.messages.length
   const cross = await app.request(`/api/v1/admin/sites/ticket-a/tickets/${foreign.id}/reply`, { method: 'POST', headers, body: JSON.stringify({ body: 'wrong tenant' }) })
   const unknown = await app.request(`/api/v1/admin/sites/ticket-a/tickets/${randomUUID()}/reply`, { method: 'POST', headers, body: JSON.stringify({ body: 'unknown ticket' }) })
-  assert.equal(cross.status, 404); assert.equal((await cross.json() as { code: string }).code, 'TICKET_NOT_FOUND')
-  assert.equal(unknown.status, 404); assert.equal((await unknown.json() as { code: string }).code, 'TICKET_NOT_FOUND')
+  assert.equal(cross.status, 404); assert.equal((await cross.json() as { error: { code: string } }).error.code, 'TICKET_NOT_FOUND')
+  assert.equal(unknown.status, 404); assert.equal((await unknown.json() as { error: { code: string } }).error.code, 'TICKET_NOT_FOUND')
   assert.equal(store.messages.length, before); assert.equal((await store.listTickets(siteB.id))[0]?.status, 'open')
   await assert.rejects(store.addMessage({ id: randomUUID(), siteId: siteA.id, ticketId: foreign.id, senderType: 'agent', body: 'wrong tenant' }), /TICKET_NOT_FOUND/)
   assert.equal(store.messages.length, before)
