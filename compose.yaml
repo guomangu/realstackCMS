@@ -4,7 +4,7 @@ services:
       context: ./backend
       dockerfile: Dockerfile
     ports:
-      - "${API_PORT:-3000}:${API_PORT:-3000}"
+      - "${API_HOST_BIND_ADDRESS:-127.0.0.1}:${API_PORT:-3000}:${API_PORT:-3000}"
     volumes:
       # Le montage du code ne doit jamais masquer les dépendances installées
       # dans l'image : un volume nommé persiste /app/node_modules.

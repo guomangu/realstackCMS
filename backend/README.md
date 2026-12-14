@@ -11,7 +11,7 @@ Le backend est orchestré par `compose.yaml`, compatible **Podman** (Fedora 44) 
 ./start.sh
 ```
 
-L'API écoute sur `http://localhost:${API_PORT}` (par défaut `3000` ; port dynamique : `./start.sh` itère depuis `API_PORT` jusqu'au premier port libre et réécrit le `.env`).
+L'API est publiée sur `http://localhost:${API_PORT}` (par défaut `3000`) et liée à `127.0.0.1` côté hôte. Caddy atteint `backend:${API_PORT}` sur le réseau Compose, sans dépendre de ce binding. `API_HOST_BIND_ADDRESS=0.0.0.0` ouvre volontairement le port API à toutes les interfaces; gardez la valeur par défaut si l'accès direct distant n'est pas nécessaire. Le port reste dynamique : `./start.sh` itère depuis `API_PORT` jusqu'au premier port libre et réécrit le `.env`.
 
 ## Endpoints actuels
 

@@ -8,7 +8,7 @@
 | Couche | Technologie & version | Rôle | Dossier / Service |
 | :--- | :--- | :--- | :--- |
 | **Frontend** | Expo `~58`, React `19.3`, RN `0.88`, Expo Router `~58`, RN Web `0.21` | Web SPA/SSR, Android, iOS (1 codebase) | `frontend/` |
-| **Backend API** | Hono `^4.13`, `@hono/node-server`, Zod `^4.6`, TS `^7.0` | API typée, lecture locale, push jobs | `backend/` (`:3000`) |
+| **Backend API** | Hono `^4.13`, `@hono/node-server`, Zod `^4.6`, TS `^7.0` | API typée, lecture locale, push jobs | `backend/` (hôte `127.0.0.1:3000`) |
 | **ORM / SQL** | Drizzle ORM `^0.45`, `postgres` (postgres.js `^4.0`) | Schéma unique partagé, migrations SQL | `backend/src/db/` |
 | **Harvester** | Node 20+, BullMQ `^5.81`, Zod `^4.6`, Drizzle | Ingestion async, rate-limit, ACL, upsert | `harvester/` (`:3001`) |
 | **Broker / Queues** | Redis `7-alpine` (`appendonly yes`) | Files par source, débits, déduplication | service `redis` (`:6379`) |
@@ -53,6 +53,8 @@ flowchart LR
   9. **Arrêt :** `./stop.sh` → `compose down` + `kill` du groupe du serveur web (`-$pid`).
 
 ## 5. Règles Compose, SELinux & Podman Rootless
+
+- **Port API côté hôte :** `API_HOST_BIND_ADDRESS` vaut `127.0.0.1` par défaut, en dev comme en prod; l'API reste disponible sur localhost, et Caddy utilise le réseau Compose `backend:${API_PORT}`. `0.0.0.0` est un override explicite pour exposer directement le port à distance.
 
 - **Images qualifiées :** préfixe `docker.io/...` partout, y compris `infra/postgres/Dockerfile` (`docker.io/library/postgres:16-bookworm`) — un nom court déclenche le prompt interactif « Please select an image » de podman, qui bloque `start.sh` (piège #26).
 - **Builds natifs sur alpine :** `backend/Dockerfile` installe `python3 make g++` (`argon2` n'a pas de prebuild musl ; `sharp` en a).
