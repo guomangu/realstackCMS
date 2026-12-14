@@ -8,7 +8,8 @@ import { createScopedTokenAuth } from './cms-tenant-scope.support.js'
 
 describe('P65 — isolation tenant de la DLQ', () => {
   it('refuse le replay et la purge de B via A sans enqueue ni markReplayed', async () => {
-    const stores = createMemoryStores(), dlq = createMemoryDlqStore(), scoped = createScopedTokenAuth(['site:read', 'site:write'])
+    const stores = createMemoryStores(), dlq = createMemoryDlqStore(), scoped = createScopedTokenAuth(['site:read', 'site:write']), marked: string[] = []
+    const markReplayed = dlq.markReplayed.bind(dlq); dlq.markReplayed = async (id) => { marked.push(id); await markReplayed(id) }
     const siteA = await stores.sites.create({ slug: 'dlq-a', name: 'A' }), siteB = await stores.sites.create({ slug: 'dlq-b', name: 'B' })
     scoped.setSites(stores.sites); scoped.allowedSiteIds.push(siteA.id)
     const enqueued: unknown[] = [], app = createApp({ adminWebhooks: { sites: stores.sites, webhooks: createMemoryWebhookStore(), dlq, authorizer: scoped.authorizer, enqueue: async (...args) => void enqueued.push(args) } })
@@ -19,9 +20,9 @@ describe('P65 — isolation tenant de la DLQ', () => {
     assert.equal(list.status, 200); assert.deepEqual(((await list.json()) as { items: { id: string }[] }).items.map((x) => x.id), [entryA.id])
     assert.equal((await app.request(`${path}/replay`, { method: 'POST', headers })).status, 404)
     assert.equal((await app.request(path, { method: 'DELETE', headers })).status, 404)
-    assert.deepEqual(await dlq.get(entryB.id), entryB); assert.deepEqual(enqueued, [])
+    assert.deepEqual(await dlq.get(entryB.id), entryB); assert.deepEqual(enqueued, []); assert.deepEqual(marked, [])
     assert.equal((await app.request(`/api/v1/admin/sites/dlq-a/dlq/${entryA.id}/replay`, { method: 'POST', headers })).status, 200)
-    assert.equal((await dlq.get(entryA.id))?.status, 'replayed'); assert.equal(enqueued.length, 1)
+    assert.equal((await dlq.get(entryA.id))?.status, 'replayed'); assert.equal(enqueued.length, 1); assert.deepEqual(marked, [entryA.id])
     assert.equal((await app.request(`/api/v1/admin/sites/dlq-a/dlq/${entryA.id}`, { method: 'DELETE', headers })).status, 200)
     assert.equal(await dlq.get(entryA.id), null); assert.deepEqual(await dlq.get(entryB.id), entryB)
   })
