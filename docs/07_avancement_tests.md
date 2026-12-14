@@ -941,6 +941,57 @@ p62-status-consent-feedback down -v` a terminé avec **exit 0**. Aucun processus
 `3002`, `8081`, `5433`, `6380` ne restait actif. Aucun service de développement ou de
 production n'a été touché; aucun `.env` n'a été chargé.
 
+**P63 — Navigation depuis le launcher Studio (2026-12-14) :** la revue BrowserOS
+pré-correction a établi trois retours incorrects vers `/studio/p63-launcher-route/entries`
+avec H1 `Entrées` : clic launcher `Statistiques`, URL racine du site alors que `index.tsx`
+redirige vers `dashboard`, et deep link `/plugin/p63-test-slot`. Le correctif FE intégré
+a été contrôlé par une spec Playwright dédiée; elle garde la couverture runtime
+représentative pour analytics/commerce, tandis que la garde structurelle du worker FE
+couvre les 54 routes launcher qui avaient `href: null`. `index` et `plugin/[name]` sont
+hors de `allRoutes`; la garde inclut aussi `plugin/[name]` et exclut seulement `index`.
+La spec Playwright vérifie les chemins directs racine et plugin.
+
+La spec `e2e/specs/p63-studio-launcher-href-null.spec.ts` authentifie un utilisateur
+E2E, utilise un site isolé, puis vérifie la redirection racine vers `/dashboard` et le
+H1 `Tableau de bord`; pour chaque résultat exact `Statistiques · Studio` et
+`Commerce · Studio`, elle vérifie l'URL de destination, le H1 attendu et l'absence du
+H1 accessible `Entrées`. Le deep link plugin vérifie l'URL, le shell `Extension` et
+l'état visible `Slot introuvable`.
+
+Le replay final passe **2/2** en **8,5 s**, un worker et sous le verrou commun : le test
+launcher (racine + analytics + commerce) en **5,0 s**, et le test plugin en **2,2 s**.
+Avec le compte E2E valide, le premier parcours a révélé un locator h1 non unique : Expo
+Router gardait le dashboard monté avec l'écran analytics. Le locator est maintenant
+scopé au H1 exact attendu, l'URL restant vérifiée; aucune attente d'interaction n'a été
+retirée. Les tentatives précédentes avaient été bloquées d'abord par l'absence de
+`CMS_BOOTSTRAP_ADMIN_TOKEN` sur l'API, puis par un compte BrowserOS différent du compte
+synthétique E2E. L'API isolée a été configurée et le compte BrowserOS nettoyé avant le
+replay vert; ces échecs d'amorçage ne signalaient pas de défaut de navigation produit.
+
+La commande utilise le binaire Playwright direct, `--workers=1`, le verrou partagé et
+les variables E2E explicites pour API `127.0.0.1:3002`, preview `127.0.0.1:8081` et
+PostgreSQL `127.0.0.1:5433`, sans `.env`. Après les tests, les **6 sites** `sitegu-e2e-*`
+créés par les tentatives sont soft-deleted; chacun a **0 document, 0 type et 0 média**.
+Le site manuel `p63-browseros-review` n'avait aucun enfant lié à son `site_id`;
+DELETE API a répondu 200, puis GET a confirmé 404. Le compte E2E avait 6 sessions et
+aucun membre; ses sessions et le compte ont été supprimés par UUID exact. Avant
+teardown, sites actifs=0, utilisateurs actifs=0, sessions actives=0, membres actifs=0.
+
+La revue exploratoire BrowserOS finale a réutilisé la page 4 à
+`http://127.0.0.1:8081`, connectée avec le compte E2E. `/studio/<slug>` a redirigé vers
+`/dashboard` avec le H1 `Tableau de bord`. Les résultats launcher exacts `Statistiques ·
+Studio` et `Commerce · Studio` ont ouvert respectivement `/analytics` et `/commerce`;
+les indicateurs analytics et les onglets Produits, Commandes, Paniers abandonnés et
+Cartes cadeaux avec leurs formulaires étaient visibles. Le shell ne montrait pas de
+barre d'onglets en bas.
+
+Sur `/plugins`, l'interface affichait `Aucun plugin actif`; aucun CTA de slot dynamique
+n'était disponible. Le deep link `/plugin/p63-test-slot` a montré l'écran explicite
+`Extension` / `Slot introuvable` sans retomber sur Entrées; ce cas est aussi couvert par
+Playwright. Revue BrowserOS manuelle : **PASS** pour les routes et états observés; la
+navigation vers un slot actif reste non vérifiée faute de plugin installé. Les volumes
+PostgreSQL/Redis de la stack P63 seront retirés par l'orchestrateur au teardown isolé.
+
 ## 3. Roadmap du projet
 
 Les jalons, priorités et statuts du projet sont maintenus dans la [roadmap canonique](../ROADMAP.md). Ce document conserve les résultats et l’historique des validations; il ne duplique pas la liste des chantiers.
