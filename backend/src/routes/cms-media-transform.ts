@@ -51,6 +51,7 @@ export function createMediaTransformRouter(deps: MediaTransformDeps): Hono {
 
   router.get('/api/v1/cms/:siteSlug/media/:mediaId/transform', async (c) => {
     const found = await mediaForSite(c.req.param('siteSlug'), c.req.param('mediaId'))
+    if (found.variants.storyScoped === true) throw new ApiError(404, 'MEDIA_NOT_FOUND', 'Média introuvable.')
     if (!found.mimeType.startsWith('image/') || found.mimeType === 'image/svg+xml') {
       throw new ApiError(400, 'NOT_AN_IMAGE', 'Transformation réservée aux images raster.')
     }

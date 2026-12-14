@@ -32,8 +32,14 @@ export function createStoryPhotoUploadService(deps: {
         throw new ApiError(415, 'STORY_IMAGE_REQUIRED', 'Une image JPEG, PNG, WebP ou GIF est requise.')
       }
       const record = await uploadMedia({ media: deps.media, storage: deps.storage }, input)
+      let marked: MediaRecord
+      try { marked = await deps.media.markStoryScoped(record.id) }
+      catch (error) {
+        await Promise.allSettled([deps.media.softDelete(record.id), deps.storage.delete(record.storageKey), deleteMediaVariants(record.storageKey)])
+        throw error
+      }
       pending.add(record.id)
-      return record
+      return marked
     },
     afterPublish: async (mediaId) => {
       if (!pending.delete(mediaId)) return

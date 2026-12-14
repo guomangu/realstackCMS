@@ -76,7 +76,7 @@ export function createCmsMediaRouter(deps: CmsMediaDeps): Hono {
 
   router.get('/api/v1/media/:key', async (c) => {
     const record = await deps.media.findByStorageKey(c.req.param('key'))
-    if (!record) throw new ApiError(404, 'MEDIA_NOT_FOUND', 'Fichier introuvable.')
+    if (!record || record.variants.storyScoped === true) throw new ApiError(404, 'MEDIA_NOT_FOUND', 'Fichier introuvable.')
     const buffer = await storage.get(record.storageKey), query=c.req.query()
     if(query.preset||query.w||query.h){if(!record.mimeType.startsWith('image/')||record.mimeType==='image/svg+xml')throw new ApiError(400,'NOT_AN_IMAGE','Transformation réservée aux images raster.');const params=resolveTransform(query),out=await transformBuffer(buffer,params,{x:record.focalX,y:record.focalY},deps.sharpImpl);return c.body(out.buffer as never,200,{'content-type':out.mimeType,'cache-control':'public, max-age=31536000, immutable','X-Content-Type-Options':'nosniff',
       'Content-Security-Policy': "sandbox; default-src 'none'"})}

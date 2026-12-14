@@ -10,6 +10,7 @@ import type { SchemaRegistry } from '../cms/registry/schema-registry.js'
 import type { MediaStore } from '../cms/media/media-repo.js'
 import type { StoryPhotoUploadService } from '../cms/media/story-photo-upload.js'
 import type { StoryViewStore } from '../cms/social-interactions/story-view-store.js'
+import type { StorageDriver } from '../cms/media/storage-driver.js'
 import { slugifyHandle } from '../cms/documents/public-doc-summary.js'
 import { ApiError } from '../lib/errors.js'
 
@@ -22,7 +23,7 @@ const postIdParam = z.string().trim().min(1).max(128)
 export interface PublicSocialInteractionDeps {
   sites: SiteStore; users: EndUserStore; store: SocialInteractionStore; secret: string
   documents: ReturnType<typeof createDocumentService>; registry: SchemaRegistry
-  media?: Pick<MediaStore, 'findById'>; storyPhotoUpload?: StoryPhotoUploadService
+  media?: Pick<MediaStore, 'findById'>; storage?: StorageDriver; storyPhotoUpload?: StoryPhotoUploadService
   storyViews?: StoryViewStore; authorizer?: Authorizer
 }
 

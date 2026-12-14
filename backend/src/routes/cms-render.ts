@@ -17,6 +17,7 @@ import type { TaxonomyStore } from '../cms/canvas/taxonomy-store.js'
 import type { SocialInteractionStore } from '../cms/social-interactions/social-interaction-store.js'
 import { mountCommunityRenderRouters } from './cms-render-community.js'
 import { generatePublicAiManifest } from '../cms/ai/ai-public-manifest.js'
+import { hydratePublicMedia, isExpiredStory } from '../cms/documents/public-media-hydration.js'
 export interface RenderRouterDeps extends RenderDeps { service: ReturnType<typeof createDocumentService>; redirects?: RedirectStore; previewToken?: string; authorizer?: Authorizer; taxonomies?: TaxonomyStore; socialInteractions?: SocialInteractionStore }
 const ExecuteBodySchema = z.object({ filters: z.record(z.string(), z.unknown()).optional(), sort: z.union([z.string(), z.array(z.string())]).optional(), limit: z.number().int().min(1).max(100_000).optional(), offset: z.number().int().min(0).optional(), cursor: z.string().max(200).optional(), near: z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180), radiusKm: z.number().min(0.1).max(500) }).optional() })
 /** API public de résolution, vues et sitemap. */
@@ -60,7 +61,9 @@ export function createRenderRouter(deps: RenderRouterDeps): Hono {
     const site = await deps.sites.findBySlug(c.req.param('siteSlug')); if (!site) throw new ApiError(404, 'SITE_NOT_FOUND', 'Site introuvable.')
     const view = await deps.views.findByUid(site.id, c.req.param('viewUid')); if (!view) throw new ApiError(404, 'VIEW_NOT_FOUND', 'Vue introuvable.')
     const params = ExecuteBodySchema.parse(await c.req.json().catch(() => ({})))
-    return c.json(await executeView(view, params, deps.service.documents(site.id, view.entityUid)))
+    const result = await executeView(view, params, deps.service.documents(site.id, view.entityUid))
+    const items = result.items.filter((item) => view.entityUid !== 'story' || !isExpiredStory(item, Date.now(), view.entityUid))
+    return c.json({ ...result, items: await Promise.all(items.map((item) => hydratePublicMedia(item, site.id, deps.media, view.entityUid))) })
   })
   router.get('/api/v1/render/:siteSlug/sitemap.xml', async (c) => {
     const site = await deps.sites.findBySlug(c.req.param('siteSlug')); if (!site) throw new ApiError(404, 'SITE_NOT_FOUND', 'Site introuvable.')
