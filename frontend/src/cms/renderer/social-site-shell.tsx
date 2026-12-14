@@ -3,13 +3,14 @@ import { Link } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { SocialSearchDrawer } from './social-search-drawer';
+import { SocialStoryTray } from './social-story-tray';
 
 export function SocialSiteShell({ siteSlug, siteName, detail, children }: { siteSlug: string; siteName: string; detail: boolean; children: ReactNode }) {
   const { width } = useWindowDimensions(), desktop = width >= 900;
   return <View testID="social-site-shell" style={[styles.root, desktop ? null : styles.mobileRoot]}>
     {desktop ? <View style={styles.sidebar}><ThemedText accessibilityLabel={siteName} type="title" style={styles.brand}>Social</ThemedText><SocialSearchDrawer siteSlug={siteSlug}/><SocialNavigation siteSlug={siteSlug}/></View> : <View style={styles.mobileHeader}><ThemedText accessibilityLabel={siteName} type="smallBold">Social</ThemedText><SocialSearchDrawer siteSlug={siteSlug}/></View>}
     <View style={styles.main}><ScrollView contentContainerStyle={styles.scroll}>
-      <View testID={detail ? 'social-post-detail' : 'social-home-feed'} style={detail ? styles.post : styles.feed}>{children}</View>
+      <View testID={detail ? 'social-post-detail' : 'social-home-feed'} style={detail ? styles.post : styles.feed}>{!detail ? <SocialStoryTray siteSlug={siteSlug}/> : null}{children}</View>
     </ScrollView>{!desktop ? <SocialNavigation siteSlug={siteSlug} compact/> : null}</View>
   </View>;
 }

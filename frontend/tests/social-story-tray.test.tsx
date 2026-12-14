@@ -1,0 +1,53 @@
+import React from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { readVisitorJwt } from '../src/cms/api/cms-social-interactions-client';
+import { cmsSocialStories, type SocialStory } from '../src/cms/api/cms-social-stories-client';
+import { SocialStoryTray } from '../src/cms/renderer/social-story-tray';
+import { ClientApiError } from '../src/lib/api';
+vi.mock('expo-router', () => ({ Link: ({ href, children }: { href: string; children: React.ReactElement<{ href?: string }> }) => React.cloneElement(children, { href }) }));
+vi.mock('../src/cms/api/cms-social-interactions-client', () => ({ readVisitorJwt: vi.fn(() => 'visitor-jwt'), VISITOR_SESSION_CHANGED_EVENT: 'rs:visitor-session-changed' }));
+vi.mock('../src/cms/api/cms-social-stories-client', () => ({ cmsSocialStories: { list: vi.fn(), markSeen: vi.fn().mockResolvedValue({ seen: true }), remove: vi.fn().mockResolvedValue({ deleted: true }) } }));
+beforeEach(() => { vi.clearAllMocks(); vi.mocked(readVisitorJwt).mockReturnValue('visitor-jwt'); });
+afterEach(cleanup);
+const story = (id: string, author: string, seenByMe: boolean, isOwn: boolean): SocialStory => ({ id, author, authorId: id, media: `/api/v1/media/${id}`, createdAt: '2026-01-01', expiresAt: '2026-01-02', seenByMe, isOwn });
+describe('public story tray', () => {
+  it('offers sign-in when anonymous and places unseen authors first', async () => {
+    vi.mocked(readVisitorJwt).mockReturnValueOnce(null);
+    const { rerender } = render(<SocialStoryTray siteSlug="photos"/>);
+    expect(screen.getByRole('link', { name: 'Connectez-vous pour voir les stories' }).getAttribute('href')).toBe('/s/photos/compte');
+    vi.mocked(readVisitorJwt).mockReturnValue('jwt');
+    vi.mocked(cmsSocialStories.list).mockResolvedValue({ items: [story('seen', 'alice', true, true), story('new', 'bob', false, false)] });
+    rerender(<SocialStoryTray siteSlug="photos"/>);
+    window.dispatchEvent(new Event('rs:visitor-session-changed'));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Voir les stories de @bob' })).toBeTruthy());
+    expect(screen.getAllByRole('button', { name: /Voir les stories/ }).map(button => button.getAttribute('aria-label'))).toEqual(['Voir les stories de @bob', 'Voir les stories de @alice']);
+  });
+  it('marks stories seen, navigates with buttons and offers delete only for owner', async () => {
+    vi.mocked(cmsSocialStories.list).mockResolvedValue({ items: [story('own', 'alice', true, true), story('other', 'bob', false, false)] });
+    render(<SocialStoryTray siteSlug="photos"/>);
+    await waitFor(() => screen.getByRole('button', { name: 'Voir les stories de @bob' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Voir les stories de @bob' }));
+    expect(screen.getByRole('dialog', { name: 'Story de @bob' })).toBeTruthy();
+    fireEvent.keyDown(window, { key: 'ArrowRight' });
+    expect(screen.getByRole('dialog', { name: 'Story de @alice' })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'Supprimer' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Supprimer' }));
+    await waitFor(() => expect(cmsSocialStories.remove).toHaveBeenCalledWith('photos', 'own', 'visitor-jwt'));
+    expect(cmsSocialStories.markSeen).toHaveBeenCalledWith('photos', 'other', 'visitor-jwt');
+    fireEvent.keyDown(window, { key: 'Escape' });
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  });
+  it('shows empty and expired-session states with a retry/login path', async () => {
+    vi.mocked(cmsSocialStories.list).mockResolvedValueOnce({ items: [] });
+    const view = render(<SocialStoryTray siteSlug="photos"/>);
+    expect(await screen.findByText('Aucune story pour le moment.')).toBeTruthy();
+    view.unmount();
+    vi.mocked(cmsSocialStories.list).mockRejectedValue(new ClientApiError(401, 'UNAUTHENTICATED', 'expired'));
+    render(<SocialStoryTray siteSlug="photos"/>);
+    expect((await screen.findByRole('alert')).textContent).toContain('Votre session a expiré.');
+    expect(screen.getByRole('link', { name: 'Se reconnecter' }).getAttribute('href')).toBe('/s/photos/compte');
+    fireEvent.click(screen.getByRole('button', { name: 'Réessayer' }));
+    await waitFor(() => expect(cmsSocialStories.list).toHaveBeenCalledTimes(3));
+  });
+});
