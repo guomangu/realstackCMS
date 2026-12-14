@@ -689,10 +689,13 @@ passaient déjà; le runtime rootless et les services isolés sont maintenant di
 Validation finale sur API `127.0.0.1:3002`, preview `127.0.0.1:8081`, PostgreSQL `5433`
 et Redis `6380`, sans charger `.env`, avec le binaire Playwright direct, un seul worker
 et le verrou de tests partagé : la spec 114 ciblée passe **1/1 en 11,3 s**, puis le replay
-séquentiel complet 110–115 passe **6/6 en 27,1 s**. BrowserOS Neo a également vérifié le
-remplacement du média et la fermeture du dialogue à **569×871** dans l’onglet preview
-réutilisé; le bouton ouvre le sélecteur, l’API confirme le remplacement, et « Fermer »
-ferme le dialogue. Les fixtures de test sont supprimées par API avant la fin; aucun média
+séquentiel complet 110–115 passe **6/6 en 27,1 s**. Dans l’unique onglet BrowserOS Neo
+réutilisé, l’API a confirmé le remplacement média après sélection du fichier via la
+référence du contrôle; aucun file chooser natif en attente n’a été observé au clic du
+bouton. À **569×871**, la revue a aussi vérifié le défilement du contenu et de l’aperçu
+dans le dialogue média, son footer « Fermer » fixe et la fermeture réussie. La vue
+enregistrée apparaît comme bouton portant son nom et son clic ouvre
+`/views?craftView=...`. Les fixtures de test ont été supprimées par API; aucun média
 actif ni document actif ne reste. Le blocage runtime/MCP consigné lors de la reprise
 statique du 2026-12-13 est résolu; P48 n’est plus bloqué.
 
