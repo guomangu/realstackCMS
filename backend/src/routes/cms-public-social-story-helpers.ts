@@ -22,6 +22,7 @@ export async function storyItem(
   if (!author || !Number.isFinite(Date.parse(expiresAt)) || Date.parse(expiresAt) <= now) return null
   const mediaId = mediaReferenceId(doc.data.media), media = mediaId ? await deps.media?.findById(mediaId) : null
   if (!media || media.siteId !== siteId || !media.mimeType.startsWith('image/')) return null
-  return { id: doc.id, author, authorId: ownerId, media: media.url, createdAt: doc.createdAt, expiresAt,
-    seenByMe: seen.has(doc.id), isOwn: ownerId === viewerId }
+  return { id: doc.id, author, authorId: ownerId, media: media.url, altText: media.altText,
+    ...(typeof doc.data.caption === 'string' ? { caption: doc.data.caption } : {}),
+    createdAt: doc.createdAt, expiresAt, seenByMe: seen.has(doc.id), isOwn: ownerId === viewerId }
 }
