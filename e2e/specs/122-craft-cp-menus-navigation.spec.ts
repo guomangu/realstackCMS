@@ -1,11 +1,16 @@
 import { test, expect } from '@playwright/test'
 import { apiFetch, registerFirstUser, trackPageErrors } from '../helpers'
+import { loginFirstE2EUser } from '../helpers-sitegu-fixture'
+import { cleanupCraftSite } from '../helpers-craft-fixture'
 
 test('Craft Control Panel navigation, dashboard, and hubs stay accessible', async ({ page }) => {
   const slug = `craft-cp-${Date.now().toString(36)}`
   await registerFirstUser()
+  await loginFirstE2EUser(page)
+  let siteCreated = false
   try {
-    expect((await apiFetch('/api/v1/admin/sites', { method: 'POST', body: JSON.stringify({ slug, name: 'Craft CP E2E' }) })).status()).toBe(201)
+    const created = await apiFetch('/api/v1/admin/sites', { method: 'POST', body: JSON.stringify({ slug, name: 'Craft CP E2E' }) })
+    expect(created.status()).toBe(201); siteCreated = true
     expect((await apiFetch(`/api/v1/admin/sites/${slug}/entity-types`, { method: 'POST', body: JSON.stringify({ uid: 'article', displayName: 'Articles', singularName: 'Article', pluralName: 'Articles', fields: [] }) })).status()).toBe(201)
     const errors = trackPageErrors(page), consoleErrors: string[] = [], notFound: string[] = []
     page.on('console', message => { if (message.type() === 'error') consoleErrors.push(message.text()) })
@@ -15,7 +20,7 @@ test('Craft Control Panel navigation, dashboard, and hubs stay accessible', asyn
     await expect(sidebar).toBeVisible()
     await expect(sidebar.getByRole('heading', { name: 'Queue Monitor' })).toBeVisible()
     await expect(sidebar.getByRole('button', { name: 'User menu' })).toBeVisible()
-    await expect(sidebar.getByRole('link', { name: 'Tableau de bord' })).toHaveAttribute('aria-selected', 'true')
+    await expect(sidebar.getByRole('link', { name: 'Tableau de bord' })).toHaveAttribute('aria-current', 'page')
     const collapse = sidebar.getByRole('button', { name: 'Toggle sidebar width' })
     await collapse.click(); await expect(collapse).toHaveAttribute('aria-expanded', 'false')
     await collapse.click(); await expect(collapse).toHaveAttribute('aria-expanded', 'true')
@@ -50,5 +55,5 @@ test('Craft Control Panel navigation, dashboard, and hubs stay accessible', asyn
       await expect(page.locator('h1').first()).toBeVisible()
     }
     expect(errors).toEqual([]); expect(consoleErrors).toEqual([]); expect(notFound).toEqual([])
-  } finally { await apiFetch(`/api/v1/admin/sites/${slug}`, { method: 'DELETE' }) }
+  } finally { if (siteCreated) await cleanupCraftSite(slug) }
 })
