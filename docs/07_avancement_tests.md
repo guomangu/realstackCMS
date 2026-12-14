@@ -868,6 +868,79 @@ compose.test.yaml -p p61-field-comments down -v`; volumes PostgreSQL/Redis suppr
 processus API/preview arrêtés et ports `3002`, `8081`, `5433`, `6380` libres. Aucun
 service de développement ou de production n'a été touché.
 
+**P62 — Routes Studio Status, Consent et Feedback (2026-12-14) :** les baselines AS-IS
+des specs 90, 96 et 97 ont été lancées séparément, chacune sous `with-test-lock.mjs`,
+un worker, binaire Playwright direct, variables E2E explicites et sans `.env`. Toutes
+échouent **0/1** après navigation directe vers une route Studio; snapshots et traces
+montrent l'écran `Connexion Studio` (`/login`) parce que la fixture appelait
+`registerFirstUser()` sans créer de session navigateur.
+
+| Spec | Baseline | Preuve API et premier échec |
+|---|---:|---|
+| 90 Status Page | 0/1, 5,8 s | GET public `/api/v1/render/status-mxnmnni3/status` 200; locator status/incident/component introuvable sur `/login`. |
+| 96 Consent CMP | 0/1, 5,7 s | POST public consent répond 400 `VALIDATION_ERROR`; le body omet `subject` et `choice`. GET public répond 200; locator consent/privacy/cookie introuvable sur `/login`. |
+| 97 Feedback board | 0/1, 5,6 s | POST idée 201, POST vote 200, GET liste 200; locator feedback/idea/vote introuvable sur `/login`. |
+
+Les traces de 96 montrent le body exact `{"necessary":true,"analytics":false,"marketing":false}`
+et l'erreur qui exige `subject` string et `choice` record. La spec testait `saved.ok`,
+`current.ok`, `vote.ok` et `listing.ok` sur l'objet `APIResponse` de Playwright : `ok` est
+une méthode, donc la référence de fonction reste truthy sans vérifier le status. Les
+assertions corrigées utilisent `status()`. `ConsentPgStore` et `FeedbackPgStore` sont
+actuellement en mémoire : leurs tables PostgreSQL de consentement et feedback avaient
+0 ligne malgré les réponses API; le test valide les valeurs pendant le processus actif
+et ne revendique pas leur persistance après redémarrage. Les traces/error-context sont
+conservés sous `test-results/p62-baseline-90/`, `p62-baseline-96/` et `p62-baseline-97/`.
+
+Après le correctif des routes Studio FE `9f1c88e`, la preview a été reconstruite depuis
+le worktree QA avec `EXPO_NO_DOTENV=1 npm run build --workspace frontend` (**99 bundles,
+94 routes**). Les trois specs utilisent `loginFirstE2EUser(page)`, ouvrent le dashboard
+puis passent par le bouton visible `Search Studio features` et les résultats
+`Page de statut`, `Consentement` et `Avis`.
+
+Le replay final passe **3/3**, séquentiellement, un worker et verrou commun :
+
+| Spec | Résultat | Durée du test |
+|---|---:|---:|
+| 90 Status Page | PASS | 3,1 s |
+| 96 Consent CMP | PASS | 3,0 s |
+| 97 Feedback board | PASS | 2,8 s |
+
+La spec 90 vérifie le GET public 200, l'état dégradé, le composant opérationnel et
+l'incident `investigating` dans Studio. La spec 96 envoie un choix valide `{subject,
+choice}` (201), retrouve le choix par `GET /consent/records`, vérifie les catégories
+affichées puis enregistre le message du formulaire UI (PUT 200). La spec 97 crée une
+idée publique (201), vote (200), vérifie `votes=1` dans la liste, affiche l'idée dans
+Studio, la planifie depuis son bouton puis confirme `status=planned` via l'API.
+
+La revue exploratoire BrowserOS Neo a réutilisé la page 4 à `http://127.0.0.1:8081`.
+Depuis Entrées, la commande `Page de statut · Studio` a navigué à `/status-page`; le
+heading et `API P62 · operational`, `Incident P62 test · investigating`, ainsi que les
+actions Ajouter un composant/Déclarer un incident étaient visibles. Sur `/consent`, le
+heading Gestion du consentement, la saisie `Consentement QA P62` et le bouton
+Enregistrer ont été vérifiés; l'état activé restait visible. `Avis · Studio` a navigué
+à `/feedback`; l'écran Commentaires et votes a affiché `Idée de test P62` et le bouton
+`0 votes · open`. Le groupe de navigation a été développé avec Entrée après focus.
+Revue BrowserOS : **PASS** pour les trois écrans et leurs commandes visibles.
+
+Le cleanup a couvert précisément les trois sites de baseline (`status-mxnmnni3`,
+`consent-mxnmoawf`, `feedback-mxnmorlo`), les trois sites du replay (`status-mxnnbj8i`,
+`consent-mxnnbunx`, `feedback-mxnnc6pj`) et la fixture BrowserOS `p62-studio-routes`
+(`site_id=81e6b300-8059-4c41-8650-2082b35d23e5`). Les baselines avaient soft-deleted
+leurs sites sans supprimer les enfants; le premier site Status conservait 1 composant
+et 1 incident. Les suppressions SQL limitées à ces sept `site_id` ont suivi l'ordre
+updates → incidents → composants, records → config et votes → posts; tous les sites ont
+ensuite `deleted_at` renseigné. Avant teardown, les sept sites avaient **0 composant,
+0 incident, 0 update, 0 config/record CMP, 0 post/vote feedback, 0 document, 0 type,
+0 page et 0 média**. Les cinq sessions du compte synthétique E2E ont été révoquées
+(**0 active**).
+
+L'API a reçu un SIGTERM et s'est arrêtée proprement avant le cleanup SQL final; la
+session ne révèle pas l'émetteur. PostgreSQL/Redis sont restés joignables pendant le
+cleanup. La preview a été arrêtée et `podman compose -f compose.test.yaml -p
+p62-status-consent-feedback down -v` a terminé avec **exit 0**. Aucun processus ni port
+`3002`, `8081`, `5433`, `6380` ne restait actif. Aucun service de développement ou de
+production n'a été touché; aucun `.env` n'a été chargé.
+
 ## 3. Roadmap du projet
 
 Les jalons, priorités et statuts du projet sont maintenus dans la [roadmap canonique](../ROADMAP.md). Ce document conserve les résultats et l’historique des validations; il ne duplique pas la liste des chantiers.
