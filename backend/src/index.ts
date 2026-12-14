@@ -7,6 +7,9 @@ import { runMigrations } from './db/migrate.js'
 import { parsePort } from './lib/env.js'
 import { closeQueues } from './lib/queue.js'
 import { startPluginWorkers } from './cms/plugins/plugin-workers.js'
+import { createStorageDriver } from './cms/media/storage-driver.js'
+import { createDrizzleStoryMediaRetentionStore } from './cms/media/story-media-retention-store.drizzle.js'
+import { startStoryMediaRetentionWorker } from './cms/media/story-media-retention-worker.js'
 
 const port = parsePort(process.env.API_PORT, 3000)
 
@@ -35,6 +38,7 @@ const cms = createCmsContext()
 const { appDeps, cmsFull } = await buildAppDeps(cms)
 const app = createApp(appDeps)
 const pluginWorkers = startPluginWorkers(appDeps.plugins ?? [], { cms: cmsFull })
+const storyMediaRetention = startStoryMediaRetentionWorker({ store: createDrizzleStoryMediaRetentionStore(), storage: createStorageDriver() })
 const server = serve({ fetch: app.fetch, port }, (info) => {
   console.log(`🚀 API Hono prête sur http://localhost:${info.port}`)
 })
@@ -51,6 +55,7 @@ async function shutdown(signal: string): Promise<void> {
   try {
     await new Promise<void>((resolve) => server.close(() => resolve()))
     await Promise.all(pluginWorkers.map((w) => w.close()))
+    await storyMediaRetention.close()
     await closeQueues()
     await closeDb()
     process.exit(0)
