@@ -20,7 +20,7 @@ export function CraftSidebar({ slug }: { slug: string }) {
   const router = useRouter();
   const pathname = usePathname();
   const { width } = useWindowDimensions();
-  const mobile = width < 760, currentPathname = pathname.replace(/\/+$/, '');
+  const mobile = width < 760;
   const systemScheme=useColorScheme();
   const [open, setOpen] = useState(false);
   const [collapsed,setCollapsed]=useState(false);
@@ -66,7 +66,7 @@ export function CraftSidebar({ slug }: { slug: string }) {
   const toggleRail=()=>setCollapsed(value=>{const next=!value;if(typeof window!=='undefined')window.dispatchEvent(new CustomEvent('craft-sidebar-width',{detail:next?64:240}));return next});
   const override=themeMode==='Dark'?{background:craftTokens.dark.canvas,backgroundElement:craftTokens.dark.card,surface:craftTokens.dark.card,border:craftTokens.dark.border,text:craftTokens.dark.text,textSecondary:craftTokens.dark.muted,accent:craftTokens.dark.accent}:themeMode==='Light'?{background:craftTokens.canvas,backgroundElement:craftTokens.card,surface:craftTokens.card,border:craftTokens.border,text:craftTokens.text,textSecondary:craftTokens.muted,accent:craftTokens.accent}:null;
   return <ThemeOverrideContext.Provider value={override}><View testID="craft-sidebar" pointerEvents="box-none" style={styles.viewport}>
-    <Pressable accessibilityRole="button" accessibilityLabel="Toggle Studio navigation" style={StyleSheet.flatten([styles.menu, !mobile && styles.hide])} onPress={() => setOpen(value => !value)}>
+    <Pressable accessibilityRole="button" accessibilityLabel="Toggle Studio navigation" accessibilityState={{expanded:open}} aria-expanded={open} style={StyleSheet.flatten([styles.menu, !mobile && styles.hide])} onPress={() => setOpen(value => !value)}>
       <ThemedText>{open ? '×' : '☰'}</ThemedText>
     </Pressable>
     <View role={'navigation' as never} aria-label="Navigation Studio" style={StyleSheet.flatten([styles.rail, dark&&{backgroundColor:craftTokens.dark.card,borderColor:craftTokens.dark.border}, {width:collapsed?64:240}, mobile && !open && styles.hidden, mobile && styles.drawer])}>
@@ -74,17 +74,17 @@ export function CraftSidebar({ slug }: { slug: string }) {
       <Pressable accessibilityRole="button" accessibilityLabel="Boîte de réception" onPress={()=>setInbox(true)}><ThemedText>{collapsed?'♧':'♧ Boîte de réception'}</ThemedText></Pressable>
       <Pressable accessibilityRole="button" accessibilityLabel="Search Studio features" onPress={() => setLauncher(true)} style={styles.search}><ThemedText>{collapsed?'⌕':'⌕ Rechercher · ⌘K'}</ThemedText><ThemedText>{collapsed?mentions||'':'Mentions · '+mentions}</ThemedText></Pressable>
       <ScrollView style={{flex:1}}>
-        {groups.map(group => { const activeRoute=(route:string)=>{const base=`/studio/${slug}/${route}`;return currentPathname===base||currentPathname.startsWith(`${base}/`)};const groupActive=group.items.some(item=>activeRoute(item.route)) || (group.title==='Entrées'&&currentPathname.includes('/content/')); const closed=closedGroups.includes(group.title)&&!groupActive; return <View key={group.title}>
-          <Pressable accessibilityRole="button" accessibilityLabel={group.a11yTitle ?? group.title} accessibilityState={{expanded:!closed}} onPress={()=>setClosedGroups(v=>closed?v.filter(x=>x!==group.title):[...v,group.title])}><ThemedText style={styles.group}>{closed?'▸':'▾'} {collapsed?group.title.slice(0,2):group.title}</ThemedText></Pressable>
+        {groups.map(group => { const activeRoute=(route:string)=>{const base=`/studio/${slug}/${route}`;return pathname===base||pathname.startsWith(`${base}/`)};const groupActive=group.items.some(item=>activeRoute(item.route)) || (group.title==='Entrées'&&pathname.includes('/content/')); const closed=closedGroups.includes(group.title)&&!groupActive; return <View key={group.title}>
+          <Pressable accessibilityRole="button" accessibilityLabel={group.a11yTitle ?? group.title} accessibilityState={{expanded:!closed}} aria-expanded={!closed} onPress={()=>setClosedGroups(v=>closed?v.filter(x=>x!==group.title):[...v,group.title])}><ThemedText style={styles.group}>{closed?'▸':'▾'} {collapsed?group.title.slice(0,2):group.title}</ThemedText></Pressable>
           {!closed&&group.title==='Entrées'&&entities.map(entity=><Link key={entity.uid} href={`/studio/${slug}/content/${entity.uid}` as never} asChild onPress={()=>{setOpen(false);setLauncher(false)}}><Pressable accessibilityRole="link" accessibilityLabel={entity.displayName||entity.uid} style={styles.link}><ThemedText>{collapsed?'▧':entity.displayName||entity.name||entity.uid}</ThemedText></Pressable></Link>)}
           {!closed&&group.title==='Entrées'&&views.map(view=><Pressable key={view.id} accessibilityRole="button" accessibilityLabel={view.name} style={styles.saved} onPress={()=>go(`views?craftView=${encodeURIComponent(view.id)}`)}><ThemedText>{collapsed?'▤':`▤ ${view.name}`}</ThemedText></Pressable>)}
           {!closed&&group.items.map((item,index)=>{const selected=activeRoute(item.route);return <Pressable key={`${item.route}-${index}`} accessibilityLabel={item.label} accessibilityRole="link" aria-current={selected?'page':undefined} style={StyleSheet.flatten([styles.link,selected&&styles.active])} onPress={()=>go(item.route)}><ThemedText>{collapsed?item.label.slice(0,2):item.label}</ThemedText></Pressable>})}
         </View>})}
       </ScrollView>
       <View style={styles.footer}><ThemedText accessibilityRole="header" accessibilityLabel="Queue Monitor" style={styles.group}>Queue Monitor · {tasks.length}</ThemedText>{tasks.slice(0,2).map(task=><ThemedText key={task.id}>{collapsed?'•':`${task.name} · ${task.status}`}</ThemedText>)}
-      <Pressable accessibilityRole="button" accessibilityLabel="User menu" accessibilityState={{expanded:userMenuOpen}} onPress={()=>setUserMenuOpen(v=>!v)}><ThemedText>{collapsed?'●':`◉ ${user}`}</ThemedText></Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel="User menu" accessibilityState={{expanded:userMenuOpen}} aria-expanded={userMenuOpen} onPress={()=>setUserMenuOpen(v=>!v)}><ThemedText>{collapsed?'●':`◉ ${user}`}</ThemedText></Pressable>
       {userMenuOpen&&<View accessibilityRole="menu"><ThemedText>Thème</ThemedText>{(['System','Light','Dark'] as const).map(mode=><Pressable key={mode} accessibilityRole="menuitem" accessibilityState={{selected:themeMode===mode}} onPress={()=>chooseTheme(mode)}><ThemedText>{themeMode===mode?'● ':''}{mode}</ThemedText></Pressable>)}<Pressable accessibilityRole="menuitem" onPress={()=>{setUserMenuOpen(false);router.push(`/studio/${slug}/settings` as never)}}><ThemedText>Profil et réglages</ThemedText></Pressable><Pressable accessibilityRole="menuitem" onPress={()=>void cmsAuth.logout().then(()=>router.replace('/login' as never))}><ThemedText>Déconnexion</ThemedText></Pressable></View>}
-      <Pressable accessibilityRole="button" accessibilityLabel="Toggle sidebar width" accessibilityState={{expanded:!collapsed}} onPress={toggleRail}><ThemedText>{collapsed?'→':'← Réduire la navigation'}</ThemedText></Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel="Toggle sidebar width" accessibilityState={{expanded:!collapsed}} aria-expanded={!collapsed} onPress={toggleRail}><ThemedText>{collapsed?'→':'← Réduire la navigation'}</ThemedText></Pressable>
       </View>
     </View>
     <NotificationInboxDrawer siteSlug={slug} visible={inbox} onClose={()=>setInbox(false)} />
