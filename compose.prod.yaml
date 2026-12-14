@@ -10,7 +10,8 @@ services:
     command: ["sh", "-c", "npm run build && npm run start"]
     environment:
       NODE_ENV: production
-      DATABASE_URL: ${DATABASE_URL:?DATABASE_URL is required in production}
+      # Use a URL-safe POSTGRES_PASSWORD so database and application credentials match.
+      DATABASE_URL: postgres://${POSTGRES_USER:?POSTGRES_USER is required in production}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required in production}@database:5432/${POSTGRES_DB:?POSTGRES_DB is required in production}
       REDIS_URL: redis://redis:6379
       API_PORT: "3000"
       API_BASE_URL: ${API_BASE_URL:?API_BASE_URL is required in production}
@@ -50,7 +51,7 @@ services:
     command: ["sh", "-c", "npm run build && npm run start"]
     environment:
       NODE_ENV: production
-      DATABASE_URL: ${DATABASE_URL:?DATABASE_URL is required in production}
+      DATABASE_URL: postgres://${POSTGRES_USER:?POSTGRES_USER is required in production}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required in production}@database:5432/${POSTGRES_DB:?POSTGRES_DB is required in production}
       REDIS_URL: redis://redis:6379
       HARVESTER_PORT: ${HARVESTER_PORT:-3001}
       HARVESTER_DB_POOL: ${HARVESTER_DB_POOL:-5}
