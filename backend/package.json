@@ -4,7 +4,8 @@
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "build": "tsc && mkdir -p dist/db/migrations && cp -r src/db/migrations/. dist/db/migrations/",
-    "start": "node dist/index.js",
+    "start": "npm run preflight:prod && node dist/index.js",
+    "preflight:prod": "node scripts/prod-preflight.mjs",
     "typecheck": "tsc --noEmit",
     "test": "node ../scripts/with-test-lock.mjs -- node scripts/run-tests.mjs",
     "test:integration": "node ../scripts/with-test-lock.mjs -- tsx --test tests/integration-pg.test.ts",
