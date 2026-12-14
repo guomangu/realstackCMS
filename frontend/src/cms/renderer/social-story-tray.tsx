@@ -7,6 +7,7 @@ import { cmsSocialStories, type SocialStory } from '@/cms/api/cms-social-stories
 import { readVisitorJwt, VISITOR_SESSION_CHANGED_EVENT } from '@/cms/api/cms-social-interactions-client';
 import { publicMediaUrl } from './public-media-url';
 import { SocialStoryViewer } from './social-story-viewer';
+import { SocialStoryComposer } from './social-story-composer';
 
 export function SocialStoryTray({ siteSlug }: { siteSlug: string }) {
   const [jwt, setJwt] = useState(() => readVisitorJwt(siteSlug)), [items, setItems] = useState<SocialStory[]>([]);
@@ -18,6 +19,7 @@ export function SocialStoryTray({ siteSlug }: { siteSlug: string }) {
   const remove = (id: string) => { const next = flat.filter(item => item.id !== id); setItems(next); if (!next.length) setIndex(null); else setIndex(Math.min(index ?? 0, next.length - 1)); };
   return <View testID="social-story-tray" style={styles.tray}>
     <ThemedText type="subtitle">Stories</ThemedText>
+    {jwt ? <SocialStoryComposer siteSlug={siteSlug} jwt={jwt} onPublished={() => { void reload(); }}/> : null}
     {!jwt ? <Link href={`/s/${siteSlug}/compte` as never}><ThemedText type="linkPrimary">Connectez-vous pour voir les stories</ThemedText></Link> : loading ? <ThemedText accessibilityRole="status">Chargement des stories…</ThemedText> : error ? <View style={styles.message}><ThemedText accessibilityRole="alert">{error}</ThemedText><Pressable accessibilityRole="button" onPress={() => reload()}><ThemedText>Réessayer</ThemedText></Pressable><Link href={`/s/${siteSlug}/compte` as never}><ThemedText type="linkPrimary">Se reconnecter</ThemedText></Link></View> : groups.length ? <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.list}>{groups.map(group => <Pressable key={group.author} accessibilityRole="button" accessibilityLabel={`Voir les stories de @${group.author}`} onPress={() => setIndex(flat.findIndex(item => item.id === group.stories[0]?.id))} style={styles.person}><View style={[styles.ring, group.unseen ? styles.unseen : styles.seen]}><Image source={{ uri: publicMediaUrl(group.stories[0]?.media) }} accessibilityLabel="" style={styles.avatar}/></View><ThemedText numberOfLines={1} style={styles.handle}>@{group.author}</ThemedText></Pressable>)}</ScrollView> : <ThemedText>Aucune story pour le moment.</ThemedText>}
     {index !== null && jwt ? <SocialStoryViewer siteSlug={siteSlug} jwt={jwt} stories={flat} index={index} onIndex={setIndex} onClose={() => { setIndex(null); reload(); }} onDeleted={remove}/> : null}
   </View>;
