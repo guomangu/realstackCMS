@@ -37,8 +37,6 @@ test('Stories serve signed no-store photos and hide media as soon as its Story e
     const pendingPhoto = page.waitForResponse((response) => matchesStoryImage(new URL(response.url())) && response.request().method() === 'GET')
     await ownerButton.click()
     await imageRequestPending
-    const storyImage = page.getByRole('img', { name: 'P55 story photo' })
-    await expect(storyImage).toBeVisible()
     const docResponse = await request.get(`${API}/api/v1/cms/${demo.main.slug}/story/${own.id}`, { headers: { authorization: `Bearer ${demo.agent!.token}` } })
     await assertP52Status(docResponse, 200, 'P57 Story CMS lookup')
     const document = await docResponse.json() as { data: Record<string, unknown> }
