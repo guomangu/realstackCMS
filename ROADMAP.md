@@ -1,6 +1,6 @@
 # Roadmap Autonome — realstackCMS
 
-_Dernière mise à jour : 2026-12-14T16:34:47+01:00_
+_Dernière mise à jour : 2026-12-14T16:36:11+01:00_
 
 - [x] **P1 — Contrat et cohérence des six presets IA** (`DONE` — 2026-12-11T19:08:37+01:00)
   - Correctif frontend : le site de démarrage envoie le preset blog pris en charge; test UI ciblé 1/1 et suite frontend 118 fichiers / 307 tests passés, typecheck OK, lint sans erreur (56 avertissements préexistants). Correctif backend : expansion invalide rejetée en PRESET_INVALID avant compilation; test API ciblé 2/2 et typecheck OK après extraction, suite backend complète 366/366 avant extraction. git diff --check OK, fichiers touchés sous 100 lignes, cinq fichiers intégrés dans quatre dossiers, quatre worktrees propres. Audit DB des taxonomies/seeds/migrations cohérent; pas de test PostgreSQL réel (pg_isready indisponible).
@@ -125,3 +125,5 @@ _Dernière mise à jour : 2026-12-14T16:34:47+01:00_
 Validations intégrées : tests Stories frontend 8/8; backend ciblés 10 pass, 0 échec, 1 skip sans stack; worker service 8/8; fixture Postgres/migration/claim 1/1; worker BullMQ réel avec Redis/Postgres 1/1; builds backend/frontend/Harvester, typechecks, export Expo Web 99 bundles/94 routes, garde 2 291 fichiers ≤100 lignes, `git diff --check` PASS.
 Revue BrowserOS PARTIELLE (non PASS) dans l’onglet preview page 4 réutilisé : viewer réel, photo/alt, légende et contrôles visibles; le délai de lecture automatique 5 s a empêché le clic Pause manuel et la confirmation paused→expiry. Le timer paused→expiry est validé par test automatisé frontend. Limite conservée dans ce bilan.
 Cleanup API vérifié : Story/site/visiteur et deux médias supprimés, deux tokens révoqués; site actif et tokens de fixture restants = 0. Média temporaire retiré, Postgres/Redis/API/preview arrêtés, ports 3002/8081/5433/6380 libres. Daemon STOPPED. Main et quatre worktrees propres.
+- [ ] **P59 — Diagnostiquer les parcours Craft 120, 122–124** (`IN_PROGRESS` — 2026-12-14T16:36:11+01:00)
+  - Cycle d’amélioration issu de l’audit interne : le rapport de full E2E recense encore des timeouts sur Craft 120/122/123/124; P48 a depuis rétabli une stack runtime et un parcours QA séquentiel reproductibles. Score d’opportunité I=8, A=9, E=5, S=14,4. Rejouer ces quatre specs isolément sur stack jetable, tracer les causes, corriger uniquement les défauts confirmés, et consigner les limites/tests. Benchmark conceptuel vérifié dans les docs officielles Craft (element indexes, actions, field layouts, Control Panel) et Playwright (comportement visible, isolation, locators); aucun code externe repris. BrowserOS MCP prêt 25 outils/6 requis; conserver la page 4 unique.
