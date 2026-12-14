@@ -86,9 +86,9 @@ export default function StudioSiteLayout() {
         <Tabs.Screen name="audit-logs" options={{ href: null }} />
         <Tabs.Screen name="transfer" options={{ href: null }} />
         <Tabs.Screen name="end-users" options={{ tabBarButton: () => null }} />
-        <Tabs.Screen name="settings" options={{ href: null }} />
+        <Tabs.Screen name="settings" options={{ tabBarButton: () => null }} />
         <Tabs.Screen name="canvas" options={{ title: 'Canvas', tabBarButton: () => null }} />
-        <Tabs.Screen name="taxonomies" options={{ title: 'Taxonomies', href: null }} />
+        <Tabs.Screen name="taxonomies" options={{ title: 'Taxonomies', tabBarButton: () => null }} />
         <Tabs.Screen name="code-components" options={{ title: 'Code Components', tabBarButton: () => null }} />
         <Tabs.Screen name="index" options={{ href: null }} /><Tabs.Screen name="dashboard" options={{ href: null }} /><Tabs.Screen name="utilities" options={{ href: null }} />
       </Tabs>
