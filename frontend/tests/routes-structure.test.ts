@@ -42,7 +42,7 @@ describe('Studio API mapper and visual flows routes', () => {
 })
 
 describe('Studio hidden deep-link routes', () => {
-  for (const routeName of ['end-users', 'social', 'canvas', 'vault']) {
+  for (const routeName of ['end-users', 'social', 'canvas', 'vault', 'entries', 'api-mapper']) {
     it(`registers ${routeName} while hiding only its tab button`, () => {
       const studioDir = join(appDir, 'studio', '[siteSlug]')
       const route = join(studioDir, `${routeName}.tsx`)
