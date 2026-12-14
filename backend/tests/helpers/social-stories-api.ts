@@ -14,7 +14,7 @@ export async function setupStories() {
   const createUser = (username: string, owner = siteId) => users.createUser(owner, { email: `${username}@example.test`, username, passwordHash: 'hash', confirmed: true })
   const [alice, bob, carol, foreign] = await Promise.all([createUser('alice'), createUser('bob'), createUser('carol'), createUser('dana', 'site-other')])
   const docs = storyDocuments(), views = createMemoryStoryViewStore()
-  const media = { findById: async (id: string) => id === '00000000-0000-4000-8000-000000000001' ? { id, siteId, url: `/api/v1/media/${id}`, mimeType: 'image/png' } : id === '00000000-0000-4000-8000-000000000002' ? { id, siteId: 'site-other', url: `/api/v1/media/${id}`, mimeType: 'image/png' } : null }
+  const media = { findById: async (id: string) => id === '00000000-0000-4000-8000-000000000001' ? { id, siteId, url: `/api/v1/media/${id}`, mimeType: 'image/png', altText: 'P55 story photo' } : id === '00000000-0000-4000-8000-000000000002' ? { id, siteId: 'site-other', url: `/api/v1/media/${id}`, mimeType: 'image/png', altText: 'Foreign story photo' } : null }
   const app = new Hono().route('/', createPublicSocialInteractionsRouter({ sites: sites as never, users, store: social, secret, documents: docs as never, registry: {} as never, media: media as never, storyViews: views }))
   registerErrorHandlers(app)
   const token = (sub: string, owner = siteId, exp = Date.now() + 60_000) => signEndUserJwt({ sub, siteId: owner, exp }, secret)
