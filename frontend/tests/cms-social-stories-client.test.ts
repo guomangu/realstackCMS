@@ -16,6 +16,20 @@ describe('CMS social stories client', () => {
     expect(calls[1][1].method).toBe('POST');
     expect(calls[2][1].method).toBe('DELETE');
   });
+  it('uploads the selected photo and caption as multipart without overriding its boundary', async () => {
+    const fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ story: { id: 's1' } }) });
+    vi.stubGlobal('fetch', fetch);
+    const file = new File(['photo bytes'], 'story.png', { type: 'image/png' });
+    await cmsSocialStories.create('photo site', 'visitor', file, '  bonjour  ');
+    const [url, init] = fetch.mock.calls[0] as unknown as [string, RequestInit];
+    expect(new URL(url, 'http://localhost').pathname).toBe('/api/v1/public/photo%20site/social/stories');
+    expect(init.method).toBe('POST');
+    expect(new Headers(init.headers).get('authorization')).toBe('Bearer visitor');
+    expect(new Headers(init.headers).has('content-type')).toBe(false);
+    expect((init.body as FormData).get('file')).toBe(file);
+    expect((init.body as FormData).get('caption')).toBe('bonjour');
+    expect(init.signal).toBeInstanceOf(AbortSignal);
+  });
   it('treats a missing stories route as empty but preserves unauthorized responses', async () => {
     const fetch = vi.fn()
       .mockResolvedValueOnce({ ok: false, status: 404, json: async () => ({ error: { code: 'NOT_FOUND' } }) })

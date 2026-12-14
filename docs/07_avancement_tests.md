@@ -268,6 +268,28 @@ fixture P55 ne reste actif. Condition de reprise : fournir un moteur conteneur r
 fonctionnel ou PostgreSQL/PostGIS et Redis de test isolés, puis relancer API/preview et
 la revue dans l'onglet existant. Aucun identifiant synthétique ni secret n'est consigné.
 
+**P56 — création de Stories photo depuis le shell social (2026-12-14) :** les tests
+Hono upload/service passent **8/8** avec stores mémoire et `CMS_MEDIA_DIR` temporaire.
+Ils couvrent l’identité/site issus du JWT, l’expiration 24 h, le rejet des uploads
+anonymes, le MIME raster et la signature réelle, le plafond de 10 MiB, le rollback
+après échec de publication, la conservation des médias JSON existants et l’absence de
+rollback si l’enqueue de traitement échoue après publication. Hono `bodyLimit` renvoie
+413 pour un fichier `10 MiB + 1` avant tout appel au service média, et pour une requête
+multipart sans `Content-Length` dépassant l’enveloppe `10 MiB + 64 KiB`. Cette limite
+porte sur le corps reçu par Hono; le buffering d'un proxy ou transport amont n'est pas
+couvert. Aucun PostgreSQL/Redis réel n'est utilisé par ces tests unitaires; aucune
+migration n'est requise.
+
+Vitest ciblé client/composer/tray : **9/9**; assertions sur le multipart, le sélecteur
+photo, l'annulation, la légende, la progression, la prévention du double envoi, le
+message d'erreur/retry, le succès et le rafraîchissement du tray. La sélection native
+iOS/Android et un appareil réel ne sont pas validés. `scripts/check-line-count.mjs`
+confirme **2 274 fichiers** source/test sous la limite de 100 lignes; `git diff --check`
+est PASS. Le spec Playwright `e2e/specs/p56-social-story-composer.spec.ts` est compilé
+et découvert (**1 test / 1 fichier**, listing seulement). Exécution Playwright UI et
+revue BrowserOS restent en attente de la preview locale; aucun passage navigateur n'est
+revendiqué dans ce rapport intermédiaire.
+
 > **Cycle de validation Concepteur #2 — Vague 7 (2026-12-07) :** Testeur-Contrôleur Codex `gpt-6-luna` (`cx_mxci5mab_8b4e53`, 6 auto-corrections directes sur place) + contrôles hôte 100 % verts, `0` fichier code `> 100` lignes (`backend/src`, `frontend/src`, `harvester/src`, `packages`, `e2e`) : Backend `182/182` (`cms-canvas-v7.test.ts`, `/audit/links`, `visibilityRules`) + PG `2/2`, Harvester `34/34`, Frontend (`expo lint` `0` erreur/warning, Vitest `26` fichiers / `98` tests dont `canvas-v7.test.tsx`), CLI `20/20` (`audit links`), Expo SDUI `16/16` (`matchesRegionVisibility`), Playwright `21` tests listés dans `14` specs (`14-canvas-audit-visibility.spec.ts` inclus). QA live `:3000` (`GET /audit/links` `200`, `PATCH /regions/:id` `visibilityRules` excluant `/articles` sans perdre `tree` -> `home=1`, `article=0`) et QA navigateur DOM-only `:8081` (`Visibilité de · Header`, `Appliquer visibilité` `200`, `Tablette`, `Annuler` / `Rétablir`, `Auditer les liens du site` `200`, `0` erreur console / `0` HTTP `>= 400`).
 > **Cycle de validation Concepteur #2 — Vague 6 (2026-12-07) :** Testeur-Contrôleur Codex `gpt-6-luna` (`cx_mxchqf2t_e8dff8`, 2 auto-corrections directes) + contrôles hôte 100 % verts : Backend `181/181` + PG `2/2`, Harvester `34/34`, Frontend `25` fichiers / `95` tests, CLI `19/19`, Expo SDUI `15/15`, Playwright `19` tests / `13` specs.
 > **Cycle de validation Concepteur #2 — Vague 5 (2026-12-07) :** Passes **Testeur-Contrôleur Codex `gpt-6-luna`** (`cx_mxcgv4u0_f428d1` + `cx_mxch220u_089fed`) + contrôles hôte 100 % verts : Backend `180/180` + PG `2/2`, Harvester `34/34`, Frontend `24` fichiers / `92` tests, CLI `18/18`, Expo SDUI `14/14`, Playwright `17` tests / `12` specs.
