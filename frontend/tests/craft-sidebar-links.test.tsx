@@ -25,6 +25,12 @@ describe('Craft sidebar links', () => {
     render(<CraftSidebar slug="demo" />); fireEvent.click(screen.getByRole('button', { name: 'Toggle Studio navigation' }));
     expect((await screen.findByRole('link', { name: 'Tableau de bord' })).getAttribute('aria-current')).toBe('page');
   });
+  it('marks utilities current for its route', async () => {
+    api.pathname.mockReturnValue('/studio/demo/utilities');
+    api.entities.mockResolvedValue({ items: [] }); api.views.mockResolvedValue({ items: [] }); api.sites.mockResolvedValue({ items: [] });
+    render(<CraftSidebar slug="demo" />); fireEvent.click(screen.getByRole('button', { name: 'Toggle Studio navigation' }));
+    expect((await screen.findByRole('link', { name: 'Utilitaires' })).getAttribute('aria-current')).toBe('page');
+  });
   it('renders expanded state for sidebar disclosure controls', () => {
     render(<CraftSidebar slug="demo" />);
     const mobileNav = screen.getByRole('button', { name: 'Toggle Studio navigation' });
