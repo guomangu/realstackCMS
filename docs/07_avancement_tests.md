@@ -1039,7 +1039,10 @@ resolver **3,7 s**. Les tests utilisent le binaire direct, les variables E2E exp
 et aucun `.env`. Le resolver répond 301 avec `Location: https://example.test/p64-new`.
 Après exécution, les 11 sites E2E P64 sont soft-deleted; tous ont 0 règle SEO et 0 règle
 CMS. Le site BrowserOS est aussi soft-deleted avec ses règles nettoyées. La DB confirme
-0 token P64 actif; les comptes révoqués historiques restent révoqués.
+0 token P64 actif; les comptes révoqués historiques restent révoqués. Au contrôle final
+de la DB isolée : **13 sites**, **0 actif**, **0 `cms_redirects`**, **0 `cms_redirect_rules`**;
+4 tokens, tous révoqués. Le seul utilisateur synthétique `e2e@realstack.test` est marqué
+`DELETED`; ses 5 sessions sont inactives.
 
 ## 3. Roadmap du projet
 
