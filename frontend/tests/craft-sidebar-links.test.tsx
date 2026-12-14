@@ -2,8 +2,8 @@ import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 
-const api = vi.hoisted(() => ({ entities: vi.fn(), views: vi.fn(), sites: vi.fn(), push: vi.fn(), replace: vi.fn() }));
-vi.mock('expo-router', () => ({ Link: ({ href, asChild, children, onPress }: { href: string; asChild?: boolean; children: React.ReactElement; onPress?: () => void }) => asChild ? React.cloneElement(children, { href, onPress } as never) : <a href={href}>{children}</a>, useRouter: () => ({ push: api.push, replace: api.replace }), usePathname: () => '/studio/demo/entities' }));
+const api = vi.hoisted(() => ({ entities: vi.fn(), views: vi.fn(), sites: vi.fn(), push: vi.fn(), replace: vi.fn(), pathname: vi.fn(() => '/studio/demo/entities') }));
+vi.mock('expo-router', () => ({ Link: ({ href, asChild, children, onPress }: { href: string; asChild?: boolean; children: React.ReactElement; onPress?: () => void }) => asChild ? React.cloneElement(children, { href, onPress } as never) : <a href={href}>{children}</a>, useRouter: () => ({ push: api.push, replace: api.replace }), usePathname: () => api.pathname() }));
 vi.mock('@/cms/api/cms-admin-client', () => ({ cmsAdmin: { listEntityTypes: api.entities, listSites: api.sites } }));
 vi.mock('@/cms/api/cms-craft-client', () => ({ cmsCraft: { listViews: api.views } }));
 vi.mock('@/cms/api/cms-auth-client', () => ({ cmsAuth: { me: vi.fn().mockResolvedValue({ user: null }) } }));
@@ -18,6 +18,12 @@ describe('Craft sidebar links', () => {
     render(<CraftSidebar slug="demo" />); fireEvent.click(screen.getByRole('button', { name: 'Toggle Studio navigation' }));
     const active = await screen.findByRole('link', { name: 'Types de contenu' });
     expect(active.getAttribute('aria-current')).toBe('page');
+  });
+  it('marks the dashboard current when its route has a trailing slash', async () => {
+    api.pathname.mockReturnValue('/studio/demo/dashboard/');
+    api.entities.mockResolvedValue({ items: [] }); api.views.mockResolvedValue({ items: [] }); api.sites.mockResolvedValue({ items: [] });
+    render(<CraftSidebar slug="demo" />); fireEvent.click(screen.getByRole('button', { name: 'Toggle Studio navigation' }));
+    expect((await screen.findByRole('link', { name: 'Tableau de bord' })).getAttribute('aria-current')).toBe('page');
   });
   it('exposes an entity href while preserving its exact accessible name', async () => {
     api.entities.mockResolvedValue({ items: [{ uid: 'article', displayName: 'Articles' }] });
