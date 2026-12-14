@@ -16,4 +16,13 @@ describe('CMS social stories client', () => {
     expect(calls[1][1].method).toBe('POST');
     expect(calls[2][1].method).toBe('DELETE');
   });
+  it('treats a missing stories route as empty but preserves unauthorized responses', async () => {
+    const fetch = vi.fn()
+      .mockResolvedValueOnce({ ok: false, status: 404, json: async () => ({ error: { code: 'NOT_FOUND' } }) })
+      .mockResolvedValueOnce({ ok: false, status: 401, json: async () => ({ error: { code: 'UNAUTHENTICATED' } }) });
+    vi.stubGlobal('fetch', fetch);
+    expect(await cmsSocialStories.list('photos', 'visitor')).toEqual({ items: [] });
+    await expect(cmsSocialStories.list('photos', 'visitor')).rejects.toMatchObject({ status: 401 });
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
 });

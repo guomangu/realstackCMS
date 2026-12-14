@@ -10,7 +10,7 @@ vi.mock('../src/cms/api/cms-social-interactions-client', () => ({ readVisitorJwt
 vi.mock('../src/cms/api/cms-social-stories-client', () => ({ cmsSocialStories: { list: vi.fn(), markSeen: vi.fn().mockResolvedValue({ seen: true }), remove: vi.fn().mockResolvedValue({ deleted: true }) } }));
 beforeEach(() => { vi.clearAllMocks(); vi.mocked(readVisitorJwt).mockReturnValue('visitor-jwt'); });
 afterEach(cleanup);
-const story = (id: string, author: string, seenByMe: boolean, isOwn: boolean): SocialStory => ({ id, author, authorId: id, media: `/api/v1/media/${id}`, createdAt: '2026-01-01', expiresAt: '2026-01-02', seenByMe, isOwn });
+const story = (id: string, author: string, seenByMe: boolean, isOwn: boolean): SocialStory => ({ id, author, authorId: id, media: `/api/v1/media/${id}`, createdAt: '2026-01-01', expiresAt: '2026-01-02', seenByMe, isOwn, altText: `Photo de ${author}`, caption: 'Une belle photo.' });
 describe('public story tray', () => {
   it('offers sign-in when anonymous and places unseen authors first', async () => {
     vi.mocked(readVisitorJwt).mockReturnValueOnce(null);
@@ -29,6 +29,8 @@ describe('public story tray', () => {
     await waitFor(() => screen.getByRole('button', { name: 'Voir les stories de @bob' }));
     fireEvent.click(screen.getByRole('button', { name: 'Voir les stories de @bob' }));
     expect(screen.getByRole('dialog', { name: 'Story de @bob' })).toBeTruthy();
+    expect(screen.getByRole('img', { name: 'Photo de bob' })).toBeTruthy();
+    expect(screen.getByText('Une belle photo.')).toBeTruthy();
     fireEvent.keyDown(window, { key: 'ArrowRight' });
     expect(screen.getByRole('dialog', { name: 'Story de @alice' })).toBeTruthy();
     expect(await screen.findByRole('button', { name: 'Supprimer' })).toBeTruthy();
