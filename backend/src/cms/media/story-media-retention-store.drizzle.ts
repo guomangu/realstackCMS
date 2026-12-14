@@ -41,10 +41,10 @@ export function createDrizzleStoryMediaRetentionStore(): StoryMediaRetentionStor
         WHERE NOT EXISTS (SELECT 1 FROM cms_story_media_retention q WHERE q.site_id=m.site_id AND q.media_id=m.id)
         ORDER BY m.created_at LIMIT $2
       ), candidates AS (
-        SELECT * FROM story_candidates
-        UNION ALL
+        SELECT * FROM story_candidates UNION ALL
         SELECT m.site_id,m.id,m.storage_key,m.created_at FROM cms_media m
         WHERE m.variants @> '{"storyScoped":true}'::jsonb
+          AND (m.deleted_at IS NOT NULL OR m.created_at < $1::timestamptz - interval '24 hours')
           AND NOT EXISTS (SELECT 1 FROM cms_story_media_retention q WHERE q.site_id=m.site_id AND q.media_id=m.id)
         ORDER BY created_at LIMIT $2
       )
