@@ -12,11 +12,12 @@ test('stories list self and followed authors only, expires by CMS timestamp, and
   assert.equal((await ctx.app.request(path, { headers: ctx.headers(ctx.expired(ctx.alice.id)) })).status, 401)
   assert.equal((await ctx.app.request(path, { headers: ctx.headers(ctx.token(ctx.alice.id, 'site-other')) })).status, 401)
   await ctx.follow(ctx.alice.id, ctx.bob.id)
-  const now = Date.now(), ownResponse = await createStory(ctx, 'demo', ctx.alice.id, 'site-demo', ctx.photo, { ownerId: 'spoof', author: 'spoof', expiresAt: '2027-01-01T00:00:00.000Z' })
+  const now = Date.now(), ownResponse = await createStory(ctx, 'demo', ctx.alice.id, 'site-demo', ctx.photo, { caption: 'Viewer story', ownerId: 'spoof', author: 'spoof', expiresAt: '2027-01-01T00:00:00.000Z' })
   assert.equal(ownResponse.status, 201)
   const own = (await ownResponse.json() as { story: any }).story
   assert.equal(own.author, 'alice'); assert.equal(own.authorId, ctx.alice.id); assert.equal(own.isOwn, true)
-  assert.equal(own.media, `/api/v1/media/${ctx.photo}`); assert.equal(own.seenByMe, false)
+  assert.equal(own.media, `/api/v1/media/${ctx.photo}`); assert.equal(own.altText, 'P55 story photo')
+  assert.equal(own.caption, 'Viewer story'); assert.equal(own.seenByMe, false)
   assert.ok(Math.abs(Date.parse(own.expiresAt) - now - 86_400_000) < 10_000)
   const bob = (await (await createStory(ctx, 'demo', ctx.bob.id, 'site-demo', ctx.photo)).json() as { story: any }).story
   await createStory(ctx, 'demo', ctx.carol.id, 'site-demo', ctx.photo)
