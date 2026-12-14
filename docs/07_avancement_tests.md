@@ -772,6 +772,57 @@ arrêtée proprement par SIGINT, PID preview arrêté, conteneurs/volumes retir�
 temporaire `CMS_MEDIA_DIR` vide supprimé. Les ports `3002`, `8081`, `5433`, `6380` sont
 libres. Aucun nettoyage SQL global ou de données hors stack P59 n'a été effectué.
 
+**P60 — GraphQL Playground et Content Staging (2026-12-14) :** les baselines 116/117
+ont d'abord échoué sur `/login` : les fixtures enregistraient l'administrateur sans ouvrir
+de session navigateur. Après ajout du login réel, les API GraphQL et snapshot/diff/promote
+fonctionnaient, mais les deux écrans restaient sur `/entries`. La navigation directe
+GraphQL retombait sur Entrées, le lien GraphQL de la barre latérale n'aboutissait pas et
+le résultat `Préproduction · Studio` du lanceur pour Staging revenait aussi à Entrées.
+Le défaut venait des options Expo Tabs `href: null` sur ces écrans cachés. Le commit FE
+`eefb714` les conserve hors des onglets avec `tabBarButton: () => null`, tout en gardant
+les routes accessibles; les tests passent par les contrôles UI après authentification.
+
+La spec 116 crée le type `articles` et un document publié connu, exécute `{ articles
+{ id data } }`, puis vérifie la même réponse par hash de requête persistée et dans le
+champ de résultat du Playground. La spec 117 crée un document brouillon, capture le
+snapshot `draft`, modifie son contenu avec l'API CMS, capture `staging`, exige un diff
+non vide avec l'ancienne et la nouvelle valeur, puis promeut le snapshot staging en
+production et vérifie le contenu du snapshot promu. L'interface couvre la gestion des
+snapshots et leur diff; aucun parcours de prévisualisation live n'est revendiqué.
+
+Après le correctif des routes, les deux specs Playwright passent **2/2**, séquentiellement,
+un worker et verrou commun : 116 en **2,7 s**, puis 117 en **2,8 s**. Les commandes
+utilisent le binaire Playwright direct, les variables E2E explicites pour API
+`127.0.0.1:3002`, preview `127.0.0.1:8081` et PostgreSQL `127.0.0.1:5433`, sans `.env`.
+Le typecheck ciblé de `helpers-content-platform.ts` et des specs 116/117 passe; le
+Playwright `--list` trouve **2 tests**, la garde signale **2 294 fichiers** conformes à
+100 lignes et `git diff --check` passe.
+
+La build frontend exécutée après intégration du correctif avec
+`EXPO_NO_DOTENV=1 npm run build --workspace frontend` produit **99 bundles et 94 routes
+statiques**, dont GraphQL et Staging; API, PostgreSQL, Redis et preview isolés étaient
+healthy pendant les tests. La revue BrowserOS Neo est distincte des assertions E2E et
+a réutilisé la page 4 à `http://127.0.0.1:8081`. Elle a vérifié le Playground avec la
+requête affichant l'article publié, puis le parcours Staging draft → capture staging →
+promotion production. Elle a aussi révélé un défaut de contraste sur une carte sombre.
+Après le correctif FE `73777f4` et une nouvelle build servie par la preview, le contraste
+et les contrôles ont été vérifiés lisibles. Revue manuelle BrowserOS : **PASS** pour ces
+parcours et le contrôle de contraste.
+
+Le nettoyage API du site créé pour BrowserOS a vérifié **0 site, document, type ou média
+actif**, **0 requête persistée** et **0 snapshot** pour cette fixture. Les fixtures des
+specs finales `graphql-mxnkfl8c` et `staging-mxnkfwhg` sont supprimées; PostgreSQL confirme
+pour chaque slug un site soft-deleted et **0 document, type, média, requête persistée et
+snapshot**. Les résidus exacts des baselines `graphql-mxnjnbfj` (une requête persistée)
+et `staging-mxnjpeg2` (trois snapshots staging) ont ensuite été supprimés par des DELETE
+SQL bornés au `site_id` et aux IDs de ces lignes; aucun slug voisin n'a été nettoyé.
+
+La stack `p60-graphql-staging` a ensuite été arrêtée avec
+`podman compose -p p60-graphql-staging -f compose.test.yaml down -v` (**exit 0**).
+Le Redis isolé contenait 34 clés; `FLUSHALL` appliqué à cette instance dédiée a été suivi
+de `DBSIZE=0`. Les conteneurs et volumes PostgreSQL/Redis ont été retirés. Aucun service
+de développement ou de production n'a été touché; aucun `.env` n'a été chargé.
+
 ## 3. Roadmap du projet
 
 Les jalons, priorités et statuts du projet sont maintenus dans la [roadmap canonique](../ROADMAP.md). Ce document conserve les résultats et l’historique des validations; il ne duplique pas la liste des chantiers.
