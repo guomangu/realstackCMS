@@ -18,11 +18,17 @@ test('Stories serve signed no-store photos and hide media as soon as its Story e
     expect(items.some((item) => item.id === demo!.stories.expired)).toBe(false)
     const own = items.find((item) => item.id === demo!.stories.own)!
     expect(own.media).toMatch(new RegExp(`^/api/v1/public/${demo.main.slug}/social/stories/${own.id}/media\\?sig=[a-f0-9]{64}$`, 'i'))
-    const photo = await request.get(`${API}${own.media}`)
-    expect(photo.status()).toBe(200); expect(photo.headers()['cache-control']).toBe('no-store')
     await page.addInitScript(({ slug, jwt }) => sessionStorage.setItem(`rs:visitor-jwt:${slug}`, jwt), { slug: demo.main.slug, jwt: demo.actors.viewer.jwt })
     await page.goto(`/s/${demo.main.slug}`)
-    await expect(page.getByRole('button', { name: `Voir les stories de @${demo.actors.viewer.username}` })).toBeVisible()
+    const ownerButton = page.getByRole('button', { name: `Voir les stories de @${demo.actors.viewer.username}` })
+    await expect(ownerButton).toBeVisible()
+    const mediaPath = `/api/v1/public/${demo.main.slug}/social/stories/${own.id}/media`
+    const loadedPhoto = page.waitForResponse((response) => new URL(response.url()).pathname === mediaPath && response.request().method() === 'GET')
+    await ownerButton.click()
+    const validPhoto = await loadedPhoto
+    expect(validPhoto.status()).toBe(200); expect(validPhoto.headers()['cache-control']).toBe('no-store')
+    const storyImage = page.getByRole('img', { name: 'P55 story photo' })
+    await expect(storyImage).toBeVisible()
     const docResponse = await request.get(`${API}/api/v1/cms/${demo.main.slug}/story/${own.id}`, { headers: { authorization: `Bearer ${demo.agent!.token}` } })
     await assertP52Status(docResponse, 200, 'P57 Story CMS lookup')
     const document = await docResponse.json() as { data: Record<string, unknown> }
@@ -32,12 +38,20 @@ test('Stories serve signed no-store photos and hide media as soon as its Story e
     const authors = await request.get(`${API}/api/v1/render/${demo.main.slug}/authors/${demo.actors.viewer.username}`)
     const authorItems = (await authors.json() as { items: { id: string }[] }).items
     expect(authorItems.some((item) => item.id === own.id)).toBe(false)
-    const mediaPath = `/api/v1/public/${demo.main.slug}/social/stories/${own.id}/media`
-    const failedPhoto = page.waitForResponse((response) => new URL(response.url()).pathname === mediaPath && response.request().method() === 'GET')
-    await page.getByRole('button', { name: `Voir les stories de @${demo.actors.viewer.username}` }).click()
+    const failedPhoto = page.waitForResponse((response) => {
+      const url = new URL(response.url())
+      return url.pathname === mediaPath && url.searchParams.has('refresh') && response.request().method() === 'GET'
+    })
+    await storyImage.evaluate((element) => {
+      const image = element as HTMLImageElement, url = new URL(image.src)
+      url.searchParams.set('refresh', String(Date.now())); image.src = url.toString()
+    })
     const expiredPhoto = await failedPhoto
     expect(expiredPhoto.status()).toBe(404); expect(expiredPhoto.headers()['cache-control']).toBe('no-store')
-    await expect(page.getByText('Cette photo de story n’est plus disponible.')).toBeVisible()
+    await expect(page.getByRole('alert').getByText('Cette photo de story n’est plus disponible.')).toBeVisible()
+    const closeExpired = page.getByRole('button', { name: 'Fermer la story expirée' })
+    await expect(closeExpired).toBeVisible(); await closeExpired.click()
+    await expect(ownerButton).toHaveCount(0)
   } finally {
     if (demo) await cleanupP55Stories(request, demo)
   }
