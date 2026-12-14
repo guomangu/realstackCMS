@@ -4,7 +4,7 @@ import { loginFirstE2EUser } from '../helpers-sitegu-fixture'
 import { cleanupFieldComments, type FieldCommentFixture } from '../helpers-field-comments'
 
 test('Field comments can be added, resolved, and queried as mentions', async ({ page }) => {
-  const slug = `field-comments-${Date.now().toString(36)}`, fixture: FieldCommentFixture = { slug, entityUid: 'article' }
+  const slug = `field-comments-${Date.now().toString(36)}`, fixture: FieldCommentFixture = { slug, entityUid: 'article', entrySlug: 'field-comments-entry' }
   await loginFirstE2EUser(page)
   try {
     const site = await apiFetch('/api/v1/admin/sites', { method: 'POST', body: JSON.stringify({ slug, name: 'Field Comments E2E' }) })
@@ -21,14 +21,14 @@ test('Field comments can be added, resolved, and queried as mentions', async ({ 
     await page.getByRole('button', { name: 'Comments · 0', exact: true }).click()
     await page.getByLabel('Comment on title', { exact: true }).fill('Please clarify this title @editor')
     const posted = page.waitForResponse(response => response.url().endsWith(`/documents/${fixture.documentId}/comments`) && response.request().method() === 'POST')
-    await page.getByText('Add comment', { exact: true }).click()
+    await page.getByRole('button', { name: 'Add comment', exact: true }).click()
     expect((await posted).status()).toBe(201)
     await expect(page.getByText('Admin: Please clarify this title @editor', { exact: true })).toBeVisible()
     const mentions = await apiFetch(`/api/v1/admin/sites/${slug}/mentions?user=editor`)
     expect(mentions.status()).toBe(200)
     expect((await mentions.json() as { items: { document_id: string; mentions_json: string[] }[] }).items).toContainEqual(expect.objectContaining({ document_id: fixture.documentId, mentions_json: ['editor'] }))
     const resolved = page.waitForResponse(response => response.url().includes(`/documents/${fixture.documentId}/comments/`) && response.url().endsWith('/resolve') && response.request().method() === 'PATCH')
-    await page.getByText('Resolve', { exact: true }).click()
+    await page.getByRole('button', { name: 'Resolve', exact: true }).click()
     expect((await resolved).status()).toBe(200); await expect(page.getByText('Resolved', { exact: true })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Comments · 0', exact: true })).toBeVisible()
     const remaining = await apiFetch(`/api/v1/admin/sites/${slug}/mentions?user=editor`)
