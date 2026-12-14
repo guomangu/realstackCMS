@@ -252,14 +252,21 @@ provisionne le site, ses visiteurs, le média et les Stories uniquement par l'AP
 puis nettoie dans `finally`. Les tests Hono ciblés passent **2/2**, le Playwright API-only
 **1/1 en 0,92 s**, et le viewer frontend ciblé **3/3** avec typecheck/export web passés.
 
-La stack E2E utilise une base PostgreSQL jetable distincte de la démo P52; son démarrage
-a appliqué les **90 migrations**, dont `0089_cms_social_story_views.sql`. Le store Drizzle
-réel a été contrôlé sur cette base pour l'unicité/idempotence, l'isolation du viewer et les
-listes vides. Après l'E2E, aucun site `p55-*` ne reste et Redis a été ramené à zéro clé.
-Une fixture Stories synthétique séparée est conservée temporairement sur la stack P55
-isolée pour la revue BrowserOS. Cette revue et le nettoyage final de la fixture ne sont
-pas consignés ici comme terminés; ils sont suivis par le mini-orchestrateur QA. La démo
-P52 et sa base n'ont pas été modifiées.
+Sur PostgreSQL jetable, les **90 migrations** ont été appliquées, dont
+`0089_cms_social_story_views.sql`; un second démarrage du migrateur n'en a appliqué aucune.
+Le store Drizzle réel confirme l'idempotence de `markSeen` et l'isolation par visiteur.
+Après l'E2E, aucun site `p55-*` ne restait et Redis comptait zéro clé. La démo P52 et sa
+base n'ont pas été modifiées.
+
+BrowserOS Neo : les outils MCP sont exposés; l'onglet P55 existant (page 4, chemin
+`/s/p55-stories-review-mxmkvmvx/compte`) a été réutilisé. Il affiche « Ce site est
+inaccessible » car la preview `localhost:8080` est arrêtée. Revue complète
+**BLOQUÉE / NON EXÉCUTÉE**; aucune fixture n'a été recréée. Podman 5.8.11 échoue avant
+Compose (`newuidmap`, écriture de `uid_map` refusée par EPERM), `sudo` est empêché par
+`no new privileges`, et Docker/PostgreSQL/Redis locaux sont absents. Aucun service ni
+fixture P55 ne reste actif. Condition de reprise : fournir un moteur conteneur rootless
+fonctionnel ou PostgreSQL/PostGIS et Redis de test isolés, puis relancer API/preview et
+la revue dans l'onglet existant. Aucun identifiant synthétique ni secret n'est consigné.
 
 > **Cycle de validation Concepteur #2 — Vague 7 (2026-12-07) :** Testeur-Contrôleur Codex `gpt-6-luna` (`cx_mxci5mab_8b4e53`, 6 auto-corrections directes sur place) + contrôles hôte 100 % verts, `0` fichier code `> 100` lignes (`backend/src`, `frontend/src`, `harvester/src`, `packages`, `e2e`) : Backend `182/182` (`cms-canvas-v7.test.ts`, `/audit/links`, `visibilityRules`) + PG `2/2`, Harvester `34/34`, Frontend (`expo lint` `0` erreur/warning, Vitest `26` fichiers / `98` tests dont `canvas-v7.test.tsx`), CLI `20/20` (`audit links`), Expo SDUI `16/16` (`matchesRegionVisibility`), Playwright `21` tests listés dans `14` specs (`14-canvas-audit-visibility.spec.ts` inclus). QA live `:3000` (`GET /audit/links` `200`, `PATCH /regions/:id` `visibilityRules` excluant `/articles` sans perdre `tree` -> `home=1`, `article=0`) et QA navigateur DOM-only `:8081` (`Visibilité de · Header`, `Appliquer visibilité` `200`, `Tablette`, `Annuler` / `Rétablir`, `Auditer les liens du site` `200`, `0` erreur console / `0` HTTP `>= 400`).
 > **Cycle de validation Concepteur #2 — Vague 6 (2026-12-07) :** Testeur-Contrôleur Codex `gpt-6-luna` (`cx_mxchqf2t_e8dff8`, 2 auto-corrections directes) + contrôles hôte 100 % verts : Backend `181/181` + PG `2/2`, Harvester `34/34`, Frontend `25` fichiers / `95` tests, CLI `19/19`, Expo SDUI `15/15`, Playwright `19` tests / `13` specs.
