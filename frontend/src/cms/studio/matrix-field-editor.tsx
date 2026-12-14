@@ -20,7 +20,7 @@ export function MatrixFieldEditor({ value, onChange }: { value: unknown; onChang
   const selected = blocks.find(block => block.id === editing);
   const updateContent = (content: string) => commit(blocks.map(block => block.id === editing ? { ...block, content } : block));
   return <View>
-    <View style={{flexDirection:'row',gap:8}}>{(['Blocs','Cartes','Index'] as const).map(item=><Pressable key={item} accessibilityRole="button" accessibilityLabel={item} accessibilityState={{ selected: mode === item }} onPress={()=>setMode(item)}><ThemedText>{item===mode?'● ':''}{item}</ThemedText></Pressable>)}</View>
+    <View style={{flexDirection:'row',gap:8}}>{(['Blocs','Cartes','Index'] as const).map(item=><Pressable key={item} {...{ 'aria-pressed': mode === item }} accessibilityRole="button" accessibilityLabel={item} accessibilityState={{ selected: mode === item }} onPress={()=>setMode(item)}><ThemedText>{item===mode?'● ':''}{item}</ThemedText></Pressable>)}</View>
     {mode==='Cartes'?<MatrixCardGrid blocks={blocks} onOpen={setEditing}/>:null}
     {mode==='Index'?<View><TextInput placeholder="Search blocks" value={search} onChangeText={setSearch}/>{blocks.filter(block=>(block.content??block.type).toLowerCase().includes(search.toLowerCase())).map(block=><Pressable key={block.id} onPress={()=>setEditing(block.id)}><ThemedText>{block.type} · {block.content||'Untitled'}</ThemedText></Pressable>)}</View>:null}
     <Pressable accessibilityRole="button" onPress={() => setCollapsed(!collapsed)}><ThemedText>{collapsed ? 'Expand all' : 'Collapse all'}</ThemedText></Pressable>

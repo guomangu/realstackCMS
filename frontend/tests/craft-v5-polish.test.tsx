@@ -24,9 +24,12 @@ describe('Craft 5 deep polish', () => {
   });
   it('switches Matrix from Blocs to Cartes and Index', () => {
     render(<MatrixFieldEditor value={[{ id: 'a', type: 'heading_text', enabled: true, content: 'Hello' }]} onChange={noop}/>);
-    expect(screen.getByRole('button', { name: 'Blocs' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Cartes' })); expect(screen.getByText('Hello')).toBeTruthy();
+    const blocs = screen.getByRole('button', { name: 'Blocs' }), cartes = screen.getByRole('button', { name: 'Cartes' });
+    expect(blocs.getAttribute('aria-pressed')).toBe('true'); expect(cartes.getAttribute('aria-pressed')).toBe('false');
+    fireEvent.click(cartes); expect(screen.getByText('Hello')).toBeTruthy();
+    expect(blocs.getAttribute('aria-pressed')).toBe('false'); expect(cartes.getAttribute('aria-pressed')).toBe('true');
     fireEvent.click(screen.getByRole('button', { name: 'Index' })); expect(screen.getByPlaceholderText('Search blocks')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Index' }).getAttribute('aria-pressed')).toBe('true');
   });
   it('shows clickable nested drawer breadcrumbs', () => {
     const select = vi.fn(); render(<SlideOutDrawer visible title="Élément" onClose={noop} breadcrumbs={['Entrée', 'Bloc', 'Élément']} onBreadcrumb={select}><Text>Nested</Text></SlideOutDrawer>);
