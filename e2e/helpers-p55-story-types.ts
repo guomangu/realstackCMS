@@ -1,7 +1,13 @@
-export type P55StoryUser = { id: string; username: string; email: string; jwt: string; siteSlug: string }
-export type P55StorySite = { slug: string; id: string; mediaId?: string }
+export type P55StoryActor = { id: string; email: string; username: string; jwt: string }
+export type P55StorySite = { slug: string; id: string; mediaId: string }
+export type P55StoryIds = { own: string; followed: string; stranger: string; foreign: string; expired: string }
 export type P55StoryDemo = {
-  suffix: string; main: P55StorySite; foreign: P55StorySite; siteToken?: { id: string; token: string }
-  agent?: { id: string; token: string }; viewer?: P55StoryUser; followed?: P55StoryUser
-  stranger?: P55StoryUser; foreignUser?: P55StoryUser; stories: { siteSlug: string; id: string }[]
+  suffix: string; main: P55StorySite; foreign: P55StorySite
+  agent?: { id: string; token: string }
+  actors: { viewer: P55StoryActor; followed: P55StoryActor; stranger: P55StoryActor; foreign: P55StoryActor }
+  stories: Partial<P55StoryIds>
+}
+export type P55StoryCleanupTarget = {
+  main?: Pick<P55StorySite, 'slug' | 'id'>; foreign?: Pick<P55StorySite, 'slug' | 'id'>
+  agent?: { id: string; token: string }
 }
