@@ -13,6 +13,12 @@ import { CraftSidebar } from '../src/cms/studio/craft-sidebar';
 
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
 describe('Craft sidebar links', () => {
+  it('marks the active navigation link as the current page', async () => {
+    api.entities.mockResolvedValue({ items: [] }); api.views.mockResolvedValue({ items: [] }); api.sites.mockResolvedValue({ items: [] });
+    render(<CraftSidebar slug="demo" />); fireEvent.click(screen.getByRole('button', { name: 'Toggle Studio navigation' }));
+    const active = await screen.findByRole('link', { name: 'Types de contenu' });
+    expect(active.getAttribute('aria-current')).toBe('page');
+  });
   it('exposes an entity href while preserving its exact accessible name', async () => {
     api.entities.mockResolvedValue({ items: [{ uid: 'article', displayName: 'Articles' }] });
     api.views.mockResolvedValue({ items: [] }); api.sites.mockResolvedValue({ items: [] });
