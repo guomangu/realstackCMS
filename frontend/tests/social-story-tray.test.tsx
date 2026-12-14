@@ -29,6 +29,9 @@ describe('public story tray', () => {
     await waitFor(() => screen.getByRole('button', { name: 'Voir les stories de @bob' }));
     fireEvent.click(screen.getByRole('button', { name: 'Voir les stories de @bob' }));
     expect(screen.getByRole('dialog', { name: 'Story de @bob' })).toBeTruthy();
+    expect(screen.getByRole('progressbar', { name: 'Progression de la story' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Mettre en pause la lecture automatique' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Reprendre la lecture automatique' }));
     expect(screen.getByRole('img', { name: 'Photo de bob' })).toBeTruthy();
     expect(screen.getByText('Une belle photo.')).toBeTruthy();
     fireEvent.keyDown(window, { key: 'ArrowRight' });
