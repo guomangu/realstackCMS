@@ -26,19 +26,19 @@ describe('ticket panel feedback', () => {
     const loading = screen.getByText('Chargement des tickets…')
     expect(loading.getAttribute('aria-live')).toBe('polite')
     await act(async () => finish({ items: [ticket] }))
-    expect(await screen.findByText(ticket.subject)).toBeTruthy()
+    expect(await screen.findByText(/Reset my password · ada@example\.test · open/)).toBeTruthy()
   })
   it('shows a load error and retries successfully', async () => {
     api.list.mockRejectedValueOnce(new Error('Ticket list unavailable')).mockResolvedValueOnce({ items: [ticket] })
     render(<TicketsPanel siteSlug="demo" />)
     expect((await screen.findByRole('alert')).textContent).toContain('Ticket list unavailable')
     fireEvent.click(screen.getByRole('button', { name: 'Réessayer' }))
-    expect(await screen.findByText(ticket.subject)).toBeTruthy(); expect(api.list).toHaveBeenCalledTimes(2)
+    expect(await screen.findByText(/Reset my password · ada@example\.test · open/)).toBeTruthy(); expect(api.list).toHaveBeenCalledTimes(2)
     await noUnhandled()
   })
   it('renders the empty state when no tickets match', async () => {
     api.list.mockResolvedValueOnce({ items: [] }); render(<TicketsPanel siteSlug="demo" />)
-    expect(await screen.findByText('Aucun ticket pour ce filtre.')).toBeTruthy()
+    expect(await screen.findByText('Aucun ticket.')).toBeTruthy()
   })
   it('keeps a failed reply draft, disables pending action, then clears and refreshes on success', async () => {
     let rejectReply!: (error: Error) => void
@@ -63,10 +63,11 @@ describe('ticket panel feedback', () => {
     let rejectStatus!: (error: Error) => void
     api.update.mockImplementationOnce(() => new Promise((_resolve, reject) => { rejectStatus = reject }))
       .mockImplementationOnce(async (_slug: string, _id: string, status: string) => { api.status = status })
-    render(<TicketsPanel siteSlug="demo" />); await screen.findByText(ticket.subject)
+    render(<TicketsPanel siteSlug="demo" />); await screen.findByText(/Reset my password · ada@example\.test · open/)
     fireEvent.click(screen.getByRole('button', { name: 'resolved' }))
-    const pending = await screen.findByRole('button', { name: 'Mise à jour…' })
-    expect(pending.hasAttribute('disabled') || pending.getAttribute('aria-disabled') === 'true').toBe(true)
+    const pending = await screen.findAllByRole('button', { name: 'Mise à jour…' })
+    expect(pending).toHaveLength(4)
+    expect(pending.every((button) => button.hasAttribute('disabled') || button.getAttribute('aria-disabled') === 'true')).toBe(true)
     await act(async () => rejectStatus(new Error('Status update denied')))
     expect((await screen.findByRole('alert')).textContent).toContain('Status update denied')
     fireEvent.click(screen.getByRole('button', { name: 'resolved' }))
