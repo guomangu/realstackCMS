@@ -1,6 +1,8 @@
 import { randomUUID } from 'node:crypto'
+import { bodyLimit } from 'hono/body-limit'
 import type { Hono } from 'hono'
 import { z } from 'zod'
+import { MAX_MEDIA_BYTES } from '../cms/media/media-service.js'
 import type { MediaRecord } from '../cms/media/media-repo.js'
 import { ApiError } from '../lib/errors.js'
 import type { PublicSocialInteractionDeps } from './cms-public-social-helpers.js'
@@ -10,6 +12,8 @@ import { storyAuthors, storyItem } from './cms-public-social-story-helpers.js'
 const CreateStory = z.object({ mediaId: z.uuid(), caption: z.string().trim().max(500).optional() })
 const StoryCaption = z.string().trim().max(500)
 const StoryId = z.uuid()
+const storyBodyLimit = bodyLimit({ maxSize: MAX_MEDIA_BYTES + 64 * 1024 })
+const isMultipart = (contentType: string | undefined) => /^multipart\/form-data(?:;|$)/i.test(contentType ?? '')
 const missing = () => new ApiError(404, 'STORY_NOT_FOUND', 'Story introuvable.')
 
 export function mountPublicSocialStoryRoutes(router: Hono, deps: PublicSocialInteractionDeps): void {
@@ -28,14 +32,15 @@ export function mountPublicSocialStoryRoutes(router: Hono, deps: PublicSocialInt
     const rows = await Promise.all(docs.items.map((doc) => storyItem(deps, site.id, viewer!.id, doc, authors, seen)))
     return c.json({ items: rows.filter((item) => item !== null) })
   })
-  router.post(base, async (c) => {
+  router.post(base, async (c, next) => isMultipart(c.req.header('content-type')) ? storyBodyLimit(c, next) : next(), async (c) => {
     const site = await ctx.site(c.req.param('siteSlug')), viewer = await ctx.viewer(c, site.id, true)
     let mediaId: string, caption: string | undefined, uploadedMediaId: string | undefined, media: MediaRecord | null
-    if ((c.req.header('content-type') ?? '').includes('multipart/form-data')) {
+    if (isMultipart(c.req.header('content-type'))) {
       const body = await c.req.parseBody(), file = body.file
       if (!file || !(file instanceof File)) throw new ApiError(400, 'FILE_REQUIRED', 'Choisissez une photo pour votre story.')
       if (!deps.storyPhotoUpload) throw new ApiError(503, 'STORY_UPLOAD_UNAVAILABLE', 'L’envoi de photos est momentanément indisponible.')
       caption = StoryCaption.parse(typeof body.caption === 'string' ? body.caption : '') || undefined
+      if (file.size > MAX_MEDIA_BYTES) throw new ApiError(413, 'PAYLOAD_TOO_LARGE', `Fichier > ${MAX_MEDIA_BYTES / 1024 / 1024} Mo.`, { maxBytes: MAX_MEDIA_BYTES })
       const photo = await deps.storyPhotoUpload.upload({ siteId: site.id, filename: file.name || 'story', mimeType: file.type, buffer: Buffer.from(await file.arrayBuffer()), altText: '' })
       mediaId = uploadedMediaId = photo.id; media = photo
     } else {
