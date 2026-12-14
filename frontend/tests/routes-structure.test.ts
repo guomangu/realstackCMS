@@ -57,6 +57,29 @@ describe('Studio hidden deep-link routes', () => {
   }
 })
 
+describe('CraftLauncher destinations', () => {
+  it('registers every launcher route without excluding its deep link', () => {
+    const studioDir = join(appDir, 'studio', '[siteSlug]')
+    const layout = readFileSync(join(studioDir, '_layout.tsx'), 'utf8')
+    const launcher = readFileSync(join(appDir, '../cms/studio/craft-launcher.tsx'), 'utf8')
+    const declared = launcher.match(/const allRoutes = '([^']+)'/)
+    expect(declared).toBeTruthy()
+    const routes = declared?.[1].split(',') ?? []
+    expect(routes).toHaveLength(82)
+    for (const route of routes) {
+      expect(existsSync(join(studioDir, `${route}.tsx`))).toBe(true)
+      const start = layout.indexOf(`<Tabs.Screen name="${route}"`)
+      expect(start).toBeGreaterThanOrEqual(0)
+      const next = layout.indexOf('<Tabs.Screen name="', start + 1)
+      expect(layout.slice(start, next < 0 ? layout.length : next)).not.toContain('href: null')
+    }
+    expect(existsSync(join(studioDir, 'plugin', '[name].tsx'))).toBe(true)
+    const pluginStart = layout.indexOf('<Tabs.Screen name="plugin/[name]"')
+    expect(pluginStart).toBeGreaterThanOrEqual(0)
+    expect(layout.slice(pluginStart, layout.indexOf('<Tabs.Screen name="', pluginStart + 1))).not.toContain('href: null')
+  })
+})
+
 describe('SSR-safe app theme', () => {
   it('uses the hydration-stable color scheme hook for the root native tabs', () => {
     const appTabs = readFileSync(join(appDir, '../components/app-tabs.tsx'), 'utf8')
