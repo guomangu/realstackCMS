@@ -14,7 +14,7 @@ import type { CardTemplate } from '../cards/card.types.js'
 import type { CanvasStore } from '../canvas/canvas-store.js'
 import { renderPageCanvas } from '../canvas/page-canvas-render.js'
 import type { MediaStore } from '../media/media-repo.js'
-import { hydratePublicMedia } from '../documents/public-media-hydration.js'
+import { hydratePublicMedia, isExpiredStory } from '../documents/public-media-hydration.js'
 import { createPageRenderEtag } from './page-renderer-etag.js'
 
 export interface RenderDeps {
@@ -67,7 +67,8 @@ export async function resolvePath(deps: RenderDeps, siteSlug: string, rawPath: s
   if (page?.pageKind === 'entity_detail' && page.boundEntityUid) {
     const slug = routeParams.slug ?? routeParams.id ?? page.slug
     entity = await deps.documents(site.id, page.boundEntityUid).findOne(slug, { status: 'published', releaseId })
-    if (entity) entity = await hydratePublicMedia(entity, site.id, deps.media)
+    if (entity && page.boundEntityUid === 'story' && isExpiredStory(entity, Date.now(), page.boundEntityUid)) entity = null
+    if (entity) entity = await hydratePublicMedia(entity, site.id, deps.media, page.boundEntityUid)
   }
   const viewsData: Record<string, DocumentPage> = {}
   const allViews = await deps.views.listBySite(site.id)
@@ -79,7 +80,8 @@ export async function resolvePath(deps: RenderDeps, siteSlug: string, rawPath: s
     if (!view) continue
     const populate = extractPopulateFromCard(view.cardTemplateUid, cardsByUid)
     viewsData[view.uid] = await executeView({ ...view, queryConfig: { ...view.queryConfig, populate } }, {}, deps.documents(site.id, view.entityUid))
-    if (deps.media) viewsData[view.uid] = { ...viewsData[view.uid], items: await Promise.all(viewsData[view.uid]!.items.map((item) => hydratePublicMedia(item, site.id, deps.media))) }
+    const items = viewsData[view.uid]!.items.filter((item) => view.entityUid !== 'story' || !isExpiredStory(item, Date.now(), view.entityUid))
+    viewsData[view.uid] = { ...viewsData[view.uid]!, items: await Promise.all(items.map((item) => hydratePublicMedia(item, site.id, deps.media, view.entityUid))) }
   }
   const entityUids = new Set<string>(allViews.map((v) => v.entityUid))
   if (page?.boundEntityUid) entityUids.add(page.boundEntityUid)

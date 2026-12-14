@@ -9,21 +9,22 @@ export function mediaReferenceId(value: unknown): string | null {
   return first && typeof first === 'object' && typeof (first as MediaReference).id === 'string' ? (first as MediaReference).id as string : null
 }
 
-export function isExpiredStory(document: { entityUid?: unknown; data?: Record<string, unknown> }, now = Date.now()): boolean {
-  if (document.entityUid !== 'story') return false
+export function isExpiredStory(document: { entityUid?: unknown; data?: Record<string, unknown> }, now = Date.now(), entityUid?: string): boolean {
+  if ((entityUid ?? document.entityUid) !== 'story') return false
   const expiresAt = String(document.data?.['expires-at'] ?? document.data?.expiresAt ?? ''), expiry = Date.parse(expiresAt)
   return !Number.isFinite(expiry) || expiry <= now
 }
 
-const isManagedMediaUrl = (value: unknown) => typeof value === 'string' && /(?:^|\/)api\/v1\/media(?:\/|$)/i.test(value)
-function stripInlineMediaUrl(value: unknown): unknown {
-  if (Array.isArray(value)) return value.map(stripInlineMediaUrl)
+const isManagedMediaUrl = (value: unknown) => typeof value === 'string' && /(?:^|\/)api\/v1\/(?:media(?:\/|$)|(?:cms|render)\/[^/?#]+\/media\/[^/?#]+\/transform(?:[/?#]|$))/i.test(value)
+function stripManagedMediaLinks(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(stripManagedMediaLinks)
   if (!value || typeof value !== 'object') return value
-  return Object.fromEntries(Object.entries(value).filter(([key]) => key !== 'url').map(([key, item]) => [key, stripInlineMediaUrl(item)]))
+  return Object.fromEntries(Object.entries(value).filter(([key, item]) => !['url', 'imageUrl', 'mediaUrl'].includes(key) || !isManagedMediaUrl(item))
+    .map(([key, item]) => [key, stripManagedMediaLinks(item)]))
 }
 function scrubStoryMedia<T extends { data?: Record<string, unknown> }>(document: T): T {
-  const { media: _media, imageUrl: _imageUrl, mediaUrl: _mediaUrl, imageAlt: _imageAlt, ...data } = document.data ?? {}
-  return { ...document, data } as T
+  const { media: _media, ...data } = document.data ?? {}
+  return { ...document, data: stripManagedMediaLinks(data) as Record<string, unknown> } as T
 }
 
 export async function publicMediaForReference(value: unknown, siteId: string, media?: PublicMedia, entityUid?: string) {
@@ -38,14 +39,8 @@ export async function hydratePublicMedia<T extends { entityUid?: string; data?: 
   const data = document.data ?? {}
   if (entityUid === 'story') return scrubStoryMedia(document)
   const image = await publicMediaForReference(data.media, siteId, media, entityUid)
-  const safeData = { ...data }
-  if (data.media !== undefined) safeData.media = stripInlineMediaUrl(data.media)
-  if (!image) {
-    if (data.media !== undefined || isManagedMediaUrl(data.imageUrl) || isManagedMediaUrl(data.mediaUrl)) {
-      delete safeData.imageUrl; delete safeData.mediaUrl; delete safeData.imageAlt
-    }
-    return { ...document, data: safeData }
-  }
+  const safeData = stripManagedMediaLinks(data) as Record<string, unknown>
+  if (!image) return { ...document, data: safeData }
   const chosen = typeof data.imageUrl === 'string' && !isManagedMediaUrl(data.imageUrl) ? data.imageUrl : typeof data.mediaUrl === 'string' && !isManagedMediaUrl(data.mediaUrl) ? data.mediaUrl : image.url
   return { ...document, data: { ...safeData, imageUrl: chosen, mediaUrl: chosen, imageAlt: image.altText } }
 }

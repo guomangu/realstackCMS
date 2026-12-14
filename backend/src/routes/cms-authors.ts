@@ -2,7 +2,7 @@ import { Hono } from 'hono'
 import { ApiError } from '../lib/errors.js'
 import type { RenderRouterDeps } from './cms-render.js'
 import { collectAuthorHandles, slugifyHandle, summarizePublicDoc } from '../cms/documents/public-doc-summary.js'
-import { publicMediaForReference } from '../cms/documents/public-media-hydration.js'
+import { hydratePublicMedia, isExpiredStory, publicMediaForReference } from '../cms/documents/public-media-hydration.js'
 
 type Deps = Pick<RenderRouterDeps, 'sites' | 'registry' | 'service' | 'media' | 'socialInteractions'>
 export function createCmsAuthorsRouter(deps: Deps): Hono {
@@ -16,9 +16,11 @@ export function createCmsAuthorsRouter(deps: Deps): Hono {
     for (const entity of schema.entityTypes) {
       const docs = await deps.service.documents(site.id, entity.uid).findMany({ status: 'published', limit: 100_000 })
       for (const raw of docs.items) {
-        const doc = summarizePublicDoc(raw, entity)
+        if (entity.uid === 'story' && isExpiredStory(raw, Date.now(), entity.uid)) continue
+        const safeRaw = await hydratePublicMedia(raw, site.id, deps.media, entity.uid)
+        const doc = summarizePublicDoc(safeRaw, entity)
         if (!collectAuthorHandles(doc.data).some((value) => value === wanted || slugifyHandle(value) === wanted)) continue
-        const image = await publicMediaForReference(doc.data.media, site.id, deps.media)
+        const image = await publicMediaForReference(doc.data.media, site.id, deps.media, entity.uid)
         authored.push({ entityUid: entity.uid, doc, image })
       }
     }

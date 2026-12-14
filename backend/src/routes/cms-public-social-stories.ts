@@ -30,12 +30,13 @@ export function mountPublicSocialStoryRoutes(router: Hono, deps: PublicSocialInt
     let photo, caption: string | undefined
     if (isMultipart(c.req.header('content-type'))) {
       const body = await c.req.parseBody(), file = body.file
-      if (!file || !(file instanceof File)) throw new ApiError(400, 'FILE_REQUIRED', 'Choisissez une photo pour votre story.')
+      if (!file || !(file instanceof File)) { throw new ApiError(400, 'FILE_REQUIRED', 'Choisissez une photo pour votre story.') }
       ({ photo, caption } = await uploadStoryFile(deps, site.id, file, typeof body.caption === 'string' ? body.caption : ''))
     } else {
       const input = CreateStory.parse(await c.req.json().catch(() => ({})))
       caption = input.caption; photo = await cloneStoryPhoto(deps, site.id, input.mediaId)
     }
+    if (!photo) throw new ApiError(500, 'STORY_UPLOAD_FAILED', 'La photo n’a pas pu être enregistrée.')
     return c.json({ story: await publishStory(deps, site, viewer!, photo, caption) }, 201)
   })
   router.get(`${base}/:storyId/media`, async (c) => {

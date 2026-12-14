@@ -6,15 +6,16 @@ import type { ViewStore } from '../views/view-repo.js'
 import { executeView } from '../views/view-executor.js'
 import type { SchemaRegistry } from '../registry/schema-registry.js'
 import type { MediaStore } from '../media/media-repo.js'
-import { hydratePublicMedia } from '../documents/public-media-hydration.js'
+import { hydratePublicMedia, isExpiredStory } from '../documents/public-media-hydration.js'
 export interface CanvasPageRender { resolvedTree: ResolvedCanvasNode[]; globalRegions: { header: ResolvedCanvasNode[][]; footer: ResolvedCanvasNode[][]; announcement: ResolvedCanvasNode[][]; sidebar: ResolvedCanvasNode[][]; all: ResolvedCanvasNode[][] }; breadcrumbs: { label: string; path: string }[] }
 const matchesPath = (path: string, rule: string) => rule === '*' || (rule.endsWith('*') ? path.startsWith(rule.slice(0, -1)) : rule === '/' ? path === '/' : path === rule || path.startsWith(`${rule.replace(/\/$/, '')}/`))
 export async function renderPageCanvas(input: { store: CanvasStore; siteId: string; siteSlug?: string; tree?: CanvasNode[]; path: string; routeParams: Record<string, string>; entity?: Record<string, unknown> | null; views: ViewStore; registry?: SchemaRegistry; docs: (uid: string) => DocumentServiceApi; media?: Pick<MediaStore, 'findById'> }): Promise<CanvasPageRender> {
-  const doc = input.entity
+  const doc = input.entity && !(input.entity.entityUid === 'story' && isExpiredStory(input.entity, Date.now(), 'story')) ? input.entity : null
   const routeEntity: Record<string, unknown> | undefined = doc ? { ...((doc.data as Record<string, unknown> | undefined) ?? {}), ...doc, id: doc.id, slug: doc.slug, url: String(doc.url ?? `/${String(doc.entityUid ?? '')}/${String(doc.slug ?? doc.id ?? '')}`) } : undefined
   const enrich = async (uid: string, rows: any[]) => {
     const pattern = input.registry ? (await input.registry.entity(input.siteId, uid)).pathPattern : null
-    const hydrated = await Promise.all(rows.map((row) => hydratePublicMedia(row, input.siteId, input.media)))
+    const visible = rows.filter((row) => uid !== 'story' || !isExpiredStory(row, Date.now(), uid))
+    const hydrated = await Promise.all(visible.map((row) => hydratePublicMedia(row, input.siteId, input.media, uid)))
     return hydrated.map((d) => { const slug = String(d.slug ?? d.id); return { ...d, ...(d.data as Record<string, unknown>), data: d.data, url: pattern ? pattern.replace(':slug', slug) : `/${uid}/${slug}` } })
   }
   const query = async (props: Record<string, unknown>, ctx: Record<string, unknown>) => {
