@@ -22,14 +22,14 @@ import { ConditionBuilder } from './condition-builder';
 import { cmsAuthoringPro } from '../api/cms-authoring-pro-client';
 import { docEditFieldTab, docEditTabs } from './doc-edit-field-tabs';
 export function DocEditForm({ siteSlug, entityUid, doc, fields, onSaved, onClose, focusField }: { siteSlug: string; entityUid: string; doc: CmsDocument; fields: CmsField[]; onSaved: () => void; onClose: () => void; focusField?: string }) {
-  const [values, setValues] = useState<Record<string, unknown>>(() => ({ ...doc.data })); const [busy, setBusy] = useState(false); const [message, setMessage] = useState(''); const [assignee, setAssignee] = useState('');
+  const [values, setValues] = useState<Record<string, unknown>>(() => initialDocumentValues(doc, fields)); const [savedValues, setSavedValues] = useState<Record<string, unknown>>(() => initialDocumentValues(doc, fields)); const [busy, setBusy] = useState(false); const [message, setMessage] = useState(''); const [assignee, setAssignee] = useState('');
   const autosaveRevision = useRef(0); const [autosaveStatus, setAutosaveStatus] = useState<'idle' | 'pending' | 'saving' | 'saved' | 'error'>('idle');
   const [status,setStatus]=useState(doc.status);const [compare,setCompare]=useState(false);const {width}=useWindowDimensions();const [contentTab,setContentTab]=useState('Contenu');const [fieldWidth,setFieldWidth]=useState(100);
   const workflows = useCmsQuery(useCallback((signal: AbortSignal) => cmsWorkflows.list(siteSlug, signal), [siteSlug]), `workflows:${siteSlug}`);
   useEffect(()=>{if(!focusField||Platform.OS!=='web'||typeof document==='undefined')return;const el=Array.from(document.querySelectorAll<HTMLElement>('[data-craft-field]')).find(node=>node.dataset.craftField===focusField);el?.scrollIntoView({block:'center',behavior:'smooth'});el?.querySelector<HTMLElement>('input,textarea,button,[tabindex]')?.focus()},[focusField]);
   const releases = useCmsQuery(useCallback((signal: AbortSignal) => cmsAdmin.listReleases(siteSlug, signal), [siteSlug]), `releases:${siteSlug}`);
   const components = useCmsQuery(useCallback((signal: AbortSignal) => cmsAdmin.listComponents(siteSlug, signal), [siteSlug]), `components:${siteSlug}`);
-  const dirty = JSON.stringify(values) !== JSON.stringify(doc.data); useUnsavedGuard(dirty);
+  const dirty = JSON.stringify(values) !== JSON.stringify(savedValues); useUnsavedGuard(dirty);
   const update = (name: string, value: unknown) => { autosaveRevision.current += 1; setAutosaveStatus('pending'); setValues((current) => ({ ...current, [name]: value })); };
   useEffect(() => {
     if (!dirty) return;
@@ -45,7 +45,7 @@ export function DocEditForm({ siteSlug, entityUid, doc, fields, onSaved, onClose
     }, 700);
     return () => clearTimeout(timer);
   }, [dirty, siteSlug, doc.id, values]);
-  const save = async () => { autosaveRevision.current += 1; setAutosaveStatus('idle'); setBusy(true); try { await cmsContent.update(siteSlug, entityUid, doc.id, { data: values }); setMessage('Brouillon enregistré.'); onSaved(); } catch { setMessage('Enregistrement impossible.'); } finally { setBusy(false); } };
+  const save = async () => { autosaveRevision.current += 1; setAutosaveStatus('idle'); setBusy(true); try { await cmsContent.update(siteSlug, entityUid, doc.id, documentUpdatePayload(fields, values)); setSavedValues(values); setMessage('Brouillon enregistré.'); onSaved(); } catch { setMessage('Enregistrement impossible.'); } finally { setBusy(false); } };
   const action = async (label: string, run: () => Promise<unknown>) => { setBusy(true); try { await run(); setMessage(label); onSaved(); } catch { setMessage(`${label} impossible.`); } finally { setBusy(false); } };
   const slugField = fields.find((field) => field.fieldType === 'slug');
   const contentTabs = docEditTabs(fields);
@@ -60,4 +60,19 @@ export function DocEditForm({ siteSlug, entityUid, doc, fields, onSaved, onClose
     {(releases.data?.items ?? []).map((release) => <StudioBtn key={release.id} onPress={() => void action('Ajouté à la release.', () => cmsAdmin.addReleaseItem(siteSlug, release.id, { docRowId: doc.id, entityUid }))}><ThemedText>Ajouter à {release.name}</ThemedText></StudioBtn>)}
     <CompareRevisionsModal visible={compare} left={doc.data} right={values} onClose={()=>setCompare(false)}/>{message ? <ThemedText accessibilityRole={message.includes('impossible') ? 'alert' : undefined}>{message}</ThemedText> : null}
   </View><EntryDetailsPane status={status==='published'?'Publié':status==='scheduled'?'Programmé':status==='expired'?'Expiré':'Brouillon'} slug={doc.slug??''} locale={doc.locale} author={String((doc as unknown as Record<string,unknown>).author??'')} published={String((doc as unknown as Record<string,unknown>).publishedAt??'')} expires={String((doc as unknown as Record<string,unknown>).expiresAt??'')} busy={busy} onStatus={value=>setStatus(({Publié:'published',Programmé:'scheduled',Brouillon:'draft',Expiré:'expired'} as Record<string,string>)[value])} onSave={()=>void save()} onDraft={()=>void cmsContent.update(siteSlug,entityUid,doc.id,{data:values})} onPreview={()=>setMessage('Aperçu live prêt · ⌘P')}/></View>;
+}
+function initialDocumentValues(doc: CmsDocument, fields: CmsField[]) {
+  const values = { ...doc.data };
+  for (const field of fields.filter(item => item.fieldType === 'relation')) {
+    if (!Object.prototype.hasOwnProperty.call(doc.relations ?? {}, field.name)) continue;
+    const linked = doc.relations[field.name], entries = Array.isArray(linked) ? linked : linked ? [linked] : [];
+    values[field.name] = entries.map(item => item.id);
+  }
+  return values;
+}
+function documentUpdatePayload(fields: CmsField[], values: Record<string, unknown>) {
+  const relationFields = fields.filter(field => field.fieldType === 'relation'), names = new Set(relationFields.map(field => field.name));
+  const data = Object.fromEntries(Object.entries(values).filter(([name]) => !names.has(name)));
+  const relations = Object.fromEntries(relationFields.filter(field => Object.prototype.hasOwnProperty.call(values, field.name)).map(field => [field.name, values[field.name]]));
+  return Object.keys(relations).length ? { data, relations } : { data };
 }
