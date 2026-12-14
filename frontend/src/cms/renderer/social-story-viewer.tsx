@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Image, Modal, Pressable, StyleSheet, View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { cmsSocialStories, type SocialStory } from '@/cms/api/cms-social-stories-client';
@@ -28,8 +28,20 @@ export function SocialStoryViewer({ siteSlug, jwt, stories, index, onIndex, onCl
 }
 type Props = { siteSlug: string; jwt: string; stories: SocialStory[]; index: number; onIndex: (index: number) => void; onClose: () => void; onDeleted: (id: string) => void };
 function StoryProgress({ onComplete }: { onComplete: () => void }) {
-  const [progress, setProgress] = useState(0);
-  useEffect(() => { const started = Date.now(), timer = setInterval(() => { const value = Math.min(1, (Date.now() - started) / 5000); setProgress(value); if (value >= 1) onComplete(); }, 80); return () => clearInterval(timer); }, [onComplete]);
-  return <View style={styles.progress} accessibilityLabel={`Progression ${Math.round(progress * 100)} %`}><View style={[styles.fill, { width: `${progress * 100}%` }]}/></View>;
+  const [progress, setProgress] = useState(0), [paused, setPaused] = useState(false), progressRef = useRef(0);
+  useEffect(() => {
+    if (paused) return;
+    const started = Date.now() - progressRef.current * 5000;
+    const timer = setInterval(() => {
+      const value = Math.min(1, (Date.now() - started) / 5000);
+      progressRef.current = value; setProgress(value);
+      if (value >= 1) onComplete();
+    }, 80);
+    return () => clearInterval(timer);
+  }, [onComplete, paused]);
+  return <View style={styles.progressRow}>
+    <View accessibilityRole="progressbar" accessibilityLabel="Progression de la story" accessibilityValue={{ min: 0, max: 100, now: Math.round(progress * 100) }} style={styles.progress}><View style={[styles.fill, { width: `${progress * 100}%` }]}/></View>
+    <Pressable accessibilityRole="button" accessibilityLabel={paused ? 'Reprendre la lecture automatique' : 'Mettre en pause la lecture automatique'} onPress={() => setPaused(value => !value)}><ThemedText style={styles.action}>{paused ? 'Reprendre' : 'Pause'}</ThemedText></Pressable>
+  </View>;
 }
-const styles = StyleSheet.create({ overlay: { flex: 1, backgroundColor: '#111', alignItems: 'center', justifyContent: 'center' }, viewer: { width: '100%', maxWidth: 480, height: '100%', maxHeight: 900, padding: 14, gap: 12, backgroundColor: '#171717' }, progress: { height: 3, backgroundColor: '#ffffff55', borderRadius: 3 }, fill: { height: 3, backgroundColor: '#fff', borderRadius: 3 }, top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }, name: { color: '#fff', fontWeight: '700' }, image: { flex: 1, width: '100%', backgroundColor: '#090909', borderRadius: 12 }, missing: { alignItems: 'center', justifyContent: 'center' }, caption: { color: '#fff', paddingHorizontal: 10 }, controls: { flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap' }, action: { color: '#fff', padding: 10, fontWeight: '700' }, error: { color: '#fecaca' } });
+const styles = StyleSheet.create({ overlay: { flex: 1, backgroundColor: '#111', alignItems: 'center', justifyContent: 'center' }, viewer: { width: '100%', maxWidth: 480, height: '100%', maxHeight: 900, padding: 14, gap: 12, backgroundColor: '#171717' }, progressRow: { flexDirection: 'row', alignItems: 'center', gap: 8 }, progress: { flex: 1, height: 3, backgroundColor: '#ffffff55', borderRadius: 3 }, fill: { height: 3, backgroundColor: '#fff', borderRadius: 3 }, top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }, name: { color: '#fff', fontWeight: '700' }, image: { flex: 1, width: '100%', backgroundColor: '#090909', borderRadius: 12 }, missing: { alignItems: 'center', justifyContent: 'center' }, caption: { color: '#fff', paddingHorizontal: 10 }, controls: { flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap' }, action: { color: '#fff', padding: 10, fontWeight: '700' }, error: { color: '#fecaca' } });
