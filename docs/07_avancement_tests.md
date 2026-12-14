@@ -992,6 +992,55 @@ Playwright. Revue BrowserOS manuelle : **PASS** pour les routes et états observ
 navigation vers un slot actif reste non vérifiée faute de plugin installé. Les volumes
 PostgreSQL/Redis de la stack P63 seront retirés par l'orchestrateur au teardown isolé.
 
+**P64 — Gestion et isolation des redirections (2026-12-14) :** la baseline AS-IS de la
+spec 87 passe ses mutations API puis échoue **0/1 en 6,2 s** au rendu UI : la route
+`/studio/redirects-mxnpqn5w/redirects` redirige vers `/login`, `GET /api/v1/auth/session`
+répond 200 `{authenticated:false,user:null}`, et le H1 observé est `Connexion Studio`.
+Le helper appelait `registerFirstUser()` côté Node, sans ouvrir de session dans le
+contexte navigateur. Le locator `/redirect/i` expire après 5 s; aucune console error ni
+pageerror n'est visible. Le site exact a été soft-deleted et sa ligne SEO supprimée par
+paire `(id,site_id)` avant teardown.
+
+La baseline confondait deux produits : l'API SEO `/api/v1/admin/sites/:slug/redirects`
+stocke `targetPath` dans `cms_redirects`; l'écran Studio `/studio/:slug/redirects`
+utilise le gestionnaire CMS `/api/v1/admin/sites/:slug/cms-redirects`, avec
+`targetUrl` dans `cms_redirect_rules`. Le resolver public CMS distinct est
+`/api/v1/render/:slug/resolve-redirect`. Le parcours automatisé authentifie le
+navigateur, ouvre le launcher par son bouton accessible `Search Studio features`,
+sélectionne `Redirections · Studio`, crée une règle CMS, relit son état `active` par GET
+API, puis vérifie le 301 et l'en-tête Location du resolver public. Le replay Playwright
+a envoyé `Control+k`, mais le dialog ne s'est pas ouvert; le snapshot prouvait que
+Dashboard et le bouton launcher étaient visibles. Le test utilise donc le clic accessible.
+BrowserOS a bien ouvert le launcher au raccourci `Ctrl+K`.
+
+Le test de sécurité reproduit le défaut SEO avant le correctif : avec un token
+`site:write` explicitement limité à `siteA.id`, deux redirections sont créées sur B.
+PATCH de l'ID B via l'URL A répond **200** et change sa cible de `/p64-original` à
+`/p64-stolen`; DELETE de l'autre ID B via A répond **200** et enlève la ligne de la
+liste B. Les réponses et l'état B sont attachés à la trace sans inclure le token. Le
+cleanup a révoqué ce token, supprimé les deux lignes, vérifié la liste SEO B vide, puis
+soft-deleted les deux sites. La DB confirme 0 règle SEO/CMS résiduelle et 0 token scoped
+actif. Le backend a intégré le garde d'appartenance tenant (`5617183`, merge `613929c`).
+Le replay final exige **404** pour PATCH et DELETE via le tenant A; les deux lignes du
+tenant B conservent leurs cibles et leur présence.
+
+BrowserOS a réutilisé la page 4 à `http://127.0.0.1:8081` : login, dashboard,
+`Ctrl+K`, résultat accessible `Redirections · Studio`, formulaire source/destination et
+ligne `/p64-old → https://example.test/p64-new · 301` visibles. La sidebar ne liste pas
+la page, mais la palette la rend accessible. Le clic de référence BrowserOS sur
+`Créer une redirection` n'a pas déclenché la mutation; `click_at` natif a créé la ligne.
+La revue n'a pas appelé le resolver HTTP; le replay automatisé l'a vérifié. Au nettoyage,
+la règle CMS exacte a été supprimée, la liste CMS était vide, DELETE site a répondu 200
+et GET site 404.
+
+Le replay Playwright final de `e2e/specs/87-redirects-manager.spec.ts` passe **2/2** en
+**7,1 s**, un worker, sous le verrou commun : isolation SEO **0,422 s**, création CMS et
+resolver **3,7 s**. Les tests utilisent le binaire direct, les variables E2E explicites
+et aucun `.env`. Le resolver répond 301 avec `Location: https://example.test/p64-new`.
+Après exécution, les 11 sites E2E P64 sont soft-deleted; tous ont 0 règle SEO et 0 règle
+CMS. Le site BrowserOS est aussi soft-deleted avec ses règles nettoyées. La DB confirme
+0 token P64 actif; les comptes révoqués historiques restent révoqués.
+
 ## 3. Roadmap du projet
 
 Les jalons, priorités et statuts du projet sont maintenus dans la [roadmap canonique](../ROADMAP.md). Ce document conserve les résultats et l’historique des validations; il ne duplique pas la liste des chantiers.
