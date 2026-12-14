@@ -54,7 +54,7 @@ flowchart LR
 
 ## 5. Règles Compose, SELinux & Podman Rootless
 
-- **Port API côté hôte :** `API_HOST_BIND_ADDRESS` vaut `127.0.0.1` par défaut, en dev comme en prod; l'API reste disponible sur localhost, et Caddy utilise le réseau Compose `backend:${API_PORT}`. `0.0.0.0` est un override explicite pour exposer directement le port à distance.
+- **Port API côté hôte :** `API_HOST_BIND_ADDRESS` vaut `127.0.0.1` par défaut, en dev comme en prod; l'API reste disponible sur localhost, et Caddy utilise le réseau Compose `backend:${API_PORT}`. `0.0.0.0` expose le port directement à toutes les interfaces. Le vote Q&A utilise le `X-Forwarded-For` reçu et ne configure pas de chaîne de proxy de confiance : un client direct peut falsifier cette valeur. N'utilisez cet override qu'avec un proxy d'entrée fiable qui réécrit cet en-tête, ou limitez explicitement l'accès réseau et traitez l'identité de vote comme falsifiable.
 
 - **Images qualifiées :** préfixe `docker.io/...` partout, y compris `infra/postgres/Dockerfile` (`docker.io/library/postgres:16-bookworm`) — un nom court déclenche le prompt interactif « Please select an image » de podman, qui bloque `start.sh` (piège #26).
 - **Builds natifs sur alpine :** `backend/Dockerfile` installe `python3 make g++` (`argon2` n'a pas de prebuild musl ; `sharp` en a).
