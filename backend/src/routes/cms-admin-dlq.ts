@@ -31,8 +31,10 @@ export function createDlqRouter(deps: DlqDeps): Hono {
 
   router.post('/api/v1/admin/sites/:siteSlug/dlq/:id/replay', async (c) => {
     await auth.authorize(c, 'site:write')
+    const site = await deps.sites.findBySlug(c.req.param('siteSlug') as string)
+    if (!site) throw new ApiError(404, 'SITE_NOT_FOUND', 'Site introuvable.')
     const entry = await deps.dlq.get(c.req.param('id') as string)
-    if (!entry) throw new ApiError(404, 'DLQ_NOT_FOUND', 'Entrée DLQ introuvable.')
+    if (!entry || entry.siteId !== site.id) throw new ApiError(404, 'DLQ_NOT_FOUND', 'Entrée DLQ introuvable.')
     await enqueueReplay(deps, entry)
     await deps.dlq.markReplayed(entry.id)
     return c.json({ replayed: true, id: entry.id })
@@ -58,7 +60,11 @@ export function createDlqRouter(deps: DlqDeps): Hono {
 
   router.delete('/api/v1/admin/sites/:siteSlug/dlq/:id', async (c) => {
     await auth.authorize(c, 'site:write')
-    await deps.dlq.remove(c.req.param('id') as string)
+    const site = await deps.sites.findBySlug(c.req.param('siteSlug') as string)
+    if (!site) throw new ApiError(404, 'SITE_NOT_FOUND', 'Site introuvable.')
+    const entry = await deps.dlq.get(c.req.param('id') as string)
+    if (!entry || entry.siteId !== site.id) throw new ApiError(404, 'DLQ_NOT_FOUND', 'Entrée DLQ introuvable.')
+    await deps.dlq.remove(entry.id)
     return c.json({ deleted: true })
   })
 

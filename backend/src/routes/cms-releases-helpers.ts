@@ -43,3 +43,15 @@ export async function siteOr404(deps: ReleasesDeps, c: Context) {
   if (!site) throw new ApiError(404, 'SITE_NOT_FOUND', 'Site introuvable.')
   return site
 }
+
+export async function releaseOr404(releases: ReleasesDeps['releases'], siteId: string, releaseId: string) {
+  const release = await releases.get(releaseId)
+  if (!release || release.siteId !== siteId) throw new ApiError(404, 'RELEASE_NOT_FOUND', 'Release introuvable.')
+  return release
+}
+
+export async function releaseItemOr404(releases: ReleasesDeps['releases'], releaseId: string, itemId: string) {
+  if (!(await releases.listItems(releaseId)).some((item) => item.id === itemId)) {
+    throw new ApiError(404, 'RELEASE_NOT_FOUND', 'Release introuvable.')
+  }
+}
