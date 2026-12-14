@@ -52,5 +52,6 @@ export const cmsMedia = pgTable(
   (table) => [
     uniqueIndex('cms_media_storage_key_idx').on(table.storageKey),
     index('cms_media_site_idx').on(table.siteId, table.createdAt).where(sql`deleted_at IS NULL`),
+    index('cms_media_story_scoped_idx').on(table.createdAt, table.id).where(sql`variants @> '{"storyScoped":true}'::jsonb`),
   ]
 )
