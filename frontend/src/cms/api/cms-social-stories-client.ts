@@ -1,7 +1,19 @@
 import { ClientApiError, requestJson } from '@/lib/api';
+import { resolveMediaUrl } from './cms-media-client';
 
 const base = (slug: string) => `/api/v1/public/${encodeURIComponent(slug)}/social/stories`;
 const auth = (jwt: string) => ({ Authorization: `Bearer ${jwt}` });
+
+export function resolveSocialStoryMediaUrl(siteSlug: string, storyId: string, media: string): string | undefined {
+  if (!media.startsWith('/') || media.startsWith('//')) return undefined;
+  try {
+    const sentinel = 'https://stories.invalid';
+    const parsed = new URL(media, sentinel);
+    const expected = `${base(siteSlug)}/${encodeURIComponent(storyId)}/media`;
+    if (parsed.origin !== sentinel || parsed.pathname !== expected || !parsed.searchParams.get('sig')) return undefined;
+    return resolveMediaUrl(`${parsed.pathname}${parsed.search}`);
+  } catch { return undefined; }
+}
 
 export type SocialStory = {
   id: string;

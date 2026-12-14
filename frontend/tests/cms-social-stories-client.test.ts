@@ -1,7 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cmsSocialStories } from '../src/cms/api/cms-social-stories-client';
+import { cmsSocialStories, resolveSocialStoryMediaUrl } from '../src/cms/api/cms-social-stories-client';
 afterEach(() => vi.unstubAllGlobals());
 describe('CMS social stories client', () => {
+  it('resolves only the signed story-scoped media route, never the permanent CMS media route', () => {
+    const url = resolveSocialStoryMediaUrl('photo site', 'story/1', '/api/v1/public/photo%20site/social/stories/story%2F1/media?sig=signed');
+    expect(url).toContain('/api/v1/public/photo%20site/social/stories/story%2F1/media?sig=signed');
+    expect(url).not.toContain('/api/v1/media/');
+    expect(resolveSocialStoryMediaUrl('photo site', 'story/1', '/api/v1/media/permanent-key')).toBeUndefined();
+    expect(resolveSocialStoryMediaUrl('photo site', 'story/1', 'https://cdn.example/story.jpg')).toBeUndefined();
+  });
   it('uses the site public routes and visitor bearer for list, seen and owner delete', async () => {
     const fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ items: [] }) });
     vi.stubGlobal('fetch', fetch);
