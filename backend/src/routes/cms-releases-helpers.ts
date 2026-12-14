@@ -7,6 +7,7 @@ import type { DocumentStore } from '../cms/documents/document-store.types.js'
 import type { TagCache } from '../cms/cache/tag-cache.js'
 import type { EventBus } from '../cms/events/event-bus.js'
 import type { Authorizer } from '../cms/auth/authorizer.js'
+import { activeReleaseDocuments } from '../cms/releases/release-validation.js'
 
 export const ReleaseInputSchema = z.object({
   name: z.string().trim().min(1).max(120),
@@ -54,4 +55,22 @@ export async function releaseItemOr404(releases: ReleasesDeps['releases'], relea
   if (!(await releases.listItems(releaseId)).some((item) => item.id === itemId)) {
     throw new ApiError(404, 'RELEASE_NOT_FOUND', 'Release introuvable.')
   }
+}
+
+export async function assertReleaseItemsForSite(deps: ReleasesDeps, siteId: string, releaseId: string) {
+  const items = await deps.releases.listItems(releaseId)
+  await activeReleaseDocuments(deps.docStore, siteId, items)
+  const pageItems = items.filter((item) => item.entityUid === '__page__')
+  if (pageItems.length && !deps.pageReleases) throw new ApiError(409, 'RELEASE_PAGE_CONFLICT', 'Release page is out of scope.')
+  for (const item of pageItems) {
+    const snapshot = item.snapshot as { id?: string; siteId?: string }
+    if (snapshot.id !== item.docRowId || snapshot.siteId !== siteId) throw new ApiError(409, 'RELEASE_PAGE_CONFLICT', 'Release page is out of scope.')
+    await deps.pageReleases!.snapshot(siteId, item.docRowId)
+  }
+}
+
+export async function snapshotOfSiteDoc(docStore: DocumentStore, siteId: string, docRowId: string) {
+  const [row] = await docStore.docsByIds([docRowId])
+  if (!row || row.siteId !== siteId || row.deletedAt) throw new ApiError(404, 'DOC_NOT_FOUND', 'Document introuvable.')
+  return { data: row.data, slug: row.slug, status: row.status }
 }

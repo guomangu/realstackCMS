@@ -3,6 +3,7 @@ import type { DocumentStore } from '../documents/document-store.types.js'
 import type { EventBus } from '../events/event-bus.js'
 import type { TagCache } from '../cache/tag-cache.js'
 import type { ReleaseDef, ReleaseItem, ReleaseStore } from './release-store.js'
+import { activeReleaseDocuments } from './release-validation.js'
 
 export interface ReleaseServiceDeps {
   releases: ReleaseStore
@@ -37,10 +38,10 @@ export async function publishRelease(deps: ReleaseServiceDeps, releaseId: string
   if (items.length === 0) throw new ApiError(400, 'RELEASE_EMPTY', 'Release sans document.')
   const run = deps.tx ?? (async <T>(fn: () => Promise<T>) => fn())
   const published = await run(async () => {
+    const docs = await activeReleaseDocuments(deps.docStore, release.siteId, items)
     const done: string[] = []
-    for (const item of items) {
-      const [current] = await deps.docStore.docsByIds([item.docRowId])
-      if (!current) throw new ApiError(404, 'DOC_NOT_FOUND', `Document ${item.docRowId} introuvable.`)
+    for (const item of items.filter((entry) => entry.entityUid !== '__page__')) {
+      const current = docs.get(item.docRowId)!
       await deps.releases.setItemPrevious(item.id, { data: current.data, slug: current.slug, status: current.status })
       const snap = item.snapshot as { data?: Record<string, unknown>; slug?: string | null }
       await deps.docStore.updateDocument(item.docRowId, {
@@ -69,9 +70,10 @@ export async function rollbackRelease(deps: ReleaseServiceDeps, releaseId: strin
   const items = await deps.releases.listItems(releaseId)
   const run = deps.tx ?? (async <T>(fn: () => Promise<T>) => fn())
   await run(async () => {
+    const docs = await activeReleaseDocuments(deps.docStore, release.siteId, items)
     for (const item of items) {
-      if (!item.previousSnapshot) continue
-      const [current] = await deps.docStore.docsByIds([item.docRowId])
+      if (!item.previousSnapshot || item.entityUid === '__page__') continue
+      const current = docs.get(item.docRowId)!
       const prev = item.previousSnapshot as { data?: Record<string, unknown>; slug?: string | null; status?: string }
       await deps.docStore.updateDocument(item.docRowId, {
         data: prev.data ?? current?.data ?? {},
