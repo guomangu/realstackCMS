@@ -77,6 +77,10 @@ describe('CraftLauncher destinations', () => {
     const pluginStart = layout.indexOf('<Tabs.Screen name="plugin/[name]"')
     expect(pluginStart).toBeGreaterThanOrEqual(0)
     expect(layout.slice(pluginStart, layout.indexOf('<Tabs.Screen name="', pluginStart + 1))).not.toContain('href: null')
+    const indexStart = layout.indexOf('<Tabs.Screen name="index"')
+    expect(indexStart).toBeGreaterThanOrEqual(0)
+    expect(layout.slice(indexStart, layout.indexOf('<Tabs.Screen name="', indexStart + 1))).not.toContain('href: null')
+    expect(readFileSync(join(studioDir, 'index.tsx'), 'utf8')).toContain('href={`/studio/${siteSlug}/dashboard`')
   })
 })
 
