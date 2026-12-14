@@ -1,4 +1,5 @@
 import type { MediaInput, MediaRecord, MediaStore } from '../../src/cms/media/media-repo.js'
+import { ApiError } from '../../src/lib/errors.js'
 
 /** MediaStore mémoire pour tests (avec point focal). */
 export function createMemoryMediaStore(): MediaStore & { records: Map<string, MediaRecord> } {
@@ -33,9 +34,20 @@ export function createMemoryMediaStore(): MediaStore & { records: Map<string, Me
     softDelete: async (id) => {
       records.delete(id)
     },
+    markStoryScoped: async (id) => {
+      const r = records.get(id)
+      if (!r) throw new ApiError(404, 'MEDIA_NOT_FOUND', 'Média introuvable.')
+      const updated = { ...r, variants: { ...r.variants, storyScoped: true } }
+      records.set(id, updated)
+      return updated
+    },
     updateProcessed: async (id, patch) => {
       const r = records.get(id)
-      if (r) records.set(id, { ...r, width: patch.width, height: patch.height, variants: patch.variants })
+      if (r) {
+        const variants = { ...r.variants, ...patch.variants }
+        if (r.variants.storyScoped === true) variants.storyScoped = true
+        records.set(id, { ...r, width: patch.width, height: patch.height, variants })
+      }
     },
     updateFocal: async (id, focalX, focalY) => {
       const r = records.get(id)

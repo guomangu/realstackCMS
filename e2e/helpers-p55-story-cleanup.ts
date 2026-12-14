@@ -14,7 +14,7 @@ export async function cleanupP55Stories(request: APIRequestContext, target: P55S
   const ids = sites.map((site) => site.id).filter((id) => validId(id))
   let token: Awaited<ReturnType<typeof issueP52Token>> | undefined
   if (ids.length) try {
-    const issued = await issueP52Token('P55 scoped cleanup', ['site:write', 'content:write', 'media:write'], ids)
+    const issued = await issueP52Token('P55 scoped cleanup', ['site:write', 'content:write', 'content:publish', 'media:write'], ids)
     if ([...(issued.allowedSiteIds ?? [])].sort().join(',') !== [...ids].sort().join(',')) { await revokeP52Token(issued.id); throw new Error('P55 cleanup token site allowlist is not exact.') }
     token = issued
   } catch (error) { errors.push(error) }
@@ -32,6 +32,7 @@ async function cleanupSite(request: APIRequestContext, contentToken: string, adm
     const id = ids[key]; if (id && validId(id)) await attempt(errors, () => remove(request, contentToken, `/api/v1/cms/${site.slug}/story/${id}`, 'story'))
   }
   if (site.mediaId && validId(site.mediaId)) await attempt(errors, () => remove(request, contentToken, `/api/v1/cms/${site.slug}/media/${site.mediaId}`, 'media'))
+  for (const id of site.storyMediaIds ?? []) if (validId(id)) await attempt(errors, () => remove(request, contentToken, `/api/v1/cms/${site.slug}/media/${id}`, 'story media'))
   const users = site.slug.startsWith('p55-stories-') ? ['viewer', 'followed', 'stranger'] as const : ['foreign'] as const
   for (const name of users) { const id = target.actors?.[name]?.id; if (id && validId(id)) await attempt(errors, () => remove(request, adminToken, `/api/v1/admin/sites/${site.slug}/end-users/${id}`, 'visitor')) }
   await attempt(errors, () => remove(request, adminToken, `/api/v1/admin/sites/${site.slug}`, 'site'))

@@ -1,5 +1,6 @@
 import sharp from 'sharp'
 import type { Sharp } from 'sharp'
+import { createFocalTransformRouter } from '../src/cms/media/focal-transform-routes.js'
 import type { StorageDriver } from '../src/cms/media/storage-driver.js'
 import type { Authorizer } from '../src/cms/auth/authorizer.js'
 import { createApp } from '../src/app.js'
@@ -45,7 +46,8 @@ export async function createSiteMediaFixture() {
     media: { sites: stores.sites, media, storage, sharpImpl },
     authorizer,
   })
-  return { app, siteA, siteB, record, calls, authorizerScopes }
+  app.route('/', createFocalTransformRouter({ sites: stores.sites, media }))
+  return { app, siteA, siteB, record, calls, authorizerScopes, media }
 }
 
 export async function errorStatusCode(response: Response) {

@@ -36,3 +36,9 @@ test('following feed route is advertised as visitor-authenticated OpenAPI', () =
   assert.deepEqual(operation.security, [{ endUserBearer: [] }])
   assert.match(generateLlmsDoc(), /social\/following\/post/)
 })
+
+test('following feed rejects the internal Story collection', async () => {
+  const ctx = await setup(), response = await ctx.app.request('/api/v1/public/demo/social/following/story', { headers: ctx.headers(ctx.token(ctx.alice.id)) })
+  assert.equal(response.status, 409)
+  assert.equal(((await response.json()) as { error: { code: string } }).error.code, 'FOLLOWING_NOT_CONFIGURED')
+})

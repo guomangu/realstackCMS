@@ -19,7 +19,9 @@ test('multipart story upload derives owner and site from the visitor session', a
   const { story } = await response.json() as { story: Record<string, any> }
   assert.equal(story.authorId, ctx.alice.id); assert.equal(story.author, 'alice')
   assert.equal(story.caption, 'Moment du jour'); assert.equal(story.isOwn, true)
-  assert.equal(story.media, '/api/v1/media/upload-1')
+  const mediaUrl = new URL(story.media, 'http://local.test')
+  assert.equal(mediaUrl.pathname, `${base}/${story.id}/media`)
+  assert.match(mediaUrl.searchParams.get('sig') ?? '', /^[a-f0-9]{64}$/)
   assert.ok(Math.abs(Date.parse(story.expiresAt) - Date.now() - 86_400_000) < 10_000)
   assert.equal(ctx.photoUploads.inputs[0].siteId, 'site-demo')
   assert.deepEqual(ctx.photoUploads.inputs[0].buffer, png)
@@ -47,8 +49,10 @@ test('failed multipart publish removes the draft and only the newly uploaded med
 test('legacy mediaId publication never rolls back a pre-existing shared asset', async () => {
   const ctx = await setupStories({ failPublish: true })
   const response = await ctx.app.request(base, { method: 'POST', headers: ctx.headers(ctx.token(ctx.alice.id)), body: JSON.stringify({ mediaId: ctx.photo }) })
-  assert.equal(response.status, 500); assert.deepEqual(ctx.photoUploads.rollback, [])
+  assert.equal(response.status, 500); assert.deepEqual(ctx.photoUploads.rollback, ['upload-1'])
   assert.ok(await ctx.media.findById(ctx.photo))
+  assert.equal(ctx.mediaRecords.get(ctx.photo)?.variants.storyScoped, undefined)
+  assert.equal(ctx.mediaRecords.has('upload-1'), false)
 })
 test('multipart rejects an oversized file before upload and bounds a body without Content-Length', async () => {
   const ctx = await setupStories(), headers = { authorization: `Bearer ${ctx.token(ctx.alice.id)}` }

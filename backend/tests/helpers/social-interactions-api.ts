@@ -41,7 +41,7 @@ export async function setup(options: { siteSlug?: string; siteStatus?: string } 
     if (uid !== 'post') throw new ApiError(404, 'ENTITY_TYPE_NOT_FOUND', 'Missing entity.')
     return { uid, fields: [{ name: 'author' }, { name: 'secret', private: true }] }
   } }
-  const media = { findById: async (id: string) => id === 'photo' ? { id, siteId, url: `/api/v1/media/${id}`, altText: 'Photo publique' } : null }
+  const media = { findById: async (id: string) => id === 'photo' ? { id, siteId, url: `/api/v1/media/${id}`, altText: 'Photo publique', variants: {} } : null }
   let canWrite = true
   const actor: ActorContext = { type: 'user', id: 'moderator', scopes: ['site:write'] }
   const authorizer = { authorize: async (c: { req: { header: (name: string) => string | undefined } }) => {

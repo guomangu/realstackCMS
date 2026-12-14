@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { Hono } from 'hono'
-import { hydratePublicMedia } from '../src/cms/documents/public-media-hydration.js'
+import { hydratePublicMedia, publicMediaForReference } from '../src/cms/documents/public-media-hydration.js'
 import { resolvePath } from '../src/cms/pages/page-renderer.js'
 import { instagramPostFromDocument } from '../src/cms/social/instagram-post.js'
 import { createSocialRouter } from '../src/routes/cms-social-routes.js'
@@ -9,7 +9,7 @@ import { createCmsAuthorsRouter } from '../src/routes/cms-authors.js'
 import { renderPageHtml } from '../src/cms/pages/ssr-html.js'
 
 const mediaId = 'c77ec5d2-972c-4c64-a769-1abebc72c7f7'
-const media = { findById: async () => ({ id: mediaId, siteId: 'site-1', url: `/api/v1/media/${mediaId}`, altText: 'Photo test' }) }
+const media = { findById: async () => ({ id: mediaId, siteId: 'site-1', url: `/api/v1/media/${mediaId}`, altText: 'Photo test', variants: {} }) }
 
 test('public media hydration resolves a site-owned UUID without changing persisted media', async () => {
   const document = { data: { media: mediaId, caption: 'Une photo' } }
@@ -18,6 +18,17 @@ test('public media hydration resolves a site-owned UUID without changing persist
   assert.equal(hydrated.data.imageUrl, `/api/v1/media/${mediaId}`)
   assert.equal(hydrated.data.mediaUrl, `/api/v1/media/${mediaId}`)
   assert.equal((await hydratePublicMedia(document, 'site-2', media)).data.imageUrl, undefined)
+})
+
+test('public hydration cannot bypass story scope with inline URL objects and strips Story media', async () => {
+  const scoped = { findById: async () => ({ id: mediaId, siteId: 'site-1', url: `/api/v1/media/${mediaId}`, altText: 'Story photo', variants: { storyScoped: true } }) }
+  const url = `/api/v1/media/${mediaId}`
+  const post = await hydratePublicMedia({ entityUid: 'post', data: { media: { id: mediaId, url }, imageUrl: url, mediaUrl: url, imageAlt: 'spoofed' } }, 'site-1', scoped)
+  assert.equal((post.data.media as { url?: string }).url, undefined)
+  assert.equal(post.data.imageUrl, undefined); assert.equal(post.data.mediaUrl, undefined)
+  assert.equal(await publicMediaForReference({ id: mediaId, url }, 'site-1', scoped), null)
+  const story = await hydratePublicMedia({ entityUid: 'story', data: { media: { id: mediaId, url }, imageUrl: url, mediaUrl: url, caption: 'expired?' } }, 'site-1', scoped)
+  assert.equal('media' in story.data, false); assert.equal('imageUrl' in story.data, false); assert.equal(story.data.caption, 'expired?')
 })
 
 test('public feed resolves studio media references and exposes the widget imageUrl field', async () => {

@@ -16,7 +16,10 @@ test('stories list self and followed authors only, expires by CMS timestamp, and
   assert.equal(ownResponse.status, 201)
   const own = (await ownResponse.json() as { story: any }).story
   assert.equal(own.author, 'alice'); assert.equal(own.authorId, ctx.alice.id); assert.equal(own.isOwn, true)
-  assert.equal(own.media, `/api/v1/media/${ctx.photo}`); assert.equal(own.altText, 'P55 story photo')
+  const mediaUrl = new URL(own.media, 'http://local.test')
+  assert.equal(mediaUrl.pathname, `${path}/${own.id}/media`)
+  assert.match(mediaUrl.searchParams.get('sig') ?? '', /^[a-f0-9]{64}$/)
+  assert.equal(own.altText, 'P55 story photo')
   assert.equal(own.caption, 'Viewer story'); assert.equal(own.seenByMe, false)
   assert.ok(Math.abs(Date.parse(own.expiresAt) - now - 86_400_000) < 10_000)
   const bob = (await (await createStory(ctx, 'demo', ctx.bob.id, 'site-demo', ctx.photo)).json() as { story: any }).story
