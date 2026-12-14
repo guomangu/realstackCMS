@@ -1,6 +1,6 @@
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { API_BASE_URL } from '../src/lib/config';
 import { cmsSocialStories, type SocialStory } from '../src/cms/api/cms-social-stories-client';
 import { SocialStoryViewer } from '../src/cms/renderer/social-story-viewer';
@@ -13,9 +13,9 @@ vi.mock('../src/cms/api/cms-social-stories-client', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../src/cms/api/cms-social-stories-client')>();
   return { ...actual, cmsSocialStories: { ...actual.cmsSocialStories, markSeen: vi.fn().mockResolvedValue({ seenByMe: true }) } };
 });
-afterEach(cleanup);
+afterEach(() => { cleanup(); vi.useRealTimers(); });
 
-const story: SocialStory = { id: 'story-1', author: 'alice', authorId: 'user-1', media: '/api/v1/public/photos/social/stories/story-1/media?sig=signed', createdAt: '2026-01-01', expiresAt: '2026-01-02', seenByMe: false, isOwn: false, altText: 'Photo temporaire' };
+const story: SocialStory = { id: 'story-1', author: 'alice', authorId: 'user-1', media: '/api/v1/public/photos/social/stories/story-1/media?sig=signed', createdAt: '2026-01-01', expiresAt: new Date(Date.now() + 60 * 60_000).toISOString(), seenByMe: false, isOwn: false, altText: 'Photo temporaire' };
 
 describe('social story viewer media', () => {
   it('uses the signed story-scoped URL and closes with a message after media expiry', () => {
@@ -27,6 +27,15 @@ describe('social story viewer media', () => {
     fireEvent.error(image);
     expect(screen.getByRole('alert').textContent).toContain('n’est plus disponible');
     fireEvent.click(screen.getByRole('button', { name: 'Fermer la story expirée' }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+  it('closes an already-open viewer at expiry even when the viewer is paused', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-01-01T00:00:00Z'));
+    const expiring = { ...story, expiresAt: new Date(Date.now() + 1_000).toISOString() }, onClose = vi.fn();
+    render(<SocialStoryViewer siteSlug="photos" jwt="visitor" stories={[expiring]} index={0} onIndex={vi.fn()} onClose={onClose} onDeleted={vi.fn()}/>);
+    fireEvent.click(screen.getByRole('button', { name: 'Mettre en pause la lecture automatique' }));
+    act(() => vi.advanceTimersByTime(1_000));
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

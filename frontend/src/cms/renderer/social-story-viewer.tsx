@@ -15,6 +15,13 @@ export function SocialStoryViewer({ siteSlug, jwt, stories, index, onIndex, onCl
     const key = (event: KeyboardEvent) => { if (event.key === 'Escape') onClose(); else if (event.key === 'ArrowRight') go(index + 1); else if (event.key === 'ArrowLeft') go(index - 1); };
     window.addEventListener('keydown', key, true); return () => window.removeEventListener('keydown', key, true);
   }, [go, index, onClose]);
+  useEffect(() => {
+    if (!storyId || !story) return;
+    const expiresAt = Date.parse(story.expiresAt), remaining = expiresAt - Date.now();
+    if (!Number.isFinite(expiresAt) || remaining <= 0) { onClose(); return; }
+    const timer = setTimeout(onClose, remaining);
+    return () => clearTimeout(timer);
+  }, [storyId, story?.expiresAt, onClose]);
   if (!story) return null;
   const remove = async () => { if (!jwt || busy) return; setBusy(true); setFailure(null); try { await cmsSocialStories.remove(siteSlug, story.id, jwt); onDeleted(story.id); } catch (e) { setFailure({ storyId: story.id, kind: 'delete', message: e instanceof Error ? e.message : 'Suppression impossible.' }); } finally { setBusy(false); } };
   const mediaUrl = resolveSocialStoryMediaUrl(siteSlug, story.id, story.media);
