@@ -823,6 +823,51 @@ Le Redis isolé contenait 34 clés; `FLUSHALL` appliqué à cette instance dédi
 de `DBSIZE=0`. Les conteneurs et volumes PostgreSQL/Redis ont été retirés. Aucun service
 de développement ou de production n'a été touché; aucun `.env` n'a été chargé.
 
+**P61 — Commentaires de champ (2026-12-14) :** la baseline AS-IS de la spec 118 échoue
+0/1 en environ **345 ms** sur `POST /api/v1/admin/sites/:slug/documents/:id/comments`
+avec `400 INVALID_ID`. La fixture utilisait `doc-${Date.now()}`, qui n'est pas un UUID,
+alors que `cms_field_comments.document_id` est de type UUID. L'audit backend confirme
+que l'API accepte un UUID valide sans exiger qu'il corresponde à un document existant;
+la cause est donc la fixture, sans défaut backend. La spec crée désormais un type
+`article` et un document brouillon CMS avec un vrai UUID.
+
+Après le commit frontend d'accessibilité `1703e22` et la reconstruction servie par la
+preview (Expo : **99 bundles, 94 routes**), la spec 118 passe **1/1** en **3,4 s**
+(4,0 s au total), un worker et sous le verrou commun. Elle ouvre le document dans
+Studio, ajoute `Please clarify this title @editor` depuis le champ Title, vérifie le
+POST, la mention via GET, puis résout le commentaire. Après rechargement et réouverture
+du document, elle vérifie `Resolved`, le compteur `Comments · 0`, la persistance du
+commentaire résolu et zéro mention. Les actions `Comments · 0`, `Add comment` et
+`Resolve` sont ciblées par leur rôle bouton accessible. La première reprise avait
+atteint le cleanup mais échoué faute de `E2E_DATABASE_URL`; le helper a ensuite accepté
+les deux préfixes `postgres://` et `postgresql://` et supprimé le document via son
+identifiant de ligne obtenu par la liste CMS, séparé de l'UUID utilisé par l'API de
+commentaires.
+
+La commande Playwright utilise le binaire direct, `--workers=1`, le verrou partagé et
+les variables E2E explicites pour API `127.0.0.1:3002`, preview `127.0.0.1:8081` et
+PostgreSQL `127.0.0.1:5433`; aucun `.env` n'a été chargé. Le typecheck ciblé du helper
+et de la spec passe, `--list` trouve **1 test**, la garde signale **2 296 fichiers**
+source/test conformes à 100 lignes et `git diff --check` passe.
+
+La revue exploratoire BrowserOS Neo est distincte du test automatisé et a réutilisé la
+page 4 à `http://127.0.0.1:8081`. Elle a vérifié l'éditeur, l'ouverture du tiroir
+Comments, le champ et le bouton Add comment, le compteur de 0 à 1, l'action Resolve,
+puis `Resolved` et le retour à 0. Après rechargement dans la même page et réouverture
+de l'entrée, le commentaire restait résolu; l'API confirmait `resolved=true` et zéro
+mention. Après reload, la cible de clic a nécessité un clic natif sur la ligne visible;
+cette particularité de ciblage BrowserOS n'a pas bloqué le parcours produit. Revue
+manuelle : **PASS** pour les contrôles décrits.
+
+La fixture BrowserOS exacte `field-comments-manual-mxnlyjy1` a été nettoyée : son
+commentaire, document brouillon et type ont été supprimés par API/ID ciblés, puis le
+site a été soft-deleted. Avant teardown, les contrôles ont confirmé **0 document,
+0 type, 0 média et 0 commentaire actifs**, et zéro session utilisateur active. La
+stack `p61-field-comments` a ensuite été arrêtée avec `podman compose -f
+compose.test.yaml -p p61-field-comments down -v`; volumes PostgreSQL/Redis supprimés,
+processus API/preview arrêtés et ports `3002`, `8081`, `5433`, `6380` libres. Aucun
+service de développement ou de production n'a été touché.
+
 ## 3. Roadmap du projet
 
 Les jalons, priorités et statuts du projet sont maintenus dans la [roadmap canonique](../ROADMAP.md). Ce document conserve les résultats et l’historique des validations; il ne duplique pas la liste des chantiers.
