@@ -290,6 +290,33 @@ et découvert (**1 test / 1 fichier**, listing seulement). Exécution Playwright
 revue BrowserOS restent en attente de la preview locale; aucun passage navigateur n'est
 revendiqué dans ce rapport intermédiaire.
 
+**P57 — accès média Story signé et expiration immédiate (2026-12-14, QA ciblée) :**
+les tests API couvrent la signature HMAC et la réponse `no-store`, les signatures
+altérées, le mauvais site, l'expiration, le retrait/dépublication, le média d'un autre
+site et la conservation d'un média legacy partagé; les refus ne lisent pas le storage.
+Les tests de rendu vérifient que les Stories expirées et leurs URL média sont absentes
+des réponses auteurs, page/entity, vues exécutées, Canvas et hydration générique. Les
+routes média brutes et les deux routes de transformation bloquent un média marqué Story
+avant lecture/cache, tandis qu'un média CMS ordinaire reste public. Following refuse
+l'entité interne `story`; le store mémoire garde le marqueur `storyScoped` après les
+mises à jour de traitement.
+
+La fixture PostgreSQL applique deux fois la migration 0090 et vérifie le marquage
+idempotent des références Story publiées (ID texte ou objet), sans marquer les brouillons,
+les Stories supprimées ou un média partagé; elle vérifie aussi le merge du marqueur dans
+les opérations Drizzle/DAM. Résultats : suite backend ciblée **36/36**, fixture migration
+PostgreSQL dédiée **1/1**, typecheck backend et typecheck ciblé E2E PASS. Playwright
+`--list` découvre les specs P56/P57 (**2 tests / 2 fichiers**), sans exécuter de scénario;
+garde des 100 lignes **2 280 fichiers**, `git diff --check` PASS.
+
+La spec `e2e/specs/p57-story-media-expiration.spec.ts` est prête : elle crée ses données
+Story avec des utilisateurs et médias dédiés, expire une Story par PATCH CMS sans
+attendre 24 h, vérifie la réponse signée puis le refus `404` après expiration et nettoie
+uniquement le site/données du scénario. Elle est découverte mais **pas exécutée**. API
+et preview ne sont pas lancées; la revue exploratoire BrowserOS est donc en attente de
+coordination et n'est pas revendiquée. Le moteur rootless et la stack PostgreSQL/Redis
+isolée ont été fournis pour la fixture DB; cela ne constitue pas un run navigateur.
+
 > **Cycle de validation Concepteur #2 — Vague 7 (2026-12-07) :** Testeur-Contrôleur Codex `gpt-6-luna` (`cx_mxci5mab_8b4e53`, 6 auto-corrections directes sur place) + contrôles hôte 100 % verts, `0` fichier code `> 100` lignes (`backend/src`, `frontend/src`, `harvester/src`, `packages`, `e2e`) : Backend `182/182` (`cms-canvas-v7.test.ts`, `/audit/links`, `visibilityRules`) + PG `2/2`, Harvester `34/34`, Frontend (`expo lint` `0` erreur/warning, Vitest `26` fichiers / `98` tests dont `canvas-v7.test.tsx`), CLI `20/20` (`audit links`), Expo SDUI `16/16` (`matchesRegionVisibility`), Playwright `21` tests listés dans `14` specs (`14-canvas-audit-visibility.spec.ts` inclus). QA live `:3000` (`GET /audit/links` `200`, `PATCH /regions/:id` `visibilityRules` excluant `/articles` sans perdre `tree` -> `home=1`, `article=0`) et QA navigateur DOM-only `:8081` (`Visibilité de · Header`, `Appliquer visibilité` `200`, `Tablette`, `Annuler` / `Rétablir`, `Auditer les liens du site` `200`, `0` erreur console / `0` HTTP `>= 400`).
 > **Cycle de validation Concepteur #2 — Vague 6 (2026-12-07) :** Testeur-Contrôleur Codex `gpt-6-luna` (`cx_mxchqf2t_e8dff8`, 2 auto-corrections directes) + contrôles hôte 100 % verts : Backend `181/181` + PG `2/2`, Harvester `34/34`, Frontend `25` fichiers / `95` tests, CLI `19/19`, Expo SDUI `15/15`, Playwright `19` tests / `13` specs.
 > **Cycle de validation Concepteur #2 — Vague 5 (2026-12-07) :** Passes **Testeur-Contrôleur Codex `gpt-6-luna`** (`cx_mxcgv4u0_f428d1` + `cx_mxch220u_089fed`) + contrôles hôte 100 % verts : Backend `180/180` + PG `2/2`, Harvester `34/34`, Frontend `24` fichiers / `92` tests, CLI `18/18`, Expo SDUI `14/14`, Playwright `17` tests / `12` specs.

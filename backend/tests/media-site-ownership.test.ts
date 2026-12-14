@@ -16,8 +16,34 @@ async function assertNoMediaSideEffects(dir: string, calls: Record<string, numbe
   assert.equal(calls.updateFocal, 0)
   assert.equal(await fileExists(path.join(dir, 'variants')), false)
 }
-
 describe('site scoped media routes', () => {
+  it('keeps the normal CMS transform cache behavior for ordinary media', async () => {
+    await withMediaDir(async (dir) => {
+      const { app, siteA, record, calls } = await createSiteMediaFixture()
+      const url = transformPath(siteA.slug, record.id), first = await app.request(url), second = await app.request(url)
+      assert.equal(first.status, 200); assert.equal(first.headers.get('x-cache'), 'miss'); assert.equal(second.status, 200); assert.equal(second.headers.get('x-cache'), 'hit')
+      assert.equal(calls.storageGet, 1); assert.equal(calls.imageTransform, 1)
+      assert.equal((await readdir(path.join(dir, 'variants'))).length, 1)
+    })
+  })
+  it('keeps ordinary raw media public but blocks story scoped raw and transforms before storage/cache reads', async () => {
+    await withMediaDir(async (dir) => {
+      const { app, siteA, record, calls, media } = await createSiteMediaFixture()
+      const rawPath = `/api/v1/media/${record.storageKey}`
+      const ordinary = await app.request(rawPath)
+      assert.equal(ordinary.status, 200); assert.equal(ordinary.headers.get('content-type'), 'image/png')
+      calls.storageGet = 0
+      await media.markStoryScoped(record.id)
+      const responses = await Promise.all([
+        app.request(rawPath), app.request(transformPath(siteA.slug, record.id)),
+        app.request(`/api/v1/render/${siteA.slug}/media/${record.id}/transform?w=4&h=4`),
+      ])
+      for (const response of responses) assert.equal(response.status, 404)
+      assert.deepEqual(await errorStatusCode(responses[0]!), { status: 404, code: 'MEDIA_NOT_FOUND' })
+      await assertNoMediaSideEffects(dir, calls)
+    })
+  })
+
   it('rejects cross-site and unknown-site transforms before image work', async () => {
     await withMediaDir(async (dir) => {
       const fixture = await createSiteMediaFixture()
