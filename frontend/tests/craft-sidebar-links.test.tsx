@@ -12,7 +12,7 @@ vi.mock('@/cms/api/cms-task-runner-client', () => ({ listAdminTasks: vi.fn().moc
 import { CraftSidebar } from '../src/cms/studio/craft-sidebar';
 
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
-describe('Craft sidebar entity links', () => {
+describe('Craft sidebar links', () => {
   it('exposes an entity href while preserving its exact accessible name', async () => {
     api.entities.mockResolvedValue({ items: [{ uid: 'article', displayName: 'Articles' }] });
     api.views.mockResolvedValue({ items: [] }); api.sites.mockResolvedValue({ items: [] });
@@ -23,5 +23,12 @@ describe('Craft sidebar entity links', () => {
     const link = await screen.findByRole('link', { name: 'Articles' });
     expect(link.getAttribute('href')).toBe('/studio/demo/content/article');
     expect(api.push).not.toHaveBeenCalled();
+  });
+  it('exposes saved views as buttons and opens the selected view', async () => {
+    api.entities.mockResolvedValue({ items: [] }); api.views.mockResolvedValue({ items: [{ id: 'view-1', name: 'Liste de article' }] }); api.sites.mockResolvedValue({ items: [] });
+    render(<CraftSidebar slug="demo" />); fireEvent.click(screen.getByRole('button', { name: 'Toggle Studio navigation' }));
+    const savedView = await screen.findByRole('button', { name: 'Liste de article' });
+    fireEvent.click(savedView);
+    expect(api.push).toHaveBeenCalledWith('/studio/demo/views?craftView=view-1');
   });
 });
