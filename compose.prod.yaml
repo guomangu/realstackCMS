@@ -1,5 +1,7 @@
 # Profil production : à combiner avec compose.yaml
 #   podman compose -f compose.yaml -f compose.prod.yaml up -d --build
+# Docker Compose 2.24.4+ prend en charge les tags !reset/!override ci-dessous;
+# Podman Compose 1.6 a également été validé avec ces overrides.
 # - aucun montage du code source (images construites)
 # - backend/harvester compilés puis lancés en mode production (NODE_ENV=production)
 # - Caddy edge durci (infra/caddy/Caddyfile.prod) : /api/* → backend, le reste → SPA frontend
@@ -7,7 +9,39 @@ services:
   backend:
     command: ["sh", "-c", "npm run build && npm run start"]
     environment:
-      - NODE_ENV=production
+      NODE_ENV: production
+      DATABASE_URL: ${DATABASE_URL:?DATABASE_URL is required in production}
+      REDIS_URL: redis://redis:6379
+      API_PORT: "3000"
+      API_BASE_URL: ${API_BASE_URL:?API_BASE_URL is required in production}
+      EXPO_PUBLIC_API_URL: ${EXPO_PUBLIC_API_URL:?EXPO_PUBLIC_API_URL is required in production}
+      ACME_EMAIL: ${ACME_EMAIL:?ACME_EMAIL is required in production}
+      AUTH_SECRET: ${AUTH_SECRET:?AUTH_SECRET is required in production}
+      CORS_ORIGINS: ${CORS_ORIGINS:?CORS_ORIGINS is required in production}
+      COOKIE_SECURE: "true"
+      CMS_MEDIA_DIR: /app/data/media
+      CMS_STORAGE_DRIVER: ${CMS_STORAGE_DRIVER:-local}
+      CMS_BOOTSTRAP_ADMIN_TOKEN: ${CMS_BOOTSTRAP_ADMIN_TOKEN:-}
+      CMS_INTERNAL_SECRET: ${CMS_INTERNAL_SECRET:-}
+      CMS_PUBLIC_CNAME_TARGET: ${CMS_PUBLIC_CNAME_TARGET:-}
+      CMS_PREVIEW_TOKEN: ${CMS_PREVIEW_TOKEN:-}
+      CMS_SHARE_TOKEN_SECRET: ${CMS_SHARE_TOKEN_SECRET:-}
+      END_USER_JWT_SECRET: ${END_USER_JWT_SECRET:-}
+      OIDC_ISSUER: ${OIDC_ISSUER:-}
+      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-}
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:-}
+      OIDC_REDIRECT_URI: ${OIDC_REDIRECT_URI:-}
+      S3_ENDPOINT: ${S3_ENDPOINT:-}
+      S3_BUCKET: ${S3_BUCKET:-}
+      S3_REGION: ${S3_REGION:-}
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-}
+      S3_FORCE_PATH_STYLE: ${S3_FORCE_PATH_STYLE:-}
+      EMAIL_PROVIDER: ${EMAIL_PROVIDER:?EMAIL_PROVIDER is required in production}
+      EMAIL_FROM: ${EMAIL_FROM:?EMAIL_FROM is required in production}
+      EMAIL_WEBHOOK_URL: ${EMAIL_WEBHOOK_URL:?EMAIL_WEBHOOK_URL is required in production}
+    ports: !override
+      - "127.0.0.1:3000:3000"
     volumes:
       # Médiathèque CMS uniquement (plus de montage du code ni de node_modules).
       - ./data/media:/app/data/media:z
@@ -15,7 +49,13 @@ services:
   harvester:
     command: ["sh", "-c", "npm run build && npm run start"]
     environment:
-      - NODE_ENV=production
+      NODE_ENV: production
+      DATABASE_URL: ${DATABASE_URL:?DATABASE_URL is required in production}
+      REDIS_URL: redis://redis:6379
+      HARVESTER_PORT: ${HARVESTER_PORT:-3001}
+      HARVESTER_DB_POOL: ${HARVESTER_DB_POOL:-5}
+      HARVESTER_ENABLE_EXAMPLE: "0"
+      CMS_MEDIA_DIR: /app/data/media
     volumes:
       - ./backend/src/db:/app/shared-db:ro,z
       - ./data/media:/app/data/media:z
@@ -26,14 +66,27 @@ services:
       dockerfile: Dockerfile
       args:
         # Bakée dans l'export statique (pas d'injection runtime en prod).
-        - EXPO_PUBLIC_API_URL=${EXPO_PUBLIC_API_URL:-}
+        EXPO_PUBLIC_API_URL: ${EXPO_PUBLIC_API_URL:?EXPO_PUBLIC_API_URL is required in production}
     restart: always
+
+  database:
+    ports: !reset []
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER is required in production}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required in production}
+      POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB is required in production}
+
+  redis:
+    ports: !reset []
 
   caddy:
     volumes:
       - ./infra/caddy/Caddyfile.prod:/etc/caddy/Caddyfile:ro,z
       - caddy_data:/data:z
       - caddy_config:/config:z
+    environment:
+      API_PORT: "3000"
+      ACME_EMAIL: ${ACME_EMAIL:?ACME_EMAIL is required in production}
     depends_on:
       backend:
         condition: service_started
