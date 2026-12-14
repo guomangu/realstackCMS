@@ -9,11 +9,30 @@ export type CraftFieldFixture = {
 }
 export type CraftDocumentFixture = { id: string; slug: string }
 
+async function deleteCraftDocuments(slug: string, failures: string[]): Promise<void> {
+  const response = await apiFetch(`/api/v1/admin/sites/${slug}/entity-types`)
+  if (response.status() !== 200) { failures.push('entity list'); return }
+  const entities = (await response.json() as { items: { uid: string }[] }).items
+  for (const entity of entities) {
+    const path = `/api/v1/cms/${slug}/${encodeURIComponent(entity.uid)}`
+    const documents = await apiFetch(`${path}?status=all&limit=100000`)
+    if (documents.status() !== 200) { failures.push('document list'); continue }
+    const items = (await documents.json() as { items: { id: string }[] }).items
+    for (const document of items) {
+      try {
+        const deleted = await apiFetch(`${path}/${encodeURIComponent(document.id)}`, { method: 'DELETE' })
+        if (deleted.status() !== 200) failures.push('document delete')
+      } catch { failures.push('document delete') }
+    }
+  }
+}
+
 export async function withCraftSite(slug: string, name: string, run: () => Promise<void>): Promise<void> {
   const created = await apiFetch('/api/v1/admin/sites', { method: 'POST', body: JSON.stringify({ slug, name, defaultLocale: 'fr', locales: ['fr'] }) })
   expect(created.status()).toBe(201)
   try { await run() } finally {
     const cleanupFailures: string[] = []
+    try { await deleteCraftDocuments(slug, cleanupFailures) } catch { cleanupFailures.push('document cleanup') }
     try {
       const response = await apiFetch(`/api/v1/cms/${slug}/media?limit=100`)
       if (response.status() !== 200) cleanupFailures.push('media list')
