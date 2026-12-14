@@ -34,7 +34,6 @@ test('Stories serve signed no-store photos and hide media as soon as its Story e
     const imageBarrier = new Promise<void>((resolve) => { release = resolve })
     releaseStoryImage = release
     await page.route(matchesStoryImage, async (route) => { signalImageRequest(); await imageBarrier; await route.continue() })
-    const pendingPhoto = page.waitForResponse((response) => matchesStoryImage(new URL(response.url())) && response.request().method() === 'GET')
     await ownerButton.click()
     await imageRequestPending
     const docResponse = await request.get(`${API}/api/v1/cms/${demo.main.slug}/story/${own.id}`, { headers: { authorization: `Bearer ${demo.agent!.token}` } })
@@ -46,8 +45,10 @@ test('Stories serve signed no-store photos and hide media as soon as its Story e
     const authors = await request.get(`${API}/api/v1/render/${demo.main.slug}/authors/${demo.actors.viewer.username}`)
     const authorItems = (await authors.json() as { items: { id: string }[] }).items
     expect(authorItems.some((item) => item.id === own.id)).toBe(false)
+    const failedImage = page.waitForEvent('requestfailed', { predicate: (request) => matchesStoryImage(new URL(request.url())) })
     releaseStoryImage(); releaseStoryImage = undefined
-    const expiredPhoto = await pendingPhoto
+    await failedImage
+    const expiredPhoto = await request.get(`${API}${own.media}`)
     expect(expiredPhoto.status()).toBe(404); expect(expiredPhoto.headers()['cache-control']).toBe('no-store')
     await expect(page.getByRole('alert').getByText('Cette photo de story n’est plus disponible.')).toBeVisible()
     const closeExpired = page.getByRole('button', { name: 'Fermer la story expirée' })
