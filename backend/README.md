@@ -41,3 +41,7 @@ podman-compose logs -f backend
 Sans fichier ciblé, le script transmet au runner les fichiers réguliers
 `tests/*.test.ts` du premier niveau. Les options du test runner
 (`--test-name-pattern`, par exemple) doivent précéder les fichiers ciblés.
+
+## Rétention des photos Story
+
+Un worker BullMQ périodique purge les médias utilisés uniquement par des Stories expirées ou supprimées; tout média partagé avec un autre document est conservé. Par défaut, le scan tourne toutes les 15 minutes et traite au plus 25 médias par passage (CMS_STORY_MEDIA_RETENTION_INTERVAL_MS, CMS_STORY_MEDIA_RETENTION_BATCH_SIZE). Le délai dépend de cette cadence, du backlog et des reprises stockage/cache; l’accès brut est bloqué avant la suppression des octets. Les copies déjà téléchargées ou conservées par un CDN ne peuvent pas être révoquées.

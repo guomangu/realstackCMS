@@ -43,6 +43,11 @@ export async function readMedia(key: string): Promise<Buffer> {
   return readFile(safeResolve(key))
 }
 
+export async function deleteMediaStrict(key: string, unlinkImpl: (path: string) => Promise<void> = unlink): Promise<void> {
+  try { await unlinkImpl(safeResolve(key)) }
+  catch (error) { if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error }
+}
+
 export async function deleteMedia(key: string): Promise<void> {
-  await unlink(safeResolve(key)).catch(() => {})
+  await deleteMediaStrict(key)
 }
