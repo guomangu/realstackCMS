@@ -9,5 +9,7 @@ test('llms guide describes the generated social shell and its real feature limit
   assert.match(guide, /integrated .*composer/)
   assert.match(guide, /does not seed forum text or orphan comments/)
   assert.match(guide, /social\/following\/post.*published posts ordered by/)
-  assert.match(guide, /does not implement Stories, Reels, direct messages or an algorithmic ranking claim/)
+  assert.match(guide, /Stories are photo-only/)
+  assert.match(guide, /POST \/stories\/:storyId\/seen.*idempotent and persisted/)
+  assert.match(guide, /does not implement video stories\/highlights, Reels, direct messages or algorithmic ranking/)
 })
