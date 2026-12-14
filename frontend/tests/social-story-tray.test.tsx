@@ -14,7 +14,7 @@ vi.mock('../src/cms/api/cms-social-stories-client', async (importOriginal) => {
 });
 beforeEach(() => { vi.clearAllMocks(); vi.mocked(readVisitorJwt).mockReturnValue('visitor-jwt'); });
 afterEach(cleanup);
-const story = (id: string, author: string, seenByMe: boolean, isOwn: boolean): SocialStory => ({ id, author, authorId: id, media: `/api/v1/public/photos/social/stories/${id}/media?sig=signed`, createdAt: '2026-01-01', expiresAt: '2026-01-02', seenByMe, isOwn, altText: `Photo de ${author}`, caption: 'Une belle photo.' });
+const story = (id: string, author: string, seenByMe: boolean, isOwn: boolean): SocialStory => ({ id, author, authorId: id, media: `/api/v1/public/photos/social/stories/${id}/media?sig=signed`, createdAt: '2026-01-01', expiresAt: new Date(Date.now() + 60 * 60_000).toISOString(), seenByMe, isOwn, altText: `Photo de ${author}`, caption: 'Une belle photo.' });
 describe('public story tray', () => {
   it('offers sign-in when anonymous and places unseen authors first', async () => {
     vi.mocked(readVisitorJwt).mockReturnValueOnce(null);
