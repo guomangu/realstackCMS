@@ -38,6 +38,7 @@ const database = parseUrl('DATABASE_URL', read('DATABASE_URL'), ['postgres:', 'p
 let databasePassword = ''
 try { databasePassword = database ? decodeURIComponent(database.password) : '' } catch { add('DATABASE_URL', 'contains malformed credentials') }
 if (database && isWeakSecret(databasePassword, 16)) add('DATABASE_URL', 'database password is too short or matches a development placeholder')
+if (database && databasePassword && !/^[A-Za-z0-9._~-]+$/.test(databasePassword)) add('DATABASE_URL', 'database password must use URL-safe characters only')
 if (database && (!database.pathname || database.pathname === '/')) add('DATABASE_URL', 'must include a database name')
 parseUrl('REDIS_URL', read('REDIS_URL'), ['redis:', 'rediss:'])
 if (isWeakSecret(read('AUTH_SECRET'))) add('AUTH_SECRET', 'must be a strong secret of at least 32 characters')
