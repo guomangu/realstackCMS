@@ -28,9 +28,9 @@ test('SEO redirect mutations respect tenant ownership', async () => {
     const deletion = await scopedRequest(scopedToken!, `/api/v1/admin/sites/${siteA}/redirects/${deleteRule.id}`, 'DELETE')
     const afterDelete = await seoList(siteB)
     await test.info().attach('cross-tenant-seo-result.json', { body: JSON.stringify({ patchStatus: patch.status, patchRow: afterPatch.find(x => x.id === patchRule.id), deleteStatus: deletion.status, deleteRowStillPresent: afterDelete.some(x => x.id === deleteRule.id) }, null, 2), contentType: 'application/json' })
-    expect.soft([403, 404]).toContain(patch.status)
+    expect.soft(patch.status).toBe(404)
     expect.soft(afterPatch.find(x => x.id === patchRule.id)?.targetPath).toBe('/p64-original')
-    expect.soft([403, 404]).toContain(deletion.status)
+    expect.soft(deletion.status).toBe(404)
     expect.soft(afterDelete.some(x => x.id === deleteRule.id)).toBe(true)
   } finally {
     if (tokenId) expect((await apiFetch(`/api/v1/admin/tokens/${tokenId}`, { method: 'DELETE' })).status()).toBe(200)
@@ -47,7 +47,7 @@ test('CMS redirect manager creates a rule and public resolver redirects', async 
   try {
     await createSite(site); siteCreated = true
     await loginFirstE2EUser(page)
-    await page.goto(`/studio/${site}/dashboard`); await page.keyboard.press('Control+k')
+    await page.goto(`/studio/${site}/dashboard`); await page.getByRole('button', { name: 'Search Studio features' }).click()
     const launcher = page.getByRole('dialog', { name: 'Search Studio features' }); await expect(launcher).toBeVisible()
     await launcher.getByRole('textbox', { name: 'Search Studio features' }).fill('Redirections')
     await launcher.getByRole('button', { name: 'Redirections · Studio', exact: true }).click()
