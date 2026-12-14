@@ -1,25 +1,28 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { runReleasePublish, type ReleasePublishDeps } from '../src/core/release-publish.js'
+import { runReleasePublish, type ReleaseDocRow, type ReleasePublishDeps } from '../src/core/release-publish.js'
 
 function fakeDeps(state: {
   release: { id: string; siteId: string; status: string } | null
   items: { id: string; docRowId: string; snapshot: Record<string, unknown> }[]
-  docs: Record<string, { id: string; data: Record<string, unknown>; slug: string | null; status: string; version: number }>
+  docs: Record<string, { id: string; siteId: string; deletedAt: Date | string | null; data: Record<string, unknown>; slug: string | null; status: string; version: number }>
   saved: Record<string, Record<string, unknown>>
-}): ReleasePublishDeps & { txCalls: number } {
-  const calls = { txCalls: 0 }
+}): ReleasePublishDeps & { txCalls: number; writes: { saved: number; applied: number; status: number } } {
+  const calls = { txCalls: 0, saved: 0, applied: 0, status: 0 }
   return {
     get txCalls() {
       return calls.txCalls
     },
+    writes: calls,
     findRelease: async () => state.release,
     listItems: async () => state.items,
-    findDoc: async (id) => state.docs[id] ?? null,
-    savePrevious: async (itemId, snapshot) => {
+    findDoc: async (id: string) => state.docs[id] ?? null,
+    savePrevious: async (itemId: string, snapshot: Record<string, unknown>) => {
+      calls.saved++
       state.saved[itemId] = snapshot
     },
-    applySnapshot: async (docRowId, snapshot, previous) => {
+    applySnapshot: async (docRowId: string, snapshot: Record<string, unknown>, previous: ReleaseDocRow) => {
+      calls.applied++
       const doc = state.docs[docRowId]
       doc.data = (snapshot.data as Record<string, unknown>) ?? previous.data
       doc.slug = (snapshot.slug as string | null) ?? previous.slug
@@ -27,6 +30,7 @@ function fakeDeps(state: {
       doc.version = previous.version + 1
     },
     setReleasePublished: async () => {
+      calls.status++
       if (state.release) state.release.status = 'published'
     },
     tx: async <T>(fn: () => Promise<T>) => {
@@ -45,8 +49,8 @@ describe('release-publish (D11, worker harvester)', () => {
         { id: 'i2', docRowId: 'd2', snapshot: { data: { titre: 'w2' }, slug: 'b' } },
       ],
       docs: {
-        d1: { id: 'd1', data: { titre: 'v1' }, slug: 'a', status: 'draft', version: 3 },
-        d2: { id: 'd2', data: { titre: 'w1' }, slug: 'b', status: 'draft', version: 1 },
+        d1: { id: 'd1', siteId: 's1', deletedAt: null, data: { titre: 'v1' }, slug: 'a', status: 'draft', version: 3 },
+        d2: { id: 'd2', siteId: 's1', deletedAt: null, data: { titre: 'w1' }, slug: 'b', status: 'draft', version: 1 },
       },
       saved: {} as Record<string, Record<string, unknown>>,
     }
@@ -67,5 +71,19 @@ describe('release-publish (D11, worker harvester)', () => {
     assert.deepEqual(await runReleasePublish(mk({ id: 'r1', siteId: 's1', status: 'published' }), { releaseId: 'r1', siteId: 's1' }), { published: [] })
     assert.deepEqual(await runReleasePublish(mk({ id: 'r1', siteId: 's1', status: 'draft' }), { releaseId: 'r1', siteId: 'autre' }), { published: [] })
     assert.deepEqual(await runReleasePublish(mk(null), { releaseId: 'rX', siteId: 's1' }), { published: [] })
+  })
+
+  it('refuse un bundle mixte ou un document supprimé avant toute écriture', async () => {
+    const cases: Array<Pick<Parameters<typeof fakeDeps>[0], 'docs' | 'items'>> = [
+      { docs: { d1: { id: 'd1', siteId: 's1', deletedAt: null, data: {}, slug: 'a', status: 'draft', version: 1 }, d2: { id: 'd2', siteId: 's2', deletedAt: null, data: {}, slug: 'b', status: 'draft', version: 1 } }, items: [{ id: 'i1', docRowId: 'd1', snapshot: { data: { v: 2 } } }, { id: 'i2', docRowId: 'd2', snapshot: { data: { v: 2 } } }] },
+      { docs: { d1: { id: 'd1', siteId: 's1', deletedAt: null, data: {}, slug: 'a', status: 'draft', version: 1 }, d2: { id: 'd2', siteId: 's1', deletedAt: '2026-01-01T00:00:00Z', data: {}, slug: 'b', status: 'draft', version: 1 } }, items: [{ id: 'i1', docRowId: 'd1', snapshot: { data: { v: 2 } } }, { id: 'i2', docRowId: 'd2', snapshot: { data: { v: 2 } } }] },
+      { docs: { d1: { id: 'd1', siteId: 's1', deletedAt: null, data: {}, slug: 'a', status: 'draft', version: 1 } }, items: [{ id: 'i1', docRowId: 'd1', snapshot: { data: { v: 2 } } }, { id: 'gone', docRowId: 'deleted', snapshot: { data: { v: 2 } } }] },
+    ]
+    for (const testCase of cases) {
+      const state = { release: { id: 'r1', siteId: 's1', status: 'scheduled' }, ...testCase, saved: {} as Record<string, Record<string, unknown>> }, deps = fakeDeps(state)
+      await assert.rejects(runReleasePublish(deps, { releaseId: 'r1', siteId: 's1' }), /RELEASE_ENTRY_INVALID/)
+      assert.deepEqual(deps.writes, { txCalls: deps.txCalls, saved: 0, applied: 0, status: 0 })
+      assert.equal(state.release.status, 'scheduled'); assert.deepEqual(state.saved, {})
+    }
   })
 })
