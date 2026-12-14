@@ -58,9 +58,11 @@ test('Craft Sources, field layout, asset editor, and dark mode render cleanly', 
     await expect(page.getByText('Détails du média', { exact: true })).toBeVisible()
     await page.getByRole('button', { name: 'Fermer', exact: true }).click()
     await expect(page.getByText('Détails du média', { exact: true })).toHaveCount(0)
+    const pageHeading = page.getByRole('main').getByRole('heading').first()
+    const headingColor = await pageHeading.evaluate(element => getComputedStyle(element).color)
     await page.getByRole('button', { name: 'User menu' }).click()
     await page.getByRole('menuitem', { name: 'Dark', exact: true }).click()
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+    await expect.poll(() => pageHeading.evaluate(element => getComputedStyle(element).color)).not.toBe(headingColor)
     expect(errors).toEqual([]); expect(consoleErrors).toEqual([])
   } finally { if (siteCreated) await cleanupCraftSite(slug) }
 })
