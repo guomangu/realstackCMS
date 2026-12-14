@@ -93,7 +93,7 @@ services:
     image: docker.io/library/redis:7-alpine
     command: ["redis-server", "--appendonly", "yes", "--save", "60", "1"]
     ports:
-      - "${REDIS_PORT:-6379}:6379"
+      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
     volumes:
       # :z garantit l'étiquetage SELinux en rootless.
       - ./data/redis:/data:z
@@ -114,7 +114,7 @@ services:
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-postgres_password}
       - POSTGRES_DB=${POSTGRES_DB:-universal_db}
     ports:
-      - "${DB_PORT:-5432}:5432"
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
     volumes:
       # :z applique l'étiquetage SELinux requis sur Fedora.
       - ./data/postgres:/var/lib/postgresql/data:z
