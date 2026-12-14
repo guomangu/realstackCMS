@@ -4,6 +4,7 @@ import { createDrizzleCanvasStore } from './cms/canvas/canvas-store.drizzle.js'
 import { executeView } from './cms/views/view-executor.js'
 import { createDrizzleFormStore } from './cms/plugins/builtin/forms/forms-store.drizzle.js'
 import { ApiError } from './lib/errors.js'
+import { activeReleaseDocuments } from './cms/releases/release-validation.js'
 import { PgApiCollectionStore } from './cms/api-collections/api-collection-pg-store.js'
 import { createApiCollectionService } from './cms/api-collections/api-collection-service.js'
 import { getDb } from './db/client.js'
@@ -41,8 +42,17 @@ export const pageReleaseDeps = (cms: CmsContext, releases: import('./cms/release
   },
   addItem: (releaseId: string, item: { pageId: string; snapshot: unknown }) => releases.addItem(releaseId, { docRowId: item.pageId, entityUid: '__page__', snapshot: item.snapshot as never }),
   publish: (releaseId: string, publishDocuments: () => Promise<unknown>) => tx(async () => {
+    const release = await releases.get(releaseId)
+    if (!release) throw new ApiError(404, 'RELEASE_NOT_FOUND', 'Release introuvable.')
     const allItems = await releases.listItems(releaseId), pageItems = allItems.filter((item) => item.entityUid === '__page__')
     const documentItems = allItems.filter((item) => item.entityUid !== '__page__')
+    await activeReleaseDocuments(cms.docStore, release.siteId, documentItems)
+    for (const item of pageItems) {
+      const snapshot = item.snapshot as { id?: string; siteId?: string }, page = await cms.pages.findById(item.docRowId)
+      if (snapshot.id !== item.docRowId || snapshot.siteId !== release.siteId || !page || page.siteId !== release.siteId) {
+        throw new ApiError(409, 'RELEASE_PAGE_CONFLICT', 'Release page is missing or out of scope.')
+      }
+    }
     for (const item of pageItems) await releases.removeItem(item.id)
     const result = documentItems.length || !pageItems.length ? await publishDocuments() : { release: await releases.setStatus(releaseId, 'published'), published: [] }
     for (const item of pageItems) {

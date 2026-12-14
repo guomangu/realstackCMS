@@ -1,6 +1,7 @@
 import { eq } from 'drizzle-orm'
 import { getDb } from '../db/client.js'
 import { cmsDocuments, cmsReleaseItems, cmsReleases } from '../db/schema.js'
+import { activeReleaseDocs } from './release-publish-validation.js'
 
 export interface ReleasePublishPayload {
   releaseId: string
@@ -10,6 +11,8 @@ export interface ReleasePublishPayload {
 
 export interface ReleaseDocRow {
   id: string
+  siteId: string
+  deletedAt: Date | string | null
   data: Record<string, unknown>
   slug: string | null
   status: string
@@ -37,13 +40,14 @@ export async function runReleasePublish(deps: ReleasePublishDeps, payload: Relea
   const items = await deps.listItems(payload.releaseId)
   const skippedItems = items.filter((item) => item.ready === false).map((item) => item.id)
   if (payload.mode === 'require_all_ready' && skippedItems.length) return { published: [], publishedCount: 0, unpublishedCount: 0, skippedItems }
+  const readyItems = items.filter((item) => item.ready !== false)
   const run = deps.tx ?? (async <T>(fn: () => Promise<T>) => fn())
   const published = await run(async () => {
+    const docs = await activeReleaseDocs(deps, release.siteId, readyItems)
     const done: string[] = []
     let unpublishedCount = 0
-    for (const item of items.filter((entry) => entry.ready !== false)) {
-      const doc = await deps.findDoc(item.docRowId)
-      if (!doc) continue
+    for (const item of readyItems) {
+      const doc = docs.get(item.docRowId)!
       await deps.savePrevious(item.id, { data: doc.data, slug: doc.slug, status: doc.status })
       const snap = item.snapshot as { data?: Record<string, unknown>; slug?: string | null; status?: string }
       await deps.applySnapshot(item.docRowId, item.action === 'unpublish' ? { ...snap, status: 'draft' } : snap, doc)
@@ -70,7 +74,7 @@ export function createRealReleasePublishDeps(): ReleasePublishDeps {
     },
     findDoc: async (docRowId) => {
       const [row] = await db().select().from(cmsDocuments).where(eq(cmsDocuments.id, docRowId)).limit(1)
-      return row ? { id: row.id, data: row.data as Record<string, unknown>, slug: row.slug, status: row.status, version: row.version } : null
+      return row ? { id: row.id, siteId: row.siteId, deletedAt: row.deletedAt, data: row.data as Record<string, unknown>, slug: row.slug, status: row.status, version: row.version } : null
     },
     savePrevious: async (itemId, snapshot) => {
       await db().update(cmsReleaseItems).set({ previousSnapshot: snapshot }).where(eq(cmsReleaseItems.id, itemId))
