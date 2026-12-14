@@ -6,8 +6,9 @@ import { cmsSocialStories, type SocialStory } from '../src/cms/api/cms-social-st
 import { SocialStoryTray } from '../src/cms/renderer/social-story-tray';
 import { ClientApiError } from '../src/lib/api';
 vi.mock('expo-router', () => ({ Link: ({ href, children }: { href: string; children: React.ReactElement<{ href?: string }> }) => React.cloneElement(children, { href }) }));
+vi.mock('expo-image-picker', () => ({ launchImageLibraryAsync: vi.fn() }));
 vi.mock('../src/cms/api/cms-social-interactions-client', () => ({ readVisitorJwt: vi.fn(() => 'visitor-jwt'), VISITOR_SESSION_CHANGED_EVENT: 'rs:visitor-session-changed' }));
-vi.mock('../src/cms/api/cms-social-stories-client', () => ({ cmsSocialStories: { list: vi.fn(), markSeen: vi.fn().mockResolvedValue({ seen: true }), remove: vi.fn().mockResolvedValue({ deleted: true }) } }));
+vi.mock('../src/cms/api/cms-social-stories-client', () => ({ cmsSocialStories: { list: vi.fn(), create: vi.fn(), markSeen: vi.fn().mockResolvedValue({ seen: true }), remove: vi.fn().mockResolvedValue({ deleted: true }) } }));
 beforeEach(() => { vi.clearAllMocks(); vi.mocked(readVisitorJwt).mockReturnValue('visitor-jwt'); });
 afterEach(cleanup);
 const story = (id: string, author: string, seenByMe: boolean, isOwn: boolean): SocialStory => ({ id, author, authorId: id, media: `/api/v1/media/${id}`, createdAt: '2026-01-01', expiresAt: '2026-01-02', seenByMe, isOwn, altText: `Photo de ${author}`, caption: 'Une belle photo.' });
