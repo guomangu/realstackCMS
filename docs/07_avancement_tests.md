@@ -1,5 +1,5 @@
 # 07 — État d'Avancement, Tests & Roadmap
-> **Chapitre 7** | **Statut :** Vivant (à mettre à jour en fin de session) | **Maj :** 2026-12-13
+> **Chapitre 7** | **Statut :** Vivant (à mettre à jour en fin de session) | **Maj :** 2026-12-14
 > **Env. de référence :** Fedora 44 (Ultramarine) — Podman 5.8+, podman-compose 1.6+, Node 22+
 > **Dernier `npm run ci:local` complet (P22, 2026-12-12) :** réussi sur Node `v22.23.4` / npm `10.9.9` : `npm ci` ajoute 993 paquets; Bash, garde des 2 179 fichiers et typechecks backend/Harvester/frontend OK; static shell `2/2`; Backend `381/381` (76 suites); Harvester `39` réussis + `2` ignorés / `41` (14 suites); Frontend Vitest `343/343` (127 fichiers), lint `0` erreur / `56` avertissements; CLI `138/138` (25 suites); Expo SDUI `139/139` (26 suites). L’intégration PostgreSQL, les E2E Playwright navigateur et l’export/build Expo Web ne sont pas inclus dans `ci:local`.
 > **Validation locale racine (2026-12-12, antérieure à P13) :** `npm test` racine termine avec exit `0`; Backend `373/373`, Harvester `39` réussis / `41` découverts (2 intégrations ignorées sans variables d’environnement) et Frontend Vitest `327/327` sur `125` fichiers. Typechecks backend/harvester/frontend et build/export frontend passent. Ce run n’inclut pas les suites PostgreSQL ni Playwright.
@@ -690,6 +690,23 @@ BrowserOS Neo a été demandé avec `ensure-running`; son processus est présent
 **Décision P5 (2026-12-11) :** le natif utilise `@react-native-async-storage/async-storage` `~2.2.0` (licence MIT, compatible avec React Native ≥0.65); le Web garde `localStorage`. Expo SQLite SDK 57 confirme la persistance après redémarrage, mais sa base relationnelle ajouterait une couche inutile à ces clés/valeurs. AsyncStorage n’est pas chiffré : le cache public des pages reste durable, les réponses privées de `useCmsQuery` restent en mémoire, et le cache est purgé à la déconnexion. La file générique hors ligne n’a pas encore de consommateur dans l’app; ne jamais y placer jetons, mots de passe ou données dont la conservation locale n’est pas prévue. Sources : [documentation Expo SQLite SDK 57](https://docs.expo.dev/versions/v57.0.0/sdk/sqlite/) et [licence AsyncStorage](https://github.com/react-native-async-storage/async-storage/blob/main/LICENSE). `npx expo install --check` ne signale pas AsyncStorage, mais retourne 1 à cause de l’écart préexistant React Native `0.86.2` / `0.86.3`.
 
 Sur l’hôte de validation, Podman rootless `5.8.11`, `podman-compose` `1.6.0` et Chromium Playwright sont disponibles; `docker`, `pg_isready` et `psql` ne sont pas installés. Les anciens comptes des cycles datés du 6–7 décembre restent un historique, pas l’état courant.
+
+**P58 — rétention des médias Story (2026-12-14, QA PostgreSQL/Redis réelle) :** les tests
+unitaires couvrent la suppression ordonnée storage → variantes → finalisation, la clé
+invalide, les échecs storage/cache/finalisation et leurs reprises depuis le snapshot,
+ainsi que `deleteMediaStrict` (ENOENT ignoré; EACCES/EIO propagés). La fixture
+PostgreSQL exécute deux fois les migrations et teste les Stories expirées/supprimées,
+une Story active, les médias partagés par des contenus actifs (ID scalaire/objet/tableau,
+URL objet et premier objet du tableau), la protection cross-site, les orphelins marqués
+avec et sans délai de grâce, les claims concurrents, le retry/backoff et l'idempotence.
+Le test BullMQ utilise un vrai worker et Redis DB 15; il vérifie le purge complet d'un
+candidat PostgreSQL. Tous les scénarios ciblés passent : **unitaires 8/8, PostgreSQL
+1/1, BullMQ/Redis 1/1**. La stack isolée `p58-story-retention` reste disponible sur
+PostgreSQL `127.0.0.1:5433` et Redis `127.0.0.1:6380`; la fixture a nettoyé ses sites,
+documents, médias, jobs et scheduler. Aucun Playwright ni BrowserOS n'a été exécuté dans
+ce lot QA; ces résultats valident le worker et le store, pas une revue navigateur.
+Commandes sous verrou partagé : `env -u DATABASE_URL -u REDIS_URL node scripts/with-test-lock.mjs -- npx tsx --test backend/tests/story-media-retention.test.ts`; `env -u REDIS_URL DATABASE_URL=postgres://postgres:postgres_password@127.0.0.1:5433/universal_test node scripts/with-test-lock.mjs -- npx tsx --test backend/tests/integration-story-media-retention.test.ts`; `DATABASE_URL=postgres://postgres:postgres_password@127.0.0.1:5433/universal_test REDIS_URL=redis://127.0.0.1:6380 node scripts/with-test-lock.mjs -- npx tsx --test backend/tests/story-media-retention-queue.test.ts`.
+
 ## 3. Roadmap du projet
 
 Les jalons, priorités et statuts du projet sont maintenus dans la [roadmap canonique](../ROADMAP.md). Ce document conserve les résultats et l’historique des validations; il ne duplique pas la liste des chantiers.
