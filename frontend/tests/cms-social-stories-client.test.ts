@@ -1,0 +1,19 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cmsSocialStories } from '../src/cms/api/cms-social-stories-client';
+afterEach(() => vi.unstubAllGlobals());
+describe('CMS social stories client', () => {
+  it('uses the site public routes and visitor bearer for list, seen and owner delete', async () => {
+    const fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ items: [] }) });
+    vi.stubGlobal('fetch', fetch);
+    await cmsSocialStories.list('photo site', 'visitor');
+    await cmsSocialStories.markSeen('photo site', 'story/1', 'visitor');
+    await cmsSocialStories.remove('photo site', 'story/1', 'visitor');
+    const calls = fetch.mock.calls as unknown as [string, RequestInit][];
+    expect(new URL(calls[0][0], 'http://localhost').pathname).toBe('/api/v1/public/photo%20site/social/stories');
+    expect(new URL(calls[1][0], 'http://localhost').pathname).toBe('/api/v1/public/photo%20site/social/stories/story%2F1/seen');
+    expect(new URL(calls[2][0], 'http://localhost').pathname).toBe('/api/v1/public/photo%20site/social/stories/story%2F1');
+    calls.forEach(([, init]) => expect(new Headers(init.headers).get('authorization')).toBe('Bearer visitor'));
+    expect(calls[1][1].method).toBe('POST');
+    expect(calls[2][1].method).toBe('DELETE');
+  });
+});

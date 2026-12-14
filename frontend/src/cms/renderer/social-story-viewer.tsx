@@ -1,0 +1,34 @@
+import { useCallback, useEffect, useState } from 'react';
+import { Image, Modal, Pressable, StyleSheet, View } from 'react-native';
+import { ThemedText } from '@/components/themed-text';
+import { cmsSocialStories, type SocialStory } from '@/cms/api/cms-social-stories-client';
+import { publicMediaUrl } from './public-media-url';
+
+export function SocialStoryViewer({ siteSlug, jwt, stories, index, onIndex, onClose, onDeleted }: Props) {
+  const [busy, setBusy] = useState(false), [error, setError] = useState('');
+  const story = stories[index];
+  const storyId = story?.id;
+  const go = useCallback((next: number) => next < 0 ? onIndex(0) : next >= stories.length ? onClose() : onIndex(next), [stories.length, onClose, onIndex]);
+  const advance = useCallback(() => go(index + 1), [go, index]);
+  useEffect(() => { if (!storyId || !jwt) return; void cmsSocialStories.markSeen(siteSlug, storyId, jwt).catch(() => undefined); }, [siteSlug, jwt, storyId]);
+  useEffect(() => {
+    const key = (event: KeyboardEvent) => { if (event.key === 'Escape') onClose(); else if (event.key === 'ArrowRight') go(index + 1); else if (event.key === 'ArrowLeft') go(index - 1); };
+    window.addEventListener('keydown', key, true); return () => window.removeEventListener('keydown', key, true);
+  }, [go, index, onClose]);
+  if (!story) return null;
+  const remove = async () => { if (!jwt || busy) return; setBusy(true); setError(''); try { await cmsSocialStories.remove(siteSlug, story.id, jwt); onDeleted(story.id); } catch (e) { setError(e instanceof Error ? e.message : 'Suppression impossible.'); } finally { setBusy(false); } };
+  return <Modal visible transparent animationType="none" accessibilityLabel={`Story de @${story.author}`} onRequestClose={onClose}><View style={styles.overlay}><View style={styles.viewer}>
+    <StoryProgress key={story.id} onComplete={advance}/>
+    <View style={styles.top}><ThemedText style={styles.name}>@{story.author}</ThemedText><Pressable accessibilityRole="button" accessibilityLabel="Fermer la story" onPress={onClose}><ThemedText style={styles.action}>Fermer ×</ThemedText></Pressable></View>
+    {publicMediaUrl(story.media) ? <Image source={{ uri: publicMediaUrl(story.media) }} accessibilityLabel={`Story de @${story.author}`} resizeMode="contain" style={styles.image}/> : <View style={[styles.image, styles.missing]}><ThemedText style={styles.action}>Image indisponible</ThemedText></View>}
+    <View style={styles.controls}><Pressable accessibilityRole="button" accessibilityLabel="Story précédente" onPress={() => go(index - 1)}><ThemedText style={styles.action}>Précédente</ThemedText></Pressable><Pressable accessibilityRole="button" accessibilityLabel="Story suivante" onPress={() => go(index + 1)}><ThemedText style={styles.action}>Suivante</ThemedText></Pressable>{story.isOwn ? <Pressable accessibilityRole="button" disabled={busy} onPress={() => void remove()}><ThemedText style={styles.action}>{busy ? 'Suppression…' : 'Supprimer'}</ThemedText></Pressable> : null}</View>
+    {error ? <ThemedText accessibilityRole="alert" style={styles.error}>{error}</ThemedText> : null}
+  </View></View></Modal>;
+}
+type Props = { siteSlug: string; jwt: string; stories: SocialStory[]; index: number; onIndex: (index: number) => void; onClose: () => void; onDeleted: (id: string) => void };
+function StoryProgress({ onComplete }: { onComplete: () => void }) {
+  const [progress, setProgress] = useState(0);
+  useEffect(() => { const started = Date.now(), timer = setInterval(() => { const value = Math.min(1, (Date.now() - started) / 5000); setProgress(value); if (value >= 1) onComplete(); }, 80); return () => clearInterval(timer); }, [onComplete]);
+  return <View style={styles.progress} accessibilityLabel={`Progression ${Math.round(progress * 100)} %`}><View style={[styles.fill, { width: `${progress * 100}%` }]}/></View>;
+}
+const styles = StyleSheet.create({ overlay: { flex: 1, backgroundColor: '#111', alignItems: 'center', justifyContent: 'center' }, viewer: { width: '100%', maxWidth: 480, height: '100%', maxHeight: 900, padding: 14, gap: 12, backgroundColor: '#171717' }, progress: { height: 3, backgroundColor: '#ffffff55', borderRadius: 3 }, fill: { height: 3, backgroundColor: '#fff', borderRadius: 3 }, top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }, name: { color: '#fff', fontWeight: '700' }, image: { flex: 1, width: '100%', backgroundColor: '#090909', borderRadius: 12 }, missing: { alignItems: 'center', justifyContent: 'center' }, controls: { flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap' }, action: { color: '#fff', padding: 10, fontWeight: '700' }, error: { color: '#fecaca' } });

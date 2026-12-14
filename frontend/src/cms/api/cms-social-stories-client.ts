@@ -1,0 +1,24 @@
+import { requestJson } from '@/lib/api';
+
+const base = (slug: string) => `/api/v1/public/${encodeURIComponent(slug)}/social/stories`;
+const auth = (jwt: string) => ({ Authorization: `Bearer ${jwt}` });
+
+export type SocialStory = {
+  id: string;
+  author: string;
+  authorId: string;
+  media: string;
+  createdAt: string;
+  expiresAt: string;
+  seenByMe: boolean;
+  isOwn: boolean;
+};
+
+export const cmsSocialStories = {
+  list: (slug: string, jwt: string, signal?: AbortSignal) =>
+    requestJson<{ items: SocialStory[] }>(base(slug), { signal, headers: auth(jwt) }),
+  markSeen: (slug: string, id: string, jwt: string) =>
+    requestJson<{ storyId: string; seenByMe: boolean }>(`${base(slug)}/${encodeURIComponent(id)}/seen`, { method: 'POST', headers: auth(jwt) }),
+  remove: (slug: string, id: string, jwt: string) =>
+    requestJson<{ deleted: boolean }>(`${base(slug)}/${encodeURIComponent(id)}`, { method: 'DELETE', headers: auth(jwt) }),
+};
