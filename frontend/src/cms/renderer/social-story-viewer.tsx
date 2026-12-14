@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Image, Modal, Pressable, StyleSheet, View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
-import { cmsSocialStories, type SocialStory } from '@/cms/api/cms-social-stories-client';
-import { publicMediaUrl } from './public-media-url';
+import { cmsSocialStories, resolveSocialStoryMediaUrl, type SocialStory } from '@/cms/api/cms-social-stories-client';
 
 export function SocialStoryViewer({ siteSlug, jwt, stories, index, onIndex, onClose, onDeleted }: Props) {
-  const [busy, setBusy] = useState(false), [error, setError] = useState('');
+  const [busy, setBusy] = useState(false), [failure, setFailure] = useState<ViewerFailure | null>(null);
   const story = stories[index];
   const storyId = story?.id;
+  const storyFailure = story && failure?.storyId === story.id ? failure : null, error = storyFailure?.message ?? '';
   const go = useCallback((next: number) => next < 0 ? onIndex(0) : next >= stories.length ? onClose() : onIndex(next), [stories.length, onClose, onIndex]);
   const advance = useCallback(() => go(index + 1), [go, index]);
   useEffect(() => { if (!storyId || !jwt) return; void cmsSocialStories.markSeen(siteSlug, storyId, jwt).catch(() => undefined); }, [siteSlug, jwt, storyId]);
@@ -16,16 +16,19 @@ export function SocialStoryViewer({ siteSlug, jwt, stories, index, onIndex, onCl
     window.addEventListener('keydown', key, true); return () => window.removeEventListener('keydown', key, true);
   }, [go, index, onClose]);
   if (!story) return null;
-  const remove = async () => { if (!jwt || busy) return; setBusy(true); setError(''); try { await cmsSocialStories.remove(siteSlug, story.id, jwt); onDeleted(story.id); } catch (e) { setError(e instanceof Error ? e.message : 'Suppression impossible.'); } finally { setBusy(false); } };
+  const remove = async () => { if (!jwt || busy) return; setBusy(true); setFailure(null); try { await cmsSocialStories.remove(siteSlug, story.id, jwt); onDeleted(story.id); } catch (e) { setFailure({ storyId: story.id, kind: 'delete', message: e instanceof Error ? e.message : 'Suppression impossible.' }); } finally { setBusy(false); } };
+  const mediaUrl = resolveSocialStoryMediaUrl(siteSlug, story.id, story.media);
   return <Modal visible transparent animationType="none" accessibilityLabel={`Story de @${story.author}`} onRequestClose={onClose}><View style={styles.overlay}><View style={styles.viewer}>
     <StoryProgress key={story.id} onComplete={advance}/>
     <View style={styles.top}><ThemedText style={styles.name}>@{story.author}</ThemedText><Pressable accessibilityRole="button" accessibilityLabel="Fermer la story" onPress={onClose}><ThemedText style={styles.action}>Fermer ×</ThemedText></Pressable></View>
-    {publicMediaUrl(story.media) ? <Image source={{ uri: publicMediaUrl(story.media) }} accessibilityLabel={story.altText || `Story de @${story.author}`} resizeMode="contain" style={styles.image}/> : <View style={[styles.image, styles.missing]}><ThemedText style={styles.action}>Image indisponible</ThemedText></View>}
+    {mediaUrl ? <Image source={{ uri: mediaUrl }} accessibilityLabel={story.altText || `Story de @${story.author}`} onError={() => setFailure({ storyId: story.id, kind: 'media', message: 'Cette photo de story n’est plus disponible.' })} resizeMode="contain" style={styles.image}/> : <View style={[styles.image, styles.missing]}><ThemedText accessibilityRole="alert" style={styles.action}>Cette photo de story n’est plus disponible.</ThemedText><Pressable accessibilityRole="button" accessibilityLabel="Fermer la story expirée" onPress={onClose}><ThemedText style={styles.action}>Fermer la story</ThemedText></Pressable></View>}
+    {storyFailure?.kind === 'media' ? <Pressable accessibilityRole="button" accessibilityLabel="Fermer la story expirée" onPress={onClose}><ThemedText style={styles.action}>Fermer la story</ThemedText></Pressable> : null}
     {story.caption ? <ThemedText accessibilityLabel="Légende de la story" style={styles.caption}>{story.caption}</ThemedText> : null}
     <View style={styles.controls}><Pressable accessibilityRole="button" accessibilityLabel="Story précédente" onPress={() => go(index - 1)}><ThemedText style={styles.action}>Précédente</ThemedText></Pressable><Pressable accessibilityRole="button" accessibilityLabel="Story suivante" onPress={() => go(index + 1)}><ThemedText style={styles.action}>Suivante</ThemedText></Pressable>{story.isOwn ? <Pressable accessibilityRole="button" disabled={busy} onPress={() => void remove()}><ThemedText style={styles.action}>{busy ? 'Suppression…' : 'Supprimer'}</ThemedText></Pressable> : null}</View>
     {error ? <ThemedText accessibilityRole="alert" style={styles.error}>{error}</ThemedText> : null}
   </View></View></Modal>;
 }
+type ViewerFailure = { storyId: string; kind: 'media' | 'delete'; message: string };
 type Props = { siteSlug: string; jwt: string; stories: SocialStory[]; index: number; onIndex: (index: number) => void; onClose: () => void; onDeleted: (id: string) => void };
 function StoryProgress({ onComplete }: { onComplete: () => void }) {
   const [progress, setProgress] = useState(0), [paused, setPaused] = useState(false), progressRef = useRef(0);
