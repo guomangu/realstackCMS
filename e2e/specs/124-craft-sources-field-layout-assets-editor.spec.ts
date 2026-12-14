@@ -54,7 +54,8 @@ test('Craft Sources, field layout, asset editor, and dark mode render cleanly', 
     await expect(page.getByRole('button', { name: /Original/ })).toBeVisible()
     await expect(page.getByRole('img', { name: 'P59 editor fixture' })).toBeVisible()
     await page.keyboard.press('Escape')
-    await page.getByRole('button', { name: /dark mode|mode sombre/i }).click()
+    await page.getByRole('button', { name: 'User menu' }).click()
+    await page.getByRole('menuitem', { name: 'Dark', exact: true }).click()
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
     expect(errors).toEqual([]); expect(consoleErrors).toEqual([])
   } finally { if (siteCreated) await cleanupCraftSite(slug) }
