@@ -16,6 +16,12 @@ const document = { id: 'doc-1', slug: 'layout', status: 'draft', data: { title: 
 const renderTable = (listConfig?: Record<string, unknown>) => render(<ContentTableView siteSlug="demo" entityUid="article" documents={[document]} fields={fields} listConfig={listConfig} site={null} onOpen={vi.fn()} onReload={vi.fn()} />);
 
 describe('Content table layout persistence', () => {
+  it('announces row selection state to web assistive technology', () => {
+    renderTable();
+    expect(screen.getByRole('checkbox', { name: 'Sélectionner layout' }).getAttribute('aria-checked')).toBe('false');
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Sélectionner layout' }));
+    expect(screen.getByRole('checkbox', { name: 'Sélectionner layout' }).getAttribute('aria-checked')).toBe('true');
+  });
   it('saves an automatically named content view with its query', async () => {
     renderTable(); fireEvent.click(screen.getByRole('button', { name: 'Enregistrer cette vue' }));
     await waitFor(() => expect(craft.saveView).toHaveBeenCalledTimes(1));
