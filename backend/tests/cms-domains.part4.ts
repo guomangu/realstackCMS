@@ -47,9 +47,15 @@ describe('HTTP domaines (routes admin + resolver + tls-ask)', () => {
   it('middleware Host : 301 vers le primary (chemin+query conservés) puis CORS dynamique', async () => {
     const { app, deps } = buildApp()
     const site = await deps.sites.create({ slug: 'demo', name: 'Démo' })
-    await createDomain(deps, 'demo', { hostname: 'www.demo.ch', role: 'primary' })
+    const { domain: primary } = await createDomain(deps, 'demo', { hostname: 'www.demo.ch', role: 'primary' })
     const { domain: alias } = await createDomain(deps, 'demo', { hostname: 'blog.demo.ch', redirectToPrimary: true })
     assert.equal(alias.redirectToPrimary, true)
+    const pending = await app.request('/s/demo/page?x=1', { headers: { Host: 'blog.demo.ch' } })
+    assert.notEqual(pending.status, 301)
+    const unverified = await app.request('/', { headers: { Host: 'www.demo.ch', Origin: 'https://www.demo.ch' } })
+    assert.equal(unverified.headers.get('access-control-allow-origin'), null)
+    await deps.domains.setDnsStatus(primary.id, 'verified', new Date())
+    await deps.domains.setDnsStatus(alias.id, 'verified', new Date())
 
     const res = await app.request('/s/demo/page?x=1', { headers: { Host: 'blog.demo.ch' } })
     assert.equal(res.status, 301)
