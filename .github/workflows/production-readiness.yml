@@ -1,0 +1,32 @@
+name: Production readiness
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  production-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Validate production configuration with synthetic values
+        run: node scripts/ci-production-check.mjs
+      - name: Audit production dependencies
+        run: |
+          npm audit --omit=dev --workspace backend --workspace harvester
+          npm audit --omit=dev --workspaces --audit-level=high
+      - name: Build production images without deployment
+        run: |
+          docker build --target production -t realstackcms-ci-backend backend
+          docker build --target production -f harvester/Dockerfile -t realstackcms-ci-harvester .
+          docker build --build-arg EXPO_PUBLIC_API_URL=https://cms.acme.org -t realstackcms-ci-frontend frontend
+          docker build -t realstackcms-ci-postgres infra/postgres
+      - name: Verify backend image contains the preflight
+        run: docker run --rm --entrypoint node realstackcms-ci-backend --check scripts/prod-preflight.mjs

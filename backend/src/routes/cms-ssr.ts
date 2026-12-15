@@ -21,7 +21,7 @@ export function createSsrRouter(deps: SsrRouterDeps): Hono {
 
   async function serve(c: Context, siteSlug: string, rawPath: string) {
     const site = await deps.sites.findBySlug(siteSlug)
-    if (!site) throw new ApiError(404, 'SITE_NOT_FOUND', 'Site introuvable.')
+    if (!site || site.status !== 'published') throw new ApiError(404, 'SITE_NOT_FOUND', 'Site introuvable.')
     const { locale: prefixLocale, restPath } = splitLocalePrefix(site, rawPath)
     const locale = resolveRequestLocale(site, prefixLocale)
     const effectivePath = prefixLocale ? restPath : rawPath

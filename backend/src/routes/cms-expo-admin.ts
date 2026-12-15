@@ -6,10 +6,10 @@ import type { EventBus } from '../cms/events/event-bus.js'
 import type { AuditStore } from '../cms/auth/audit-service.js'
 import type { ExpoStore } from '../cms/expo/expo-store.js'
 import { ApiError } from '../lib/errors.js'
-
 import { ExpoAppInputSchema, ExpoAppPatchSchema, ExpoReleaseInputSchema } from '../cms/expo/expo.types.js'
 import { findAppGlobal, siteOr404 } from './cms-expo-helpers.js'
 import { signPreviewLink } from '../cms/expo/expo-service.js'
+import { validPreviewSecret } from '../cms/render/preview-gate.js'
 
 export interface ExpoAdminDeps {
   sites: SiteStore
@@ -33,7 +33,6 @@ export function createExpoAdminRouter(deps: ExpoAdminDeps): Hono {
     return app
   }
 
-  // --- Admin apps ---
   router.get('/api/v1/admin/sites/:siteSlug/expo/apps', async (c) => {
     await auth.authorize(c, 'site:read')
     const site = await siteOf(c.req.param('siteSlug'))
@@ -60,7 +59,6 @@ export function createExpoAdminRouter(deps: ExpoAdminDeps): Hono {
     return c.json({ deleted: true })
   })
 
-  // --- Admin releases + rollback ---
   router.get('/api/v1/admin/expo/apps/:appSlug/releases', async (c) => {
     await auth.authorize(c, 'site:read')
     const app = await findAppGlobal(deps, c.req.param('appSlug'))
@@ -87,12 +85,12 @@ export function createExpoAdminRouter(deps: ExpoAdminDeps): Hono {
     return c.json(active)
   })
 
-  // --- Admin preview link (signé) ---
   router.get('/api/v1/admin/expo/apps/:appSlug/preview-link', async (c) => {
     await auth.authorize(c, 'site:read')
     const app = await findAppGlobal(deps, c.req.param('appSlug'))
     const site = await deps.sites.findById(app.siteId)
-    const secret = deps.previewSecret ?? process.env.CMS_PREVIEW_TOKEN ?? 'dev-preview'
+    const secret = deps.previewSecret ?? process.env.CMS_PREVIEW_TOKEN
+    if (!validPreviewSecret(secret)) throw new ApiError(503, 'PREVIEW_DISABLED', 'Preview non configurée.')
     return c.json({ url: signPreviewLink(app.slug, site?.slug ?? '', secret), app: app.slug, site: site?.slug ?? '' })
   })
 
