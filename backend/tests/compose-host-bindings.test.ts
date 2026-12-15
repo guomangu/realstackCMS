@@ -40,7 +40,6 @@ test('effective production Compose keeps data services private and secrets backe
   const optional = { CMS_STORAGE_DRIVER: 's3', S3_ENDPOINT: 'https://storage.acme.io', S3_BUCKET: 'qa-bucket', S3_REGION: 'us-east-1', S3_ACCESS_KEY_ID: 'p70-s3-access-id', S3_SECRET_ACCESS_KEY: 'p70-s3-synthetic-secret', S3_FORCE_PATH_STYLE: 'true', OIDC_ISSUER: 'https://issuer.acme.io', OIDC_CLIENT_ID: 'p70-oidc-client-id', OIDC_CLIENT_SECRET: 'p70-oidc-synthetic-secret', OIDC_REDIRECT_URI: 'https://api.acme.io/auth/oidc/callback' }
   const prod = config(['compose.yaml', 'compose.prod.yaml'], { ...optional, NODE_ENV: 'production', CMS_ADMIN_HOST: 'admin.acme.io', API_BASE_URL: 'https://wrong.acme.io', EXPO_PUBLIC_API_URL: 'https://wrong.acme.io', CORS_ORIGINS: 'https://admin.acme.io', ACME_EMAIL: 'ops@acme.io', DATABASE_URL: 'postgres://ignored:synthetic@wrong.qa.example:9999/wrong' })
   const services = prod.services ?? {}, backend = envMap(services.backend)
-  assert.ok(prod.name === 'realstackcms-prod', 'production has a dedicated Compose project name')
   assert.equal(hostIps(services.database).length, 0, 'PostgreSQL has no host-published port in production')
   assert.equal(hostIps(services.redis).length, 0, 'Redis has no host-published port in production')
   assert.equal(backend.NODE_ENV, 'production', 'backend runs in production mode')

@@ -18,7 +18,7 @@ function run(action: string, changes: Settings = {}, extra = '', selectedEngine?
   const dir = mkdtempSync(join(root, 'backend/tests/.p70-wrapper-'))
   try {
     const log = join(dir, 'calls.json'), envFile = join(dir, 'settings.env')
-    const engine = `#!${process.execPath}\nrequire('node:fs').writeFileSync(${JSON.stringify(log)}, JSON.stringify(process.argv.slice(2)))\n`
+    const engine = `#!${process.execPath}\nimport {writeFileSync} from 'node:fs'; writeFileSync(${JSON.stringify(log)}, JSON.stringify(process.argv.slice(2)))\n`
       + `process.stdout.write(JSON.stringify([{Service:'backend',State:'running',Command:${JSON.stringify(settings.AUTH_SECRET)}}]))\n`
       + `process.stderr.write(${JSON.stringify(settings.POSTGRES_PASSWORD)})\n`
     for (const name of ['podman', 'docker']) writeFileSync(join(dir, name), engine, { mode: 0o755 })
