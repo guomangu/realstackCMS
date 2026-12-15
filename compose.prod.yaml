@@ -2,8 +2,7 @@
 # node scripts/compose-prod.mjs --env-file /chemin/explicite up
 # CMS_ADMIN_HOST doit avoir un DNS public et recevoir les ports 80 et 443.
 # Les domaines clients vérifiés utilisent TLS à la demande. Définir CORS_ORIGINS explicitement.
-# CMS_INTERNAL_SECRET doit rester vide. Les images contiennent le code compilé.
-# Les tags !reset et !override nécessitent Docker Compose 2.24.4+ ou Podman Compose 1.6.
+# CMS_INTERNAL_SECRET doit rester vide. Les tags exigent Docker Compose 2.24.4+ ou Podman Compose 1.6.
 services:
   backend:
     build: {target: production}
@@ -45,9 +44,7 @@ services:
     ports: !override
       - "127.0.0.1:3000:3000"
     volumes: !override
-      # Médiathèque CMS uniquement (plus de montage du code ni de node_modules).
-      - ./data/media:/app/data/media:z
-
+      - prod_media:/app/data/media:z
   harvester:
     build: {target: production}
     command: !reset null
@@ -60,8 +57,7 @@ services:
       HARVESTER_ENABLE_EXAMPLE: "0"
       CMS_MEDIA_DIR: /app/data/media
     volumes: !override
-      - ./data/media:/app/data/media:z
-
+      - prod_media:/app/data/media:z
   frontend:
     build:
       context: ./frontend
@@ -70,17 +66,19 @@ services:
         # Bakée dans l'export statique (pas d'injection runtime en prod).
         EXPO_PUBLIC_API_URL: https://${CMS_ADMIN_HOST:?CMS_ADMIN_HOST is required in production}
     restart: always
-
   database:
+    image: realstackcms-prod/postgres-pgvector-postgis:16-3.4
     ports: !reset []
+    volumes: !override
+      - prod_postgres:/var/lib/postgresql/data:z
     environment:
       POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER is required in production}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required in production}
       POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB is required in production}
-
   redis:
     ports: !reset []
-
+    volumes: !override
+      - prod_redis:/data:z
   caddy:
     volumes:
       - ./infra/caddy/Caddyfile.prod:/etc/caddy/Caddyfile:ro,z
@@ -94,3 +92,9 @@ services:
         condition: service_started
       frontend:
         condition: service_started
+
+# Précréer postgres, redis et media avec les droits requis et le label SELinux container_file_t.
+volumes:
+  prod_postgres: {driver: local, driver_opts: {type: none, o: bind, device: "${CMS_PROD_DATA_DIR:?CMS_PROD_DATA_DIR is required in production}/postgres"}}
+  prod_redis: {driver: local, driver_opts: {type: none, o: bind, device: "${CMS_PROD_DATA_DIR:?CMS_PROD_DATA_DIR is required in production}/redis"}}
+  prod_media: {driver: local, driver_opts: {type: none, o: bind, device: "${CMS_PROD_DATA_DIR:?CMS_PROD_DATA_DIR is required in production}/media"}}
