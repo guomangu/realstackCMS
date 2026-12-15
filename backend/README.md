@@ -24,6 +24,15 @@ Les URL S3 HTTPS et leurs identifiants sont vérifiés si `CMS_STORAGE_DRIVER=s3
 
 Pour créer le premier administrateur en production, configurez un `CMS_BOOTSTRAP_ADMIN_TOKEN` aléatoire fort et saisissez-le dans le formulaire d’inscription. Retirez-le de la configuration après amorçage. Sans jeton fort, la création du premier compte est refusée. Les inscriptions suivantes exigent une invitation liée à l’adresse e-mail. Les liens d’invitation et de récupération transmettent leur jeton dans le fragment de l’URL. Les jetons de récupération expirent après une heure, sont utilisables une fois et leur consommation révoque les sessions.
 
+Avant la migration qui rend les adresses uniques sans tenir compte de la casse, sauvegardez la base et comptez les groupes en conflit avec cette requête en lecture seule.
+
+```sql
+SELECT count(*) AS duplicate_groups
+FROM (SELECT lower(email) FROM cms_users GROUP BY lower(email) HAVING count(*) > 1) AS duplicates;
+```
+
+Si le résultat est non nul, la migration s’arrête. Faites vérifier les comptes concernés par un administrateur habilité, résolvez les doublons en préservant les droits et les données de chaque propriétaire, puis relancez le contrôle avant la migration. Aucune fusion automatique de comptes n’est effectuée.
+
 `EMAIL_WEBHOOK_SECRET` est obligatoire en production et doit être distinct des secrets d’authentification. Le relais reçoit le JSON `{to, subject, text, from}` avec `X-RealStack-Timestamp` en secondes Unix et `X-RealStack-Signature` sous la forme `sha256=<hex>`. Vérifiez le HMAC-SHA256 de `timestamp + "." + corps HTTP brut` en temps constant et rejetez les horodatages trop anciens côté destinataire. Le transport vérifie les adresses DNS publiques, épingle l’adresse de connexion et refuse les redirections. Le relais doit rester sous votre contrôle.
 
 Le préflight exige `NODE_ENV`, `DATABASE_URL`, `REDIS_URL`, `AUTH_SECRET`, `CMS_ADMIN_HOST`, `API_BASE_URL`, `EXPO_PUBLIC_API_URL`, `CORS_ORIGINS`, `ACME_EMAIL`, `EMAIL_PROVIDER`, `EMAIL_WEBHOOK_URL` et `EMAIL_FROM`. Les deux URL de l'API doivent correspondre à l'origine HTTPS de `CMS_ADMIN_HOST`. `CORS_ORIGINS` doit inclure cette origine et contenir uniquement des origines HTTPS canoniques sur des noms DNS publics. Le contrôle vérifie leur syntaxe sans résoudre les noms. `CMS_INTERNAL_SECRET` doit rester vide en production.
