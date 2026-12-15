@@ -11,7 +11,7 @@ test('render/bootstrap modules stay compact', () => {
 })
 
 test('core render and community routers mount together', async () => {
-  const site: any = { id: 's1', slug: 'demo', name: 'Demo', domain: 'example.test', defaultLocale: 'en', locales: ['en'], themeTokens: {}, siteVariables: {} }
+  const site: any = { id: 's1', slug: 'demo', status: 'published', name: 'Demo', domain: 'example.test', defaultLocale: 'en', locales: ['en'], themeTokens: {}, siteVariables: {} }
   const router = createRenderRouter({ sites: { findBySlug: async (slug: string) => slug === 'demo' ? site : null }, pages: { listBySite: async () => [{ slug: 'home', title: 'Home', path: '/', status: 'published', pageKind: 'page' }] } } as any)
   const nav = await router.request('/api/v1/render/demo/navigation')
   assert.equal(nav.status, 200); assert.equal((await nav.json() as any).items[0].href, '/s/demo')
