@@ -39,7 +39,7 @@ async function setup() {
   const schemaService = createSchemaService({ entities: stores.entities, fields: stores.fields, registry })
   const redirects = createMemoryRedirectStore()
   const service = createDocumentService({ store: docStore, registry, tagCache: createMemoryTagCache(), events, redirects, siteResolver: (id) => stores.sites.findById(id) })
-  const site = await stores.sites.create({ slug: 'demo', name: 'Démo', domain: 'demo.example.com', defaultLocale: 'fr', locales: ['fr', 'en'] })
+  const site = await stores.sites.create({ slug: 'demo', name: 'Démo', domain: 'demo.example.com', defaultLocale: 'fr', locales: ['fr', 'en'], status: 'published' })
   await schemaService.createEntity(site.id, { uid: 'article', displayName: 'Article', singularName: 'article', pluralName: 'articles' }, [
     { name: 'titre', label: 'Titre', fieldType: 'string', required: true },
   ])
