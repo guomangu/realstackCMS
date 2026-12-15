@@ -15,17 +15,17 @@ export interface ResolvedDomain {
 const resolvedByRequest = new WeakMap<Request, ResolvedDomain>()
 
 /**
- * Middleware `Host` -> domaine -> site : résout `Host`/`X-Forwarded-Host`, mémorise
+ * Middleware `Host` -> domaine -> site : résout `Host`, mémorise
  * le domaine résolu pour la requête et renvoie une 301 vers le domaine primary
  * si `redirect_to_primary` est actif (chemin + query conservés).
  */
 export function createDomainResolverMiddleware(deps: { domains: DomainStore }) {
   return async function domainResolver(c: Context, next: Next): Promise<Response | void> {
-    const raw = c.req.header('x-forwarded-host') ?? c.req.header('host')
+    const raw = c.req.header('host')
     const host = normalizeHostnameSafe(raw)
     if (host) {
       const domain = await deps.domains.findByHostname(host)
-      if (domain) {
+      if (domain?.dnsStatus === 'verified') {
         const resolved: ResolvedDomain = {
           siteId: domain.siteId,
           domainId: domain.id,
@@ -37,7 +37,7 @@ export function createDomainResolverMiddleware(deps: { domains: DomainStore }) {
         c.header('x-resolved-site-id', domain.siteId)
         if (domain.role !== 'primary' && domain.redirectToPrimary) {
           const primary = await deps.domains.findPrimary(domain.siteId)
-          if (primary && primary.hostname !== host) {
+          if (primary?.dnsStatus === 'verified' && primary.hostname !== host) {
             const url = new URL(c.req.url)
             url.protocol = 'https:'
             url.host = primary.hostname
