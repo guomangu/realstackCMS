@@ -1,4 +1,4 @@
-import { Link } from 'expo-router';
+import { SiteLink as Link } from '@/components/site-link';
 import { Image, Pressable, View, type TextStyle } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { StudioBtn } from '@/cms/studio/studio-btn';

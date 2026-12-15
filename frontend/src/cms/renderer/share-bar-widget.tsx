@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { Link } from 'expo-router';
+import { SiteLink as Link } from '@/components/site-link';
 import { Pressable, View } from 'react-native';
 import { cmsCommunity } from '@/cms/api/cms-community-client';
 import { useCmsQuery } from '@/cms/hooks/use-cms-query';

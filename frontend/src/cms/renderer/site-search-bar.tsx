@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'expo-router';
+import { SiteLink as Link } from '@/components/site-link';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { FormField } from '@/cms/studio/form-field';
 import { StudioBtn } from '@/cms/studio/studio-btn';

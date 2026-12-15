@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Link } from 'expo-router';
+import { SiteLink as Link } from '@/components/site-link';
 import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { SocialSearchDrawer } from './social-search-drawer';

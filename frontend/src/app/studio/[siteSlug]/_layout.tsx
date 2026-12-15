@@ -1,3 +1,4 @@
+import { guardStudioScreen } from '@/components/site-build-guard';
 import { Tabs, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Platform, View, useWindowDimensions } from 'react-native';
@@ -7,28 +8,25 @@ import { StudioSiteSlugProvider, useStudioSiteSlugSource } from '@/cms/studio/us
 import { StudioTabIcon } from '@/cms/studio/tab-icons';
 import { ErrorBoundaryView } from '@/components/ErrorBoundaryView';
 import { CraftSidebar } from '@/cms/studio/craft-sidebar';
-
 export function ErrorBoundary({ error, retry }: { error: Error; retry: () => void }) {
   return <ErrorBoundaryView error={error} retry={retry} />;
 }
 /** Six primary tabs stay visible; secondary tools remain reachable from the Studio sidebar.
  * Wait for siteSlug before mounting screens to prevent requests to an undefined site.
  */
-export default function StudioSiteLayout() {
+function StudioSiteLayout() {
   const theme = useTheme();
   const router = useRouter();
   const siteSlug = useStudioSiteSlugSource();
   const [sessionSlug, setSessionSlug] = useState<string | null>(null);
   const { width } = useWindowDimensions();
   const [sidebarWidth, setSidebarWidth] = useState(240);
-
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const onWidth = (event: Event) => setSidebarWidth((event as CustomEvent<number>).detail);
     window.addEventListener('craft-sidebar-width', onWidth);
     return () => window.removeEventListener('craft-sidebar-width', onWidth);
   }, []);
-
   useEffect(() => {
     if (!siteSlug) return;
     let active = true;
@@ -39,13 +37,11 @@ export default function StudioSiteLayout() {
     }).catch(() => { if (active) router.replace('/login'); });
     return () => { active = false; };
   }, [siteSlug, router]);
-
   useEffect(() => {
     if (siteSlug) return;
     const timer = setTimeout(() => router.replace('/studio'), 2_000);
     return () => clearTimeout(timer);
   }, [siteSlug, router]);
-
   if (!siteSlug || sessionSlug !== siteSlug) return <View style={{ flex: 1, backgroundColor: theme.background }} />;
   return (
     <StudioSiteSlugProvider slug={siteSlug}>
@@ -97,3 +93,4 @@ export default function StudioSiteLayout() {
     </StudioSiteSlugProvider>
   );
 }
+export default guardStudioScreen(StudioSiteLayout);

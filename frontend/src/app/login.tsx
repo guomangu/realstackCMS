@@ -1,3 +1,4 @@
+import { guardStudioScreen } from '@/components/site-build-guard';
 import type { Metadata } from 'expo-router/server';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -11,7 +12,7 @@ export function generateMetadata(): Metadata {
   return { title: 'Connexion — RealStackCMS' };
 }
 
-export default function LoginScreen() {
+function LoginScreen() {
   const router = useRouter();
   const [status, setStatus] = useState<AuthStatus | null>(null);
   const [forgot, setForgot] = useState(false);
@@ -31,3 +32,5 @@ export default function LoginScreen() {
       onForgotPassword={() => setForgot(true)} />}
   </AuthScreen>;
 }
+
+export default guardStudioScreen(LoginScreen);

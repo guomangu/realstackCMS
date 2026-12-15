@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { Link } from 'expo-router';
+import { SiteLink as Link } from '@/components/site-link';
 import { ThemedText } from '@/components/themed-text';
 import { ClientApiError } from '@/lib/api';
 import { cmsSocialStories, type SocialStory } from '@/cms/api/cms-social-stories-client';

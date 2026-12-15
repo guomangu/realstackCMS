@@ -1,4 +1,4 @@
-import { Link } from 'expo-router';
+import { SiteLink as Link } from '@/components/site-link';
 import { Pressable, View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 type Crumb = { label?: string; title?: string; name?: string; href?: string; path?: string };

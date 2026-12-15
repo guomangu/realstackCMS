@@ -1,9 +1,15 @@
+import { Slot } from 'expo-router';
+import { siteBuild } from '@/lib/site-build';
 import { NativeTabs } from 'expo-router/unstable-native-tabs';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 
 import { Colors } from '@/constants/theme';
 
 export default function AppTabs() {
+  return siteBuild ? <Slot /> : <CmsTabs />;
+}
+
+function CmsTabs() {
   const scheme = useColorScheme();
   const colors = Colors[scheme === 'dark' ? 'dark' : 'light'];
 

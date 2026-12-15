@@ -1,3 +1,5 @@
+import { siteBuild } from '@/lib/site-build';
+import { siteBuildLinkHref } from '@/lib/site-build-paths';
 import { Pressable, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ThemedText } from '@/components/themed-text';
@@ -11,7 +13,7 @@ export function RelationChip({ label, targetPath, icon = '🔗' }: { label: stri
   return (
     <Pressable
       accessibilityRole="button"
-      onPress={() => router.push(targetPath)}
+      onPress={() => router.push(siteBuildLinkHref(targetPath, siteBuild?.siteSlug) as never)}
       style={({ pressed }) => [
         styles.chip,
         { backgroundColor: theme.backgroundElement, borderColor: theme.glassBorder },

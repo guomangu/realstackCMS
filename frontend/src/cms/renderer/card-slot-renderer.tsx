@@ -1,3 +1,5 @@
+import { siteBuild } from '@/lib/site-build';
+import { siteBuildLinkHref } from '@/lib/site-build-paths';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ThemedText } from '@/components/themed-text';
@@ -30,7 +32,7 @@ export function CardSlotRenderer({ slot, bindings, doc }: { slot: string; bindin
             <Pressable
               key={binding.id}
               accessibilityRole="button"
-              onPress={() => router.push(target)}
+              onPress={() => router.push(siteBuildLinkHref(target, siteBuild?.siteSlug) as never)}
               style={[styles.action, { backgroundColor: theme.accent, borderRadius: Radius.pill }]}>
               <ThemedText style={styles.actionText}>{binding.label ?? 'Ouvrir'}</ThemedText>
             </Pressable>
