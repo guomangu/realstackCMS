@@ -11,21 +11,26 @@ export function TicketsPanel({ siteSlug }: { siteSlug: string }) {
   const [items, setItems] = useState<Ticket[]>([]), [filter, setFilter] = useState('');
   const [drafts, setDrafts] = useState<Record<string, string>>({}), [feedback, setFeedback] = useState<Feedback | null>(null);
   const [loading, setLoading] = useState(true), [listError, setListError] = useState('');
+  const [loadedSite, setLoadedSite] = useState(siteSlug);
   const [pending, setPending] = useState<Set<string>>(new Set());
   const pendingRef = useRef(new Set<string>()), requestRef = useRef(0);
-  const load = useCallback(async () => {
+  const load = useCallback(() => {
     const request = ++requestRef.current;
-    setLoading(true); setListError('');
-    try { const result = await listAdminTickets(siteSlug); if (request === requestRef.current) setItems(result.items ?? []); }
-    catch (error) { if (request === requestRef.current) { setItems([]); setListError(errorMessage(error, 'Impossible de charger les tickets.')); } }
-    finally { if (request === requestRef.current) setLoading(false); }
+    return listAdminTickets(siteSlug).then(result => {
+      if (request === requestRef.current) { setItems(result.items ?? []); setListError(''); }
+    }).catch(error => {
+      if (request === requestRef.current) { setItems([]); setListError(errorMessage(error, 'Impossible de charger les tickets.')); }
+    }).finally(() => {
+      if (request === requestRef.current) { setLoading(false); setLoadedSite(siteSlug); }
+    });
   }, [siteSlug]);
   useEffect(() => { void load(); return () => { requestRef.current += 1; }; }, [load]);
+  const reload = () => { setLoading(true); setListError(''); return load(); };
 
   const run = async (key: string, action: () => Promise<unknown>, success: string, afterSuccess?: () => void) => {
     if (pendingRef.current.has(key)) return;
     pendingRef.current.add(key); setPending(new Set(pendingRef.current)); setFeedback(null);
-    try { await action(); afterSuccess?.(); setFeedback({ message: success, error: false }); await load(); }
+    try { await action(); afterSuccess?.(); setFeedback({ message: success, error: false }); await reload(); }
     catch (error) { setFeedback({ message: errorMessage(error, 'Action impossible.'), error: true }); }
     finally { pendingRef.current.delete(key); setPending(new Set(pendingRef.current)); }
   };
@@ -36,15 +41,17 @@ export function TicketsPanel({ siteSlug }: { siteSlug: string }) {
   };
 
   const visibleItems = items.filter(ticket => !filter.trim() || ticket.status.toLowerCase().includes(filter.trim().toLowerCase()));
+  const isLoading = loading || loadedSite !== siteSlug;
+  const visibleError = loadedSite === siteSlug ? listError : '';
   return <ScrollView contentContainerStyle={{ padding: 16, gap: 9 }}>
     <ThemedText type="subtitle">Demandes de support</ThemedText>
     <TextInput accessibilityLabel="Filtrer les tickets par statut" value={filter} onChangeText={setFilter} placeholder="Filtrer par statut" />
     {feedback ? <ThemedText accessibilityRole={feedback.error ? 'alert' : undefined} accessibilityLiveRegion={feedback.error ? 'assertive' : 'polite'}>{feedback.message}</ThemedText> : null}
-    {loading ? <ThemedText accessibilityLiveRegion="polite">Chargement des tickets…</ThemedText> : null}
-    {listError ? <View accessibilityLiveRegion="assertive"><ThemedText accessibilityRole="alert">{listError}</ThemedText><StudioBtn onPress={() => void load()}><ThemedText>Réessayer</ThemedText></StudioBtn></View> : null}
-    {!loading && !listError && items.length === 0 ? <ThemedText>Aucun ticket.</ThemedText> : null}
-    {!loading && !listError && items.length > 0 && visibleItems.length === 0 ? <ThemedText>Aucun ticket pour ce filtre.</ThemedText> : null}
-    {!listError ? visibleItems.map(ticket => {
+    {isLoading ? <ThemedText accessibilityLiveRegion="polite">Chargement des tickets…</ThemedText> : null}
+    {visibleError ? <View accessibilityLiveRegion="assertive"><ThemedText accessibilityRole="alert">{visibleError}</ThemedText><StudioBtn onPress={() => void reload()}><ThemedText>Réessayer</ThemedText></StudioBtn></View> : null}
+    {!isLoading && !visibleError && items.length === 0 ? <ThemedText>Aucun ticket.</ThemedText> : null}
+    {!isLoading && !visibleError && items.length > 0 && visibleItems.length === 0 ? <ThemedText>Aucun ticket pour ce filtre.</ThemedText> : null}
+    {!visibleError && loadedSite === siteSlug ? visibleItems.map(ticket => {
       const replyKey = `reply:${ticket.id}`, statusKey = `status:${ticket.id}`;
       return <View key={ticket.id} style={{ gap: 6 }}>
         <ThemedText>{ticket.subject} · {ticket.customerEmail ?? ''} · {ticket.status}</ThemedText>
