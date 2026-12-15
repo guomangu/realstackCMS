@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { resolveConfig, createApiClient } from '../src/http.mjs'
 import { initCommand } from '../src/commands/init.mjs'
+import { projectInitCommand } from '../src/commands/project.mjs'
 import { blueprintApplyCommand, blueprintDiffCommand, blueprintPlanCommand } from '../src/commands/blueprint.mjs'
 import { sdkGenerateCommand } from '../src/commands/sdk.mjs'
 import { mcpConfigureCommand } from '../src/commands/mcp.mjs'
@@ -59,6 +60,10 @@ async function main() {
   if (cmd === 'content') return runContentCommand({ client, config, sub, args, argValue })
   if (cmd === 'docs') return console.log(JSON.stringify(await runDocsCommand({ client, sub, args: rest }), null, 2))
   if (cmd === 'search') return console.log(await runSearchCommand({ client, config, siteArg: sub, rest, argValue }))
+  if (cmd === 'project' && sub === 'init') {
+    console.log(JSON.stringify(await projectInitCommand({ cwd, config, args: rest }), null, 2))
+    return
+  }
   if (cmd === 'init') {
     const r = await initCommand({ cwd, force: args.includes('--force') })
     console.log(`✔ ${r.blueprintPath}\n✔ ${r.configPath}`)

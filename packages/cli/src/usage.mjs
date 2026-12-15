@@ -2,6 +2,7 @@ export const USAGE = `realstack CLI — Config-as-Code & outils IA
 
 Usage:
   realstack init [--force]
+  realstack project init <directory> --slug <slug> --preset <blog|ecommerce|saas|community|portfolio|directory> [--name <name>] [--api-url <url>]
   realstack blueprint diff|plan|apply [--dry-run]
   realstack recipe list|check|apply <recipeId> [--site <slug>]
   realstack canvas validate <file> [--site <slug>]
