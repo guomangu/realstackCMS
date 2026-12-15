@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ScrollView, TextInput, View } from 'react-native';
+import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
+import { Radius, Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 import { StudioBtn } from '@/cms/studio/studio-btn';
 import { Ticket, listAdminTickets, replyAdminTicket, updateAdminTicketStatus } from '@/cms/api/cms-tickets-client';
 
@@ -8,6 +10,8 @@ type Feedback = { message: string; error: boolean };
 const errorMessage = (error: unknown, fallback: string) => error instanceof Error ? error.message : fallback;
 
 export function TicketsPanel({ siteSlug }: { siteSlug: string }) {
+  const theme = useTheme();
+  const inputTheme = { backgroundColor: theme.glass, color: theme.text, borderColor: theme.textSecondary };
   const [items, setItems] = useState<Ticket[]>([]), [filter, setFilter] = useState('');
   const [drafts, setDrafts] = useState<Record<string, string>>({}), [feedback, setFeedback] = useState<Feedback | null>(null);
   const [loading, setLoading] = useState(true), [listError, setListError] = useState('');
@@ -45,7 +49,7 @@ export function TicketsPanel({ siteSlug }: { siteSlug: string }) {
   const visibleError = loadedSite === siteSlug ? listError : '';
   return <ScrollView contentContainerStyle={{ padding: 16, gap: 9 }}>
     <ThemedText type="subtitle">Demandes de support</ThemedText>
-    <TextInput accessibilityLabel="Filtrer les tickets par statut" value={filter} onChangeText={setFilter} placeholder="Filtrer par statut" />
+    <TextInput accessibilityLabel="Filtrer les tickets par statut" value={filter} onChangeText={setFilter} placeholder="Filtrer par statut" placeholderTextColor={theme.textSecondary} style={[styles.input, inputTheme]} />
     {feedback ? <ThemedText accessibilityRole={feedback.error ? 'alert' : undefined} accessibilityLiveRegion={feedback.error ? 'assertive' : 'polite'}>{feedback.message}</ThemedText> : null}
     {isLoading ? <ThemedText accessibilityLiveRegion="polite">Chargement des tickets…</ThemedText> : null}
     {visibleError ? <View accessibilityLiveRegion="assertive"><ThemedText accessibilityRole="alert">{visibleError}</ThemedText><StudioBtn onPress={() => void reload()}><ThemedText>Réessayer</ThemedText></StudioBtn></View> : null}
@@ -55,10 +59,15 @@ export function TicketsPanel({ siteSlug }: { siteSlug: string }) {
       const replyKey = `reply:${ticket.id}`, statusKey = `status:${ticket.id}`;
       return <View key={ticket.id} style={{ gap: 6 }}>
         <ThemedText>{ticket.subject} · {ticket.customerEmail ?? ''} · {ticket.status}</ThemedText>
-        <TextInput accessibilityLabel={`Réponse au ticket ${ticket.subject}`} value={drafts[ticket.id] ?? ''} onChangeText={value => setDrafts(current => ({ ...current, [ticket.id]: value }))} placeholder="Votre réponse" multiline />
+        <TextInput accessibilityLabel={`Réponse au ticket ${ticket.subject}`} value={drafts[ticket.id] ?? ''} onChangeText={value => setDrafts(current => ({ ...current, [ticket.id]: value }))} placeholder="Votre réponse" placeholderTextColor={theme.textSecondary} style={[styles.input, styles.multiline, inputTheme]} multiline />
         <StudioBtn disabled={pending.has(replyKey) || !(drafts[ticket.id] ?? '').trim()} onPress={() => sendReply(ticket)}><ThemedText>{pending.has(replyKey) ? 'Envoi…' : 'Répondre'}</ThemedText></StudioBtn>
         {(['open', 'in_progress', 'resolved', 'closed'] as const).map(status => <StudioBtn key={status} disabled={pending.has(statusKey)} onPress={() => void run(statusKey, () => updateAdminTicketStatus(siteSlug, ticket.id, status), `Statut mis à jour : ${status}.`)}><ThemedText>{pending.has(statusKey) ? 'Mise à jour…' : status}</ThemedText></StudioBtn>)}
       </View>;
     }) : null}
   </ScrollView>;
 }
+
+const styles = StyleSheet.create({
+  input: { minHeight: 48, borderRadius: Radius.input, borderWidth: 1, paddingHorizontal: Spacing.three, fontSize: 16 },
+  multiline: { minHeight: 90, paddingVertical: Spacing.two, textAlignVertical: 'top' },
+});
