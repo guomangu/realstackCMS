@@ -69,3 +69,11 @@ test('production wrapper supports an explicitly selected engine and rejects unkn
   assert.equal(unknown.status, 2, 'unsupported engine is a usage error')
   assert.equal(unknown.args, null, 'unsupported engine is never invoked')
 })
+
+test('check validates locally without invoking any engine', () => {
+  const valid = run('check'), invalid = run('check', { CMS_ADMIN_HOST: 'localhost' })
+  assert.equal(valid.status, 0, 'valid configuration passes local check')
+  assert.equal(invalid.status, 1, 'invalid configuration fails local check')
+  assert.equal(valid.args, null, 'valid check does not invoke an engine')
+  assert.equal(invalid.args, null, 'invalid check does not invoke an engine')
+})
