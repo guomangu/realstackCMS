@@ -13,8 +13,8 @@ const unsafeSecret = (encoded: string) => `N7xQ2${encoded}vL9mR4cT8pK6zD1hJ5bY3`
 const databaseUrl = (password: string) => `postgres://cms:${password}@database:5432/cms`
 const valid = {
   NODE_ENV: 'production', DATABASE_URL: databaseUrl(databaseSecret),
-  REDIS_URL: 'redis://redis:6379', AUTH_SECRET: marker, API_BASE_URL: 'https://api.acme.io',
-  EXPO_PUBLIC_API_URL: 'https://api.acme.io', CORS_ORIGINS: 'https://studio.acme.io',
+  REDIS_URL: 'redis://redis:6379', AUTH_SECRET: marker, CMS_ADMIN_HOST: 'admin.acme.io', API_BASE_URL: 'https://admin.acme.io',
+  EXPO_PUBLIC_API_URL: 'https://admin.acme.io', CORS_ORIGINS: 'https://admin.acme.io',
   CMS_STORAGE_DRIVER: 'local', EMAIL_PROVIDER: 'webhook',
   EMAIL_WEBHOOK_URL: 'https://webhook.acme.io/inbound', EMAIL_FROM: 'noreply@acme.io', ACME_EMAIL: 'ops@acme.io',
 }
@@ -35,9 +35,9 @@ test('production preflight accepts synthetic valid config without contacting ser
 })
 
 test('production preflight names missing required settings without echoing values', () => {
-  const result = run({ DATABASE_URL: null, AUTH_SECRET: null, API_BASE_URL: null, EXPO_PUBLIC_API_URL: null, CORS_ORIGINS: null, EMAIL_WEBHOOK_URL: null, EMAIL_FROM: null, ACME_EMAIL: null })
+  const result = run({ DATABASE_URL: null, AUTH_SECRET: null, CMS_ADMIN_HOST: null, API_BASE_URL: null, EXPO_PUBLIC_API_URL: null, CORS_ORIGINS: null, EMAIL_WEBHOOK_URL: null, EMAIL_FROM: null, ACME_EMAIL: null })
   assert.equal(result.status, 1, 'missing production settings fail closed')
-  for (const name of ['DATABASE_URL', 'AUTH_SECRET', 'API_BASE_URL', 'EXPO_PUBLIC_API_URL', 'CORS_ORIGINS', 'EMAIL_WEBHOOK_URL', 'EMAIL_FROM', 'ACME_EMAIL']) {
+  for (const name of ['DATABASE_URL', 'AUTH_SECRET', 'CMS_ADMIN_HOST', 'API_BASE_URL', 'EXPO_PUBLIC_API_URL', 'CORS_ORIGINS', 'EMAIL_WEBHOOK_URL', 'EMAIL_FROM', 'ACME_EMAIL']) {
     assert.ok(result.output.includes(name), `diagnostic identifies ${name}`)
   }
 })
