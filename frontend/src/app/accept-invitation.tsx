@@ -1,3 +1,4 @@
+import { guardStudioScreen } from '@/components/site-build-guard';
 import { useRouter } from 'expo-router';
 import type { Metadata } from 'expo-router/server';
 import { ThemedText } from '@/components/themed-text';
@@ -8,7 +9,7 @@ import { AuthScreen } from '@/cms/studio/auth-screen';
 
 export function generateMetadata(): Metadata { return { title: 'Accepter une invitation — RealStackCMS' }; }
 
-export default function AcceptInvitationScreen() {
+function AcceptInvitationScreen() {
   const router = useRouter();
   const token = useAuthLinkToken();
   const back = () => router.replace('/login');
@@ -18,3 +19,5 @@ export default function AcceptInvitationScreen() {
       <AuthLinkUnavailable message="Ce lien d’invitation est absent ou invalide. Demandez une nouvelle invitation." onBack={back} />}
   </AuthScreen>;
 }
+
+export default guardStudioScreen(AcceptInvitationScreen);

@@ -1,3 +1,4 @@
+import { guardStudioScreen } from '@/components/site-build-guard';
 import { useEffect, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -23,7 +24,7 @@ export function generateMetadata(): Metadata {
 }
 
 /** Hub Studio : cartes des sites + création progressive via modèles ou bulle 2 champs. */
-export default function StudioScreen() {
+function StudioScreen() {
   const theme = useTheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -90,3 +91,5 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
   miniTag: { minHeight: 48, paddingHorizontal: Spacing.three, borderRadius: Radius.pill, justifyContent: 'center' },
 });
+
+export default guardStudioScreen(StudioScreen);

@@ -10,6 +10,9 @@ import { useVisualEditing } from '@/hooks/use-visual-editing';
 import { PageRenderer } from '@/cms/renderer/page-renderer';
 import type { RenderRedirect } from '@/cms/types';
 import { SiteSearchBar } from '@/cms/renderer/site-search-bar';
+import { siteBuild } from '@/lib/site-build';
+import { siteBuildPublicPath } from '@/lib/site-build-paths';
+import { siteCustomizations } from '@/site-customizations/registry';
 import { isSocialCommunitySite } from '@/cms/renderer/social-site';
 
 /**
@@ -21,20 +24,20 @@ import { isSocialCommunitySite } from '@/cms/renderer/social-site';
  * optionnel « [[...path]] » n'est pas converti en wildcard par le linking
  * d'expo-router → « Unmatched Route » sur toutes les pages /s/*).
  */
-export function SitePageScreen() {
+export function SitePageScreen({ siteSlugOverride, pathOverride }: { siteSlugOverride?: string; pathOverride?: string } = {}) {
   const theme = useTheme();
   const router = useRouter();
   const params = useLocalSearchParams<{ siteSlug?: string | string[]; path?: string | string[] }>();
-  const siteSlug = Array.isArray(params.siteSlug) ? params.siteSlug[0] : params.siteSlug;
+  const siteSlug = siteSlugOverride ?? (Array.isArray(params.siteSlug) ? params.siteSlug[0] : params.siteSlug);
   const pathParam = Array.isArray(params.path) ? params.path.join('/') : params.path;
-  const path = '/' + (pathParam ?? '');
+  const path = pathOverride ?? ('/' + (pathParam ?? ''));
   const { data, loading, error, reload } = useSitePage(siteSlug ?? '', path || '/');
   useVisualEditing();
 
   useEffect(() => {
     if (data && 'redirect' in data) {
       const redirect = (data as RenderRedirect).redirect;
-      router.replace(`/s/${siteSlug}${redirect.targetPath === '/' ? '' : redirect.targetPath}`);
+      router.replace(siteBuildPublicPath(siteSlug ?? '', `/s/${siteSlug}${redirect.targetPath === '/' ? '' : redirect.targetPath}`, siteBuild?.siteSlug) as never);
     }
   }, [data, router, siteSlug]);
 
@@ -75,7 +78,9 @@ export function SitePageScreen() {
       </View>
     );
   }
-  return <View style={{ flex: 1 }}>{isSocialCommunitySite(data.site) ? null : <SiteSearchBar siteSlug={siteSlug} />}<PageRenderer rendered={data} /></View>;
+  const Custom = siteBuild?.siteSlug === siteSlug ? siteCustomizations[siteSlug] : undefined;
+  const fallback = <PageRenderer rendered={data} />;
+  return <View style={{ flex: 1 }}>{isSocialCommunitySite(data.site) ? null : <SiteSearchBar siteSlug={siteSlug} />}{Custom ? <Custom rendered={data} fallback={fallback} /> : fallback}</View>;
 }
 
 const styles = StyleSheet.create({

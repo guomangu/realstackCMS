@@ -1,3 +1,5 @@
+import { siteBuild } from '@/lib/site-build';
+import { siteBuildLinkHref } from '@/lib/site-build-paths';
 import { Image } from 'expo-image';
 import { Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -59,12 +61,13 @@ function NodeView({ node, theme, router }: { node: RichtextNode; theme: ReturnTy
     );
   }
   if (node.type === 'link') {
+    if (node.docRef && siteBuild) return <ThemedText>{node.children.map((c, i) => inlineText(c, theme, i))}</ThemedText>;
     return (
       <Pressable
         accessibilityRole="link"
         onPress={() => {
           if (node.docRef) router.push(`/studio/${''}/content/${node.docRef.entityUid}` as never);
-          else if (node.href.startsWith('/')) router.push(node.href as never);
+          else if (node.href.startsWith('/')) router.push(siteBuildLinkHref(node.href, siteBuild?.siteSlug) as never);
         }}>
         <ThemedText style={{ color: theme.accent, textDecorationLine: 'underline' }}>
           {node.children.map((c, i) => inlineText(c, theme, i))}

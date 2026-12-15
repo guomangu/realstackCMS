@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Link } from 'expo-router';
+import { SiteLink as Link } from '@/components/site-link';
 import { Pressable, View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { cmsSocialInteractions, readVisitorJwt, VISITOR_SESSION_CHANGED_EVENT, type FollowingPost } from '@/cms/api/cms-social-interactions-client';

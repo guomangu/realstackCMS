@@ -1,3 +1,5 @@
+import { SitePageScreen } from '@/cms/site-page-screen';
+import { siteBuild } from '@/lib/site-build';
 import { Link } from 'expo-router';
 import type { Metadata } from 'expo-router/server';
 import Head from 'expo-router/head';
@@ -17,6 +19,10 @@ export function generateMetadata(): Metadata {
 }
 
 export default function HomeScreen() {
+  return siteBuild ? <SitePageScreen siteSlugOverride={siteBuild.siteSlug} pathOverride="/" /> : <CmsHomeScreen />;
+}
+
+function CmsHomeScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const [health, setHealth] = useState<HealthResponse | null>(null);

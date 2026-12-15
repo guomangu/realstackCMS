@@ -1,4 +1,4 @@
-import { Link } from 'expo-router';
+import { SiteLink as Link } from '@/components/site-link';
 import { Platform, Pressable, ScrollView, StyleSheet, View, type ViewStyle } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { MaxContentWidth, Spacing } from '@/constants/theme';

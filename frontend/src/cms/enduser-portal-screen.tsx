@@ -1,6 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { ScrollView, View } from 'react-native';
-import { Link } from 'expo-router';
+import { SiteLink as Link } from '@/components/site-link';
 import { cmsBookmarks, type CmsBookmark } from './api/cms-bookmarks-client';
 import { cmsEndUserPortal, type PortalSubmission, type PortalUser } from './api/cms-enduser-portal-client';
 import { FormField } from './studio/form-field';

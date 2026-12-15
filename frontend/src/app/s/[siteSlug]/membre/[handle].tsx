@@ -1,4 +1,5 @@
-import { Link, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
+import { SiteLink as Link } from '@/components/site-link';
 import { ScrollView } from 'react-native';
 import { AuthorProfileWidget } from '@/cms/renderer/author-profile-widget';
 import { ThemedText } from '@/components/themed-text';

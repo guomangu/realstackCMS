@@ -1,4 +1,4 @@
-import { Link } from 'expo-router';
+import { SiteLink as Link } from '@/components/site-link';
 import { View } from 'react-native';
 import { useTheme as useCmsTheme } from '@/hooks/use-theme';
 import { ThemedText } from '@/components/themed-text';
