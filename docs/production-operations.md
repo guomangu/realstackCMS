@@ -23,9 +23,9 @@ Ajouter `--engine docker` avant l’action pour Docker. Le contrôle vérifie la
 
 ## Sauvegarde et restauration
 
-Avant toute mise à jour, sauvegarder PostgreSQL au format personnalisé, les médias, les données Redis utiles et les volumes Caddy nécessaires. Identifier les conteneurs du projet avec le moteur, puis exécuter `pg_dump -Fc` dans le conteneur PostgreSQL avec le nom d’utilisateur et de base configurés. Stocker les sauvegardes chiffrées hors de l’hôte, avec une politique de rétention et un contrôle d’intégrité. Le [README base de données](../database/README.md) décrit les commandes PostgreSQL. Pour les données en cours d’écriture, prévoir une fenêtre de maintenance ou une méthode de sauvegarde cohérente entre base et fichiers.
+Avant toute mise à jour, suivre la [procédure de sauvegarde et de reprise](production-backup.md). Elle décrit l’arrêt coordonné des écritures, l’usage de `scripts/backup-prod.mjs` et la vérification d’intégrité. Stocker les sauvegardes chiffrées hors de l’hôte et définir une politique de rétention. Tester `scripts/restore-prod.mjs` sur une instance isolée et vide avant toute bascule. Vérifier les migrations, les droits et les médias.
 
-Tester la restauration dans un environnement isolé avant de l’utiliser en production. Vérifier les versions des extensions PostGIS et pgvector, les migrations, les droits et les médias. La restauration avec `pg_restore --clean` supprime des objets existants. Confirmer la cible et disposer d’une sauvegarde vérifiée avant toute restauration destructive.
+Les scripts couvrent PostgreSQL et les médias locaux. Pour S3, coordonner les snapshots ou versions du fournisseur avec l’arrêt des écritures et vérifier les objets. Redis n’est pas sauvegardé et les tâches en attente peuvent nécessiter une réémission contrôlée. Sauvegarder séparément les données Caddy nécessaires à l’exploitation TLS.
 
 ## Mise à jour et retour arrière
 
