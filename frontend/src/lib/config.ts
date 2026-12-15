@@ -18,8 +18,11 @@ function injectedApiUrl(): string | undefined {
  */
 export function resolveApiBaseUrl(
   rawUrl = process.env.EXPO_PUBLIC_API_URL,
-  os = Platform.OS
+  os = Platform.OS,
+  sameOrigin = process.env.EXPO_PUBLIC_USE_SAME_ORIGIN === 'true'
 ): string {
+  // Le proxy de production expose /api sur chaque domaine du site.
+  if (os === 'web' && sameOrigin) return '';
   const base = (injectedApiUrl()?.trim() || rawUrl?.trim() || DEFAULT_API_URL).replace(/\/+$/, '');
   if (os === 'android') {
     return base.replace(/^http:\/\/(localhost|127\.0\.0\.1)(?=[:/]|$)/, 'http://10.0.2.2');

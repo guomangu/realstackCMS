@@ -5,7 +5,7 @@
 	}
 }
 
-(site_routes) {
+(edge_headers) {
 	header {
 		Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
 		X-Content-Type-Options "nosniff"
@@ -15,27 +15,55 @@
 		-Server
 	}
 	encode zstd gzip
+}
+
+# Les routes réservées restent accessibles sur chaque domaine.
+(shared_routes) {
 	@private path /internal /internal/* /metrics /metrics/*
 	respond @private 404
-	@api path /api /api/* /health /health/*
+	@api path /api /api/* /health /health/* /s /s/*
 	reverse_proxy @api backend:3000
-	@ssr path /s /s/*
-	reverse_proxy @ssr backend:3000
-	reverse_proxy frontend:80
 }
 
-:80 {
-	redir https://{host}{uri} 308
+(studio_routes) {
+	@studio path /studio /studio/* /login /accept-invitation /reset-password /_expo/* /assets/* /favicon.ico
+	reverse_proxy @studio frontend:80
 }
 
-# The administration host uses automatic TLS. Other verified domains use on-demand TLS.
+# Un hôte administrateur peut également héberger un site publié.
 {$CMS_ADMIN_HOST} {
-	import site_routes
+	import edge_headers
+	route {
+		import shared_routes
+		import studio_routes
+		reverse_proxy backend:3000 {
+			header_up X-RealStack-Public-Route 1
+			@unmapped status 421
+			handle_response @unmapped {
+				reverse_proxy frontend:80
+			}
+		}
+	}
 }
 
 :443 {
 	tls {
 		on_demand
 	}
-	import site_routes
+	import edge_headers
+	route {
+		import shared_routes
+		import studio_routes
+		reverse_proxy backend:3000 {
+			header_up X-RealStack-Public-Route 1
+			@unmapped status 421
+			handle_response @unmapped {
+				respond 404
+			}
+		}
+	}
+}
+
+:80 {
+	redir https://{host}{uri} 308
 }

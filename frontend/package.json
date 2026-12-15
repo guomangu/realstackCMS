@@ -49,7 +49,7 @@
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
     "test": "node ../scripts/with-test-lock.mjs -- vitest run",
-    "build": "expo export --platform web"
+    "build": "expo export --platform web && node scripts/build-spa-shell.mjs"
   },
   "private": true
 }

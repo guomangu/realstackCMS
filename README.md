@@ -103,6 +103,8 @@ Toute l'infrastructure serveur (API, harvester, Redis, base de données) et les 
 - étiquetage SELinux `:z`, volumes nommés pour `node_modules`, attente active de `/health` ;
 - génération d'un `frontend/.env` public uniquement (les secrets serveur restent côté backend).
 
+Pour servir un site à la racine de son domaine et ouvrir son administration sur `/studio`, consultez le [guide des domaines](./docs/root-domain.md).
+
 ### **Mise en production (profil `compose.prod.yaml`)**
 
 Utilisez le lanceur de production pour chaque construction et démarrage. Il contrôle la configuration avant de contacter Compose. Node.js 22.13+ et 24 sont pris en charge.
