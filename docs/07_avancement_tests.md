@@ -1118,24 +1118,44 @@ Sous le verrou commun, les suites render/SSR/releases/social ont donné **19/19 
 Les commandes utilisent `tsx --test --test-concurrency=1` via
 `node scripts/with-test-lock.mjs --` sur les fichiers concernés.
 
-Le guide AI a été condensé de 10 042 à moins de 8 000 octets en conservant ses
-sections et contrats. Les fixtures SVG et sourceMap ont été adaptées aux nouveaux
-contrôles. Le test du modèle Compose appelle directement `podman-compose config`
+Le guide AI a été condensé de 10 042 à 7 606 octets en conservant ses sections
+et contrats. Les fixtures SVG et sourceMap ont été adaptées aux nouveaux contrôles.
+Le test du modèle Compose utilise `podman-compose config` ou `docker compose config`
 avec un délai maximal de 15 secondes, sans démarrer de service. Le replay ciblé
 AI, SVG, sourceMap, guide social et Compose donne **13/13 PASS**, 0 skip.
+Une régression du guide OpenAPI et un délai trop court du moteur factice sous charge
+ont été corrigés. Les tests OpenAPI et du guide passent ensuite **5/5**.
 
-Un préflight de production synthétique a réussi sur un snapshot Git isolé. Le build
-Compose a construit les images backend et harvester. Le build frontend a atteint
-`expo export`, Metro et le rendu statique, puis la session a été interrompue avant
-la fin du build. Le journal ne montre aucun démarrage des services. Le shell de
-reprise porte `NoNewPrivs=1` et le lancement rootless de Podman échoue sur
-`newuidmap` avec `EPERM`. Le smoke production complet, TLS et la restauration
-PostgreSQL/médias n’ont donc pas été validés par cet essai. Les répertoires du
-snapshot et des données vides ont été retirés. Vérifier dans un shell Podman
-fonctionnel les éventuels tags `localhost/p72qa-w8elmjyi_backend:latest`,
-`localhost/p72qa-w8elmjyi_harvester:latest` et
-`localhost/p72-qa-w8elmjyi-postgres:16`, ainsi que les ressources portant le nom
-de projet `p72qa-w8elmjyi`, avant de conclure au nettoyage complet.
+Le build complet backend, export Expo et harvester a réussi. Les intégrations sur
+PostgreSQL, Redis et BullMQ isolés donnent **3/3** pour PostgreSQL, **1/1** pour Redis,
+**5/5** pour QA, rétention et BullMQ, puis **2/2** pour harvester et PostGIS.
+Le shell local ne peut pas créer un espace de noms Podman rootless
+(`NoNewPrivs=1`, `newuidmap` en `EPERM`). Le smoke Compose a été exécuté avec le
+socket Podman utilisateur existant et des noms, données et ports QA distincts.
+Les six services étaient sains. HTTPS local via Caddy, frontend, amorçage,
+connexion, publication, upload média, refus des accès privés et brouillons,
+puis déconnexion ont été vérifiés.
+
+La sauvegarde réelle a arrêté puis redémarré les écrivains. Le premier essai de
+restauration sur une cible neuve a révélé l’absence du volume média avant le
+démarrage des services applicatifs. Le correctif autorise ce seul volume absent
+en restauration, vérifie le répertoire canonique et sa vacuité avant copie, et
+contrôle strictement les volumes présents. Les trois tests ciblés passent.
+La restauration Compose sur PostgreSQL neuf avec Redis vide a réussi. La cible
+restaurée a validé readiness, connexion, page publiée, SHA-256 du média, 93
+migrations et les extensions PostGIS et vector. Les comptes, sites et médias
+correspondaient à la source. S3 reste hors périmètre des scripts de sauvegarde
+locale, comme indiqué dans la procédure d’exploitation.
+
+BrowserOS a réutilisé la page 4 à
+`http://127.0.0.1:8081/studio/p72-review/tickets`. Après correction du thème,
+la capture en mode sombre montrait des champs lisibles. L’envoi a affiché
+« Réponse envoyée », le changement de statut a affiché « Statut mis à jour : resolved »
+et la déconnexion a ramené à la connexion Studio. La fixture et les services de
+revue étaient synthétiques et isolés. Aucun déploiement de production n’a été réalisé.
+
+La CI locale complète est relancée après les corrections de régression. Son
+résultat final sera consigné après le replay.
 
 ## 3. Roadmap du projet
 
