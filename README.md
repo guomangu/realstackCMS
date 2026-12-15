@@ -85,7 +85,7 @@ Toute l'infrastructure serveur (API, harvester, Redis, base de données) et les 
 ```bash
 # Lancement automatique : aucune option, aucune installation manuelle.
 # Tout est détaché (restart: always) : le terminal est libéré immédiatement.
-./start.sh      # Site : http://localhost:8081 · Studio : /login · API : :3000/health
+./start.sh      # Site : http://localhost:8081 · Studio : /studio · API : :3000/health
 
 # Arrêt propre :
 ./stop.sh       # compose down + arrêt du processus Expo détaché
@@ -127,6 +127,8 @@ Renseignez aussi `CMS_PROD_DATA_DIR` avec un chemin absolu dédié, hors du chec
 
 Les procédures de sauvegarde et restauration sont décrites dans `database/README.md`. Exécutez également `npm run ci:local` ou la CI GitHub avant le déploiement.
 Le [guide d’exploitation en production](./docs/production-operations.md) couvre la préparation, les contrôles de santé, les sauvegardes et le retour arrière.
+
+Pour préparer un dossier de projet destiné à un agent IA après installation, consultez le [démarrage rapide](./docs/agent-project-quickstart.md).
 
 ## **🚀 Plateforme CMS Avancée**
 
