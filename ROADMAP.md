@@ -1,6 +1,6 @@
 # Roadmap Autonome — realstackCMS
 
-_Dernière mise à jour : 2026-12-15T22:03:51+01:00_
+_Dernière mise à jour : 2026-12-15T22:14:19+01:00_
 
 - [x] **P1 — Contrat et cohérence des six presets IA** (`DONE` — 2026-12-11T19:08:37+01:00)
   - Correctif frontend : le site de démarrage envoie le preset blog pris en charge; test UI ciblé 1/1 et suite frontend 118 fichiers / 307 tests passés, typecheck OK, lint sans erreur (56 avertissements préexistants). Correctif backend : expansion invalide rejetée en PRESET_INVALID avant compilation; test API ciblé 2/2 et typecheck OK après extraction, suite backend complète 366/366 avant extraction. git diff --check OK, fichiers touchés sous 100 lignes, cinq fichiers intégrés dans quatre dossiers, quatre worktrees propres. Audit DB des taxonomies/seeds/migrations cohérent; pas de test PostgreSQL réel (pg_isready indisponible).
@@ -157,5 +157,5 @@ Cleanup API vérifié : Story/site/visiteur et deux médias supprimés, deux tok
   - Intégré sur main d6c3576. Domaines vérifiés et sites publiés servis à la racine, liens/canonical/redirections adaptés, routes Studio et API préservées, API de même origine derrière proxy. Tests domaines 4/4 nouveaux et 9/9 existants, shell/injection 4/4, config frontend 8/8, typechecks backend/frontend, garde et export Expo Web (101 bundles) PASS. Caddy réel non validé, Podman bloqué par /run/user/1000/libpod en lecture seule. Revue BrowserOS non exécutée, handshake et approbation MCP refusés. Écoute HTTP locale bloquée par EPERM dans la sandbox.
 - [x] **P74 — Préparer un projet CMS pour un agent de développement** (`DONE` — 2026-12-15T22:03:39+01:00)
   - Intégré sur main 517e672. CLI project init crée blueprint, AGENTS.md, configuration sans secret et exclusions Git sans écrasement. Accueil Canvas et navigation / ajoutés. Six presets validés sur Hono et stores mémoire en compilation, dry-run et application réelle ; valeurs richtext et URL corrigées. 8/8 tests CLI, typecheck backend, garde et diff-check PASS. Guide docs/agent-project-quickstart.md. Aucune base réelle ni production modifiée.
-- [ ] **P75 — Préparer les cibles Web, iOS et Android par site** (`IN_PROGRESS` — 2026-12-15T22:03:51+01:00)
-  - Configurer une identité de site et une origine API publiques pour réutiliser le rendu CMS Expo sur les trois plateformes. Prévoir export reproductible et profils EAS, sans lancement cloud ni secrets.
+- [x] **P75 — Préparer les cibles Web, iOS et Android par site** (`DONE` — 2026-12-15T22:14:19+01:00)
+  - Intégré sur main 0cf1c2b. Configuration publique validée par site, identité native et origine API HTTPS, profils EAS, rendu public à / et liens adaptés, Studio masqué en mode application, registre de composants personnalisables. Tests ciblés 6/6 Node et 4/4 routage, typecheck frontend, lint 0 erreur (55 warnings préexistants), garde et diff-check PASS. Export Expo --platform all réussi en ~100 s avec un worker et sans minification : Android/iOS bundlés et Web statique exporté (271 fichiers). Aucun binaire signé, build cloud ou publication. BrowserOS indisponible comme P73.
