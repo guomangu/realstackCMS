@@ -1068,6 +1068,34 @@ frontend, backend, harvester et PostgreSQL ont été construites après un préf
 synthétique réussi. Les quatre tags QA uniques et le snapshot ont été retirés après
 validation. Aucun `up` n’a été exécuté et aucun déploiement n’a été validé.
 
+**P71 — Sécurité du cycle de vie des comptes (2026-12-15) :** les tests Hono couvrent
+le jeton d’amorçage obligatoire en production, son absence ou sa faiblesse, la course
+entre deux inscriptions, l’invitation liée à son destinataire et son usage unique.
+Le reset répond de façon identique pour une adresse connue ou inconnue, refuse les
+jetons expirés et révoque les sessions après une consommation concurrente. La limite
+par compte est vérifiée avec trois adresses IP distinctes et une casse d’e-mail variable.
+OIDC est refusé en production. Le transport e-mail vérifie la signature HMAC du corps
+et de l’horodatage, l’adresse épinglée, le refus des redirections, des cibles privées
+et de HTTP en production. Les requêtes HTTPS sont simulées, sans envoi externe.
+
+La fixture PostgreSQL isolée a vérifié les courses sur l’amorçage, l’invitation et
+le reset, ainsi que le DTO de profil sans hash et la révocation des sessions. Le run
+sous verrou avec les régressions auth et préflight a donné **92/92 PASS**, 0 skip,
+43,26 s. Un replay ciblé après ajout des cas d’amorçage faible et de lien d’invitation
+a donné **10/10 PASS**. Typecheck strict et garde de 100 lignes réussis sur 2 348
+fichiers. Les compteurs PostgreSQL utilisateurs, sessions, invitations et membres
+étaient tous à zéro après nettoyage. La stack `p71-auth-security` a été arrêtée avec
+`down -v` et les ports 5433 et 6380 étaient libres.
+
+La revue BrowserOS a réutilisé la page 4 sur `http://127.0.0.1:8081`. La création de
+l’admin avec jeton a ouvert Studio, puis la demande de reset a affiché la confirmation
+générique. Un relais QA a capturé le lien HTTPS avec fragment et adapté son origine
+locale pour la revue. Le fragment a été effacé, le nouveau mot de passe a permis la
+connexion à Studio et la déconnexion a abouti. Un clic de référence BrowserOS est
+resté sans effet et le clic natif sur la coordonnée visible a fonctionné. Avant
+destruction du tmpfs de revue, la base contenait 1 utilisateur, 2 sessions dont 0 active
+et 0 jeton de reset. Les services de revue et leur répertoire ont été arrêtés et retirés.
+
 ## 3. Roadmap du projet
 
 Les jalons, priorités et statuts du projet sont maintenus dans la [roadmap canonique](../ROADMAP.md). Ce document conserve les résultats et l’historique des validations; il ne duplique pas la liste des chantiers.
