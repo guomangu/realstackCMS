@@ -23,12 +23,9 @@ printf 'Conteneurs locaux\n'
 if doctor_local_environment; then
   if doctor_select_compose; then
     ok "Compose disponible ($DOCTOR_COMPOSE)"
+    warn 'La sonde du moteur peut initialiser son état local ou activer un socket.'
     if doctor_engine_info; then ok "Moteur $DOCTOR_ENGINE local joignable"
-    else
-      result=$?
-      if [ "$result" -eq 2 ]; then warn 'Podman pourra initialiser son stockage au démarrage.'
-      else fail "Moteur $DOCTOR_ENGINE indisponible. Vérifiez son installation et ses droits locaux."; fi
-    fi
+    else fail "Moteur $DOCTOR_ENGINE indisponible. Vérifiez son installation et ses droits locaux."; fi
   else
     fail 'Compose indisponible ou COMPOSE_CMD non pris en charge. Installez Podman Compose ou Docker Compose local.'
   fi
