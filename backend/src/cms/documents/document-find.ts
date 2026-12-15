@@ -7,6 +7,7 @@ import type { DocumentRow } from './document-store.types.js'
 import type { DocumentServiceDeps } from './document-service.js'
 import type { EntityTypeDef } from '../registry/registry.types.js'
 import { projectDocumentData } from './document-projection.js'
+import { ApiError } from '../../lib/errors.js'
 
 type Common = (siteId: string, entityUid: string) => Promise<{ entity: EntityTypeDef; byUid: Map<string, EntityTypeDef> }>
 
@@ -17,6 +18,8 @@ export function makeFindOne(deps: DocumentServiceDeps, common: Common, siteId: s
     let row: DocumentRow | null = await findByIdOrSlugWithFallback(deps.store, deps.siteResolver, siteId, entityUid, idOrSlug, opts.locale === '*' ? undefined : opts.locale)
     if (!row) return null
     if (opts.releaseId && deps.releases) {
+      const release = await deps.releases.get(opts.releaseId)
+      if (!release || release.siteId !== siteId) throw new ApiError(404, 'RELEASE_NOT_FOUND', 'Release introuvable.')
       const item = await releaseOverride(deps.releases, opts.releaseId, row.id)
       if (item) {
         const snap = item.snapshot as { data?: Record<string, unknown>; slug?: string | null; status?: string }

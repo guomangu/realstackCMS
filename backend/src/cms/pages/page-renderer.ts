@@ -4,7 +4,7 @@ import type { SchemaRegistry } from '../registry/schema-registry.js'
 import type { CardStore } from '../cards/card-repo.js'
 import { extractPopulateFromCard } from '../cards/card-populate.js'
 import type { ViewStore } from '../views/view-repo.js'
-import { executeView } from '../views/view-executor.js'
+import { executePublicView } from '../views/public-view-executor.js'
 import type { DocumentServiceApi } from '../documents/document-service.js'
 import type { AliasStore, Page, PageStore } from './page-repo.js'
 import { matchPage, normalizePath } from './route-matcher.js'
@@ -53,7 +53,7 @@ export interface RenderRedirect {
 /** R\u00e9sout un chemin public : alias 301, page (statique/param\u00e9tr\u00e9e), entity_detail, vues hydrat\u00e9es. */
 export async function resolvePath(deps: RenderDeps, siteSlug: string, rawPath: string, locale = 'fr', releaseId?: string): Promise<RenderedPage | RenderRedirect> {
   const site = await deps.sites.findBySlug(siteSlug)
-  if (!site) throw new ApiError(404, 'SITE_NOT_FOUND', `Site "${siteSlug}" introuvable.`)
+  if (!site || site.status !== 'published') throw new ApiError(404, 'SITE_NOT_FOUND', 'Site introuvable.')
   const path = normalizePath(rawPath)
   const alias = await deps.aliases.findBySource(site.id, path)
   if (alias) {
@@ -79,7 +79,7 @@ export async function resolvePath(deps: RenderDeps, siteSlug: string, rawPath: s
     const view = allViews.find((v) => v.uid === block.viewUid)
     if (!view) continue
     const populate = extractPopulateFromCard(view.cardTemplateUid, cardsByUid)
-    viewsData[view.uid] = await executeView({ ...view, queryConfig: { ...view.queryConfig, populate } }, {}, deps.documents(site.id, view.entityUid))
+    viewsData[view.uid] = await executePublicView({ ...view, queryConfig: { ...view.queryConfig, populate } }, {}, deps.documents(site.id, view.entityUid))
     const items = viewsData[view.uid]!.items.filter((item) => view.entityUid !== 'story' || !isExpiredStory(item, Date.now(), view.entityUid))
     viewsData[view.uid] = { ...viewsData[view.uid]!, items: await Promise.all(items.map((item) => hydratePublicMedia(item, site.id, deps.media, view.entityUid))) }
   }

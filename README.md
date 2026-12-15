@@ -124,6 +124,7 @@ Pour amorcer le premier administrateur, configurez un `CMS_BOOTSTRAP_ADMIN_TOKEN
 Renseignez aussi `CMS_PROD_DATA_DIR` avec un chemin absolu dédié, hors du checkout et de ses ancêtres. Les segments `..` et les deux-points sont refusés. Préparez les répertoires `postgres`, `redis` et `media` sous ce chemin avec les droits d’écriture des utilisateurs des conteneurs et les labels SELinux requis par votre installation. Le lanceur utilise le projet Compose `realstackcms-prod` pour isoler les volumes nommés. Le contrôle ne crée aucun répertoire.
 
 Les procédures de sauvegarde et restauration sont décrites dans `database/README.md`. Exécutez également `npm run ci:local` ou la CI GitHub avant le déploiement.
+Le [guide d’exploitation en production](./docs/production-operations.md) couvre la préparation, les contrôles de santé, les sauvegardes et le retour arrière.
 
 ## **🚀 Plateforme CMS Avancée**
 
