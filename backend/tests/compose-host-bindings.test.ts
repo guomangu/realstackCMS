@@ -7,7 +7,7 @@ import test from 'node:test'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const require = createRequire(import.meta.url), yaml = require('js-yaml') as { load: (s: string) => unknown }
-type Service = { ports?: Array<string | { host_ip?: string; published?: string; target?: number }>; environment?: Record<string, string> | string[]; build?: { args?: Record<string, string> | string[] } }
+type Service = { ports?: Array<string | { host_ip?: string; published?: string; target?: number }>; environment?: Record<string, string> | string[]; build?: { target?: string; args?: Record<string, string> | string[] }; volumes?: Array<string | { target?: string }>; command?: unknown; entrypoint?: unknown }
 const config = (files: string[], overrides: Record<string, string> = {}) => {
   const safeEnv = { PATH: process.env.PATH ?? '/usr/bin:/bin', HOME: process.env.HOME ?? '/home/gamo', API_PORT: '32100', HARVESTER_PORT: '32101', REDIS_PORT: '32102', DB_PORT: '32103', CADDY_HTTP_PORT: '32104', CADDY_HTTPS_PORT: '32105', POSTGRES_USER: 'postgres', POSTGRES_PASSWORD: 'synthetic-db-password', POSTGRES_DB: 'qa_test', DATABASE_URL: 'postgres://qa:synthetic-db-password@database:5432/qa_test', REDIS_URL: 'redis://redis:6379', AUTH_SECRET: 'synthetic-auth-secret-0123456789-abcdefgh', API_BASE_URL: 'https://cms.qa.test', CORS_ORIGINS: 'https://cms.qa.test', EXPO_PUBLIC_API_URL: 'https://cms.qa.test', CMS_STORAGE_DRIVER: 'local', EMAIL_PROVIDER: 'webhook', EMAIL_WEBHOOK_URL: 'https://hooks.qa.test/email', EMAIL_FROM: 'noreply@qa.test', NODE_ENV: 'development', CMS_BOOTSTRAP_ADMIN_TOKEN: '', CMS_INTERNAL_SECRET: '', CMS_PUBLIC_CNAME_TARGET: '', CMS_MEDIA_DIR: '/tmp/p70-qa-media', ACME_EMAIL: 'qa@example.test', ...overrides }
   const args = ['compose', '--env-file', '/dev/null', ...files.flatMap((f) => ['-f', f]), 'config']
@@ -37,7 +37,7 @@ test('effective dev data and API ports bind only to loopback', () => {
 
 test('effective production Compose keeps data services private and secrets backend-only', () => {
   const optional = { CMS_STORAGE_DRIVER: 's3', S3_ENDPOINT: 'https://storage.acme.io', S3_BUCKET: 'qa-bucket', S3_REGION: 'us-east-1', S3_ACCESS_KEY_ID: 'p70-s3-access-id', S3_SECRET_ACCESS_KEY: 'p70-s3-synthetic-secret', S3_FORCE_PATH_STYLE: 'true', OIDC_ISSUER: 'https://issuer.acme.io', OIDC_CLIENT_ID: 'p70-oidc-client-id', OIDC_CLIENT_SECRET: 'p70-oidc-synthetic-secret', OIDC_REDIRECT_URI: 'https://api.acme.io/auth/oidc/callback' }
-  const prod = config(['compose.yaml', 'compose.prod.yaml'], { ...optional, NODE_ENV: 'production', EXPO_PUBLIC_API_URL: 'https://api.acme.io', ACME_EMAIL: 'ops@acme.io', DATABASE_URL: 'postgres://ignored:synthetic@wrong.qa.example:9999/wrong' })
+  const prod = config(['compose.yaml', 'compose.prod.yaml'], { ...optional, NODE_ENV: 'production', CMS_ADMIN_HOST: 'admin.acme.io', API_BASE_URL: 'https://wrong.acme.io', EXPO_PUBLIC_API_URL: 'https://wrong.acme.io', CORS_ORIGINS: 'https://admin.acme.io', ACME_EMAIL: 'ops@acme.io', DATABASE_URL: 'postgres://ignored:synthetic@wrong.qa.example:9999/wrong' })
   const services = prod.services ?? {}, backend = envMap(services.backend)
   assert.equal(hostIps(services.database).length, 0, 'PostgreSQL has no host-published port in production')
   assert.equal(hostIps(services.redis).length, 0, 'Redis has no host-published port in production')
@@ -48,6 +48,7 @@ test('effective production Compose keeps data services private and secrets backe
   assert.ok(backend.DATABASE_URL.includes('@database:5432/'), 'backend database URL targets the private Compose service')
   assert.ok(backend.REDIS_URL === 'redis://redis:6379', 'backend Redis URL targets the private Compose service')
   assert.ok(backend.API_BASE_URL.startsWith('https://') && backend.EXPO_PUBLIC_API_URL.startsWith('https://'), 'API URLs use HTTPS')
+  assert.ok(backend.API_BASE_URL === 'https://admin.acme.io' && backend.EXPO_PUBLIC_API_URL === 'https://admin.acme.io', 'API URLs are derived from the admin host')
   assert.ok(backend.CORS_ORIGINS.startsWith('https://') && backend.EMAIL_WEBHOOK_URL.startsWith('https://'), 'CORS and mail webhook URLs use HTTPS')
   assert.ok(backend.EMAIL_PROVIDER === 'webhook', 'production email provider is the HTTPS webhook')
   for (const [name, value] of Object.entries(optional)) assert.ok(backend[name] === value, `${name} is passed through to the backend`)
@@ -57,8 +58,15 @@ test('effective production Compose keeps data services private and secrets backe
   assert.ok(backendDb.hostname === 'database' && backendDb.port === '5432' && backendDb.pathname.slice(1) === database.POSTGRES_DB, 'production database URL is built from the PostgreSQL service tuple')
   assert.ok(decodeURIComponent(backendDb.username) === database.POSTGRES_USER && decodeURIComponent(backendDb.password) === database.POSTGRES_PASSWORD, 'production database URL uses the PostgreSQL service credentials')
   assert.ok(caddy.ACME_EMAIL === 'ops@acme.io', 'ACME contact is passed to Caddy')
+  assert.ok(caddy.CMS_ADMIN_HOST === 'admin.acme.io', 'Caddy receives the admin host')
   const frontendArgs = envMap({ environment: services.frontend?.build?.args })
-  assert.ok(frontendArgs.EXPO_PUBLIC_API_URL === 'https://api.acme.io', 'public API URL is a frontend build argument')
+  assert.ok(frontendArgs.EXPO_PUBLIC_API_URL === 'https://admin.acme.io', 'public API URL is a frontend build argument')
+  for (const name of ['backend', 'harvester']) {
+    const service = services[name], volumes = (service?.volumes ?? []).map(volume => typeof volume === 'string' ? volume.split(':')[1] : volume.target)
+    assert.ok(service?.build?.target === 'production', `${name} builds the production image target`)
+    assert.ok(service?.command == null && service?.entrypoint == null, `${name} uses the image command`)
+    assert.ok(volumes.length === 1 && volumes[0] === '/app/data/media', `${name} mounts only media`)
+  }
   const frontendConfig = JSON.stringify(services.frontend ?? {})
   for (const name of ['DATABASE_URL', 'POSTGRES_PASSWORD', 'REDIS_URL', 'AUTH_SECRET', 'CMS_BOOTSTRAP_ADMIN_TOKEN', 'EMAIL_WEBHOOK_URL', 'OIDC_CLIENT_SECRET', 'S3_SECRET_ACCESS_KEY']) {
     assert.equal(frontendConfig.includes(name), false, `${name} is not passed to the frontend`)
