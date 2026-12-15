@@ -45,8 +45,17 @@ export interface CreateUserInput {
   roleSlug?: string
 }
 
+export interface RegisterUserInput {
+  email: string
+  displayName: string
+  passwordHash: string
+  invitationTokenHash?: string
+  bootstrapAuthorized?: boolean
+}
+
 export interface CreateSessionInput {
   userId: string
+  expectedPasswordHash?: string
   accessTokenHash: string
   refreshTokenHash: string
   expiresAt: Date
@@ -57,6 +66,7 @@ export interface CreateSessionInput {
 
 export interface RotateSessionInput {
   id: string
+  expectedRefreshTokenHash: string
   accessTokenHash: string
   refreshTokenHash: string
   expiresAt: Date
@@ -65,6 +75,10 @@ export interface RotateSessionInput {
 
 /** Port d'accès aux utilisateurs, sessions, invitations et membres (RBAC par site). */
 export interface UserStore {
+  registerUser: (input: RegisterUserInput) => Promise<UserDef>
+  setPasswordReset: (userId: string, tokenHash: string, expiresAt: Date) => Promise<void>
+  consumePasswordReset: (tokenHash: string, passwordHash: string, now: Date) => Promise<boolean>
+  changePasswordAndRevoke: (userId: string, expectedHash: string, passwordHash: string) => Promise<boolean>
   createUser: (input: CreateUserInput) => Promise<UserDef>
   findUserByEmail: (email: string) => Promise<(UserDef & { passwordHash: string | null }) | null>
   findUserById: (id: string) => Promise<UserDef | null>
