@@ -119,6 +119,8 @@ Le moteur par défaut est Podman. Ajoutez `--engine docker` avant l'action pour 
 
 Renseignez `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `CMS_ADMIN_HOST`, `AUTH_SECRET`, `CORS_ORIGINS`, `ACME_EMAIL`, `EMAIL_PROVIDER=webhook`, `EMAIL_FROM` et `EMAIL_WEBHOOK_URL`. Les trois valeurs PostgreSQL doivent utiliser uniquement `[A-Za-z0-9._~-]`. `CMS_ADMIN_HOST` est un nom DNS public canonique, sans protocole, port ou joker. `CORS_ORIGINS` doit inclure son origine HTTPS canonique. Les autres origines doivent aussi être des origines HTTPS publiques. Le contrôle vérifie la syntaxe des noms DNS sans les résoudre. `CMS_INTERNAL_SECRET` doit rester vide en production. Les URL de base et de connexion sont dérivées par le lanceur. Les options supplémentaires acceptées figurent dans [le module de configuration](./scripts/compose-prod-env.mjs).
 
+Renseignez aussi `CMS_PROD_DATA_DIR` avec un chemin absolu dédié, hors du checkout et de ses ancêtres. Les segments `..` et les deux-points sont refusés. Préparez les répertoires `postgres`, `redis` et `media` sous ce chemin avec les droits d’écriture des utilisateurs des conteneurs et les labels SELinux requis par votre installation. Le lanceur utilise le projet Compose `realstackcms-prod` pour isoler les volumes nommés. Le contrôle ne crée aucun répertoire.
+
 Les procédures de sauvegarde et restauration sont décrites dans `database/README.md`. Exécutez également `npm run ci:local` ou la CI GitHub avant le déploiement.
 
 ## **🚀 Plateforme CMS Avancée**
