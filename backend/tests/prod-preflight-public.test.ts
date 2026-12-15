@@ -8,6 +8,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const auth = 'r8K3mV7qN2zT5bF9xP4hD6cL1wY0sG8a', db = 'v9Q2kM7xP4dH8rT3nL5cB1sY6wF0zA9'
 const base = {
   NODE_ENV: 'production', DATABASE_URL: `postgres://cms:${db}@database:5432/cms`, REDIS_URL: 'redis://redis:6379',
+  CMS_PROD_DATA_DIR: '/srv/realstackcms-p70-qa',
   AUTH_SECRET: auth, CMS_ADMIN_HOST: 'admin.acme.io', API_BASE_URL: 'https://admin.acme.io',
   EXPO_PUBLIC_API_URL: 'https://admin.acme.io', CORS_ORIGINS: 'https://admin.acme.io', ACME_EMAIL: 'ops@acme.io',
   EMAIL_PROVIDER: 'webhook', EMAIL_FROM: 'noreply@acme.io', EMAIL_WEBHOOK_URL: 'https://hooks.acme.io/inbound',

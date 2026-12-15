@@ -9,6 +9,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const settings = {
   POSTGRES_USER: 'cms', POSTGRES_PASSWORD: 'v9Q2kM7xP4dH8rT3nL5cB1sY6wF0zA9', POSTGRES_DB: 'cms',
   CMS_ADMIN_HOST: 'admin.acme.io', AUTH_SECRET: 'r8K3mV7qN2zT5bF9xP4hD6cL1wY0sG8a',
+  CMS_PROD_DATA_DIR: '/srv/realstackcms-p70-qa',
   CORS_ORIGINS: 'https://admin.acme.io', ACME_EMAIL: 'ops@acme.io', EMAIL_PROVIDER: 'webhook',
   EMAIL_FROM: 'noreply@acme.io', EMAIL_WEBHOOK_URL: 'https://hooks.acme.io/inbound',
 }
@@ -17,7 +18,7 @@ function run(action: string, changes: Settings = {}, extra = '', selectedEngine?
   const dir = mkdtempSync(join(root, 'backend/tests/.p70-wrapper-'))
   try {
     const log = join(dir, 'calls.json'), envFile = join(dir, 'settings.env')
-    const engine = `#!${process.execPath}\nrequire('node:fs').writeFileSync(${JSON.stringify(log)}, JSON.stringify(process.argv.slice(2)))\n`
+    const engine = `#!${process.execPath}\nimport {writeFileSync} from 'node:fs'; writeFileSync(${JSON.stringify(log)}, JSON.stringify(process.argv.slice(2)))\n`
       + `process.stdout.write(JSON.stringify([{Service:'backend',State:'running',Command:${JSON.stringify(settings.AUTH_SECRET)}}]))\n`
       + `process.stderr.write(${JSON.stringify(settings.POSTGRES_PASSWORD)})\n`
     for (const name of ['podman', 'docker']) writeFileSync(join(dir, name), engine, { mode: 0o755 })
@@ -41,6 +42,7 @@ test('production wrapper calls only the fake engine with explicit Compose files'
     assert.ok(result.args, 'fake engine was called')
     const args = result.args
     assert.equal(args[args.indexOf('--env-file') + 1], '/dev/null', 'implicit env files are disabled')
+    assert.ok(args[args.indexOf('-p') + 1] === 'realstackcms-prod', 'production has a dedicated project name')
     const files = args.flatMap((arg, i) => arg === '-f' ? [basename(args[i + 1])] : [])
     assert.ok(files.join(',') === 'compose.yaml,compose.prod.yaml', 'both production Compose files are used')
     assert.ok(args.slice(-expected.length).join(',') === expected.join(','), 'expected Compose action is used')
@@ -51,6 +53,10 @@ test('production wrapper calls only the fake engine with explicit Compose files'
 test('production wrapper rejects invalid settings before invoking the engine', () => {
   for (const [changes, extra] of [
     [{ CMS_ADMIN_HOST: 'localhost' }, ''], [{ CORS_ORIGINS: 'https://other.acme.io' }, ''],
+    [{ CMS_PROD_DATA_DIR: 'relative/path' }, ''], [{ CMS_PROD_DATA_DIR: '' }, ''],
+    [{ CMS_PROD_DATA_DIR: '/' }, ''], [{ CMS_PROD_DATA_DIR: '/srv/p70/../other' }, ''],
+    [{ CMS_PROD_DATA_DIR: '/srv/p70:other' }, ''], [{ CMS_PROD_DATA_DIR: root }, ''],
+    [{ CMS_PROD_DATA_DIR: dirname(root) }, ''],
     [{ CORS_ORIGINS: 'https://admin.acme.io/path' }, ''], [{ CORS_ORIGINS: 'https://user@admin.acme.io' }, ''],
     [{ CORS_ORIGINS: 'https://admin.acme.io/?x=1' }, ''], [{ CORS_ORIGINS: 'https://admin.acme.io/#x' }, ''],
     [{ CMS_INTERNAL_SECRET: 'synthetic-internal-value' }, ''], [{}, '\nUNKNOWN_SETTING=x'],
@@ -76,4 +82,12 @@ test('check validates locally without invoking any engine', () => {
   assert.equal(invalid.status, 1, 'invalid configuration fails local check')
   assert.equal(valid.args, null, 'valid check does not invoke an engine')
   assert.equal(invalid.args, null, 'invalid check does not invoke an engine')
+})
+
+test('down and ps remain available when production settings are invalid', () => {
+  for (const action of ['down', 'ps']) {
+    const result = run(action, { CMS_PROD_DATA_DIR: '', AUTH_SECRET: 'short' })
+    assert.equal(result.status, 0, `${action} does not require a valid production preflight`)
+    assert.ok(result.args, `${action} invokes the fake engine`)
+  }
 })

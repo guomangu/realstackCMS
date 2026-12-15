@@ -1044,6 +1044,28 @@ de la DB isolée : **13 sites**, **0 actif**, **0 `cms_redirects`**, **0 `cms_re
 4 tokens, tous révoqués. Le seul utilisateur synthétique `e2e@realstack.test` est marqué
 `DELETED`; ses 5 sessions sont inactives.
 
+**P70 — Préflight et isolation de production (2026-12-15) :** les tests ciblés du
+préflight, du wrapper Compose, des bindings, des volumes, des exclusions Docker et des
+routes Caddy passent **72/72**, 0 échec, 0 skip, en 43,98 s. Le premier passage
+était à 68/72 : le moteur fictif utilisait CommonJS dans un contexte ESM et le test
+supposait que Podman Compose affichait le nom du projet dans `config`. Le moteur de
+test utilise désormais ESM; le nom fixe est vérifié dans les arguments du wrapper.
+
+Le préflight est testé avec des valeurs synthétiques : hôte DNS, origines HTTPS,
+configuration e-mail, secrets, URL PostgreSQL et rejet des valeurs invalides. Le
+wrapper utilise un fichier explicite et un faux moteur pour `check`, `up`, `build`,
+`down` et `ps` : refus avant appel en cas d’erreur, absence de secrets dans les sorties,
+projet `realstackcms-prod` et fichiers Compose explicites. Aucun `up` réel n’est lancé
+par cette suite. La configuration effective Podman Compose 1.6 est analysée en mémoire
+sans afficher son contenu : ports de développement en boucle locale, données de
+production sans port hôte, images et volumes de production séparés, montages des
+données sous `CMS_PROD_DATA_DIR`. Les tags `!reset` et `!override` demandent Docker
+Compose 2.24.4 ou plus récent. La vérification Caddy de cette suite est statique :
+hôte administrateur configuré, demande TLS interne et absence de proxy public des
+routes internes et métriques. Les tests frontend ciblés ont aussi passé **19/19**.
+Le build du snapshot Compose est en cours de validation séparée; aucun verdict global
+de déploiement n’est donné ici.
+
 ## 3. Roadmap du projet
 
 Les jalons, priorités et statuts du projet sont maintenus dans la [roadmap canonique](../ROADMAP.md). Ce document conserve les résultats et l’historique des validations; il ne duplique pas la liste des chantiers.

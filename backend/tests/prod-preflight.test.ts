@@ -13,6 +13,7 @@ const unsafeSecret = (encoded: string) => `N7xQ2${encoded}vL9mR4cT8pK6zD1hJ5bY3`
 const databaseUrl = (password: string) => `postgres://cms:${password}@database:5432/cms`
 const valid = {
   NODE_ENV: 'production', DATABASE_URL: databaseUrl(databaseSecret),
+  CMS_PROD_DATA_DIR: '/srv/realstackcms-p70-qa',
   REDIS_URL: 'redis://redis:6379', AUTH_SECRET: marker, CMS_ADMIN_HOST: 'admin.acme.io', API_BASE_URL: 'https://admin.acme.io',
   EXPO_PUBLIC_API_URL: 'https://admin.acme.io', CORS_ORIGINS: 'https://admin.acme.io',
   CMS_STORAGE_DRIVER: 'local', EMAIL_PROVIDER: 'webhook',
