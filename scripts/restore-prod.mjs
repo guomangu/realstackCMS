@@ -12,7 +12,7 @@ const emptyDatabase = `SELECT
 try {
   const ctx = context(options(process.argv.slice(2), 'restore'))
   const backup = backupPath(ctx.backup, ctx.data, true), manifest = await verifyBackup(backup)
-  verifyVolumes(ctx)
+  verifyVolumes(ctx, { allowMissingMedia: true })
   await locked(ctx, async () => {
     if (runningWriters(ctx).length) throw new Error('Stop application writers before restoring')
     if (!await emptyMedia(ctx.data + '/media')) throw new Error('Target media must be empty')
