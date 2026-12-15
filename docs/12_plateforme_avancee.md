@@ -30,9 +30,10 @@
 ## 5. Authentification utilisateurs & RBAC fin (C6)
 
 - Migrations `0004`/`0008` : `cms_users` (hash Argon2id), `cms_sessions` (rotation du refresh, révocation), `cms_invitations`, `cms_site_members` (`row_rules`/`field_rules`).
-- Routes : `POST /api/v1/auth/register` (1er compte = admin, puis invitation), `/login`, `/refresh` (rotation), `/logout`, `GET /me`, admin invitations/membres, OIDC (`/api/v1/auth/oidc/login|callback`, discovery + state HMAC). Cookies `rsk_acc_`/`rsk_ref_` HttpOnly + Bearer accepté.
-- Amorçage & état public : `GET /api/v1/auth/status` (`hasUsers`, `registrationOpen`, `oidcConfigured`) permet à `/login` d'afficher le formulaire **« Créer le compte administrateur »** quand aucun utilisateur n'existe ; `GET /api/v1/auth/session` renvoie toujours 200 (`{authenticated:false}` sans cookie valide) — `/studio` le consulte avant toute route admin, donc aucun 401 « fantôme » en console.
-- Rate limiting mémoire sur `/api/v1/auth/*` (`lib/rate-limit.ts`).
+- Routes : `POST /api/v1/auth/register`, `/login`, `/refresh` (rotation), `/logout`, `GET /me`, invitations et membres. Les cookies `rsk_access` et `rsk_refresh` sont HttpOnly et Secure en production. Le Bearer est accepté. OIDC est désactivé en production.
+- En production, le premier administrateur fournit `CMS_BOOTSTRAP_ADMIN_TOKEN`, un jeton fort à retirer après amorçage. Les comptes suivants nécessitent une invitation liée à l’adresse e-mail. `GET /api/v1/auth/status` expose `hasUsers`, `registrationOpen`, `bootstrapTokenRequired` et `oidcConfigured`. `GET /api/v1/auth/session` renvoie 200 avec `{authenticated:false}` sans session valide.
+- La récupération utilise `POST /api/v1/auth/forgot-password` et `/reset-password`. Le lien transmet le jeton dans le fragment de l’URL. Il expire après une heure et sa consommation révoque les sessions. Le rate limiting utilise Redis lorsqu’il est configuré, avec un repli mémoire en développement.
+- Les e-mails de production passent par un webhook HTTPS public avec `EMAIL_PROVIDER=webhook`, `EMAIL_FROM`, `EMAIL_WEBHOOK_URL` et un `EMAIL_WEBHOOK_SECRET` fort et distinct des secrets d’authentification. Le relais vérifie la signature HMAC et l’horodatage selon la procédure du [README backend](../backend/README.md).
 - Côté Studio (web) : `/login` crée le premier admin si la base est vide (`auth/status`), puis `/studio` vérifie `auth/session` (200) avant `admin/sites` (`use-studio-sites.ts`) — **aucun 401 `admin/sites`/`auth/refresh`** en console déconnecté ; si une session expire en cours de route, 401 → tentative unique de `POST /auth/refresh` puis `ClientApiError(401, 'SESSION_EXPIRED')` (`client-base.ts`), `useCmsQuery` expose `errorCode` et `/studio` redirige vers `/login`. Cross-origin (Studio `guuv.fr` → API `api.guuv.fr`, ou ports différents en local) : `requestJson` envoie `credentials: 'include'` et le CORS répond `Access-Control-Allow-Credentials: true` (piège #33) — sinon les cookies `rsk_*` ne sont jamais transmis.
 - RBAC : rôles scopés par site (`super_admin|site_admin|editor|reviewer|viewer`), **row-level** (`ownOnly`, `allowedStatuses`) appliqué en lecture (`applyActorRules`) et **field-level** (allow/deny : masquage lecture + blocage écriture `assertFieldsWritable`). Authorizer composite token `rsk_ai_*` + utilisateur.
 
@@ -65,7 +66,7 @@
 | Élément | Détail |
 | :--- | :--- |
 | Migrations | `0005_cms_domains`, `0006_cms_webhooks_events`, `0007_cms_expo`, `0008_cms_users_auth`, `0009_cms_i18n` (`locale_fallback`), `0010_cms_collaboration` (`cms_document_locks`) |
-| Env | `CMS_STORAGE_DRIVER`, `S3_*`, `CMS_PREVIEW_TOKEN`, `CMS_INTERNAL_SECRET`, `CMS_PUBLIC_CNAME_TARGET`, `OIDC_*` (issuer/client/secret/redirect), `API_BASE_URL` |
+| Env | `CMS_STORAGE_DRIVER`, `S3_*`, `CMS_PREVIEW_TOKEN`, `CMS_INTERNAL_SECRET`, `CMS_PUBLIC_CNAME_TARGET`, `CMS_BOOTSTRAP_ADMIN_TOKEN`, `EMAIL_*`, `API_BASE_URL`. `OIDC_*` est réservé au développement. |
 
 ## 11. Plugins full-stack & plugin Formulaires (Phase 4, D15/D12) — livré 2026-12-01
 
