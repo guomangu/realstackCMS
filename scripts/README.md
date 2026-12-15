@@ -1,10 +1,11 @@
 # Scripts d'Automatisation
 
-Ces scripts sont appelés par `start.sh`, qui reste **le seul point d'entrée** pour l'utilisateur (`./stop.sh` arrête proprement). Ils peuvent aussi être exécutés seuls pour diagnostiquer l'environnement.
+`start.sh` lance l'environnement de développement et `./stop.sh` l'arrête. Pour la production, utilisez `compose-prod.mjs` avec un fichier explicite comme indiqué dans le README racine. Les autres scripts peuvent aussi servir au diagnostic local.
 
 | Script | Rôle |
 | :---- | :---- |
-| `ensure-dependencies.sh` | Vérifie Podman, podman-compose, curl, npm et une version hôte Node acceptée par Expo SDK 58 (`^22.13.0`, `^24.3.0`, `^26.0.0` ou `>=27.0.0`). Les conteneurs API/Harvester restent compatibles Node 20+. |
+| `ensure-dependencies.sh` | Vérifie Podman, podman-compose, curl, npm et une version hôte Node acceptée par Expo SDK 58 (`^22.13.0`, `^24.3.0`, `^26.0.0` ou `>=27.0.0`). Les images API et harvester utilisent Node 24. |
+| `compose-prod.mjs` | Valide un fichier de production explicite avec `check` et avant `build` ou `up`. Accepte aussi `ps` et `down`. |
 | `prepare-environment.sh` | Crée/charge `.env`, prépare `data/*`, génère `frontend/.env` (public uniquement) et installe les dépendances npm. |
 | `environment-secrets.sh` | Helpers sourcés par `prepare-environment.sh` pour générer et persister les secrets locaux. |
 | `git-update.sh` | `git pull --ff-only` automatique si le dépôt est propre (jamais bloquant). |
