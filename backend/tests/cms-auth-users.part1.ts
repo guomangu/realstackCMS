@@ -34,7 +34,7 @@ describe('auth utilisateurs (register/login/refresh/logout)', () => {
 
     const before = await app.request('/api/v1/auth/status')
     assert.equal(before.status, 200)
-    assert.deepEqual(await before.json(), { hasUsers: false, registrationOpen: true, oidcConfigured: false })
+    assert.deepEqual(await before.json(), { hasUsers: false, registrationOpen: true, bootstrapTokenRequired: false, oidcConfigured: false })
 
     const anon = await app.request('/api/v1/auth/session')
     assert.equal(anon.status, 200)
@@ -45,7 +45,7 @@ describe('auth utilisateurs (register/login/refresh/logout)', () => {
     const { tokens } = (await created.json()) as { tokens: { accessToken: string } }
 
     const after = await app.request('/api/v1/auth/status')
-    assert.deepEqual(await after.json(), { hasUsers: true, registrationOpen: false, oidcConfigured: false })
+    assert.deepEqual(await after.json(), { hasUsers: true, registrationOpen: false, bootstrapTokenRequired: false, oidcConfigured: false })
 
     const authed = await app.request('/api/v1/auth/session', { headers: { authorization: 'Bearer ' + tokens.accessToken } })
     assert.equal(authed.status, 200)
