@@ -7,13 +7,14 @@ import test from 'node:test'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const require = createRequire(import.meta.url), yaml = require('js-yaml') as { load: (s: string) => unknown }
-type Service = { ports?: Array<string | { host_ip?: string; published?: string; target?: number }>; environment?: Record<string, string> | string[]; build?: { target?: string; args?: Record<string, string> | string[] }; volumes?: Array<string | { target?: string }>; command?: unknown; entrypoint?: unknown }
+type Service = { ports?: Array<string | { host_ip?: string; published?: string; target?: number }>; environment?: Record<string, string> | string[]; build?: { target?: string; args?: Record<string, string> | string[] }; volumes?: Array<string | { source?: string; target?: string }>; command?: unknown; entrypoint?: unknown; image?: string }
+type Volume = { name?: string; driver_opts?: { device?: string; o?: string; type?: string } }
 const config = (files: string[], overrides: Record<string, string> = {}) => {
   const safeEnv = { PATH: process.env.PATH ?? '/usr/bin:/bin', HOME: process.env.HOME ?? '/home/gamo', API_PORT: '32100', HARVESTER_PORT: '32101', REDIS_PORT: '32102', DB_PORT: '32103', CADDY_HTTP_PORT: '32104', CADDY_HTTPS_PORT: '32105', POSTGRES_USER: 'postgres', POSTGRES_PASSWORD: 'synthetic-db-password', POSTGRES_DB: 'qa_test', DATABASE_URL: 'postgres://qa:synthetic-db-password@database:5432/qa_test', REDIS_URL: 'redis://redis:6379', AUTH_SECRET: 'synthetic-auth-secret-0123456789-abcdefgh', CMS_ADMIN_HOST: 'cms.qa.test', API_BASE_URL: 'https://cms.qa.test', CORS_ORIGINS: 'https://cms.qa.test', EXPO_PUBLIC_API_URL: 'https://cms.qa.test', CMS_STORAGE_DRIVER: 'local', EMAIL_PROVIDER: 'webhook', EMAIL_WEBHOOK_URL: 'https://hooks.qa.test/email', EMAIL_FROM: 'noreply@qa.test', NODE_ENV: 'development', CMS_BOOTSTRAP_ADMIN_TOKEN: '', CMS_INTERNAL_SECRET: '', CMS_PUBLIC_CNAME_TARGET: '', CMS_MEDIA_DIR: '/tmp/p70-qa-media', ACME_EMAIL: 'qa@example.test', ...overrides }
   const args = ['compose', '--env-file', '/dev/null', ...files.flatMap((f) => ['-f', f]), 'config']
-  const result = spawnSync('podman', args, { cwd: root, env: safeEnv, encoding: 'utf8' })
+  const result = spawnSync('podman', args, { cwd: root, env: { ...safeEnv, CMS_PROD_DATA_DIR: '/srv/realstackcms-p70-qa' }, encoding: 'utf8' })
   assert.equal(result.status, 0, 'sanitized compose config failed')
-  return yaml.load(result.stdout) as { services?: Record<string, Service> }
+  return yaml.load(result.stdout) as { name?: string; services?: Record<string, Service>; volumes?: Record<string, Volume> }
 }
 const hostIps = (service?: Service) => (service?.ports ?? []).map((p) => typeof p === 'string' ? p.split(':')[0] : p.host_ip ?? '')
 const envMap = (service?: Service) => {
@@ -39,6 +40,7 @@ test('effective production Compose keeps data services private and secrets backe
   const optional = { CMS_STORAGE_DRIVER: 's3', S3_ENDPOINT: 'https://storage.acme.io', S3_BUCKET: 'qa-bucket', S3_REGION: 'us-east-1', S3_ACCESS_KEY_ID: 'p70-s3-access-id', S3_SECRET_ACCESS_KEY: 'p70-s3-synthetic-secret', S3_FORCE_PATH_STYLE: 'true', OIDC_ISSUER: 'https://issuer.acme.io', OIDC_CLIENT_ID: 'p70-oidc-client-id', OIDC_CLIENT_SECRET: 'p70-oidc-synthetic-secret', OIDC_REDIRECT_URI: 'https://api.acme.io/auth/oidc/callback' }
   const prod = config(['compose.yaml', 'compose.prod.yaml'], { ...optional, NODE_ENV: 'production', CMS_ADMIN_HOST: 'admin.acme.io', API_BASE_URL: 'https://wrong.acme.io', EXPO_PUBLIC_API_URL: 'https://wrong.acme.io', CORS_ORIGINS: 'https://admin.acme.io', ACME_EMAIL: 'ops@acme.io', DATABASE_URL: 'postgres://ignored:synthetic@wrong.qa.example:9999/wrong' })
   const services = prod.services ?? {}, backend = envMap(services.backend)
+  assert.ok(prod.name === 'realstackcms-prod', 'production has a dedicated Compose project name')
   assert.equal(hostIps(services.database).length, 0, 'PostgreSQL has no host-published port in production')
   assert.equal(hostIps(services.redis).length, 0, 'Redis has no host-published port in production')
   assert.equal(backend.NODE_ENV, 'production', 'backend runs in production mode')
@@ -67,6 +69,12 @@ test('effective production Compose keeps data services private and secrets backe
     assert.ok(service?.command == null && service?.entrypoint == null, `${name} uses the image command`)
     assert.ok(volumes.length === 1 && volumes[0] === '/app/data/media', `${name} mounts only media`)
   }
+  for (const [name, folder] of [['backend', 'media'], ['harvester', 'media'], ['database', 'postgres'], ['redis', 'redis']]) {
+    const sources = (services[name]?.volumes ?? []).map(volume => typeof volume === 'string' ? volume.split(':')[0] : volume.source)
+    const source = sources[0] ?? '', volume = prod.volumes?.[source] ?? Object.values(prod.volumes ?? {}).find(item => item.name === source)
+    assert.ok(volume?.driver_opts?.device === `/srv/realstackcms-p70-qa/${folder}` && volume.driver_opts.o?.includes('bind'), `${name} uses the isolated production data directory`)
+  }
+  assert.ok(services.database?.image?.includes('realstackcms-prod/postgres-pgvector-postgis'), 'production database image is isolated from development')
   const frontendConfig = JSON.stringify(services.frontend ?? {})
   for (const name of ['DATABASE_URL', 'POSTGRES_PASSWORD', 'REDIS_URL', 'AUTH_SECRET', 'CMS_BOOTSTRAP_ADMIN_TOKEN', 'EMAIL_WEBHOOK_URL', 'OIDC_CLIENT_SECRET', 'S3_SECRET_ACCESS_KEY']) {
     assert.equal(frontendConfig.includes(name), false, `${name} is not passed to the frontend`)
