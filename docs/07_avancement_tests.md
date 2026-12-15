@@ -1096,6 +1096,16 @@ resté sans effet et le clic natif sur la coordonnée visible a fonctionné. Ava
 destruction du tmpfs de revue, la base contenait 1 utilisateur, 2 sessions dont 0 active
 et 0 jeton de reset. Les services de revue et leur répertoire ont été arrêtés et retirés.
 
+Le test webhook vérifie aussi le callback DNS avec `all: true`, qui retourne la liste
+des adresses validées attendue par Node lors de la sélection de famille d’adresses.
+Le callback sans `all` conserve le résultat scalaire. Après la correction du transport
+partagé, le replay ciblé a donné **80/80 PASS**, 0 skip, en 21,32 s, sans service lancé.
+La commande exécutée sous le verrou commun était
+
+```sh
+env EXPO_NO_DOTENV=1 node scripts/with-test-lock.mjs -- ./node_modules/.bin/tsx --test --test-concurrency=1 backend/tests/auth-security-p71-webhook.test.ts backend/tests/auth-public-routes.test.ts backend/tests/cms-auth-users.test.ts backend/tests/prod-preflight*.test.ts backend/tests/email-studio.test.ts
+```
+
 ## 3. Roadmap du projet
 
 Les jalons, priorités et statuts du projet sont maintenus dans la [roadmap canonique](../ROADMAP.md). Ce document conserve les résultats et l’historique des validations; il ne duplique pas la liste des chantiers.
