@@ -1,24 +1,34 @@
-FROM docker.io/node:24-alpine
-
+FROM docker.io/node:24-alpine AS dependencies
 WORKDIR /app
-
-# Copier les fichiers de dépendances
 COPY package*.json ./
-
-# Outils de build natif : argon2 n'a pas de prebuild musl (node-gyp) -> python3/make/g++ requis.
-# sharp fournit ses prebuilds musl, aucun outil supplémentaire.
-RUN apk add --no-cache python3 make g++
-
-# Installer les dépendances de façon reproductible et mémoriser leur empreinte
-# pour que le conteneur de développement ne réinstalle pas à chaque démarrage.
-RUN npm ci --no-audit --no-fund \
+# Argon2 may need to compile on musl.
+RUN apk add --no-cache python3 make g++ \
+ && npm ci --no-audit --no-fund \
  && cat package.json package-lock.json | sha256sum | cut -d' ' -f1 > node_modules/.deps-hash
 
-# Copier le reste du code
+FROM dependencies AS build
 COPY . .
+RUN npm run build
 
-# Exposer le port de l'API Hono
+FROM docker.io/node:24-alpine AS production-deps
+WORKDIR /app
+COPY package*.json ./
+RUN apk add --no-cache python3 make g++ \
+ && npm ci --omit=dev --no-audit --no-fund
+
+FROM docker.io/node:24-alpine AS production
+WORKDIR /app
+ENV NODE_ENV=production
+RUN apk add --no-cache libstdc++
+COPY --from=production-deps /app/node_modules ./node_modules
+COPY --from=build /app/package*.json ./
+COPY --from=build /app/dist ./dist
+COPY --from=build /app/scripts/prod-preflight*.mjs ./scripts/
 EXPOSE 3000
+CMD ["npm", "start"]
 
-# En développement, on lance le serveur de dev
+# The final stage remains the default for the development Compose profile.
+FROM dependencies AS development
+COPY . .
+EXPOSE 3000
 CMD ["npm", "run", "dev"]
