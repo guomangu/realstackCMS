@@ -77,7 +77,7 @@ cd realstackCMS
 ./start.sh
 ```
 
-`./doctor.sh` contrôle les prérequis locaux sans modifier les fichiers ni démarrer de services. Le code de sortie 0 indique que les prérequis sont disponibles et 1 signale un problème bloquant. Les avertissements concernant `.env` ou les dépendances JavaScript sont normaux au premier démarrage. Le script de démarrage les prépare. Installez manuellement les prérequis bloquants, puis relancez le diagnostic.
+`./doctor.sh` contrôle les prérequis locaux sans modifier les fichiers du projet ni démarrer de conteneurs. Les sondes locales `podman info` ou `docker info` peuvent toutefois initialiser l’état du moteur ou activer son socket. Si vous souhaitez éviter ces sondes, inspectez la configuration du script avant de le lancer. Le code de sortie 0 indique que les prérequis sont disponibles et 1 signale un problème bloquant. Les avertissements concernant `.env` ou les dépendances JavaScript sont normaux au premier démarrage. Le script de démarrage les prépare. Installez manuellement les prérequis bloquants, puis relancez le diagnostic.
 
 Utilisez un moteur Podman rootless ou Docker avec Compose. Préférez un moteur accessible à votre compte sans `sudo`. Pour Podman, vérifiez `podman info` et la configuration des plages `/etc/subuid` et `/etc/subgid`. Pour Docker, vérifiez l’accès au moteur avec `docker info` et la disponibilité de `docker compose version`. Le diagnostic attend un moteur local et signale les configurations distantes. Installez Node.js compatible avec Expo SDK 58 (22.13+, 24.3+, 26.x ou 27+) et npm depuis une source que vous contrôlez. Les versions des conteneurs sont indépendantes de Node.js sur le poste.
 
