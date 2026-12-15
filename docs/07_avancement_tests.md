@@ -1154,8 +1154,13 @@ la capture en mode sombre montrait des champs lisibles. L’envoi a affiché
 et la déconnexion a ramené à la connexion Studio. La fixture et les services de
 revue étaient synthétiques et isolés. Aucun déploiement de production n’a été réalisé.
 
-La CI locale complète est relancée après les corrections de régression. Son
-résultat final sera consigné après le replay.
+La CI locale complète a réussi avec `EXPO_NO_DOTENV=1 npm run ci:local` (code 0).
+Le backend compte 562 tests réussis sur 570, dont 8 intégrations ignorées dans ce
+run. Harvester compte 40 réussites sur 42, dont 2 intégrations ignorées. Les
+intégrations PostgreSQL, Redis et harvester ont été exécutées séparément comme
+indiqué ci-dessus. Le frontend a réussi 150 fichiers sur 150 et 443 tests sur 443.
+Les suites CLI et SDK ont chacune réussi 139 tests sur 139. Le lint compte
+0 erreur et 55 avertissements existants. La garde de 100 lignes a réussi.
 
 ## 3. Roadmap du projet
 
