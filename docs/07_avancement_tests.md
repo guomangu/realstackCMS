@@ -1106,6 +1106,37 @@ La commande exécutée sous le verrou commun était
 env EXPO_NO_DOTENV=1 node scripts/with-test-lock.mjs -- ./node_modules/.bin/tsx --test --test-concurrency=1 backend/tests/auth-security-p71-webhook.test.ts backend/tests/auth-public-routes.test.ts backend/tests/cms-auth-users.test.ts backend/tests/prod-preflight*.test.ts backend/tests/email-studio.test.ts
 ```
 
+**P72 — Contrôles de publication et essai de reprise (2026-12-15) :** les tests
+Hono vérifient le refus des sites brouillon ou archivés, du rendu de release sans
+jeton, des releases d’un autre site et des documents brouillons dans une vue publique.
+Ils vérifient aussi le refus des lectures et mutations sociales pour un site brouillon
+et le refus du secret de développement pour les liens Expo en production. Les
+fixtures SSR et release explicitent désormais le statut publié du site.
+
+Sous le verrou commun, les suites render/SSR/releases/social ont donné **19/19 PASS**,
+0 skip, en 21,88 s. La suite Expo a donné **7/7 PASS**, 0 skip, en 5,75 s.
+Les commandes utilisent `tsx --test --test-concurrency=1` via
+`node scripts/with-test-lock.mjs --` sur les fichiers concernés.
+
+Le guide AI a été condensé de 10 042 à moins de 8 000 octets en conservant ses
+sections et contrats. Les fixtures SVG et sourceMap ont été adaptées aux nouveaux
+contrôles. Le test du modèle Compose appelle directement `podman-compose config`
+avec un délai maximal de 15 secondes, sans démarrer de service. Le replay ciblé
+AI, SVG, sourceMap, guide social et Compose donne **13/13 PASS**, 0 skip.
+
+Un préflight de production synthétique a réussi sur un snapshot Git isolé. Le build
+Compose a construit les images backend et harvester. Le build frontend a atteint
+`expo export`, Metro et le rendu statique, puis la session a été interrompue avant
+la fin du build. Le journal ne montre aucun démarrage des services. Le shell de
+reprise porte `NoNewPrivs=1` et le lancement rootless de Podman échoue sur
+`newuidmap` avec `EPERM`. Le smoke production complet, TLS et la restauration
+PostgreSQL/médias n’ont donc pas été validés par cet essai. Les répertoires du
+snapshot et des données vides ont été retirés. Vérifier dans un shell Podman
+fonctionnel les éventuels tags `localhost/p72qa-w8elmjyi_backend:latest`,
+`localhost/p72qa-w8elmjyi_harvester:latest` et
+`localhost/p72-qa-w8elmjyi-postgres:16`, ainsi que les ressources portant le nom
+de projet `p72qa-w8elmjyi`, avant de conclure au nettoyage complet.
+
 ## 3. Roadmap du projet
 
 Les jalons, priorités et statuts du projet sont maintenus dans la [roadmap canonique](../ROADMAP.md). Ce document conserve les résultats et l’historique des validations; il ne duplique pas la liste des chantiers.

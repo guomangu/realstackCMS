@@ -24,7 +24,7 @@ describe('Phase 4 lot 4.1 — source maps SDUI (D10)', () => {
     const registry = createSchemaRegistry({ load: createSchemaLoader(stores.sites, stores.entities) })
     const schemaService = createSchemaService({ entities: stores.entities, fields: stores.fields, registry })
     const service = createDocumentService({ store: docStore, registry, tagCache: createMemoryTagCache(), events })
-    const site = await stores.sites.create({ slug: 'demo', name: 'Démo', domain: 'demo.example.com', defaultLocale: 'fr', locales: ['fr'] })
+    const site = await stores.sites.create({ slug: 'demo', name: 'Démo', status: 'published', domain: 'demo.example.com', defaultLocale: 'fr', locales: ['fr'] })
     await schemaService.createEntity(site.id, { uid: 'article', displayName: 'Article', singularName: 'article', pluralName: 'articles' }, [
       { name: 'titre', label: 'Titre', fieldType: 'string', required: true },
       { name: 'contenu', label: 'Contenu', fieldType: 'richtext' },
