@@ -28,6 +28,21 @@ Le lanceur transmet les valeurs nécessaires au profil de production. Il dérive
 
 Le lanceur exige `CMS_PROD_DATA_DIR`, un chemin absolu dédié hors du checkout, sans `..` ni deux-points. Préparez ses sous-répertoires `postgres`, `redis` et `media` avec les droits d’écriture et les labels SELinux adaptés aux conteneurs. Le lanceur ne crée pas ces répertoires pendant le contrôle et utilise le projet Compose `realstackcms-prod` pour les volumes nommés.
 
+Sur un hôte SELinux, les volumes nommés adossés à des répertoires peuvent nécessiter un étiquetage préalable. Préparez un répertoire réservé à cette application. Pour un emplacement d’exemple `/srv/realstackcms-prod`, un administrateur peut exécuter les commandes suivantes après avoir adapté le chemin à son installation.
+
+```bash
+sudo install -d -m 0750 -o "$(id -u)" -g "$(id -g)" /srv/realstackcms-prod
+mkdir -p /srv/realstackcms-prod/{postgres,redis,media}
+sudo semanage fcontext -a -t container_file_t '/srv/realstackcms-prod(/.*)?'
+sudo restorecon -Rv /srv/realstackcms-prod
+ls -Zd /srv/realstackcms-prod /srv/realstackcms-prod/{postgres,redis,media}
+sudo restorecon -nRv /srv/realstackcms-prod
+```
+
+Si une règle existe déjà, vérifiez-la avant de la modifier avec `semanage fcontext -m`. Vérifiez les UID/GID utilisés par les images et attribuez à chaque sous-répertoire les droits d’écriture correspondants. Avec Podman rootless, `podman unshare chown UID:GID CHEMIN` permet de régler la propriété dans l’espace de noms du conteneur. Les UID/GID dépendent des images et de leur configuration. Évitez les permissions ouvertes à tous. Vérifiez ensuite l’accès depuis les conteneurs et leurs journaux en cas de refus.
+
+Les options d’un volume nommé existant peuvent conserver son ancien chemin source après un changement de `CMS_PROD_DATA_DIR`. Pour migrer, arrêtez les services, sauvegardez et vérifiez les données et les options des volumes, puis préparez et restaurez les données dans les nouveaux répertoires avant de recréer les volumes concernés. Vérifiez leur source et l’intégrité des données avant de redémarrer. Ne supprimez aucun volume ou répertoire contenant des données sans sauvegarde vérifiée.
+
 L'API est publiée sur `http://localhost:${API_PORT}` (par défaut `3000`) et liée à `127.0.0.1` côté hôte. Caddy atteint `backend:${API_PORT}` sur le réseau Compose, sans dépendre de ce binding. `API_HOST_BIND_ADDRESS=0.0.0.0` ouvre volontairement le port API à toutes les interfaces. Le vote Q&A utilise la valeur reçue dans `X-Forwarded-For` et ne configure pas de chaîne de proxies de confiance : un client qui atteint directement ce port peut choisir cette valeur. Réservez cet override à une architecture derrière un proxy d'entrée fiable qui réécrit `X-Forwarded-For`, ou limitez explicitement l'accès réseau et traitez l'identité de vote comme falsifiable. Le port reste dynamique : `./start.sh` itère depuis `API_PORT` jusqu'au premier port libre et réécrit le `.env`.
 
 ## Endpoints actuels
