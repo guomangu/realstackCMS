@@ -22,6 +22,7 @@ export default defineConfig({
       { find: /^@testing-library\/react$/, replacement: path.join(reactNodeModules, '@testing-library/react/dist/index.js') },
       { find: /^@\//, replacement: `${path.resolve(__dirname, 'src')}/` },
       { find: /^expo-constants$/, replacement: `${path.resolve(__dirname, 'tests/mocks/expo-constants.ts')}` },
+      { find: /^expo-image-picker$/, replacement: `${path.resolve(__dirname, 'tests/mocks/expo-image-picker.ts')}` },
       { find: /^react-native-safe-area-context$/, replacement: `${path.resolve(__dirname, 'tests/mocks/safe-area.ts')}` },
     ],
   },
