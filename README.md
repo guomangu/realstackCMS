@@ -128,6 +128,8 @@ Renseignez aussi `CMS_PROD_DATA_DIR` avec un chemin absolu dédié, hors du chec
 Les procédures de sauvegarde et restauration sont décrites dans `database/README.md`. Exécutez également `npm run ci:local` ou la CI GitHub avant le déploiement.
 Le [guide d’exploitation en production](./docs/production-operations.md) couvre la préparation, les contrôles de santé, les sauvegardes et le retour arrière.
 
+Pour préparer un dossier de projet destiné à un agent IA après installation, consultez le [démarrage rapide](./docs/agent-project-quickstart.md).
+
 ## **🚀 Plateforme CMS Avancée**
 
 Au-delà du moteur CMS (chapitres 09–11), la plateforme embarque en production : **multi-domaines avec TLS automatique** (Caddy on-demand), **webhooks signés HMAC** + publication programmée, **SDK TypeScript + Live Preview SSE**, **hub Expo** (SDUI, feature flags, mises à jour OTA auto-hébergées avec rollback 1 clic), **authentification utilisateurs** (Argon2id, sessions rotatives, invitations et récupération par e-mail) avec **RBAC row-level/field-level**, **DAM médias** (stockage local ou S3/R2/MinIO signé SigV4, transformations d'images à la volée par presets avec point focal et cache immutable), **i18n natif** (fallback de locales, préfixes `/fr/...`, traduction par agent IA via MCP) et **collaboration éditoriale** (verrous souples TTL 30 s avec présence SSE, diff/restauration de révisions, workflow `draft → in_review → approved → published → archived`). CI GitHub Actions avec tests d'intégration sur vrai PostgreSQL (`compose.test.yaml`). Détails : [**`docs/12_plateforme_avancee.md`**](./docs/12_plateforme_avancee.md).
