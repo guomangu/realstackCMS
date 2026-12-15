@@ -1,22 +1,34 @@
-FROM docker.io/node:24-alpine
-
+FROM docker.io/node:24-alpine AS dependencies
 WORKDIR /app
-
-# Dépendances d'abord : la couche est réutilisée tant que le lockfile ne change pas.
 COPY harvester/package*.json ./
 RUN npm ci --no-audit --no-fund \
  && cat package.json package-lock.json | sha256sum | cut -d' ' -f1 > node_modules/.deps-hash
 
-# Code du worker puis schéma Drizzle partagé (source de vérité : backend).
-# Le schéma est copié dans shared-db, jamais dans src/db, pour que le montage
-# de dossier de Compose ne soit pas masqué par un fichier local.
+FROM dependencies AS build
+COPY harvester/tsconfig.json ./
+COPY harvester/src ./src
+COPY backend/src/db ./shared-db
+RUN npm run build
+
+FROM docker.io/node:24-alpine AS production-deps
+WORKDIR /app
+COPY harvester/package*.json ./
+RUN npm ci --omit=dev --no-audit --no-fund
+
+FROM docker.io/node:24-alpine AS production
+WORKDIR /app
+ENV NODE_ENV=production
+COPY --from=production-deps /app/node_modules ./node_modules
+COPY --from=build /app/package*.json ./
+COPY --from=build /app/dist ./dist
+EXPOSE 3001
+CMD ["npm", "start"]
+
+# The final stage remains the default for the development Compose profile.
+FROM dependencies AS development
 COPY harvester/tsconfig.json ./
 COPY harvester/src ./src
 COPY harvester/docker-entrypoint.sh ./docker-entrypoint.sh
-RUN chmod +x ./docker-entrypoint.sh
 COPY backend/src/db ./shared-db
-
-# Sonde de supervision du worker.
 EXPOSE 3001
-
 CMD ["npm", "run", "dev"]

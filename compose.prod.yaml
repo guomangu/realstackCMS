@@ -1,21 +1,22 @@
-# Profil production : à combiner avec compose.yaml
-#   podman compose -f compose.yaml -f compose.prod.yaml up -d --build
-# Docker Compose 2.24.4+ prend en charge les tags !reset/!override ci-dessous;
-# Podman Compose 1.6 a également été validé avec ces overrides.
-# - aucun montage du code source (images construites)
-# - backend/harvester compilés puis lancés en mode production (NODE_ENV=production)
-# - Caddy edge durci (infra/caddy/Caddyfile.prod) : /api/* → backend, le reste → SPA frontend
+# Profil production avec préflight obligatoire
+# node scripts/compose-prod.mjs --env-file /chemin/explicite up
+# CMS_ADMIN_HOST doit avoir un DNS public et recevoir les ports 80 et 443.
+# Les domaines clients vérifiés utilisent TLS à la demande. Définir CORS_ORIGINS explicitement.
+# CMS_INTERNAL_SECRET doit rester vide. Les images contiennent le code compilé.
+# Les tags !reset et !override nécessitent Docker Compose 2.24.4+ ou Podman Compose 1.6.
 services:
   backend:
-    command: ["sh", "-c", "npm run build && npm run start"]
+    build: {target: production}
+    command: !reset null
     environment:
       NODE_ENV: production
       # Use a URL-safe POSTGRES_PASSWORD so database and application credentials match.
       DATABASE_URL: postgres://${POSTGRES_USER:?POSTGRES_USER is required in production}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required in production}@database:5432/${POSTGRES_DB:?POSTGRES_DB is required in production}
       REDIS_URL: redis://redis:6379
       API_PORT: "3000"
-      API_BASE_URL: ${API_BASE_URL:?API_BASE_URL is required in production}
-      EXPO_PUBLIC_API_URL: ${EXPO_PUBLIC_API_URL:?EXPO_PUBLIC_API_URL is required in production}
+      CMS_ADMIN_HOST: ${CMS_ADMIN_HOST:?CMS_ADMIN_HOST is required in production}
+      API_BASE_URL: https://${CMS_ADMIN_HOST:?CMS_ADMIN_HOST is required in production}
+      EXPO_PUBLIC_API_URL: https://${CMS_ADMIN_HOST:?CMS_ADMIN_HOST is required in production}
       ACME_EMAIL: ${ACME_EMAIL:?ACME_EMAIL is required in production}
       AUTH_SECRET: ${AUTH_SECRET:?AUTH_SECRET is required in production}
       CORS_ORIGINS: ${CORS_ORIGINS:?CORS_ORIGINS is required in production}
@@ -23,7 +24,7 @@ services:
       CMS_MEDIA_DIR: /app/data/media
       CMS_STORAGE_DRIVER: ${CMS_STORAGE_DRIVER:-local}
       CMS_BOOTSTRAP_ADMIN_TOKEN: ${CMS_BOOTSTRAP_ADMIN_TOKEN:-}
-      CMS_INTERNAL_SECRET: ${CMS_INTERNAL_SECRET:-}
+      CMS_INTERNAL_SECRET: ""
       CMS_PUBLIC_CNAME_TARGET: ${CMS_PUBLIC_CNAME_TARGET:-}
       CMS_PREVIEW_TOKEN: ${CMS_PREVIEW_TOKEN:-}
       CMS_SHARE_TOKEN_SECRET: ${CMS_SHARE_TOKEN_SECRET:-}
@@ -43,12 +44,13 @@ services:
       EMAIL_WEBHOOK_URL: ${EMAIL_WEBHOOK_URL:?EMAIL_WEBHOOK_URL is required in production}
     ports: !override
       - "127.0.0.1:3000:3000"
-    volumes:
+    volumes: !override
       # Médiathèque CMS uniquement (plus de montage du code ni de node_modules).
       - ./data/media:/app/data/media:z
 
   harvester:
-    command: ["sh", "-c", "npm run build && npm run start"]
+    build: {target: production}
+    command: !reset null
     environment:
       NODE_ENV: production
       DATABASE_URL: postgres://${POSTGRES_USER:?POSTGRES_USER is required in production}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required in production}@database:5432/${POSTGRES_DB:?POSTGRES_DB is required in production}
@@ -57,8 +59,7 @@ services:
       HARVESTER_DB_POOL: ${HARVESTER_DB_POOL:-5}
       HARVESTER_ENABLE_EXAMPLE: "0"
       CMS_MEDIA_DIR: /app/data/media
-    volumes:
-      - ./backend/src/db:/app/shared-db:ro,z
+    volumes: !override
       - ./data/media:/app/data/media:z
 
   frontend:
@@ -67,7 +68,7 @@ services:
       dockerfile: Dockerfile
       args:
         # Bakée dans l'export statique (pas d'injection runtime en prod).
-        EXPO_PUBLIC_API_URL: ${EXPO_PUBLIC_API_URL:?EXPO_PUBLIC_API_URL is required in production}
+        EXPO_PUBLIC_API_URL: https://${CMS_ADMIN_HOST:?CMS_ADMIN_HOST is required in production}
     restart: always
 
   database:
@@ -86,7 +87,7 @@ services:
       - caddy_data:/data:z
       - caddy_config:/config:z
     environment:
-      API_PORT: "3000"
+      CMS_ADMIN_HOST: ${CMS_ADMIN_HOST:?CMS_ADMIN_HOST is required in production}
       ACME_EMAIL: ${ACME_EMAIL:?ACME_EMAIL is required in production}
     depends_on:
       backend:
