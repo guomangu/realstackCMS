@@ -25,10 +25,10 @@ doctor_select_compose() {
     fi
   fi
   case "$choice" in
-    podman-compose) DOCTOR_ENGINE=podman; command -v podman-compose >/dev/null ;;
+    podman-compose) DOCTOR_ENGINE=podman; command -v podman-compose >/dev/null && podman-compose version >/dev/null 2>&1 ;;
     'podman compose') DOCTOR_ENGINE=podman; command -v podman >/dev/null && podman compose version >/dev/null 2>&1 ;;
     'docker compose') DOCTOR_ENGINE=docker; command -v docker >/dev/null && docker compose version >/dev/null 2>&1 ;;
-    docker-compose) DOCTOR_ENGINE=docker; command -v docker-compose >/dev/null ;;
+    docker-compose) DOCTOR_ENGINE=docker; command -v docker-compose >/dev/null && docker-compose version >/dev/null 2>&1 ;;
     *) return 1 ;;
   esac || return 1
   DOCTOR_COMPOSE="$choice"
