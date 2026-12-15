@@ -22,7 +22,7 @@ describe('Strapi auth and transfer primitives', () => {
   })
   it('registers, signs in, and verifies a site-scoped HMAC end-user token', async () => {
     const sites = createMemoryStores().sites, users: EndUser[] = [], roles: EndUserRole[] = []
-    await sites.create({ slug: 'public-auth', name: 'Public' })
+    await sites.create({ slug: 'public-auth', name: 'Public', status: 'published' })
     const store: EndUserStore = {
       listRoles: async (siteId) => roles.filter((r) => r.siteId === siteId), createRole: async (siteId, input) => { const r = { ...input, siteId, id: randomUUID(), description: input.description ?? '', permissions: input.permissions ?? [], isSystem: input.isSystem ?? false }; roles.push(r); return r }, updateRole: async () => null, deleteRole: async () => true,
       listUsers: async (siteId) => users.filter((u) => u.siteId === siteId), findById: async (siteId, id) => users.find((u) => u.siteId === siteId && u.id === id) ?? null, findPasswordHashById: async (siteId, id) => (users.find((u) => u.siteId === siteId && u.id === id) as EndUser & { passwordHash: string } | undefined)?.passwordHash ?? null, findByEmail: async (siteId, email) => { const u = users.find((x) => x.siteId === siteId && x.email === email); return u ? { ...u, passwordHash: (u as EndUser & { passwordHash: string }).passwordHash } : null },
