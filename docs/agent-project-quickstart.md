@@ -24,7 +24,7 @@ node "$REALSTACK_CLI" project init mon-projet --slug mon-projet --preset blog --
 cd mon-projet
 ```
 
-Les presets disponibles sont `blog`, `ecommerce`, `saas`, `community`, `portfolio` et `directory`. L’initialisation compile le preset et prépare les fichiers locaux. Elle ne modifie aucun site distant. Le dossier contient les instructions `AGENTS.md`, le blueprint, la configuration et les exclusions Git.
+Les presets disponibles sont `blog`, `ecommerce`, `saas`, `community`, `portfolio` et `directory`. L’initialisation compile le preset et prépare les fichiers locaux, avec une page d’accueil Canvas à `/` si le preset ne fournit pas déjà cette page. Elle ne modifie aucun site distant. Le dossier contient les instructions `AGENTS.md`, le blueprint, la configuration et les exclusions Git.
 
 ## Travailler avec l’agent
 
@@ -36,7 +36,7 @@ node "$REALSTACK_CLI" blueprint apply --dry-run
 node "$REALSTACK_CLI" blueprint apply
 ```
 
-Les commandes d’application peuvent modifier le site ciblé. Utilisez un jeton limité et vérifiez le slug avant l’application. Le compte doit disposer des droits nécessaires pour créer un site si celui-ci n’existe pas encore.
+La commande d’application peut créer ou modifier le site ciblé et publier les pages et contenus marqués `published` dans le blueprint. Utilisez un jeton limité et vérifiez le slug avant l’application. Le compte doit disposer des droits nécessaires pour créer un site si celui-ci n’existe pas encore.
 
 Dans Studio, publiez les pages souhaitées et configurez le domaine selon le [guide des domaines](./root-domain.md). Les contenus publiés sont alors accessibles à la racine du domaine vérifié et Studio reste disponible sur `/studio`.
 
