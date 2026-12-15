@@ -1,6 +1,5 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
 import type { SessionDef, UserStore } from './user-store.js'
-
 export interface TokenPair {
   accessToken: string
   refreshToken: string
@@ -37,7 +36,7 @@ export function withHashes(pair: { accessToken: string; refreshToken: string }):
 export async function createSession(
   store: UserStore,
   userId: string,
-  meta: { userAgent?: string; ip?: string; accessTtlSec?: number; refreshTtlSec?: number } = {}
+  meta: { userAgent?: string; ip?: string; accessTtlSec?: number; refreshTtlSec?: number; expectedPasswordHash?: string } = {}
 ): Promise<IssuedSession> {
   const pair = withHashes(generateTokenPair())
   const now = Date.now()
@@ -51,6 +50,7 @@ export async function createSession(
     refreshExpiresAt,
     userAgent: meta.userAgent,
     ip: meta.ip,
+    expectedPasswordHash: meta.expectedPasswordHash,
   })
   return { ...pair, sessionId: session.id, accessExpiresAt, refreshExpiresAt }
 }
@@ -68,7 +68,7 @@ export async function refreshSession(store: UserStore, refreshToken: string, met
   const accessExpiresAt = new Date(now + 15 * 60 * 1000)
   const refreshExpiresAt = new Date(Math.min(now + 30 * 24 * 3600 * 1000, new Date(found.refreshExpiresAt).getTime()))
   try {
-    const session = await store.rotateSession({ id: found.id, accessTokenHash: pair.accessTokenHash, refreshTokenHash: pair.refreshTokenHash, expiresAt: accessExpiresAt, refreshExpiresAt })
+    const session = await store.rotateSession({ id: found.id, expectedRefreshTokenHash: hash, accessTokenHash: pair.accessTokenHash, refreshTokenHash: pair.refreshTokenHash, expiresAt: accessExpiresAt, refreshExpiresAt })
     return { ...pair, sessionId: session.id, accessExpiresAt, refreshExpiresAt }
   } catch {
     return null

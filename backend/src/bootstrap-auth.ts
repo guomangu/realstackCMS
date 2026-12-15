@@ -10,7 +10,8 @@ export function buildAuthDeps(cms: CmsContext): AuthDeps {
     sites: cms.sites,
     hasher: createArgon2Hasher(),
     rateLimiter: createRateLimiterFromEnv(selectAuthRateLimitOptions(process.env)),
-    oidc: process.env.OIDC_ISSUER
+    bootstrapToken: process.env.CMS_BOOTSTRAP_ADMIN_TOKEN,
+    oidc: process.env.NODE_ENV !== 'production' && process.env.OIDC_ISSUER
       ? {
           config: {
             issuer: process.env.OIDC_ISSUER,

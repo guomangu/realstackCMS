@@ -11,6 +11,7 @@ import { createAuthSessionsRouter } from './cms-auth-sessions.js'
 import { createAuthStatusRouter } from './cms-auth-status.js'
 import { createAuthOidcRouter, type AuthOidcDeps } from './cms-auth-oidc.js'
 import { createAuthProfileRouter } from './cms-auth-profile.js'
+import { createAuthRecoveryRouter } from './cms-auth-recovery.js'
 import type { EmailService } from '../cms/email/email-service.js'
 
 export interface AuthDeps extends AuthAdminDeps, AuthOidcDeps {
@@ -20,16 +21,22 @@ export interface AuthDeps extends AuthAdminDeps, AuthOidcDeps {
   rateLimiter?: RateLimiter
   authorizer?: Authorizer
   email?: EmailService
+  bootstrapToken?: string
 }
 
 /** Routes d'authentification Studio : sessions + admin + OIDC. */
 export function createAuthRouter(deps: AuthDeps): Hono {
   const router = new Hono()
+  router.use('/api/v1/auth/*', async (c, next) => {
+    await next()
+    c.header('Cache-Control', 'no-store')
+  })
   const secure = process.env.COOKIE_SECURE === 'true' || process.env.NODE_ENV === 'production'
   const helpers = createSessionHelpers(deps.rateLimiter, secure)
   const userAuth = createUserAuthorizer({ users: deps.users, sites: deps.sites })
   router.route('/', createAuthStatusRouter(deps))
   router.route('/', createAuthProfileRouter({ ...deps, authorizer: userAuth }))
+  router.route('/', createAuthRecoveryRouter(deps, helpers.limited))
   router.route('/', createAuthSessionsRouter(deps, { ...helpers, userAuth }))
   router.route('/', createAuthAdminRouter(deps))
   router.route('/', createAuthOidcRouter(deps))
