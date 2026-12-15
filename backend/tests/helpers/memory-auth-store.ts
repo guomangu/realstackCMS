@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import type { AuthStore, CreateUserInput, InvitationDef, MemberDef, SessionDef, UserDef } from '../../src/cms/auth/user-store.js'
+import type { AuthStore } from '../../src/cms/auth/member-store.js'
+import type { CreateUserInput, InvitationDef, MemberDef, SessionDef, UserDef } from '../../src/cms/auth/user-store.js'
 import { ApiError } from '../../src/lib/errors.js'
 import { createMemoryAuthMutations } from './memory-auth-mutations.js'
 
