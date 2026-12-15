@@ -43,4 +43,22 @@ EAS requiert un compte Expo et un projet associé. L’identifiant EAS peut êtr
 
 Les agents peuvent modifier le blueprint dans le dossier du projet et le code du frontend dans le checkout dédié. Pour une interface propre au site, utilisez le registre de personnalisations sous `frontend/src/site-customizations/` et associez le composant au slug. Conservez les composants partagés dans `frontend/src/cms/` pour préserver les autres sites. Relancez le typecheck et les exports après chaque changement.
 
+Par exemple, créez `frontend/src/site-customizations/mon-site.tsx` avec un composant compatible avec `SiteCustomization`.
+
+```tsx
+import { Text, View } from 'react-native'
+import type { SiteCustomization } from './registry'
+
+const MonSite: SiteCustomization = ({ rendered, fallback }) => (
+  <View style={{ flex: 1 }}>
+    <Text>{rendered.site.name}</Text>
+    {fallback}
+  </View>
+)
+
+export default MonSite
+```
+
+Importez ensuite ce composant dans `registry.ts` et ajoutez `'mon-site': MonSite` à `siteCustomizations`. Le registre utilise des imports statiques pour que Metro inclue les composants. La propriété `fallback` contient le rendu CMS habituel. Le composant reçoit aussi `rendered` pour adapter une page précise.
+
 Références consultées le 15 décembre 2026 pour Expo SDK 58 et EAS Build. Voir [Expo CLI](https://docs.expo.dev/more/expo-cli/), [profils EAS](https://docs.expo.dev/build/eas-json/) et [premier build et signature](https://docs.expo.dev/build/setup/).
