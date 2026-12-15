@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process'
-import { closeSync, openSync, realpathSync, unlinkSync, writeFileSync } from 'node:fs'
+import { closeSync, lstatSync, openSync, realpathSync, unlinkSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { engineEnvironment, productionEnvironment, readProductionFile } from './compose-prod-env.mjs'
 
@@ -44,11 +44,15 @@ export function compose(ctx, args, stdio) {
   return engine(ctx, ['compose', '--env-file', '/dev/null', '-p', ctx.project, '-f', 'compose.yaml', '-f', 'compose.prod.yaml', ...args], stdio)
 }
 
-export function verifyVolumes(ctx) {
+export function verifyVolumes(ctx, { allowMissingMedia = false } = {}) {
+  const names = allowMissingMedia ? new Set(engine(ctx, ['volume', 'ls', '--format', '{{.Name}}']).trim().split(/\s+/)) : null
   for (const [name, dir] of [['prod_postgres', 'postgres'], ['prod_media', 'media'], ['prod_redis', 'redis']]) {
-    const [volume] = JSON.parse(engine(ctx, ['volume', 'inspect', ctx.project + '_' + name]))
+    const path = ctx.data + '/' + dir, volumeName = ctx.project + '_' + name
+    if (!lstatSync(path).isDirectory() || realpathSync(path) !== path) throw new Error('Production data directory must be canonical')
+    if (name === 'prod_media' && names && !names.has(volumeName)) continue
+    const [volume] = JSON.parse(engine(ctx, ['volume', 'inspect', volumeName]))
     if (volume?.Driver !== 'local' || volume.Options?.type !== 'none' || volume.Options?.o !== 'bind' ||
-      !volume.Options?.device || realpathSync(volume.Options.device) !== realpathSync(ctx.data + '/' + dir)) throw new Error('Production volume source mismatch')
+      !volume.Options?.device || realpathSync(volume.Options.device) !== path) throw new Error('Production volume source mismatch')
   }
 }
 
