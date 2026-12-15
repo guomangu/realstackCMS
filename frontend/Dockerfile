@@ -2,10 +2,8 @@
 FROM docker.io/node:22-alpine AS build
 WORKDIR /app
 ARG EXPO_PUBLIC_API_URL
-RUN if [ -z "$EXPO_PUBLIC_API_URL" ]; then \
-      echo "EXPO_PUBLIC_API_URL is required to build the production frontend" >&2; \
-      exit 1; \
-    fi
+COPY scripts/validate-api-url.mjs ./scripts/validate-api-url.mjs
+RUN node scripts/validate-api-url.mjs
 COPY package*.json ./
 RUN npm ci --no-audit --no-fund
 COPY . .

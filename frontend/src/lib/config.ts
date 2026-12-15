@@ -3,9 +3,8 @@ import { Platform } from 'react-native';
 const DEFAULT_API_URL = 'http://localhost:3000';
 
 /**
- * Env injecté à l'exécution sur web statique par scripts/serve-static.mjs
- * (RS_API_BASE_URL) : l'export statique n'inline PAS EXPO_PUBLIC_API_URL, donc le
- * serveur injecte <script>window.__RS_ENV__=...</script> dans le HTML servi.
+ * Le serveur web local peut injecter window.__RS_ENV__ via RS_API_BASE_URL.
+ * En production, Expo inclut EXPO_PUBLIC_API_URL dans l'export au build.
  */
 function injectedApiUrl(): string | undefined {
   if (typeof window === 'undefined') return undefined
