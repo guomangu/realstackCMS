@@ -1,6 +1,6 @@
 # Roadmap Autonome — realstackCMS
 
-_Dernière mise à jour : 2026-12-15T21:56:22+01:00_
+_Dernière mise à jour : 2026-12-15T21:56:34+01:00_
 
 - [x] **P1 — Contrat et cohérence des six presets IA** (`DONE` — 2026-12-11T19:08:37+01:00)
   - Correctif frontend : le site de démarrage envoie le preset blog pris en charge; test UI ciblé 1/1 et suite frontend 118 fichiers / 307 tests passés, typecheck OK, lint sans erreur (56 avertissements préexistants). Correctif backend : expansion invalide rejetée en PRESET_INVALID avant compilation; test API ciblé 2/2 et typecheck OK après extraction, suite backend complète 366/366 avant extraction. git diff --check OK, fichiers touchés sous 100 lignes, cinq fichiers intégrés dans quatre dossiers, quatre worktrees propres. Audit DB des taxonomies/seeds/migrations cohérent; pas de test PostgreSQL réel (pg_isready indisponible).
@@ -155,3 +155,5 @@ Cleanup API vérifié : Story/site/visiteur et deux médias supprimés, deux tok
   - CI locale complète et builds réussis. Frontend 443/443, backend 562/570 avec 8 tests d’intégration exécutés séparément, harvester 40/42 avec 2 intégrations exécutées séparément. Compose rootless réel sur stack isolée, TLS local, publication, authentification, médias, sauvegarde et restauration neuve validés avec 93 migrations et extensions PostGIS/vector. Procédures et limites documentées. Ressources QA supprimées, démon arrêté. Développement clôturé à la demande de l’utilisateur.
 - [x] **P73 — Publier le site à la racine du domaine vérifié** (`DONE` — 2026-12-15T21:56:22+01:00)
   - Intégré sur main (merge d6c3576). Domaines vérifiés et sites publiés servis à la racine, liens/canonical/redirections adaptés, routes Studio et API préservées, API de même origine derrière proxy. Tests domaines 4/4 nouveaux et 9/9 existants, shell/injection 4/4, config frontend 8/8, typechecks backend/frontend et garde 2363 fichiers PASS. Build Expo complet et proxy Caddy réel non validés, Podman bloqué par /run/user/1000/libpod en lecture seule. BrowserOS non exécuté, handshake et approbation MCP refusés.
+- [ ] **P74 — Préparer un projet CMS pour un agent de développement** (`IN_PROGRESS` — 2026-12-15T21:56:34+01:00)
+  - Créer un point d’entrée CLI reproductible pour initialiser un dossier de projet, compiler un preset et transmettre les commandes à un agent sans stocker de secrets.
