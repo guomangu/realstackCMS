@@ -1,6 +1,6 @@
 # Roadmap Autonome — realstackCMS
 
-_Dernière mise à jour : 2026-12-15T01:59:18+01:00_
+_Dernière mise à jour : 2026-12-15T01:59:28+01:00_
 
 - [x] **P1 — Contrat et cohérence des six presets IA** (`DONE` — 2026-12-11T19:08:37+01:00)
   - Correctif frontend : le site de démarrage envoie le preset blog pris en charge; test UI ciblé 1/1 et suite frontend 118 fichiers / 307 tests passés, typecheck OK, lint sans erreur (56 avertissements préexistants). Correctif backend : expansion invalide rejetée en PRESET_INVALID avant compilation; test API ciblé 2/2 et typecheck OK après extraction, suite backend complète 366/366 avant extraction. git diff --check OK, fichiers touchés sous 100 lignes, cinq fichiers intégrés dans quatre dossiers, quatre worktrees propres. Audit DB des taxonomies/seeds/migrations cohérent; pas de test PostgreSQL réel (pg_isready indisponible).
@@ -151,3 +151,5 @@ Cleanup API vérifié : Story/site/visiteur et deux médias supprimés, deux tok
   - Profil Compose de production isolé, secrets et préflight validés, images Node 24 et frontend compilées, volumes persistants dédiés, Caddy et réseau durcis. 72 tests backend et 19 frontend, typecheck, garde et build Compose des 4 images réussis sur snapshot isolé ; montage Podman rootless validé. Aucun déploiement.
 - [x] **P71 — Sécuriser l’amorçage et la récupération des comptes** (`DONE` — 2026-12-15T01:59:18+01:00)
   - Amorçage par jeton, invitations et récupération à usage unique atomiques, révocation des sessions, relais e-mail signé et épinglé, OIDC refusé en production. PostgreSQL réel, 92+10+80 tests ciblés, typecheck, builds et garde validés. Parcours BrowserOS amorçage, récupération et connexion réussis sur données de test ; ressources QA supprimées.
+- [ ] **P72 — Valider la reprise et la mise en production** (`IN_PROGRESS` — 2026-12-15T01:59:28+01:00)
+  - Fournir sauvegarde et restauration sûres de PostgreSQL et des médias, procédure de reprise et exploitation. Corriger le lint bloquant, vérifier dépendances et lancer CI complète et parcours de production isolé avec services réels, migrations et restauration. Documenter prérequis, exploitation, retour arrière et limites. Clôturer le développement après validation.
