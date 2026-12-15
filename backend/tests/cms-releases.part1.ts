@@ -21,7 +21,8 @@ describe('Phase 3 lot 3.3 — Content Releases atomiques (D11)', () => {
   })
 
   it('routes : CRUD + publish + rollback + schedule (enqueue) + preview render ?releaseId= avec token', async () => {
-    const { app, site, docA, enqueued, service, releases, docStore } = await setup()
+    const { app, stores, site, docA, enqueued, service, releases, docStore } = await setup()
+    await stores.sites.update(site.id, { status: 'published' })
     const created = await app.request('/api/v1/admin/sites/demo/releases', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: 'Campagne' }) })
     assert.equal(created.status, 201)
     const release = (await created.json()) as { id: string }

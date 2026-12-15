@@ -1,7 +1,8 @@
 import { assert, describe, it, createApp, ApiError, createSchemaLoader, createSchemaService, createSchemaRegistry, createDocumentService, createMemoryTagCache, createEventBus, ActorContext, enabledLocalesOf, isLocaleEnabled, localeFallbackChain, localePrefixPath, resolveRequestLocale, splitLocalePrefix, buildTranslatedData, translateDocumentDraft, callMcpTool, createMemoryStores, createMemoryDocStore, createMemoryPresentationStores, createMemoryAiStores, SITE, ACTOR, setup } from './cms-i18n.support.js'
 describe('Chantier 8 — routage par préfixe de locale', () => {
   it('render resolve : /en/hello, ?locale=en et défaut fr', async () => {
-    const { app } = await setup()
+    const { app, stores, site } = await setup()
+    await stores.sites.update(site.id, { status: 'published' })
     const def = await app.request('/api/v1/render/demo/resolve?path=/hello')
     assert.equal(def.status, 200)
     assert.equal(((await def.json()) as { page: { title: string } }).page.title, 'Bonjour')

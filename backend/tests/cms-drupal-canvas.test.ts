@@ -53,7 +53,7 @@ test('SSR canvas output escapes content and MCP exposes canvas helpers', async (
   assert.deepEqual(await callCanvasMcp(deps, 'cms_validate_canvas_tree', { siteSlug: 's', tree: [{ type: 'ui.heading_text' }] }), { valid: true, errors: [] })
 })
 test('render resolve and SSR HTML include evaluated page trees and matching regions', async () => {
-  const stores = createMemoryStores(), presentation = createMemoryPresentationStores(), canvas = createMemoryCanvasStore(); await stores.sites.create({ slug: 'render-canvas', name: 'Render Canvas' })
+  const stores = createMemoryStores(), presentation = createMemoryPresentationStores(), canvas = createMemoryCanvasStore(); await stores.sites.create({ slug: 'render-canvas', name: 'Render Canvas', status: 'published' })
   const site = await stores.sites.findBySlug('render-canvas')!, page = await presentation.pages.upsert(site.id, null, { slug: 'home', path: '/canvas', title: 'Canvas page', status: 'published', locale: 'fr', tree: [{ type: 'ui.heading_text', props: { text: 'Resolved heading' } }] })
   await canvas.saveRegion(site.id, null, { slug: 'header', name: 'Header', region: 'header', enabled: true, visibilityRules: { includePaths: ['/canvas'] }, tree: [{ type: 'ui.badge_chip', props: { text: 'Notice' } }] })
   const docs = (() => ({ findOne: async () => null, findMany: async () => ({ items: [], total: 0 }), kind: async () => 'collection' })) as never

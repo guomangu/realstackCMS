@@ -26,7 +26,8 @@ describe('Phase 3 — vues, pages, render', () => {
   })
 
   it('resolve: page statique, entity_detail, alias 301, ETag/304, sitemap.xml', async () => {
-    const { pres, service, app, site } = await setup()
+    const { stores, pres, service, app, site } = await setup()
+    await stores.sites.update(site.id, { status: 'published' })
     await seedCards(pres, site.id)
     const cat = await service.documents(site.id, 'categorie').create({ data: { nom: 'Patrimoine' } }, actor)
     const art = await service.documents(site.id, 'article').create({ data: { titre: 'Petite Venise', publie: true }, relations: { categorie: cat.id } }, actor)
