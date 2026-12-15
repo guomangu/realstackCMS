@@ -28,8 +28,14 @@ test('webhook pins the validated address and refuses redirects and insecure targ
   let calls = 0, status = 204, options: any, sent = ''
   const replacement = ((_: URL, opts: unknown, callback: (res: unknown) => void) => {
     calls++; options = opts
-    const req = new EventEmitter() as EventEmitter & { setTimeout: () => void; end: (body: string) => void }
-    req.setTimeout = () => {}; req.end = body => { sent = body; queueMicrotask(() => callback({ statusCode: status, destroy: () => {} })) }
+    const req = new EventEmitter() as EventEmitter & { end: (body: string) => void }
+    req.end = body => {
+      sent = body
+      queueMicrotask(() => {
+        const res = Object.assign(new EventEmitter(), { statusCode: status, headers: status === 302 ? { location: 'https://other.acme.io' } : {}, resume: () => {} })
+        callback(res); queueMicrotask(() => res.emit('end'))
+      })
+    }
     return req
   }) as unknown as typeof https.request
   const mocked = mock.method(https, 'request', replacement); syncBuiltinESMExports()
@@ -40,8 +46,13 @@ test('webhook pins the validated address and refuses redirects and insecure targ
     assert.ok(options.headers['x-realstack-signature'] === signEmailWebhook(body, options.headers['x-realstack-timestamp'], secret))
     let pinned = ''; options.lookup('ignored.example', {}, (_err: unknown, address: string) => { pinned = address })
     assert.equal(pinned, '8.8.8.8')
+    let all: unknown
+    options.lookup('ignored.example', { all: true }, (error: unknown, addresses: unknown) => {
+      assert.equal(error, null); all = addresses
+    })
+    assert.deepEqual(all, [{ address: '8.8.8.8', family: 4 }], 'Node lookup with all returns pinned addresses')
     status = 302
-    await assert.rejects(sendSignedEmailWebhook('https://8.8.8.8/inbound', body, secret, true), /rejected/)
+    await assert.rejects(sendSignedEmailWebhook('https://8.8.8.8/inbound', body, secret, true), /redirect|rejected/i)
     assert.equal(calls, 2, 'redirect is not followed')
     await assert.rejects(sendSignedEmailWebhook('http://8.8.8.8/inbound', body, secret, true), /HTTPS/)
     await assert.rejects(sendSignedEmailWebhook('https://127.0.0.1/inbound', body, secret, true), /Private/)
