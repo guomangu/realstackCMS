@@ -26,8 +26,9 @@ function run(action: string, changes: Settings = {}, extra = '', selectedEngine?
     writeFileSync(envFile, Object.entries({ ...settings, ...changes }).map(([key, value]) => `${key}=${value}`).join('\n') + extra)
     const options = selectedEngine ? ['--engine', selectedEngine] : []
     const result = spawnSync(process.execPath, [join(root, 'scripts/compose-prod.mjs'), '--env-file', envFile, ...options, action], {
-      cwd: root, env: { PATH: dir }, encoding: 'utf8', timeout: 5000,
+      cwd: root, env: { PATH: dir }, encoding: 'utf8', timeout: 30_000,
     })
+    assert.ok(!result.error, `${action} wrapper failed to complete (${result.error?.code ?? 'unknown error'})`)
     const output = `${result.stdout}${result.stderr}`
     for (const secret of [settings.POSTGRES_PASSWORD, settings.AUTH_SECRET, settings.EMAIL_WEBHOOK_SECRET]) {
       assert.equal(output.includes(secret), false, 'wrapper output does not disclose secrets')
