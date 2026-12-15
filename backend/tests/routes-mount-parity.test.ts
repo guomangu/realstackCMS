@@ -8,7 +8,7 @@ import { registerCmsAppRoutes } from '../src/bootstrap-app-routes.js'
 test('form reorder route preserves omitted fields and steps while ordering requested ones', async () => {
   const router = new Hono(), store = createMemoryFormStore()
   await store.upsertForm({ siteId: 'site-id', uid: 'contact', name: 'Contact', fields: [{ name: 'a', label: 'A', type: 'text' }, { name: 'b', label: 'B', type: 'text' }, { name: 'c', label: 'C', type: 'text' }], steps: [{ id: 'one' }, { id: 'two' }, { id: 'three' }] })
-  registerFormsReorderRoute(router, { store, sites: {} } as any, { authorize: async () => {} } as any, async () => ({ id: 'site-id', slug: 'site' }))
+  registerFormsReorderRoute(router, { store, sites: {} } as any, { authorize: async () => {} } as any, async () => ({ id: 'site-id', slug: 'site', status: 'published' }))
   const response = await router.request('/api/v1/admin/sites/site/forms/contact/reorder', { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ fields: ['c', 'a'], steps: ['three'] }) })
   const form = await response.json() as any
   assert.deepEqual(form.fields.map((field: any) => field.name), ['c', 'a', 'b'])
@@ -16,7 +16,7 @@ test('form reorder route preserves omitted fields and steps while ordering reque
 })
 
 test('empty plugins and core admin/public routers mount their expected endpoints', async () => {
-  const app = new Hono(), store = createMemoryFormStore(), site = { id: 'site-id', slug: 'site' }
+  const app = new Hono(), store = createMemoryFormStore(), site = { id: 'site-id', slug: 'site', status: 'published' }
   await store.upsertForm({ siteId: site.id, uid: 'contact', name: 'Contact', fields: [] })
   registerCmsAppRoutes(app, {
     plugins: [], cms: { sites: { findBySlug: async () => site } }, forms: { store },

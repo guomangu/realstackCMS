@@ -7,7 +7,7 @@ import { validateCanvasTree } from '../src/cms/canvas/canvas-validator.js'
 
 const recipe = RECIPE_CATALOG.find((item) => item.id === 'social-community')!
 const mediaId = 'c77ec5d2-972c-4c64-a769-1abebc72c7f7'
-const media = { findById: async () => ({ id: mediaId, siteId: 'site-1', url: `/api/v1/media/${mediaId}`, altText: 'Photo test' }) }
+const media = { findById: async () => ({ id: mediaId, siteId: 'site-1', variants: {}, url: `/api/v1/media/${mediaId}`, altText: 'Photo test' }) }
 
 test('social recipe configures optional image media in its cards and post detail', () => {
   assert.equal(recipe.samples.length + recipe.secondary!.samples.length, 0)
@@ -60,7 +60,7 @@ test('social feed puts the newest published photo before a later-created older t
   ]
   let appliedSort = ''
   const deps = {
-    sites: { findBySlug: async () => ({ id: 'site-1', slug: 'social' }) },
+    sites: { findBySlug: async () => ({ id: 'site-1', slug: 'social', status: 'published' }) },
     pages: { listBySite: async () => [{ id: 'home', path: '/', title: 'Social', status: 'published', locale: 'fr', tree: recipeHomeTree(recipe), blocks: [] }] },
     aliases: { findBySource: async () => null }, views: { listBySite: async () => [] }, cards: { listBySite: async () => [] }, registry: undefined,
     documents: () => ({ findMany: async (query: { sort?: string }) => {

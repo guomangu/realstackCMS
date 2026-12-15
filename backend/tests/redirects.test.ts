@@ -18,7 +18,7 @@ const json = (body: unknown) => ({
 
 test('SEO and legacy redirect routes keep distinct contracts', async () => {
   const site = {
-    id: 's', slug: 'demo', defaultLocale: 'fr', locales: ['fr'], localeFallback: {},
+    id: 's', slug: 'demo', status: 'published', defaultLocale: 'fr', locales: ['fr'], localeFallback: {},
   } as any
   const sites = { findBySlug: async (slug: string) => slug === 'demo' ? site : null } as any
   const seoStore = createMemoryRedirectStore()
