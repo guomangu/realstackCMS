@@ -10,6 +10,7 @@ const settings = {
   POSTGRES_USER: 'cms', POSTGRES_PASSWORD: 'v9Q2kM7xP4dH8rT3nL5cB1sY6wF0zA9', POSTGRES_DB: 'cms',
   CMS_ADMIN_HOST: 'admin.acme.io', AUTH_SECRET: 'r8K3mV7qN2zT5bF9xP4hD6cL1wY0sG8a',
   CMS_PROD_DATA_DIR: '/srv/realstackcms-p70-qa',
+  EMAIL_WEBHOOK_SECRET: 'm7Q3vP9xB2kL8cN5hR1dF6wY4sT0zG9a',
   CORS_ORIGINS: 'https://admin.acme.io', ACME_EMAIL: 'ops@acme.io', EMAIL_PROVIDER: 'webhook',
   EMAIL_FROM: 'noreply@acme.io', EMAIL_WEBHOOK_URL: 'https://hooks.acme.io/inbound',
 }
@@ -28,7 +29,7 @@ function run(action: string, changes: Settings = {}, extra = '', selectedEngine?
       cwd: root, env: { PATH: dir }, encoding: 'utf8', timeout: 5000,
     })
     const output = `${result.stdout}${result.stderr}`
-    for (const secret of [settings.POSTGRES_PASSWORD, settings.AUTH_SECRET]) {
+    for (const secret of [settings.POSTGRES_PASSWORD, settings.AUTH_SECRET, settings.EMAIL_WEBHOOK_SECRET]) {
       assert.equal(output.includes(secret), false, 'wrapper output does not disclose secrets')
     }
     return { status: result.status, args: existsSync(log) ? JSON.parse(readFileSync(log, 'utf8')) as string[] : null }

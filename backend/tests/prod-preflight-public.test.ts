@@ -9,6 +9,7 @@ const auth = 'r8K3mV7qN2zT5bF9xP4hD6cL1wY0sG8a', db = 'v9Q2kM7xP4dH8rT3nL5cB1sY6
 const base = {
   NODE_ENV: 'production', DATABASE_URL: `postgres://cms:${db}@database:5432/cms`, REDIS_URL: 'redis://redis:6379',
   CMS_PROD_DATA_DIR: '/srv/realstackcms-p70-qa',
+  EMAIL_WEBHOOK_SECRET: 'm7Q3vP9xB2kL8cN5hR1dF6wY4sT0zG9a',
   AUTH_SECRET: auth, CMS_ADMIN_HOST: 'admin.acme.io', API_BASE_URL: 'https://admin.acme.io',
   EXPO_PUBLIC_API_URL: 'https://admin.acme.io', CORS_ORIGINS: 'https://admin.acme.io', ACME_EMAIL: 'ops@acme.io',
   EMAIL_PROVIDER: 'webhook', EMAIL_FROM: 'noreply@acme.io', EMAIL_WEBHOOK_URL: 'https://hooks.acme.io/inbound',
@@ -28,6 +29,7 @@ const cases: [string, Record<string, string>][] = [
   ['origin default port', { CORS_ORIGINS: 'https://admin.acme.io:443' }],
   ['API path', { API_BASE_URL: 'https://admin.acme.io/path' }], ['frontend API query', { EXPO_PUBLIC_API_URL: 'https://admin.acme.io/?x=1' }],
   ['internal secret', { CMS_INTERNAL_SECRET: 't8V4mQ2xR7cN9pK1dF5hY6bL3wZ0sG8' }],
+  ['missing webhook secret', { EMAIL_WEBHOOK_SECRET: '' }], ['reused webhook secret', { EMAIL_WEBHOOK_SECRET: auth }],
 ]
 for (const [label, overrides] of cases) test(`production preflight rejects ${label}`, () => {
   const result = spawnSync(process.execPath, [resolve(root, 'backend/scripts/prod-preflight.mjs')], {

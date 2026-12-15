@@ -3,7 +3,6 @@ import { spawnSync } from 'node:child_process'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import test from 'node:test'
-
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const script = resolve(root, 'backend/scripts/prod-preflight.mjs')
 const marker = 'P70SyntheticAuthSecret0123456789abcdef'
@@ -13,13 +12,14 @@ const unsafeSecret = (encoded: string) => `N7xQ2${encoded}vL9mR4cT8pK6zD1hJ5bY3`
 const databaseUrl = (password: string) => `postgres://cms:${password}@database:5432/cms`
 const valid = {
   NODE_ENV: 'production', DATABASE_URL: databaseUrl(databaseSecret),
+  EMAIL_WEBHOOK_SECRET: 'm7Q3vP9xB2kL8cN5hR1dF6wY4sT0zG9a',
   CMS_PROD_DATA_DIR: '/srv/realstackcms-p70-qa',
   REDIS_URL: 'redis://redis:6379', AUTH_SECRET: marker, CMS_ADMIN_HOST: 'admin.acme.io', API_BASE_URL: 'https://admin.acme.io',
   EXPO_PUBLIC_API_URL: 'https://admin.acme.io', CORS_ORIGINS: 'https://admin.acme.io',
   CMS_STORAGE_DRIVER: 'local', EMAIL_PROVIDER: 'webhook',
   EMAIL_WEBHOOK_URL: 'https://webhook.acme.io/inbound', EMAIL_FROM: 'noreply@acme.io', ACME_EMAIL: 'ops@acme.io',
 }
-const privateValues = [marker, bootstrapMarker, databaseSecret, 'p70-synthetic-email-secret', 'p70-invalid-db-secret',
+const privateValues = [marker, bootstrapMarker, databaseSecret, valid.EMAIL_WEBHOOK_SECRET, 'p70-synthetic-email-secret', 'p70-invalid-db-secret',
   ...['%40', '%23', '%25', '%20', '%41'].flatMap(code => [unsafeSecret(code), unsafeSecret(decodeURIComponent(code))])]
 function run(overrides: Record<string, string | null> = {}) {
   const env: Record<string, string> = { PATH: process.env.PATH ?? '/usr/bin:/bin', ...valid }
