@@ -82,17 +82,22 @@ describe('Site public à la racine du domaine', () => {
     assert.doesNotMatch(await forged.text(), /<h1>Bonjour<\/h1>/)
   })
 
-  it('laisse libres les chemins réservés et l’hôte d’administration', async () => {
+  it('sert l’hôte d’administration mappé et laisse libres les chemins réservés', async () => {
     const { app, domains, site } = await rootSetup()
     const admin = await domains.create(site.id, { hostname: 'admin.example.com', role: 'alias', verificationToken: 'test' })
+    const unmapped = await request(app, '/', admin.hostname)
+    assert.doesNotMatch(await unmapped.text(), /<h1>Accueil démo<\/h1>/)
     await domains.setDnsStatus(admin.id, 'verified', new Date())
+    const mapped = await request(app, '/', admin.hostname)
+    assert.equal(mapped.status, 200)
+    assert.match(await mapped.text(), /<h1>Accueil démo<\/h1>/)
     const alias = await domains.create(site.id, { hostname: 'alias.example.com', role: 'alias', redirectToPrimary: true, verificationToken: 'test' })
     await domains.setDnsStatus(alias.id, 'verified', new Date())
     const redirect = await request(app, '/hello?x=1', alias.hostname)
     assert.equal(redirect.status, 301)
     assert.equal(redirect.headers.get('location'), 'https://demo.example.com/hello?x=1')
     for (const path of ['/', '/studio', '/studio/demo', '/login', '/accept-invitation', '/reset-password', '/api/unknown', '/_expo/unknown.js', '/assets/unknown.png']) {
-      const result = await request(app, path, path === '/' ? 'admin.example.com' : 'demo.example.com')
+      const result = await request(app, path, 'demo.example.com')
       assert.doesNotMatch(await result.text(), /<h1>Accueil démo<\/h1>|<h1>Bonjour<\/h1>/, path)
     }
   })
