@@ -68,42 +68,30 @@ Une approche qui protège vos utilisateurs sans les ralentir.
 
 L'ensemble du cycle de vie de l'application est automatisé, du développement au déploiement en production.
 
-### **Cloud Compilation (EAS)**
-
-Générez vos binaires natifs sans jamais ouvrir Xcode ou Android Studio.
-
-\# Déploiement Android (Play Store)  
-eas build \--platform android \--profile production
-
-\# Déploiement iOS (App Store / TestFlight)  
-eas build \--platform ios \--profile production
-
-### **Backend Conteneurisé**
-
-Toute l'infrastructure serveur (API, harvester, Redis, base de données) et les volumes géospatiaux sont isolés et pilotés par un fichier compose.yaml central.
+### **Installation depuis GitHub**
 
 ```bash
-# Lancement automatique : aucune option, aucune installation manuelle.
-# Tout est détaché (restart: always) : le terminal est libéré immédiatement.
-./start.sh      # Site : http://localhost:8081 · Studio : /studio · API : :3000/health
-
-# Arrêt propre :
-./stop.sh       # compose down + arrêt du processus Expo détaché
+git clone https://github.com/guomangu/realstackCMS.git
+cd realstackCMS
+./doctor.sh
+./start.sh
 ```
 
-`start.sh` est pensé pour **Fedora 44 (Ultramarine / Podman rootless)** et reste compatible Docker :
+`./doctor.sh` contrôle les prérequis locaux sans modifier les fichiers ni démarrer de services. Le code de sortie 0 indique que les prérequis sont disponibles et 1 signale un problème bloquant. Les avertissements concernant `.env` ou les dépendances JavaScript sont normaux au premier démarrage. Le script de démarrage les prépare. Installez manuellement les prérequis bloquants, puis relancez le diagnostic.
 
-- le poste qui exécute le build Web doit fournir une version Node supportée par Expo SDK 58 (22.13+, 24.3+, 26.x ou 27+) ; les conteneurs API et Harvester restent compatibles Node 20+. Si les dépôts de la distribution ne fournissent pas cette version, installez-la via une source que vous contrôlez ; le script n'ajoute pas de dépôt tiers ;
-- `git pull --ff-only` automatique avant chaque lancement (ignoré si modifications locales) ;
-- détection de `COMPOSE_CMD`, `podman-compose`, `podman compose`, `docker compose`, `docker-compose` ;
-- **installation automatique** des dépendances manquantes (Podman, podman-compose, Node.js compatible avec Expo SDK 58 — 22.13+, 24.3+, 26.x ou 27+ —, npm, curl) via `dnf`, `apt-get`, `pacman` ou `zypper` ;
-- gestion des droits administrateur testée dans l'ordre `root`, `sudo -n`, `sudo` interactif, `pkexec`, `doas` ;
-- **ports dynamiques** : premier port libre trouvé en itérant à partir de ceux du `.env` (`PORT`, `API_PORT`, `DB_PORT`, `REDIS_PORT`, `HARVESTER_PORT`, `CADDY_HTTP_PORT`, `CADDY_HTTPS_PORT` — 80/443 inclus), réécrits dans `.env` (jamais de réinitialisation du fichier) avec `CORS_ORIGINS` / `EXPO_PUBLIC_API_URL` / `OIDC_REDIRECT_URI` **patchées par segment `:port`** — vos domaines personnalisés sont conservés — et anti-collision entre ports retenus ;
-- services lancés avec `up --build -d` et `restart: always` (usage long terme, terminal détaché), puis **le site web uniquement** : export statique `expo export` → `frontend/dist`, servi par `scripts/serve-static.mjs` en arrière-plan (`.logs/web.log`) — aucune génération Android/iOS ;
-- étiquetage SELinux `:z`, volumes nommés pour `node_modules`, attente active de `/health` ;
-- génération d'un `frontend/.env` public uniquement (les secrets serveur restent côté backend).
+Utilisez un moteur Podman rootless ou Docker avec Compose. Préférez un moteur accessible à votre compte sans `sudo`. Pour Podman, vérifiez `podman info` et la configuration des plages `/etc/subuid` et `/etc/subgid`. Pour Docker, vérifiez l’accès au moteur avec `docker info` et la disponibilité de `docker compose version`. Le diagnostic attend un moteur local et signale les configurations distantes. Installez Node.js compatible avec Expo SDK 58 (22.13+, 24.3+, 26.x ou 27+) et npm depuis une source que vous contrôlez. Les versions des conteneurs sont indépendantes de Node.js sur le poste.
 
-Pour servir un site à la racine de son domaine et ouvrir son administration sur `/studio`, consultez le [guide des domaines](./docs/root-domain.md).
+### **Démarrer et exploiter**
+
+`./start.sh` prépare la configuration locale et les dépendances nécessaires, construit les services puis sert le site Web en arrière-plan. Le script affiche les ports effectivement retenus, l’adresse de Studio sous `/studio` et celle de l’API. Il peut ajuster les ports dans `.env` en cas de collision. Conservez ce fichier localement et ne le versionnez pas. Les secrets serveur restent dans l’environnement serveur. Au premier lancement, `CMS_BOOTSTRAP_ADMIN_TOKEN` est généré dans `.env` s’il manque. Saisissez sa valeur dans Studio pour créer le premier administrateur, puis retirez ce jeton de la configuration. Ne le partagez pas et ne le versionnez pas.
+
+```bash
+./stop.sh       # Arrêter les services locaux et le serveur Web
+```
+
+Les journaux Web sont dans `.logs/web.log`. En cas d’échec, vérifiez le diagnostic, l’état du moteur et les journaux Compose indiqués au lancement. Corrigez la cause manuellement avant de relancer. Le démarrage peut installer des paquets système avec des droits administrateur si des prérequis manquent. Pour éviter cette élévation, installez-les au préalable et vérifiez que le moteur rootless fonctionne sans `sudo`. Le démarrage local peut mettre à jour un checkout Git propre avec `git pull --ff-only`. Les modifications locales sont conservées.
+
+Pour servir un site à la racine de son domaine et ouvrir son administration sur `/studio`, consultez le [guide des domaines](./docs/root-domain.md). Pour créer un projet avec un agent, suivez le [démarrage rapide](./docs/agent-project-quickstart.md). Pour les exports Web, iOS et Android, consultez le [guide multiplateforme](./docs/multiplatform-site-build.md). Les builds natifs signés nécessitent des comptes et des identifiants de signature adaptés.
 
 ### **Mise en production (profil `compose.prod.yaml`)**
 
