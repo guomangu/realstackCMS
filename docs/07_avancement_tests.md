@@ -1063,8 +1063,10 @@ données sous `CMS_PROD_DATA_DIR`. Les tags `!reset` et `!override` demandent Do
 Compose 2.24.4 ou plus récent. La vérification Caddy de cette suite est statique :
 hôte administrateur configuré, demande TLS interne et absence de proxy public des
 routes internes et métriques. Les tests frontend ciblés ont aussi passé **19/19**.
-Le build du snapshot Compose est en cours de validation séparée; aucun verdict global
-de déploiement n’est donné ici.
+Le build du snapshot Compose isolé a terminé avec le code **0**. Les quatre images
+frontend, backend, harvester et PostgreSQL ont été construites après un préflight
+synthétique réussi. Les quatre tags QA uniques et le snapshot ont été retirés après
+validation. Aucun `up` n’a été exécuté et aucun déploiement n’a été validé.
 
 ## 3. Roadmap du projet
 
