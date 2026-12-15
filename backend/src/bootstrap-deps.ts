@@ -84,7 +84,7 @@ export async function buildAppDeps(cms: CmsContext): Promise<{ appDeps: AppDeps;
     expo: { sites: cms.sites, expo: cms.expo, domains: cms.domains, events: cms.events, audit: cms.audit, baseUrl: process.env.API_BASE_URL || undefined, previewSecret: process.env.CMS_PREVIEW_TOKEN || undefined },
     presentation: { sites: cms.sites, cards: cms.cards, views: cms.views, pages: cms.pages, registry: cms.registry },
     render: { ...renderBase, previewToken: process.env.CMS_PREVIEW_TOKEN || undefined },
-    ssr: { ...renderBase, previewToken: process.env.CMS_PREVIEW_TOKEN || undefined, tagCache: cms.tagCache, cacheTtlSec: Number(process.env.SSR_CACHE_TTL_SEC || 300), appScripts: (process.env.SSR_APP_SCRIPTS ?? '').split(',').map((s) => s.trim()).filter(Boolean) },
+    ssr: { ...renderBase, domains: cms.domains, previewToken: process.env.CMS_PREVIEW_TOKEN || undefined, tagCache: cms.tagCache, cacheTtlSec: Number(process.env.SSR_CACHE_TTL_SEC || 300), appScripts: (process.env.SSR_APP_SCRIPTS ?? '').split(',').map((s) => s.trim()).filter(Boolean) },
     ai: {
       sites: cms.sites, registry: cms.registry, cards: cms.cards, views: cms.views, pages: cms.pages,
       docStore: cms.docStore, entities: cms.entities, fields: cms.fields, snapshots: cms.snapshots,

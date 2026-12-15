@@ -1,12 +1,13 @@
+import { canvasPublicHref, sitePublicPath } from './site-public-path.js'
 import type { ResolvedCanvasNode } from '../canvas/canvas.types.js'
 import { renderCodeTemplate, sanitizeScopedCss } from '../canvas/code-template.js'
 const esc = (x: unknown) => String(x ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
 const tags: Record<string, string> = { 'ui.horizontal_carousel': 'div', HorizontalCarousel: 'div', 'ui.grid_container': 'div', Grid: 'div', 'ui.stack_container': 'div', Stack: 'div', 'ui.heading_text': 'h2', 'ui.cta_button': 'a', 'ui.rich_text': 'div', 'ui.hero_banner': 'section', HeroBanner: 'section', 'ui.media_banner': 'section', 'ui.badge_chip': 'span', 'ui.content_card': 'article', ContentCard: 'article' }
-export function renderCanvasNodes(nodes: ResolvedCanvasNode[] = [], siteSlug?: string): string {
+export function renderCanvasNodes(nodes: ResolvedCanvasNode[] = [], siteSlug?: string, domainRoot = false): string {
   return nodes.map((n) => {
-    const component = n.component ?? n.type ?? 'div', props = n.resolvedProps ?? n.props ?? {}, child = renderCanvasNodes(n.children ?? [], siteSlug), text = props.text ?? props.title ?? props.label ?? ''
+    const component = n.component ?? n.type ?? 'div', props = n.resolvedProps ?? n.props ?? {}, child = renderCanvasNodes(n.children ?? [], siteSlug, domainRoot), text = props.text ?? props.title ?? props.label ?? ''
     if (props.codeTemplate && props.isPublished === true) return `<div data-canvas-code>${props.scopedCss || props.cssTemplate ? `<style>${sanitizeScopedCss(String(props.scopedCss ?? props.cssTemplate))}</style>` : ''}${renderCodeTemplate(String(props.codeTemplate), props)}</div>`
-    if (component === 'core.visual_query' || component === 'VisualQueryList') return `<div class="visual-query">${renderCanvasNodes(n.slots.items ?? [], siteSlug)}</div>`
+    if (component === 'core.visual_query' || component === 'VisualQueryList') return `<div class="visual-query">${renderCanvasNodes(n.slots.items ?? [], siteSlug, domainRoot)}</div>`
     if (component === 'ui.form_embed') return `<section data-form-uid="${esc(props.formUid)}"><h2>${esc(props.title ?? 'Formulaire')}</h2><p>Formulaire : ${esc(props.formUid)}</p></section>`
     if (component === 'ui.reaction_bar') return `<div class="rs-reactions" data-entity="${esc(props.entityUid)}" data-document="${esc(props.docId)}"><span class="rs-reaction-count">${esc(props.likes ?? 0)} réactions</span></div>`
     if (component === 'ui.wiki_toc') return `<section class="rs-wiki-toc"><h2>${esc(props.title ?? 'Sommaire')}</h2></section>`
@@ -25,7 +26,7 @@ export function renderCanvasNodes(nodes: ResolvedCanvasNode[] = [], siteSlug?: s
     if (component === 'ui.bookmark_button') return `<button type="button" data-widget="ui.bookmark_button" data-entity="${esc(props.entityUid ?? '')}" data-document="${esc(props.docId ?? '')}">${esc(props.label ?? 'Favori')}</button>`
     if (component === 'ui.markdown_export') return `<a data-widget="ui.markdown_export" href="/api/v1/render/${esc(siteSlug ?? '')}/markdown/${esc(props.entityUid ?? '')}/${esc(props.slug ?? '')}">${esc(props.label ?? 'Exporter en Markdown')}</a>`
     if (component === 'ui.share_bar') return `<nav data-widget="ui.share_bar" data-path="${esc(props.path ?? '/')}" aria-label="${esc(props.title ?? 'Partager')}"><a href="/api/v1/render/${esc(siteSlug ?? '')}/feed.xml">RSS</a><a href="/api/v1/render/${esc(siteSlug ?? '')}/feed.json">JSON Feed</a></nav>`
-    if (component === 'ui.site_nav') return `<nav data-widget="ui.site_nav" data-orientation="${esc(props.orientation ?? 'horizontal')}" aria-label="${esc(props.title ?? 'Navigation')}"><a href="/s/${esc(siteSlug ?? '')}">${esc(props.title ?? 'Accueil')}</a></nav>`
+    if (component === 'ui.site_nav') return `<nav data-widget="ui.site_nav" data-orientation="${esc(props.orientation ?? 'horizontal')}" aria-label="${esc(props.title ?? 'Navigation')}"><a href="${esc(sitePublicPath(siteSlug, '/', domainRoot))}">${esc(props.title ?? 'Accueil')}</a></nav>`
     if (component === 'ui.reading_stats') return `<aside data-widget="ui.reading_stats" data-entity="${esc(props.entityUid ?? '')}" data-slug="${esc(props.slug ?? '')}">${esc(props.title ?? 'Temps de lecture')}</aside>`
     if (component === 'ui.callout_box') return `<aside data-widget="ui.callout_box" data-variant="${esc(props.variant ?? 'info')}"><strong>${esc(props.title ?? '')}</strong><p>${esc(props.text ?? '')}</p></aside>`
     if (component === 'ui.forms_directory') return `<section data-widget="ui.forms_directory"><h2>${esc(props.title ?? 'Formulaires')}</h2></section>`
@@ -38,12 +39,12 @@ export function renderCanvasNodes(nodes: ResolvedCanvasNode[] = [], siteSlug?: s
     const style = container ? [spacing(props.padding) && `padding:${spacing(props.padding)}`, spacing(props.gap) && `gap:${spacing(props.gap)}`, ['flex-start','center','flex-end','stretch'].includes(String(align)) && `align-items:${align}`].filter(Boolean).join(';') : ''
     const scoped = props.scopedCss ? `<style>${sanitizeScopedCss(String(props.scopedCss))}</style>` : ''
     const body = scoped + safeImage + (child || esc(text))
-    if ((component === 'ContentCard' || component === 'ui.content_card') && typeof props.href === 'string' && props.href.startsWith('/')) return `<${tag} data-component="${esc(component)}"><a href="${esc(siteSlug ? `/s/${siteSlug}${props.href}` : props.href)}">${body}</a></${tag}>`
-    const href = typeof props.href === 'string' && /^(https?:|\/|#)/.test(props.href) ? ` href="${esc(props.href)}"` : ''
+    if ((component === 'ContentCard' || component === 'ui.content_card') && typeof props.href === 'string' && props.href.startsWith('/')) return `<${tag} data-component="${esc(component)}"><a href="${esc(sitePublicPath(siteSlug, props.href, domainRoot))}">${body}</a></${tag}>`
+    const target = canvasPublicHref(props.href, siteSlug, domainRoot), href = target ? ` href="${esc(target)}"` : ''
     return `<${tag}${href}${style ? ` style="${esc(style)}"` : ''} data-component="${esc(component)}">${body}</${tag}>`
   }).join('')
 }
-export function renderGlobalRegions(regions?: { header: ResolvedCanvasNode[][]; footer: ResolvedCanvasNode[][]; announcement: ResolvedCanvasNode[][]; sidebar: ResolvedCanvasNode[][] }, siteSlug?: string, filter?: ('header'|'announcement'|'sidebar'|'footer')[]): string {
+export function renderGlobalRegions(regions?: { header: ResolvedCanvasNode[][]; footer: ResolvedCanvasNode[][]; announcement: ResolvedCanvasNode[][]; sidebar: ResolvedCanvasNode[][] }, siteSlug?: string, filter?: ('header'|'announcement'|'sidebar'|'footer')[], domainRoot = false): string {
   if (!regions) return ''
-  return (filter ?? ['announcement', 'header', 'sidebar', 'footer']).map((region) => `<div data-region="${region}">${regions[region].map((nodes) => renderCanvasNodes(nodes, siteSlug)).join('')}</div>`).join('')
+  return (filter ?? ['announcement', 'header', 'sidebar', 'footer']).map((region) => `<div data-region="${region}">${regions[region].map((nodes) => renderCanvasNodes(nodes, siteSlug, domainRoot)).join('')}</div>`).join('')
 }

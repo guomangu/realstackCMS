@@ -1,3 +1,4 @@
+import { sitePublicPath } from './site-public-path.js'
 import type { RenderedPage } from './page-renderer.js'
 import { buildSeoMeta, type SeoMeta } from '../seo/seo-meta.js'
 import { renderCanvasNodes, renderGlobalRegions } from './ssr-canvas-html.js'
@@ -11,25 +12,26 @@ export interface SsrInput {
   rendered: RenderedPage
   locale: string
   payload: unknown
+  publicHostname?: string
   appScripts?: string[]
 }
 
 /** Corps sémantique : titre de page, champs texte de l'entité, sections des vues (ISR/SEO). */
-function renderBodyHtml(rendered: RenderedPage): string {
+function renderBodyHtml(rendered: RenderedPage, domainRoot: boolean): string {
   const navItems = (Array.isArray(rendered.site.navigation) ? rendered.site.navigation : [])
     .filter((v): v is { label: string; path: string } => typeof v === 'object' && v !== null && 'label' in v && 'path' in v)
     .map((v) => ({ label: String(v.label), path: String(v.path) }))
-  const parts = [renderGlobalRegions(rendered.globalRegions, rendered.site.slug, ['header', 'announcement']), '<main>']
-  if (rendered.breadcrumbs?.length) parts.push(`<nav aria-label="Fil d'Ariane">${rendered.breadcrumbs.map((b) => `<a href="/s/${escapeHtml(rendered.site.slug)}${b.path === '/' ? '' : escapeHtml(b.path)}">${escapeHtml(b.label)}</a>`).join('')}</nav>`)
+  const parts = [renderGlobalRegions(rendered.globalRegions, rendered.site.slug, ['header', 'announcement'], domainRoot), '<main>']
+  if (rendered.breadcrumbs?.length) parts.push(`<nav aria-label="Fil d'Ariane">${rendered.breadcrumbs.map((b) => `<a href="${escapeHtml(sitePublicPath(rendered.site.slug, b.path, domainRoot))}">${escapeHtml(b.label)}</a>`).join('')}</nav>`)
   if (navItems.length) {
     parts.unshift(
       `<nav>${navItems
-        .map((item) => `<a href="/s/${escapeHtml(rendered.site.slug)}${item.path === '/' ? '' : escapeHtml(item.path)}">${escapeHtml(item.label)}</a>`)
+        .map((item) => `<a href="${escapeHtml(sitePublicPath(rendered.site.slug, item.path, domainRoot))}">${escapeHtml(item.label)}</a>`)
         .join('')}</nav>`
     )
   }
   if (rendered.page) parts.push(`<h1>${escapeHtml(rendered.page.title)}</h1>`)
-  if (rendered.resolvedTree?.length) parts.push(renderCanvasNodes(rendered.resolvedTree, rendered.site.slug))
+  if (rendered.resolvedTree?.length) parts.push(renderCanvasNodes(rendered.resolvedTree, rendered.site.slug, domainRoot))
   if (rendered.entity) {
     const imageUrl = rendered.entity.data.imageUrl ?? rendered.entity.data.mediaUrl
     if (typeof imageUrl === 'string' && /^(https?:\/\/|\/api\/v1\/media\/)[^\s"'<>]+$/i.test(imageUrl) && !imageUrl.includes('..')) {
@@ -48,7 +50,7 @@ function renderBodyHtml(rendered: RenderedPage): string {
     }
     parts.push('</ul></section>')
   }
-  parts.push('</main>', renderGlobalRegions(rendered.globalRegions, rendered.site.slug, ['sidebar', 'footer']))
+  parts.push('</main>', renderGlobalRegions(rendered.globalRegions, rendered.site.slug, ['sidebar', 'footer'], domainRoot))
   return parts.join('\n')
 }
 
@@ -64,7 +66,8 @@ export function renderPageHtml(input: SsrInput): string {
   const meta: SeoMeta = buildSeoMeta({
     path: rendered.path,
     locale,
-    site: { domain: site.domain, defaultLocale: site.defaultLocale, locales: site.locales, slug: site.slug },
+    unprefixedDefault: !!input.publicHostname,
+    site: { domain: input.publicHostname ?? site.domain, defaultLocale: site.defaultLocale, locales: site.locales, slug: site.slug },
     page: rendered.page ? { title: rendered.page.title, seo: rendered.page.seo } : null,
     doc: rendered.entity ? { slug: rendered.entity.slug, entityUid: rendered.entity.entityUid, data: rendered.entity.data } : null,
   })
@@ -84,11 +87,11 @@ export function renderPageHtml(input: SsrInput): string {
     ...appScripts.map((src) => `<script type="module" src="${escapeHtml(src)}"></script>`),
     `<script id="__rs-data" type="application/json">${JSON.stringify(payload).replace(/</g, '\\u003c')}</script>`,
   ].join('\n')
-  return `<!doctype html>\n<html lang="${escapeHtml(locale)}" data-theme-mode="${theme.mode}">\n<head>\n<meta charset="utf-8"/>\n<meta name="viewport" content="width=device-width, initial-scale=1"/>\n${head}\n</head>\n<body>${renderSiteBackdrop(theme)}\n${renderBodyHtml(rendered)}\n${scripts}\n</body>\n</html>\n`
+  return `<!doctype html>\n<html lang="${escapeHtml(locale)}" data-theme-mode="${theme.mode}">\n<head>\n<meta charset="utf-8"/>\n<meta name="viewport" content="width=device-width, initial-scale=1"/>\n${head}\n</head>\n<body>${renderSiteBackdrop(theme)}\n${renderBodyHtml(rendered, !!input.publicHostname)}\n${scripts}\n</body>\n</html>\n`
 }
 
 /** Page 404 SSR (SEO-propre : title 404 + payload). */
-export function renderNotFoundHtml(rendered: RenderedPage, locale: string): string {
+export function renderNotFoundHtml(rendered: RenderedPage, locale: string, publicHostname?: string): string {
   const notFound = { ...rendered, entity: null, page: { ...(rendered.page ?? {}), title: `404 — ${rendered.path}`, seo: {} } as RenderedPage['page'] }
-  return renderPageHtml({ rendered: notFound, locale, payload: { path: rendered.path, notFound: true } })
+  return renderPageHtml({ rendered: notFound, locale, publicHostname, payload: { path: rendered.path, notFound: true } })
 }
