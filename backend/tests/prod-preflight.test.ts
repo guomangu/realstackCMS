@@ -8,14 +8,18 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const script = resolve(root, 'backend/scripts/prod-preflight.mjs')
 const marker = 'P70SyntheticAuthSecret0123456789abcdef'
 const bootstrapMarker = 'replace-this-placeholder-token'
+const databaseSecret = 'q8V4nZ2xM7cP9rT5kW1hY6dL3sB0fG'
+const unsafeSecret = (encoded: string) => `N7xQ2${encoded}vL9mR4cT8pK6zD1hJ5bY3`
+const databaseUrl = (password: string) => `postgres://cms:${password}@database:5432/cms`
 const valid = {
-  NODE_ENV: 'production', DATABASE_URL: 'postgres://cms:P70SyntheticDatabasePassword0123456789abcdef@database:5432/cms',
+  NODE_ENV: 'production', DATABASE_URL: databaseUrl(databaseSecret),
   REDIS_URL: 'redis://redis:6379', AUTH_SECRET: marker, API_BASE_URL: 'https://api.acme.io',
   EXPO_PUBLIC_API_URL: 'https://api.acme.io', CORS_ORIGINS: 'https://studio.acme.io',
   CMS_STORAGE_DRIVER: 'local', EMAIL_PROVIDER: 'webhook',
   EMAIL_WEBHOOK_URL: 'https://webhook.acme.io/inbound', EMAIL_FROM: 'noreply@acme.io', ACME_EMAIL: 'ops@acme.io',
 }
-const privateValues = [marker, bootstrapMarker, 'P70SyntheticDatabasePassword0123456789abcdef', 'P70Unsafe%40Password0123456789', 'P70Unsafe@Password0123456789', 'P70Unsafe%23Password0123456789', 'P70Unsafe#Password0123456789', 'P70Unsafe%25Password0123456789', 'P70Unsafe%Password0123456789', 'P70Unsafe%20Password0123456789', 'P70Unsafe Password0123456789', 'p70-synthetic-email-secret', 'p70-invalid-db-secret']
+const privateValues = [marker, bootstrapMarker, databaseSecret, 'p70-synthetic-email-secret', 'p70-invalid-db-secret',
+  ...['%40', '%23', '%25', '%20', '%41'].flatMap(code => [unsafeSecret(code), unsafeSecret(decodeURIComponent(code))])]
 function run(overrides: Record<string, string | null> = {}) {
   const env: Record<string, string> = { PATH: process.env.PATH ?? '/usr/bin:/bin', ...valid }
   for (const [name, value] of Object.entries(overrides)) value === null ? delete env[name] : env[name] = value
@@ -42,11 +46,27 @@ for (const [label, overrides] of [
   ['non-production mode', { NODE_ENV: 'development' }],
   ['local database host', { DATABASE_URL: 'postgres://qa:p70-invalid-db-secret@localhost:5432/qa_test' }],
   ['database URL without credentials', { DATABASE_URL: 'postgres://database:5432/qa_test' }],
+  ['URI-unsafe database username', { DATABASE_URL: `postgres://cms%40other:${databaseSecret}@database:5432/cms` }],
+  ['URI-unsafe slash in database username', { DATABASE_URL: `postgres://cms%2Fother:${databaseSecret}@database:5432/cms` }],
+  ['URI-unsafe hash in database username', { DATABASE_URL: `postgres://cms%23other:${databaseSecret}@database:5432/cms` }],
+  ['URI-unsafe query in database username', { DATABASE_URL: `postgres://cms%3Fother:${databaseSecret}@database:5432/cms` }],
+  ['URI-unsafe encoding in database username', { DATABASE_URL: `postgres://cm%41:${databaseSecret}@database:5432/cms` }],
+  ['URI-unsafe database name', { DATABASE_URL: `postgres://cms:${databaseSecret}@database:5432/cms%2Fother` }],
+  ['URI-unsafe hash in database name', { DATABASE_URL: `postgres://cms:${databaseSecret}@database:5432/cms%23other` }],
+  ['URI-unsafe query in database name', { DATABASE_URL: `postgres://cms:${databaseSecret}@database:5432/cms%3Fother` }],
+  ['URI-unsafe at sign in database name', { DATABASE_URL: `postgres://cms:${databaseSecret}@database:5432/cms%40other` }],
+  ['URI-unsafe encoding in database name', { DATABASE_URL: `postgres://cms:${databaseSecret}@database:5432/cm%41` }],
+  ['database name with extra path', { DATABASE_URL: `${databaseUrl(databaseSecret)}/other` }],
+  ['database URL with query', { DATABASE_URL: `${databaseUrl(databaseSecret)}?sslmode=require` }],
+  ['database URL with fragment', { DATABASE_URL: `${databaseUrl(databaseSecret)}#fragment` }],
+  ['database URL with empty query', { DATABASE_URL: `${databaseUrl(databaseSecret)}?` }],
+  ['database URL with empty fragment', { DATABASE_URL: `${databaseUrl(databaseSecret)}#` }],
   ['weak PostgreSQL password', { DATABASE_URL: 'postgres://cms:short@database:5432/cms' }],
-  ['URI-unsafe PostgreSQL password', { DATABASE_URL: 'postgres://cms:P70Unsafe%40Password0123456789@database:5432/cms' }],
-  ['URI-unsafe hash in PostgreSQL password', { DATABASE_URL: 'postgres://cms:P70Unsafe%23Password0123456789@database:5432/cms' }],
-  ['URI-unsafe percent in PostgreSQL password', { DATABASE_URL: 'postgres://cms:P70Unsafe%25Password0123456789@database:5432/cms' }],
-  ['URI-unsafe space in PostgreSQL password', { DATABASE_URL: 'postgres://cms:P70Unsafe%20Password0123456789@database:5432/cms' }],
+  ['URI-unsafe at sign in PostgreSQL password', { DATABASE_URL: databaseUrl(unsafeSecret('%40')) }],
+  ['URI-unsafe hash in PostgreSQL password', { DATABASE_URL: databaseUrl(unsafeSecret('%23')) }],
+  ['URI-unsafe percent in PostgreSQL password', { DATABASE_URL: databaseUrl(unsafeSecret('%25')) }],
+  ['URI-unsafe space in PostgreSQL password', { DATABASE_URL: databaseUrl(unsafeSecret('%20')) }],
+  ['URI-unsafe encoding in PostgreSQL password', { DATABASE_URL: databaseUrl(unsafeSecret('%41')) }],
   ['invalid Redis scheme', { REDIS_URL: 'http://redis:6379' }],
   ['local Redis host', { REDIS_URL: 'redis://127.0.0.1:6379' }],
   ['short authentication secret', { AUTH_SECRET: 'short' }],
@@ -68,6 +88,12 @@ for (const [label, overrides] of [
     if (label.includes('PostgreSQL password')) {
       assert.ok(result.output.includes('DATABASE_URL'), 'database password errors identify only the URL setting')
       assert.equal(result.output.includes('POSTGRES_PASSWORD'), false, 'no second password setting is named')
+    }
+    if (label.startsWith('URI-unsafe') && label.includes('PostgreSQL password')) {
+      assert.ok(result.output.includes('DATABASE_URL') && result.output.includes('URL-safe'), 'URL-safe rule is the reason for rejection')
+    }
+    if (label.includes('database username') || label.includes('database name') || label.includes('database URL with')) {
+      assert.ok(result.output.includes('DATABASE_URL'), 'database identity errors identify the URL setting')
     }
   })
 }
