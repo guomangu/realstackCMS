@@ -10,6 +10,7 @@ COPY . .
 # URL API bakée dans l'export statique au build (build-arg transmis par compose.prod.yaml
 # depuis .env) : en prod il n'y a pas d'injection runtime (contrairement à start.sh).
 ENV EXPO_PUBLIC_API_URL=${EXPO_PUBLIC_API_URL}
+ENV EXPO_PUBLIC_USE_SAME_ORIGIN=true
 RUN npm run build
 
 # Étape 2 : servir les statiques + fallback SPA via Caddy

@@ -5,14 +5,13 @@ import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { extname, join, normalize } from 'node:path'
 import { createSpaShell } from './spa-shell.mjs'
+import { runtimeEnvScript } from './static-runtime-env.mjs'
 
 const root = new URL('../frontend/dist/', import.meta.url).pathname
 const port = Number(process.env.STATIC_PORT ?? 8081)
 // Injection runtime de l'env web (RS_API_BASE_URL) dans chaque page HTML servie :
 // l'export statique n'inline pas EXPO_PUBLIC_API_URL -> window.__RS_ENV__ lu par src/lib/config.ts.
-const ENV_SCRIPT = process.env.RS_API_BASE_URL
-  ? `<script>window.__RS_ENV__=${JSON.stringify({ API_BASE_URL: process.env.RS_API_BASE_URL }).replace(/<\//g, '<\\/')}</script>`
-  : ''
+
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -65,10 +64,11 @@ createServer(async (req, res) => {
   const file = found?.file ?? join(root, 'index.html')
   const type = TYPES[extname(file)] ?? 'application/octet-stream'
   let body = found?.body ?? Buffer.from(await spaShell())
-  if (type.startsWith('text/html') && ENV_SCRIPT) {
+  const envScript = runtimeEnvScript(process.env.RS_API_BASE_URL, req.headers['x-realstack-same-origin'] === '1')
+  if (type.startsWith('text/html') && envScript) {
     // Injection DANS <head> — jamais avant <!DOCTYPE html> (sinon quirks mode + nœud en trop).
     const html = body.toString('utf8')
-    body = html.includes('<head>') ? html.replace('<head>', '<head>' + ENV_SCRIPT) : ENV_SCRIPT + html
+    body = html.includes('<head>') ? html.replace('<head>', '<head>' + envScript) : envScript + html
   }
   res.writeHead(200, { 'content-type': type, 'cache-control': 'no-store' })
   res.end(body)

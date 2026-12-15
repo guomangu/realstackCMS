@@ -1,9 +1,7 @@
-# Caddy edge de développement (compose.yaml) : tout est proxyfié vers le backend
-# (le SPA Studio tourne séparément sur le port 8081 en dev).
+# Caddy de développement. Le serveur web de start.sh est accessible via host.docker.internal.
 {
 	email {$ACME_EMAIL:admin@example.com}
 	on_demand_tls {
-		# Caddy demande au backend si le domaine est vérifié en base (dns_status = 'verified')
 		ask http://backend:{$API_PORT:3000}/internal/tls-ask
 	}
 }
@@ -24,5 +22,31 @@
 		-Server
 	}
 	encode zstd gzip
-	reverse_proxy backend:{$API_PORT:3000}
+	route {
+		@private path /internal /internal/* /metrics /metrics/*
+		respond @private 404
+		@api path /api /api/* /health /health/* /s /s/*
+		reverse_proxy @api backend:{$API_PORT:3000}
+		@studio path /studio /studio/* /login /accept-invitation /reset-password /_expo/* /assets/* /favicon.ico
+		reverse_proxy @studio host.docker.internal:{$WEB_PORT:8081} {
+			header_up X-RealStack-Same-Origin 1
+		}
+		@local host localhost 127.0.0.1
+		reverse_proxy @local backend:{$API_PORT:3000} {
+			header_up X-RealStack-Public-Route 1
+			@unmapped status 421
+			handle_response @unmapped {
+				reverse_proxy host.docker.internal:{$WEB_PORT:8081} {
+					header_up X-RealStack-Same-Origin 1
+				}
+			}
+		}
+		reverse_proxy backend:{$API_PORT:3000} {
+			header_up X-RealStack-Public-Route 1
+			@unmapped status 421
+			handle_response @unmapped {
+				respond 404
+			}
+		}
+	}
 }

@@ -23,4 +23,11 @@ describe('resolveApiBaseUrl — injection runtime web (serve-static.mjs)', () =>
     expect(resolveApiBaseUrl('http://localhost:3000', 'android')).toBe('http://10.0.2.2:3000')
     expect(resolveApiBaseUrl('http://127.0.0.1:3000', 'android')).toBe('http://10.0.2.2:3000')
   })
+
+  it('utilise le domaine courant sur le web de production et conserve l’API native', () => {
+    ;(window as unknown as Win).__RS_ENV__ = { API_BASE_URL: 'https://admin.example.com' }
+    expect(resolveApiBaseUrl('https://admin.example.com', 'web', true)).toBe('')
+    expect(resolveApiBaseUrl('https://admin.example.com', 'ios', true)).toBe('https://admin.example.com')
+    expect(resolveApiBaseUrl('https://admin.example.com', 'android', true)).toBe('https://admin.example.com')
+  })
 })
