@@ -1,11 +1,19 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { ReactElement } from 'react';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { craftTokens } from '../src/constants/craft-tokens';
 import { cmsAdmin } from '../src/cms/api/cms-admin-client';
 import { cmsCraft } from '../src/cms/api/cms-craft-client';
 vi.spyOn(cmsAdmin, 'listEntityTypes').mockResolvedValue({ items: [{ uid: 'article', displayName: 'Articles' }] } as never);
 vi.spyOn(cmsCraft, 'listViews').mockResolvedValue({ items: [{ id: 'recent', name: 'Récents' }] });
-vi.mock('expo-router', () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }), usePathname: () => '/studio/demo/dashboard' }));
+vi.mock('expo-router', async () => {
+  const { cloneElement } = await import('react');
+  return {
+    Link: ({ href, children }: { href: string; children: ReactElement<{ href?: string }> }) => cloneElement(children, { href }),
+    useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+    usePathname: () => '/studio/demo/dashboard',
+  };
+});
 import { CraftSidebar } from '../src/cms/studio/craft-sidebar';
 afterEach(cleanup);
 describe('Craft UI harmonization', () => {
