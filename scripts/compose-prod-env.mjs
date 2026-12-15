@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs'
 import { parseEnv } from 'node:util'
+import { validProductionDataDir } from './compose-prod-path.mjs'
 
 const allowed = new Set([
-  'POSTGRES_USER', 'POSTGRES_PASSWORD', 'POSTGRES_DB', 'CMS_ADMIN_HOST', 'AUTH_SECRET',
+  'POSTGRES_USER', 'POSTGRES_PASSWORD', 'POSTGRES_DB', 'CMS_PROD_DATA_DIR', 'CMS_ADMIN_HOST', 'AUTH_SECRET',
   'CORS_ORIGINS', 'ACME_EMAIL', 'EMAIL_PROVIDER', 'EMAIL_FROM', 'EMAIL_WEBHOOK_URL',
   'CMS_STORAGE_DRIVER', 'CMS_BOOTSTRAP_ADMIN_TOKEN', 'CMS_INTERNAL_SECRET', 'CMS_PUBLIC_CNAME_TARGET',
   'CMS_PREVIEW_TOKEN', 'CMS_SHARE_TOKEN_SECRET', 'END_USER_JWT_SECRET',
@@ -10,7 +11,7 @@ const allowed = new Set([
   'S3_ENDPOINT', 'S3_BUCKET', 'S3_REGION', 'S3_ACCESS_KEY_ID', 'S3_SECRET_ACCESS_KEY', 'S3_FORCE_PATH_STYLE',
   'CADDY_HTTP_PORT', 'CADDY_HTTPS_PORT', 'HARVESTER_PORT', 'HARVESTER_DB_POOL',
 ])
-const required = ['POSTGRES_USER', 'POSTGRES_PASSWORD', 'POSTGRES_DB', 'CMS_ADMIN_HOST', 'AUTH_SECRET',
+const required = ['POSTGRES_USER', 'POSTGRES_PASSWORD', 'POSTGRES_DB', 'CMS_PROD_DATA_DIR', 'CMS_ADMIN_HOST', 'AUTH_SECRET',
   'CORS_ORIGINS', 'ACME_EMAIL', 'EMAIL_PROVIDER', 'EMAIL_FROM', 'EMAIL_WEBHOOK_URL']
 const databaseParts = ['POSTGRES_USER', 'POSTGRES_PASSWORD', 'POSTGRES_DB']
 const hostKeys = ['PATH', 'HOME', 'XDG_RUNTIME_DIR', 'XDG_CONFIG_HOME', 'XDG_DATA_HOME', 'XDG_CACHE_HOME']
@@ -40,12 +41,14 @@ export function readProductionFile(path) {
 export function productionEnvironment(values, validate) {
   const errors = []
   const stopDefaults = { POSTGRES_USER: 'unused', POSTGRES_PASSWORD: 'unused', POSTGRES_DB: 'unused',
+    CMS_PROD_DATA_DIR: '/tmp/realstackcms-prod-unused',
     CMS_ADMIN_HOST: 'unused.invalid', AUTH_SECRET: 'unused', CORS_ORIGINS: 'https://unused.invalid',
     ACME_EMAIL: 'unused@unused.invalid', EMAIL_PROVIDER: 'webhook', EMAIL_FROM: 'unused@unused.invalid',
     EMAIL_WEBHOOK_URL: 'https://unused.invalid' }
   const app = validate ? { ...values } : stopDefaults
   if (validate) {
     for (const key of required) if (!app[key]) errors.push(key + ' is required')
+    if (app.CMS_PROD_DATA_DIR && !validProductionDataDir(app.CMS_PROD_DATA_DIR)) errors.push('CMS_PROD_DATA_DIR must be an absolute path outside the checkout without colon or parent segments')
     for (const key of databaseParts) if (app[key] && !/^[A-Za-z0-9._~-]+$/.test(app[key])) errors.push(key + ' must use URL-safe characters')
     for (const key of ['CADDY_HTTP_PORT', 'CADDY_HTTPS_PORT', 'HARVESTER_PORT', 'HARVESTER_DB_POOL']) {
       if (app[key] && (!/^\d+$/.test(app[key]) || Number(app[key]) < 1 || Number(app[key]) > 65535)) errors.push(key + ' must be a positive number')

@@ -27,7 +27,7 @@ if (validate) {
 }
 if (action === 'check') { console.log('Préflight production réussi.'); process.exit(0) }
 console.log('Exécution Compose de production en cours.')
-const command = ['compose', '--env-file', '/dev/null', '-f', 'compose.yaml', '-f', 'compose.prod.yaml', ...actions[action]]
+const command = ['compose', '--env-file', '/dev/null', '-p', 'realstackcms-prod', '-f', 'compose.yaml', '-f', 'compose.prod.yaml', ...actions[action]]
 const result = spawnSync(engine, command, { cwd: root, env: engineEnvironment(app), encoding: 'utf8', maxBuffer: 1048576,
   stdio: ['ignore', action === 'ps' ? 'pipe' : 'ignore', 'ignore'] })
 if (result.status !== 0) { console.error('La commande Compose a échoué. Vérifiez le moteur et la disponibilité des images.'); process.exit(1) }
