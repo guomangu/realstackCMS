@@ -29,7 +29,7 @@ export function createAuthOidcRouter(deps: AuthOidcDeps): Hono {
   const redirectAfter = deps.postLoginRedirect ?? '/studio'
 
   router.get('/api/v1/auth/oidc/login', async (c) => {
-    if (!deps.oidc) throw new ApiError(501, 'OIDC_DISABLED', 'OIDC non configuré (OIDC_ISSUER, OIDC_CLIENT_ID, OIDC_CLIENT_SECRET, OIDC_REDIRECT_URI).')
+    if (process.env.NODE_ENV === 'production' || !deps.oidc) throw new ApiError(501, 'OIDC_DISABLED', 'OIDC indisponible.')
     const doc = await discoverOidc({ config: deps.oidc.config, fetchImpl: deps.oidc.fetchImpl })
     const state = createOidcState(secret)
     setCookie(c, 'rsk_oidc_state', state, { httpOnly: true, sameSite: 'Lax', path: '/', maxAge: 600 })
@@ -37,7 +37,7 @@ export function createAuthOidcRouter(deps: AuthOidcDeps): Hono {
   })
 
   router.get('/api/v1/auth/oidc/callback', async (c) => {
-    if (!deps.oidc) throw new ApiError(501, 'OIDC_DISABLED', 'OIDC non configuré.')
+    if (process.env.NODE_ENV === 'production' || !deps.oidc) throw new ApiError(501, 'OIDC_DISABLED', 'OIDC indisponible.')
     const code = c.req.query('code') ?? ''
     const state = c.req.query('state') ?? ''
     const cookieState = getCookie(c, 'rsk_oidc_state') ?? ''

@@ -4,13 +4,15 @@ import { z } from 'zod'
 import { ApiError } from '../lib/errors.js'
 import type { AuthDeps } from './cms-auth.js'
 import { createUserAuthorizer } from '../cms/auth/user-authorizer.js'
-import { createSession, refreshSession, revokeByAccessToken, hashToken, type IssuedSession } from '../cms/auth/session-service.js'
+import { isStrongBootstrapToken } from '../cms/auth/bootstrap-security.js'
+import { createSession, refreshSession, revokeByAccessToken, hashToken, safeEqualTokens, type IssuedSession } from '../cms/auth/session-service.js'
 
 const RegisterSchema = z.object({
   email: z.string().trim().email().max(255),
   displayName: z.string().trim().min(1).max(120),
   password: z.string().min(8).max(256),
   invitationToken: z.string().optional(),
+  bootstrapToken: z.string().max(512).optional(),
 })
 const LoginSchema = z.object({ email: z.string().trim().email().max(255), password: z.string().min(1).max(256) })
 
@@ -29,26 +31,19 @@ export function createAuthSessionsRouter(deps: AuthDeps, h: SessionsHelpers): Ho
     await h.limited(c)
     const input = RegisterSchema.parse(await c.req.json().catch(() => ({})))
     const count = await deps.users.countUsers()
-    let roleSlug = 'viewer'
-    let inviteSiteId: string | null = null
-    if (count === 0) {
-      roleSlug = 'admin'
-    } else if (input.invitationToken) {
-      const invitation = await deps.users.findInvitationByTokenHash(hashToken(input.invitationToken))
-      if (!invitation || invitation.acceptedAt || new Date(invitation.expiresAt) < new Date()) {
-        throw new ApiError(400, 'INVITATION_INVALID', 'Invitation invalide ou expirée.')
+    if (count === 0 && (process.env.NODE_ENV === 'production' || deps.bootstrapToken)) {
+      if (!isStrongBootstrapToken(deps.bootstrapToken) || !input.bootstrapToken ||
+          !safeEqualTokens(hashToken(deps.bootstrapToken), hashToken(input.bootstrapToken))) {
+        throw new ApiError(403, 'BOOTSTRAP_TOKEN_INVALID', 'Jeton d’amorçage requis ou invalide.')
       }
-      roleSlug = invitation.roleSlug
-      inviteSiteId = invitation.siteId
-      await deps.users.markInvitationAccepted(invitation.id)
-    } else {
-      throw new ApiError(403, 'INVITATION_REQUIRED', 'Inscription sur invitation uniquement (premier compte libre).')
+    }
+    if (count > 0 && !input.invitationToken) {
+      throw new ApiError(403, 'INVITATION_REQUIRED', 'Inscription sur invitation uniquement.')
     }
     const passwordHash = await deps.hasher.hash(input.password)
-    const user = await deps.users.createUser({ email: input.email, displayName: input.displayName, passwordHash, roleSlug })
-    if (inviteSiteId) {
-      await deps.users.upsertMember({ userId: user.id, siteId: inviteSiteId, roleSlug, rowRules: {}, fieldRules: {} })
-    }
+    const user = await deps.users.registerUser({ email: input.email, displayName: input.displayName, passwordHash,
+      bootstrapAuthorized: count === 0,
+      invitationTokenHash: input.invitationToken ? hashToken(input.invitationToken) : undefined })
     const tokens = await createSession(deps.users, user.id, { userAgent: c.req.header('user-agent'), ip: c.req.header('x-forwarded-for') ?? undefined })
     h.setSessionCookies(c, tokens, h.secure || c.req.header('x-forwarded-proto') === 'https')
     return c.json({ user, tokens: { accessToken: tokens.accessToken, refreshToken: tokens.refreshToken } }, 201)
@@ -63,7 +58,8 @@ export function createAuthSessionsRouter(deps: AuthDeps, h: SessionsHelpers): Ho
     if (!record || !ok || record.accountStatus !== 'ACTIVE') {
       throw new ApiError(401, 'INVALID_CREDENTIALS', 'Identifiants invalides.')
     }
-    const tokens = await createSession(deps.users, record.id, { userAgent: c.req.header('user-agent'), ip: c.req.header('x-forwarded-for') ?? undefined })
+    const tokens = await createSession(deps.users, record.id, { expectedPasswordHash: record.passwordHash!,
+      userAgent: c.req.header('user-agent'), ip: c.req.header('x-forwarded-for') ?? undefined })
     h.setSessionCookies(c, tokens, h.secure || c.req.header('x-forwarded-proto') === 'https')
     return c.json({ user: await deps.users.findUserById(record.id), accessToken: tokens.accessToken, refreshToken: tokens.refreshToken })
   })

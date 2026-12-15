@@ -10,7 +10,9 @@ export function createAuthStatusRouter(deps: AuthDeps): Hono {
   /** État d'amorçage : inscription du 1er admin ouvertement, OIDC disponible ou non. */
   router.get('/api/v1/auth/status', async (c) => {
     const count = await deps.users.countUsers()
-    return c.json({ hasUsers: count > 0, registrationOpen: count === 0, oidcConfigured: Boolean(deps.oidc) })
+    return c.json({ hasUsers: count > 0, registrationOpen: count === 0,
+      bootstrapTokenRequired: process.env.NODE_ENV === 'production' || Boolean(deps.bootstrapToken),
+      oidcConfigured: process.env.NODE_ENV !== 'production' && Boolean(deps.oidc) })
   })
 
   /** Session courante sans 401 : 200 {authenticated:false} si aucun cookie valide. */

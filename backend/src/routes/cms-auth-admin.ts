@@ -6,6 +6,8 @@ import type { AuthStore } from '../cms/auth/member-store.js'
 import { hashToken } from '../cms/auth/session-service.js'
 import type { SiteStore } from '../cms/admin/site-store.js'
 import { ApiError } from '../lib/errors.js'
+import { accountLink } from '../cms/auth/account-links.js'
+import type { EmailService } from '../cms/email/email-service.js'
 
 const InvitationSchema = z.object({
   email: z.string().trim().email().max(255),
@@ -25,6 +27,7 @@ export interface AuthAdminDeps {
   users: AuthStore
   sites: SiteStore
   authorizer?: Authorizer
+  email?: EmailService
 }
 
 /** Routes admin d'auth : invitations + membres par site (règles ligne/champ). */
@@ -34,16 +37,23 @@ export function createAuthAdminRouter(deps: AuthAdminDeps): Hono {
   const safeDto = (value: any): any => Array.isArray(value) ? value.map(safeDto) : value && typeof value === 'object' ? Object.fromEntries(Object.entries(value).filter(([key]) => !/(password|secret|token|credential)/i.test(key)).map(([key, item]) => [key, safeDto(item)])) : value
 
   router.post('/api/v1/admin/invitations', async (c) => {
-    await auth.authorize(c, 'site:write')
+    const actor = await auth.authorize(c, 'site:write')
+    if (!actor.scopes.includes('*') || actor.allowedSiteIds != null) {
+      throw new ApiError(403, 'FORBIDDEN', 'Une autorisation globale est requise.')
+    }
     const input = InvitationSchema.parse(await c.req.json().catch(() => ({})))
     const token = `rsk_inv_${randomBytes(32).toString('base64url')}`
     const invitation = await deps.users.createInvitation({
-      email: input.email,
+      email: input.email.toLowerCase(),
       siteId: null,
       roleSlug: input.roleSlug,
       tokenHash: hashToken(token),
       expiresAt: new Date(Date.now() + input.ttlHours * 3600 * 1000),
     })
+    if (deps.email) {
+      try { await deps.email.send(invitation.email, 'Invitation', `Accept your invitation: ${accountLink('/accept-invitation', token)}`) }
+      catch { console.warn('[auth] invitation delivery failed') }
+    }
     return c.json({ invitation: safeDto(invitation), token }, 201) // token affiché une seule fois
   })
 

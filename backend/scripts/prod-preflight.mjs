@@ -48,6 +48,9 @@ validatePublicOrigins(env, add)
 
 if (read('EMAIL_PROVIDER') !== 'webhook') add('EMAIL_PROVIDER', 'must be webhook; console and SMTP are not production providers')
 parseUrl('EMAIL_WEBHOOK_URL', read('EMAIL_WEBHOOK_URL'), ['https:'], { publicHttps: true, credentialFree: true })
+const emailSecret = read('EMAIL_WEBHOOK_SECRET')
+if (isWeakSecret(emailSecret)) add('EMAIL_WEBHOOK_SECRET', 'must be a strong secret of at least 32 characters')
+if ([read('AUTH_SECRET'), read('CMS_BOOTSTRAP_ADMIN_TOKEN')].includes(emailSecret)) add('EMAIL_WEBHOOK_SECRET', 'must be distinct from authentication secrets')
 const from = read('EMAIL_FROM')
 if (!validProductionEmail(from)) add('EMAIL_FROM', 'must be a production email address, not a localhost or development address')
 if (!validProductionEmail(read('ACME_EMAIL'))) add('ACME_EMAIL', 'must be a production email address, not a placeholder or development address')
@@ -69,16 +72,7 @@ if (storageDriver === 's3') {
 }
 
 const oidcNames = ['OIDC_ISSUER', 'OIDC_CLIENT_ID', 'OIDC_CLIENT_SECRET', 'OIDC_REDIRECT_URI']
-const oidcIssuer = read('OIDC_ISSUER')
-if (oidcNames.some((name) => read(name))) {
-  if (!oidcIssuer) add('OIDC_ISSUER', 'is required when any OIDC variable is configured')
-  if (oidcIssuer) parseUrl('OIDC_ISSUER', oidcIssuer, ['https:'], { publicHttps: true })
-  if (!read('OIDC_CLIENT_ID')) add('OIDC_CLIENT_ID', 'is required when OIDC_ISSUER is configured')
-  if (!read('OIDC_CLIENT_SECRET')) add('OIDC_CLIENT_SECRET', 'is required when OIDC_ISSUER is configured')
-  else if (isWeakSecret(read('OIDC_CLIENT_SECRET'), 16)) add('OIDC_CLIENT_SECRET', 'must not be a placeholder when OIDC is configured')
-  if (!read('OIDC_REDIRECT_URI')) add('OIDC_REDIRECT_URI', 'is required when OIDC_ISSUER is configured')
-  else parseUrl('OIDC_REDIRECT_URI', read('OIDC_REDIRECT_URI'), ['https:'], { publicHttps: true })
-}
+for (const name of oidcNames) if (read(name)) add(name, 'OIDC is disabled in production')
 
 if (issues.length) {
   console.error('Préflight production refusé :')
