@@ -9,7 +9,6 @@ services:
     command: !reset null
     environment:
       NODE_ENV: production
-      # Use a URL-safe POSTGRES_PASSWORD so database and application credentials match.
       DATABASE_URL: postgres://${POSTGRES_USER:?POSTGRES_USER is required in production}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required in production}@database:5432/${POSTGRES_DB:?POSTGRES_DB is required in production}
       REDIS_URL: redis://redis:6379
       API_PORT: "3000"
@@ -41,6 +40,7 @@ services:
       EMAIL_PROVIDER: ${EMAIL_PROVIDER:?EMAIL_PROVIDER is required in production}
       EMAIL_FROM: ${EMAIL_FROM:?EMAIL_FROM is required in production}
       EMAIL_WEBHOOK_URL: ${EMAIL_WEBHOOK_URL:?EMAIL_WEBHOOK_URL is required in production}
+      EMAIL_WEBHOOK_SECRET: ${EMAIL_WEBHOOK_SECRET:?EMAIL_WEBHOOK_SECRET is required in production}
     ports: !override
       - "127.0.0.1:3000:3000"
     volumes: !override

@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm'
 import { boolean, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core'
 import { cmsSites } from './sites.js'
 
@@ -28,7 +29,10 @@ export const cmsUsers = pgTable('cms_users', {
   resetExpiresAt: timestamp('reset_expires_at', { withTimezone: true }),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
-})
+}, (table) => [
+  uniqueIndex('cms_users_email_lower_idx').on(sql`lower(${table.email})`),
+  uniqueIndex('cms_users_reset_token_hash_idx').on(table.resetTokenHash).where(sql`${table.resetTokenHash} IS NOT NULL`),
+])
 
 /** Tokens API/IA scop\u00e9s (hash SHA-256 stock\u00e9, pr\u00e9fixe 12 chars en clair). */
 export const cmsApiTokens = pgTable(

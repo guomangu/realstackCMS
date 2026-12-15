@@ -1,19 +1,23 @@
-import { eq } from 'drizzle-orm'
+import { eq, sql } from 'drizzle-orm'
 import { getDb } from '../../db/client.js'
 import { cmsInvitations, cmsSessions, cmsUsers } from '../../db/schema.js'
 import { ApiError } from '../../lib/errors.js'
 import { invitationToDef, rolePermissions, sessionToDef, userToDef } from './user-mappers.js'
-import type { CreateSessionInput, CreateUserInput, RotateSessionInput, UserStore } from './user-store.js'
+import { createDrizzleAuthOperations } from './user-auth-operations.drizzle.js'
+import { createDrizzleSessionMutations } from './user-sessions.drizzle.js'
+import type { CreateUserInput, UserStore } from './user-store.js'
 
 /** Implémentation Drizzle/Postgres : utilisateurs, sessions, invitations (membres dans member-store.drizzle.ts). */
 export function createDrizzleUserStore(): UserStore {
   const db = () => getDb()
   return {
+    ...createDrizzleAuthOperations(),
+    ...createDrizzleSessionMutations(),
     createUser: async (input: CreateUserInput) => {
       try {
         const [row] = await db()
           .insert(cmsUsers)
-          .values({ email: input.email, displayName: input.displayName, passwordHash: input.passwordHash ?? null, pinHash: null, magicTokenHash: null, roleSlug: input.roleSlug ?? 'viewer' })
+          .values({ email: input.email.trim().toLowerCase(), displayName: input.displayName, passwordHash: input.passwordHash ?? null, pinHash: null, magicTokenHash: null, roleSlug: input.roleSlug ?? 'viewer' })
           .returning()
         return userToDef(row)
       } catch (error) {
@@ -21,7 +25,7 @@ export function createDrizzleUserStore(): UserStore {
       }
     },
     findUserByEmail: async (email) => {
-      const [row] = await db().select().from(cmsUsers).where(eq(cmsUsers.email, email)).limit(1)
+      const [row] = await db().select().from(cmsUsers).where(sql`lower(${cmsUsers.email}) = ${email.trim().toLowerCase()}`).limit(1)
       return row ? (userToDef(row, true) as never) : null
     },
     findUserById: async (id) => {
@@ -31,13 +35,6 @@ export function createDrizzleUserStore(): UserStore {
     listUsers: async () => (await db().select().from(cmsUsers).where(eq(cmsUsers.accountStatus, 'ACTIVE'))).map((r) => userToDef(r)),
     countUsers: async () => (await db().select().from(cmsUsers)).length,
     findRolePermissions: (slug) => rolePermissions(db, slug),
-    createSession: async (input: CreateSessionInput) => {
-      const [row] = await db()
-        .insert(cmsSessions)
-        .values({ userId: input.userId, accessTokenHash: input.accessTokenHash, refreshTokenHash: input.refreshTokenHash, expiresAt: input.expiresAt, refreshExpiresAt: input.refreshExpiresAt, userAgent: input.userAgent ?? null, ip: input.ip ?? null })
-        .returning()
-      return sessionToDef(row)
-    },
     findSessionByAccessHash: async (hash) => {
       const [row] = await db().select().from(cmsSessions).where(eq(cmsSessions.accessTokenHash, hash)).limit(1)
       if (!row) return null
@@ -49,15 +46,6 @@ export function createDrizzleUserStore(): UserStore {
       if (!row) return null
       const user = await db().select().from(cmsUsers).where(eq(cmsUsers.id, row.userId)).limit(1)
       return { ...sessionToDef(row), user: user[0] ? userToDef(user[0]) : (null as never) }
-    },
-    rotateSession: async (input: RotateSessionInput) => {
-      const [row] = await db()
-        .update(cmsSessions)
-        .set({ accessTokenHash: input.accessTokenHash, refreshTokenHash: input.refreshTokenHash, expiresAt: input.expiresAt, refreshExpiresAt: input.refreshExpiresAt })
-        .where(eq(cmsSessions.id, input.id))
-        .returning()
-      if (!row) throw new ApiError(404, 'SESSION_NOT_FOUND', 'Session introuvable.')
-      return sessionToDef(row)
     },
     revokeSession: async (id) => {
       await db().update(cmsSessions).set({ revokedAt: new Date() }).where(eq(cmsSessions.id, id))
