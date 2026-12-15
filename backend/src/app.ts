@@ -5,7 +5,7 @@ import { cors } from 'hono/cors'
 import { securityHeaders } from './cms/security/security-headers.js'
 import { checkDatabaseHealth } from './db/client.js'
 import { parseCorsOrigins } from './lib/env.js'
-import { registerErrorHandlers } from './lib/errors.js'
+import { registerErrorHandlers } from './lib/errors.js'; import { createPublishedSiteGate } from './cms/security/published-site-gate.js'
 import { requestIdMiddleware } from './lib/request-id.js'
 import { checkRedisHealth } from './lib/queue.js'
 import { createHealthRouter, type HealthDeps } from './routes/health.js'
@@ -94,7 +94,7 @@ export interface AppDeps {
     allowMethods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowHeaders: ['Content-Type', 'Authorization', 'X-Site-Slug', 'Idempotency-Key'],
     credentials: !allowedOrigins.includes('*'),
-  }))
+  })); app.use('/api/v1/public/:siteSlug/*', createPublishedSiteGate(deps.cms?.sites ?? deps.render?.sites ?? deps.socialInteractions?.sites ?? deps.endUsers?.sites))
   if (deps.apiKeys) app.use('*', createApiKeyQuotaMiddleware(deps.apiKeys)); app.get('/', (c) => c.json({ name: 'universal-stack-api', status: 'running', health: '/health', studio: '/studio', ...(deps.plugins?.length ? { plugins: deps.plugins.map((p) => p.name) } : {}) })); app.route('/', createHealthRouter(deps.health ?? { checkDb: checkDatabaseHealth, checkRedis: checkRedisHealth }))
   if(deps.analytics&&deps.analyticsFunnels&&deps.cms) app.route('/',createAnalyticsAdminRouter({analytics:deps.analytics,analyticsFunnels:deps.analyticsFunnels,sites:deps.cms.sites,authorizer:deps.authorizer})); if(deps.apiCollections) app.route('/',createApiCollectionsRouter(deps.apiCollections)); if (deps.documents && deps.mediaDam) app.route('/', createCmsCraftProOpsRouter({ ...deps.documents, mediaDam: deps.mediaDam, authorizer: deps.documents.authorizer ?? deps.authorizer })); if (deps.documents) app.route('/', createCmsAuthoringProRouter({ ...deps.documents, notifications: deps.documents.notifications, shareSecret: resolveCmsShareSecret(process.env.CMS_SHARE_TOKEN_SECRET, process.env.AUTH_SECRET), authorizer: deps.documents.authorizer ?? deps.authorizer })); if (deps.craft && deps.cms) app.route('/', createCmsCpSummaryRouter({ craft: deps.craft, sites: deps.cms.sites, authorizer: deps.authorizer })); if (deps.projectConfig) app.route('/', createProjectConfigRouter(deps.projectConfig)); if (deps.adminAudit) app.route('/', createAdminAuditRouter(deps.adminAudit)); if (deps.releases && deps.pageReleases) deps.releases.pageReleases = deps.pageReleases; registerCmsAppRoutes(app, deps); registerErrorHandlers(app); return app
 }
