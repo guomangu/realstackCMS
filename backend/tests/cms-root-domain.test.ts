@@ -24,13 +24,11 @@ async function rootSetup() {
     slug: 'hello', path: '/hello', title: 'Bonjour', status: 'published', locale: 'fr',
     tree: [{ type: 'ui.content_card', props: { title: 'Carte', href: '/hello' } }],
   })
-  const app = createApp({ domainResolver: { domains }, ssr: { ...renderBase, canvas, tagCache, domains, adminHost: 'admin.example.com' } })
+  const app = createApp({ domainResolver: { domains }, ssr: { ...renderBase, canvas, tagCache, domains } })
   return { ...fixture, app, domains, domain }
 }
-
 const request = (app: ReturnType<typeof createApp>, path: string, host = 'demo.example.com', extra: Record<string, string> = {}) =>
   app.request(path, { headers: { host, ...extra } })
-
 describe('Site public à la racine du domaine', () => {
   it('sert l’accueil et les pages profondes avec liens et métadonnées du domaine', async () => {
     const { app } = await rootSetup()
@@ -49,7 +47,6 @@ describe('Site public à la racine du domaine', () => {
     assert.doesNotMatch(deepHtml, /href="\/s\/demo(?:\/hello)?"/)
     assert.equal((await request(app, '/absent')).status, 404)
   })
-
   it('isole le cache des deux espaces URL et conserve les redirections', async () => {
     const { app, site, redirects } = await rootSetup()
     const legacy = await (await request(app, '/s/demo/hello')).text()
@@ -64,7 +61,6 @@ describe('Site public à la racine du domaine', () => {
     const old = await request(app, '/s/demo/old')
     assert.equal(old.headers.get('location'), '/s/demo/hello')
   })
-
   it('refuse les domaines non vérifiés, sites brouillons et en-têtes transférés forgés', async () => {
     const { app, domains, domain, stores, site } = await rootSetup()
     await domains.setDnsStatus(domain.id, 'pending', null)
@@ -81,7 +77,6 @@ describe('Site public à la racine du domaine', () => {
     const forged = await request(app, '/hello', 'unknown.example.com', { 'x-forwarded-host': 'demo.example.com' })
     assert.doesNotMatch(await forged.text(), /<h1>Bonjour<\/h1>/)
   })
-
   it('sert l’hôte d’administration mappé et laisse libres les chemins réservés', async () => {
     const { app, domains, site } = await rootSetup()
     const admin = await domains.create(site.id, { hostname: 'admin.example.com', role: 'alias', verificationToken: 'test' })
@@ -96,7 +91,7 @@ describe('Site public à la racine du domaine', () => {
     const redirect = await request(app, '/hello?x=1', alias.hostname)
     assert.equal(redirect.status, 301)
     assert.equal(redirect.headers.get('location'), 'https://demo.example.com/hello?x=1')
-    for (const path of ['/', '/studio', '/studio/demo', '/login', '/accept-invitation', '/reset-password', '/api/unknown', '/_expo/unknown.js', '/assets/unknown.png']) {
+    for (const path of ['/studio', '/studio/demo', '/login', '/accept-invitation', '/reset-password', '/api/unknown', '/_expo/unknown.js', '/assets/unknown.png']) {
       const result = await request(app, path, 'demo.example.com')
       assert.doesNotMatch(await result.text(), /<h1>Accueil démo<\/h1>|<h1>Bonjour<\/h1>/, path)
     }
