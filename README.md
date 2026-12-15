@@ -105,17 +105,21 @@ Toute l'infrastructure serveur (API, harvester, Redis, base de données) et les 
 
 ### **Mise en production (profil `compose.prod.yaml`)**
 
-```bash
-# Images construites, aucun montage du code source, NODE_ENV=production,
-# Caddy edge durci (infra/caddy/Caddyfile.prod : HSTS, en-têtes de sécurité,
-# TLS à la demande pour vos domaines personnalisés).
-podman compose -f compose.yaml -f compose.prod.yaml up -d --build
+Utilisez le lanceur de production pour chaque construction et démarrage. Il contrôle la configuration avant de contacter Compose. Node.js 22.13+ et 24 sont pris en charge.
 
-# Sauvegarde / restauration de la base (voir database/README.md) :
-podman-compose exec -T database pg_dump -U postgres -d universal_db -Fc > universal_db.dump
+```bash
+node scripts/compose-prod.mjs --env-file /chemin/production.env check
+node scripts/compose-prod.mjs --env-file /chemin/production.env build
+node scripts/compose-prod.mjs --env-file /chemin/production.env up
+node scripts/compose-prod.mjs --env-file /chemin/production.env ps
+node scripts/compose-prod.mjs --env-file /chemin/production.env down
 ```
 
-Checklist de mise en production : renseigner `AUTH_SECRET`, `POSTGRES_PASSWORD`, `ACME_EMAIL` et vos domaines dans `.env` (jamais commité) ; vérifier `CORS_ORIGINS` / `EXPO_PUBLIC_API_URL` ; exécuter `npm run ci:local` (ou la CI GitHub : unités + intégration PostgreSQL + e2e Playwright) avant tout déploiement.
+Le moteur par défaut est Podman. Ajoutez `--engine docker` avant l'action pour utiliser Docker. `check` valide la configuration sans appeler le moteur. Le fichier explicite contient une affectation `NOM=valeur` par ligne. Les commentaires occupent une ligne entière et les valeurs ne peuvent pas contenir d'interpolation. Les clés inconnues ou répétées sont refusées. Ne réutilisez pas `.env.example`, qui contient des réglages de développement. Les sorties de Compose sont masquées pour protéger les secrets. `ps` affiche uniquement les services et leur état. Pour `down` ou `ps`, un fichier vide suffit si la configuration de production est indisponible.
+
+Renseignez `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `CMS_ADMIN_HOST`, `AUTH_SECRET`, `CORS_ORIGINS`, `ACME_EMAIL`, `EMAIL_PROVIDER=webhook`, `EMAIL_FROM` et `EMAIL_WEBHOOK_URL`. Les trois valeurs PostgreSQL doivent utiliser uniquement `[A-Za-z0-9._~-]`. `CMS_ADMIN_HOST` est un nom DNS public canonique, sans protocole, port ou joker. `CORS_ORIGINS` doit inclure son origine HTTPS canonique. Les autres origines doivent aussi être des origines HTTPS publiques. Le contrôle vérifie la syntaxe des noms DNS sans les résoudre. `CMS_INTERNAL_SECRET` doit rester vide en production. Les URL de base et de connexion sont dérivées par le lanceur. Les options supplémentaires acceptées figurent dans [le module de configuration](./scripts/compose-prod-env.mjs).
+
+Les procédures de sauvegarde et restauration sont décrites dans `database/README.md`. Exécutez également `npm run ci:local` ou la CI GitHub avant le déploiement.
 
 ## **🚀 Plateforme CMS Avancée**
 

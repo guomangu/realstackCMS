@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 import { isIP } from 'node:net'
+import { inspectDatabaseUrl } from './prod-preflight-database.mjs'
+import { isPublicDnsName, validatePublicOrigins } from './prod-preflight-urls.mjs'
 
 const env = process.env
 const issues = []
@@ -27,28 +29,22 @@ function parseUrl(name, value, protocols, { requireCredentials = false, credenti
   if (!protocols.includes(url.protocol)) add(name, 'uses an unsupported protocol')
   if (isLocalHost(url.hostname)) add(name, 'must not point to localhost or a development host')
   if (publicHttps && url.protocol !== 'https:') add(name, 'must use HTTPS')
-  if (credentialFree && (url.username || url.password)) add(name, 'must not contain URL credentials')
+  if (publicHttps && (!isPublicDnsName(url.hostname) || url.port === '0')) add(name, 'must use a public DNS name')
+  if ((credentialFree || publicHttps) && (url.username || url.password)) add(name, 'must not contain URL credentials')
   if (requireCredentials && (!url.username || !url.password)) add(name, 'must contain database credentials')
   return url
 }
-function validProductionEmail(value) { return /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(value) && !isLocalHost(value.split('@').at(-1) ?? '') }
+function validProductionEmail(value) { return /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(value) && isPublicDnsName((value.split('@').at(-1) ?? '').toLowerCase()) }
 
 if (read('NODE_ENV') !== 'production') add('NODE_ENV', 'must be production')
 const database = parseUrl('DATABASE_URL', read('DATABASE_URL'), ['postgres:', 'postgresql:'], { requireCredentials: true })
-let databasePassword = ''
-try { databasePassword = database ? decodeURIComponent(database.password) : '' } catch { add('DATABASE_URL', 'contains malformed credentials') }
+const { password: databasePassword, valid: databaseUrlValid } = inspectDatabaseUrl(env.DATABASE_URL ?? '', database)
+if (database && !databaseUrlValid) add('DATABASE_URL', 'user, password and database name must use unencoded URL-safe characters')
 if (database && isWeakSecret(databasePassword, 16)) add('DATABASE_URL', 'database password is too short or matches a development placeholder')
-if (database && databasePassword && !/^[A-Za-z0-9._~-]+$/.test(databasePassword)) add('DATABASE_URL', 'database password must use URL-safe characters only')
-if (database && (!database.pathname || database.pathname === '/')) add('DATABASE_URL', 'must include a database name')
 parseUrl('REDIS_URL', read('REDIS_URL'), ['redis:', 'rediss:'])
 if (isWeakSecret(read('AUTH_SECRET'))) add('AUTH_SECRET', 'must be a strong secret of at least 32 characters')
 
-const origins = read('CORS_ORIGINS').split(',').map((origin) => origin.trim()).filter(Boolean)
-if (!origins.length) add('CORS_ORIGINS', 'must contain at least one production origin')
-for (const origin of origins) {
-  const url = parseUrl('CORS_ORIGINS', origin, ['https:'], { publicHttps: true, credentialFree: true })
-  if (url && (url.pathname !== '/' || url.search || url.hash)) add('CORS_ORIGINS', 'entries must be origins without paths or query strings')
-}
+validatePublicOrigins(env, add)
 
 if (read('EMAIL_PROVIDER') !== 'webhook') add('EMAIL_PROVIDER', 'must be webhook; console and SMTP are not production providers')
 parseUrl('EMAIL_WEBHOOK_URL', read('EMAIL_WEBHOOK_URL'), ['https:'], { publicHttps: true, credentialFree: true })
@@ -58,7 +54,7 @@ if (!validProductionEmail(read('ACME_EMAIL'))) add('ACME_EMAIL', 'must be a prod
 
 const bootstrapToken = read('CMS_BOOTSTRAP_ADMIN_TOKEN')
 if (bootstrapToken && isWeakSecret(bootstrapToken)) add('CMS_BOOTSTRAP_ADMIN_TOKEN', 'must be a strong secret when configured')
-for (const name of ['CMS_INTERNAL_SECRET', 'CMS_PREVIEW_TOKEN', 'CMS_SHARE_TOKEN_SECRET', 'COMMERCE_WEBHOOK_SECRET', 'END_USER_JWT_SECRET']) {
+for (const name of ['CMS_PREVIEW_TOKEN', 'CMS_SHARE_TOKEN_SECRET', 'COMMERCE_WEBHOOK_SECRET', 'END_USER_JWT_SECRET']) {
   const value = read(name)
   if (value && isWeakSecret(value)) add(name, 'must be a strong secret when configured')
 }
@@ -83,9 +79,6 @@ if (oidcNames.some((name) => read(name))) {
   if (!read('OIDC_REDIRECT_URI')) add('OIDC_REDIRECT_URI', 'is required when OIDC_ISSUER is configured')
   else parseUrl('OIDC_REDIRECT_URI', read('OIDC_REDIRECT_URI'), ['https:'], { publicHttps: true })
 }
-
-parseUrl('API_BASE_URL', read('API_BASE_URL'), ['https:'], { publicHttps: true })
-parseUrl('EXPO_PUBLIC_API_URL', read('EXPO_PUBLIC_API_URL'), ['https:'], { publicHttps: true })
 
 if (issues.length) {
   console.error('Préflight production refusé :')
