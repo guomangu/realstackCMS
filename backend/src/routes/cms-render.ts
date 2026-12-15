@@ -18,16 +18,13 @@ import type { SocialInteractionStore } from '../cms/social-interactions/social-i
 import { mountCommunityRenderRouters } from './cms-render-community.js'
 import { generatePublicAiManifest } from '../cms/ai/ai-public-manifest.js'
 import { hydratePublicMedia, isExpiredStory } from '../cms/documents/public-media-hydration.js'
+import { createPublishedSiteGate } from '../cms/security/published-site-gate.js'
 export interface RenderRouterDeps extends RenderDeps { service: ReturnType<typeof createDocumentService>; redirects?: RedirectStore; previewToken?: string; authorizer?: Authorizer; taxonomies?: TaxonomyStore; socialInteractions?: SocialInteractionStore }
 const ExecuteBodySchema = z.object({ filters: z.record(z.string(), z.unknown()).optional(), sort: z.union([z.string(), z.array(z.string())]).optional(), limit: z.number().int().min(1).max(100_000).optional(), offset: z.number().int().min(0).optional(), cursor: z.string().max(200).optional(), near: z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180), radiusKm: z.number().min(0.1).max(500) }).optional() })
 /** API public de résolution, vues et sitemap. */
 export function createRenderRouter(deps: RenderRouterDeps): Hono {
   const router = new Hono()
-  router.use('/api/v1/render/:siteSlug/*', async (c, next) => {
-    const site = await deps.sites.findBySlug(c.req.param('siteSlug'))
-    if (!site || site.status !== 'published') throw new ApiError(404, 'SITE_NOT_FOUND', 'Site introuvable.')
-    await next()
-  })
+  router.use('/api/v1/render/:siteSlug/*', createPublishedSiteGate(deps.sites))
   mountCommunityRenderRouters(router, deps)
   router.get('/api/v1/render/:siteSlug/llms.txt', async c => {
     const site = await deps.sites.findBySlug(c.req.param('siteSlug'))
