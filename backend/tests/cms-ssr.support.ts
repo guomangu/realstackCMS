@@ -36,6 +36,6 @@ async function setup() {
   await service.documents(site.id, 'article').create({ data: { titre: 'Bonjour le monde' }, locale: 'fr', status: 'published', slug: 'bonjour' }, ACTOR)
   const renderBase = { sites: stores.sites, pages: pres.pages, aliases: pres.aliases, views: pres.views, cards: pres.cards, registry, redirects, documents: (s: string, u: string) => service.documents(s, u), service }
   const app = createApp({ ssr: { ...renderBase, tagCache }, render: renderBase })
-  return { stores, pres, redirects, tagCache, service, app, site }
+  return { stores, pres, redirects, tagCache, service, app, site, renderBase }
 }
 export { assert, describe, it, createApp, createSchemaLoader, createSchemaService, createSchemaRegistry, createDocumentService, createMemoryTagCache, createEventBus, ActorContext, renderNotFoundHtml, renderPageHtml, createMemoryStores, createMemoryDocStore, createMemoryPresentationStores, createMemoryRedirectStore, ACTOR, setup }
