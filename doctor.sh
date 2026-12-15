@@ -27,7 +27,8 @@ if doctor_local_environment; then
     if doctor_engine_info; then ok "Moteur $DOCTOR_ENGINE local joignable"
     else fail "Moteur $DOCTOR_ENGINE indisponible. Vérifiez son installation et ses droits locaux."; fi
   else
-    fail 'Compose indisponible ou COMPOSE_CMD non pris en charge. Installez Podman Compose ou Docker Compose local.'
+    fail 'Compose indisponible ou COMPOSE_CMD non pris en charge. Vérifiez podman-compose version et podman info, ou docker compose version et docker info.'
+    warn 'COMPOSE_CMD accepte podman-compose, podman compose, docker compose ou docker-compose.'
   fi
 else
   failures=$((failures + 1))
