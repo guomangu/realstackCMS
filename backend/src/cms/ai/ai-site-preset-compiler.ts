@@ -1,4 +1,5 @@
 import { UID_REGEX } from '../registry/registry.types.js'
+import { presetSeedValue } from './ai-preset-seed-value.js'
 
 type Preset = { uid: string; label: string; fields: [string, string][]; title: string; path: string; taxonomy?: { uid: string; terms: string[] } }
 const presets: Record<string, Preset> = {
@@ -20,7 +21,11 @@ export function expandSitePreset(input: unknown) {
   const count = Math.max(0, Math.min(50, Math.floor(Number(x.seedCount ?? 3) || 0)))
   const taxonomyTerms = p.taxonomy?.terms ?? []
   const fields = p.fields.map(([n, fieldType]) => ({ name: n, label: title(n), fieldType, ...(fieldType === 'taxonomy' && p.taxonomy ? { uiHints: { taxonomyUid: p.taxonomy.uid } } : {}) }))
-  const seeds = Array.from({ length: count }, (_, i) => ({ entityUid: p.uid, data: Object.fromEntries(fields.filter(f => f.fieldType !== 'media' && f.fieldType !== 'geo_point').map(f => [f.name, f.fieldType === 'number' ? (i + 1) * 10 : f.fieldType === 'boolean' ? true : f.fieldType === 'taxonomy' ? taxonomyTerms[i % Math.max(1, taxonomyTerms.length)] ?? '' : `${title(f.name)} ${i + 1}`])) }))
+  const seeds = Array.from({ length: count }, (_, i) => ({
+    entityUid: p.uid,
+    data: Object.fromEntries(fields.filter(f => f.fieldType !== 'media' && f.fieldType !== 'geo_point')
+      .map(f => [f.name, presetSeedValue(f.name, f.fieldType, i, taxonomyTerms)])),
+  }))
   const macro = { site: { slug, name, locales, defaultLocale: locales[0], themeTokens: { brand: { primary: String(x.brandColor ?? '#2563eb') } } }, entityTypes: [{ uid: p.uid, displayName: p.label, singularName: p.label, pluralName: p.title, pathPattern: `${p.path}/:slug`, fields }],
     pages: [{ slug: p.uid, path: p.path, title: p.title, pageKind: 'collection', boundEntityUid: p.uid, blocks: [{ type: 'hero', title: p.title }, { type: 'view', entityUid: p.uid }] }],
     cardTemplates: [{ uid: `${p.uid}-card`, name: p.label, entityUid: p.uid, slots: { header: [{ id: 'title', kind: 'field', path: fields[0].name, widget: 'title' }] } }],
