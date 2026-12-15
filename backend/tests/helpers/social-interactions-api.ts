@@ -59,10 +59,11 @@ export async function setup(options: { siteSlug?: string; siteStatus?: string } 
     documents: ((requestedSiteId: string) => docs.documents(requestedSiteId)) as never,
     service: { documents: (requestedSiteId: string) => docs.documents(requestedSiteId) } as never,
   })
-  const app = new Hono().route('/', render).route('/', createPublicSocialInteractionsRouter({ sites: sites as never, users, store, secret, documents: docs as never, registry: registry as never, media: media as never, authorizer }))
+  const socialInteractions = { sites: sites as never, users, store, secret, documents: docs as never, registry: registry as never, media: media as never, authorizer }
+  const app = new Hono().route('/', render).route('/', createPublicSocialInteractionsRouter(socialInteractions))
   registerErrorHandlers(app)
   const token = (sub: string, tokenSite = siteId) => signEndUserJwt({ sub, siteId: tokenSite, exp: Date.now() + 60_000 }, secret)
   const expiredToken = (sub: string) => signEndUserJwt({ sub, siteId, exp: Date.now() - 1 }, secret)
   const headers = (jwt: string) => ({ authorization: `Bearer ${jwt}`, 'content-type': 'application/json' })
-  return { app, store, users, alice, bob, blocked, foreign, token, expiredToken, headers, documentSort: () => documentSort, setCanWrite: (value: boolean) => { canWrite = value } }
+  return { app, socialInteractions, store, users, alice, bob, blocked, foreign, token, expiredToken, headers, documentSort: () => documentSort, setCanWrite: (value: boolean) => { canWrite = value } }
 }

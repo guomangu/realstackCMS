@@ -11,8 +11,8 @@ type Service = { ports?: Array<string | { host_ip?: string; published?: string; 
 type Volume = { name?: string; driver_opts?: { device?: string; o?: string; type?: string } }
 const config = (files: string[], overrides: Record<string, string> = {}) => {
   const safeEnv = { PATH: process.env.PATH ?? '/usr/bin:/bin', HOME: process.env.HOME ?? '/home/gamo', API_PORT: '32100', HARVESTER_PORT: '32101', REDIS_PORT: '32102', DB_PORT: '32103', CADDY_HTTP_PORT: '32104', CADDY_HTTPS_PORT: '32105', POSTGRES_USER: 'postgres', POSTGRES_PASSWORD: 'synthetic-db-password', POSTGRES_DB: 'qa_test', DATABASE_URL: 'postgres://qa:synthetic-db-password@database:5432/qa_test', REDIS_URL: 'redis://redis:6379', AUTH_SECRET: 'synthetic-auth-secret-0123456789-abcdefgh', CMS_ADMIN_HOST: 'cms.qa.test', API_BASE_URL: 'https://cms.qa.test', CORS_ORIGINS: 'https://cms.qa.test', EXPO_PUBLIC_API_URL: 'https://cms.qa.test', CMS_STORAGE_DRIVER: 'local', EMAIL_PROVIDER: 'webhook', EMAIL_WEBHOOK_URL: 'https://hooks.qa.test/email', EMAIL_FROM: 'noreply@qa.test', NODE_ENV: 'development', CMS_BOOTSTRAP_ADMIN_TOKEN: '', CMS_INTERNAL_SECRET: '', CMS_PUBLIC_CNAME_TARGET: '', CMS_MEDIA_DIR: '/tmp/p70-qa-media', ACME_EMAIL: 'qa@example.test', ...overrides }
-  const args = ['compose', '--env-file', '/dev/null', ...files.flatMap((f) => ['-f', f]), 'config']
-  const result = spawnSync('podman', args, { cwd: root, env: { ...safeEnv, CMS_PROD_DATA_DIR: '/srv/realstackcms-p70-qa', EMAIL_WEBHOOK_SECRET: 'm7Q3vP9xB2kL8cN5hR1dF6wY4sT0zG9a' }, encoding: 'utf8' })
+  const args = ['--env-file', '/dev/null', ...files.flatMap((f) => ['-f', f]), 'config']
+  const result = spawnSync('podman-compose', args, { cwd: root, env: { ...safeEnv, CMS_PROD_DATA_DIR: '/srv/realstackcms-p70-qa', EMAIL_WEBHOOK_SECRET: 'm7Q3vP9xB2kL8cN5hR1dF6wY4sT0zG9a' }, encoding: 'utf8', timeout: 15000 })
   assert.equal(result.status, 0, 'sanitized compose config failed')
   return yaml.load(result.stdout) as { name?: string; services?: Record<string, Service>; volumes?: Record<string, Volume> }
 }

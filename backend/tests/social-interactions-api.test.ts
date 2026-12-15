@@ -1,9 +1,10 @@
 import { test } from 'node:test'
 import { strict as assert } from 'node:assert'
 import { setup } from './helpers/social-interactions-api.js'
+import { createApp } from '../src/app.js'
 
-test('public social state is available on an existing draft site but hides missing sites and unpublished documents', async () => {
-  const siteSlug = 'social-community-1', ctx = await setup({ siteSlug, siteStatus: 'draft' })
+test('public social state requires a published site and hides unpublished documents', async () => {
+  const siteSlug = 'social-community-1', ctx = await setup({ siteSlug })
   const publicPage = await ctx.app.request(`/api/v1/render/${siteSlug}/navigation`)
   assert.equal(publicPage.status, 200)
   assert.equal(((await publicPage.json()) as { items: { path: string }[] }).items[0]?.path, '/')
@@ -15,6 +16,13 @@ test('public social state is available on an existing draft site but hides missi
 
   assert.equal((await ctx.app.request('/api/v1/public/missing-site/social/posts/post/post-1')).status, 404)
   assert.equal((await ctx.app.request(`/api/v1/public/${siteSlug}/social/posts/post/draft-post`)).status, 404)
+  const draft = await setup({ siteSlug, siteStatus: 'draft' })
+  const protectedApp = createApp({ socialInteractions: draft.socialInteractions })
+  const denied = await protectedApp.request(publishedPost)
+  assert.equal(denied.status, 404)
+  assert.equal(((await denied.json()) as { error: { code: string } }).error.code, 'SITE_NOT_FOUND')
+  const mutation = await protectedApp.request(`${publishedPost}/like`, { method: 'POST', headers: draft.headers(draft.token(draft.alice.id)) })
+  assert.equal(mutation.status, 404)
 })
 
 test('social post actions require a same-site active visitor and are idempotent', async () => {

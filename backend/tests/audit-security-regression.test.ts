@@ -13,7 +13,7 @@ test('media read is authorized and cannot cross site ownership', async () => {
 
 test('SVG media response is sandboxed and served as attachment', async () => {
   const router = createCmsMediaRouter({ sites: {} as any,
-    media: { findByStorageKey: async () => ({ storageKey: 'key', mimeType: 'image/svg+xml' }) } as any,
+    media: { findByStorageKey: async () => ({ storageKey: 'key', mimeType: 'image/svg+xml', variants: {} }) } as any,
     storage: { get: async () => Buffer.from('<svg/>') } as any })
   const response = await router.request('/api/v1/media/key')
   assert.equal(response.headers.get('content-security-policy'), "sandbox; default-src 'none'")

@@ -9,6 +9,23 @@ describe('HTTP hub Expo', () => {
     return { app, m, expo, domains, events }
   }
 
+  it('refuse de signer un lien de preview avec un secret de développement en production', async () => {
+    const { m, expo, domains, events } = build()
+    await m.sites.create({ slug: 'demo', name: 'Démo' })
+    const previous = process.env.NODE_ENV
+    process.env.NODE_ENV = 'production'
+    try {
+      const app = createApp({ expo: { sites: m.sites, expo, domains, events, previewSecret: 'dev-preview' } })
+      const created = await app.request('/api/v1/admin/sites/demo/expo/apps', { method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ slug: 'myapp', name: 'My App', iosBundleId: 'ch.example.myapp', androidPackage: 'ch.example.myapp' }) })
+      assert.equal(created.status, 201)
+      const link = await app.request('/api/v1/admin/expo/apps/myapp/preview-link')
+      assert.equal(link.status, 503)
+      assert.equal(((await link.json()) as { error: { code: string } }).error.code, 'PREVIEW_DISABLED')
+    } finally { if (previous === undefined) delete process.env.NODE_ENV; else process.env.NODE_ENV = previous }
+  })
+
   it('CRUD app + releases + rollback 1 clic + config + updates + preview-link', async () => {
     const { app, m, expo, domains, events } = build()
     await m.sites.create({ slug: 'demo', name: 'Démo' })

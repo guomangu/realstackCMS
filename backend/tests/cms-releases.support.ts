@@ -29,7 +29,7 @@ async function setup(authorizer?: Authorizer, pageReleases?: ReleasesDeps['pageR
   const releases = createMemoryReleaseStore()
   const tagCache = createMemoryTagCache()
   const service = createDocumentService({ store: docStore, registry, tagCache, events, releases, siteResolver: (id) => stores.sites.findById(id) })
-  const site = await stores.sites.create({ slug: 'demo', name: 'Démo', domain: 'demo.example.com', defaultLocale: 'fr', locales: ['fr', 'en'] })
+  const site = await stores.sites.create({ slug: 'demo', name: 'Démo', domain: 'demo.example.com', defaultLocale: 'fr', locales: ['fr', 'en'], status: 'published' })
   await schemaService.createEntity(site.id, { uid: 'article', displayName: 'Article', singularName: 'article', pluralName: 'articles' }, [
     { name: 'titre', label: 'Titre', fieldType: 'string', required: true },
   ])
@@ -40,10 +40,11 @@ async function setup(authorizer?: Authorizer, pageReleases?: ReleasesDeps['pageR
   await service.documents(site.id, 'article').update(docA.id, { data: { titre: 'Version A v2' } }, ACTOR)
   await service.documents(site.id, 'article').update(docB.id, { data: { titre: 'Version B v2' } }, ACTOR)
   const enqueued: { queue: string; name: string; payload: unknown }[] = []
+  const renderBase = { sites: stores.sites, pages: pres.pages, aliases: pres.aliases, views: pres.views, cards: pres.cards, registry, redirects: undefined, documents: (s: string, u: string) => service.documents(s, u), service }
   const app = createApp({
     releases: { sites: stores.sites, releases, docStore, tagCache, events, authorizer, pageReleases, enqueue: async (q, n, p) => void enqueued.push({ queue: q, name: n, payload: p }) },
-    render: { sites: stores.sites, pages: pres.pages, aliases: pres.aliases, views: pres.views, cards: pres.cards, registry, redirects: undefined, documents: (s, u) => service.documents(s, u), service, previewToken: 'tok' },
+    render: { ...renderBase, previewToken: 'tok' },
   })
-  return { stores, docStore, releases, service, app, site, docA, docB, enqueued, schemaService }
+  return { stores, docStore, releases, service, app, site, docA, docB, enqueued, schemaService, renderBase }
 }
 export { assert, describe, it, createApp, ApiError, createSchemaLoader, createSchemaService, createSchemaRegistry, createDocumentService, createMemoryTagCache, createEventBus, publishRelease, rollbackRelease, snapshotOfDoc, ActorContext, createMemoryStores, createMemoryDocStore, createMemoryPresentationStores, createMemoryReleaseStore, ACTOR, setup }
