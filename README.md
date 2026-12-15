@@ -85,7 +85,7 @@ Toute l'infrastructure serveur (API, harvester, Redis, base de données) et les 
 ```bash
 # Lancement automatique : aucune option, aucune installation manuelle.
 # Tout est détaché (restart: always) : le terminal est libéré immédiatement.
-./start.sh      # Site : http://localhost:8081 · Studio : /login · API : :3000/health
+./start.sh      # Site : http://localhost:8081 · Studio : /studio · API : :3000/health
 
 # Arrêt propre :
 ./stop.sh       # compose down + arrêt du processus Expo détaché

@@ -84,7 +84,7 @@ wait_web "$PORT" 60 || log "⚠️ Site pas encore joignable sur le port $PORT �
 
 log "✅ Stack démarrée en arrière-plan (terminal libéré)."
 log "   Site web   : http://localhost:$PORT"
-log "   Studio     : http://localhost:$PORT/login"
+log "   Studio     : http://localhost:$PORT/studio"
 log "   API health : http://localhost:$API_PORT/health"
 log "   Journaux   : .logs/web.log · ${COMPOSE[*]} -f compose.yaml logs -f"
 log "   Arrêt      : ./stop.sh"
