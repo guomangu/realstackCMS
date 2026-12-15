@@ -22,6 +22,7 @@ export interface AuthStatus {
   hasUsers: boolean;
   registrationOpen: boolean;
   oidcConfigured: boolean;
+  bootstrapTokenRequired?: boolean;
 }
 
 export interface SessionInfo {
@@ -44,7 +45,7 @@ export const cmsAuth = {
   session: (signal?: AbortSignal) => cmsGet<SessionInfo>('/api/v1/auth/session', signal),
   login: (email: string, password: string, signal?: AbortSignal) =>
     cmsSend<{ user: AuthUser; accessToken: string }>('POST', '/api/v1/auth/login', { email, password }, signal),
-  register: (body: { email: string; displayName: string; password: string; invitationToken?: string }, signal?: AbortSignal) =>
+  register: (body: { email: string; displayName: string; password: string; invitationToken?: string; bootstrapToken?: string }, signal?: AbortSignal) =>
     cmsSend('POST', '/api/v1/auth/register', body, signal),
   refresh: (signal?: AbortSignal) => cmsSend('POST', '/api/v1/auth/refresh', {}, signal),
   logout: async (signal?: AbortSignal) => {
@@ -66,8 +67,8 @@ export const cmsAuth = {
     cmsSend('DELETE', `/api/v1/admin/sites/${siteSlug}/members/${memberId}`, undefined, signal),
   updateProfile: (body: Record<string, unknown>) => cmsSend('PATCH', '/api/v1/auth/me', body),
   changePassword: (body: { currentPassword: string; newPassword: string }) => cmsSend('POST', '/api/v1/auth/change-password', body),
-  forgotPassword: (email: string) => cmsSend('POST', '/api/v1/auth/forgot-password', { email }),
-  resetPassword: (body: Record<string, unknown>) => cmsSend('POST', '/api/v1/auth/reset-password', body),
+  forgotPassword: (email: string) => cmsSend<{ accepted: boolean }>('POST', '/api/v1/auth/forgot-password', { email }),
+  resetPassword: (body: { token: string; password: string }) => cmsSend<{ reset: boolean }>('POST', '/api/v1/auth/reset-password', body),
   sessions: (signal?: AbortSignal) => cmsGet<{ items: { id: string; createdAt: string; lastSeenAt?: string; current?: boolean }[] }>('/api/v1/auth/me/sessions', signal),
   revokeSession: (id: string) => cmsSend('DELETE', `/api/v1/auth/me/sessions/${id}`, undefined),
   revokeOtherSessions: () => cmsSend('DELETE', '/api/v1/auth/me/sessions?keepCurrent=true', undefined),

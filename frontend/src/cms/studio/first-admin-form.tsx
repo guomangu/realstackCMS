@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 
 import { GlassSurface } from '@/components/glass-surface';
@@ -11,27 +11,32 @@ import { styles } from './login-styles';
 import { FormField } from './form-field';
 
 /** Création du tout premier compte : le backend lui attribue le rôle admin (aucun utilisateur en base). */
-export function FirstAdminForm({ onCreated }: { onCreated: () => void }) {
+export function FirstAdminForm({ onCreated, bootstrapTokenRequired = false }: { onCreated: () => void; bootstrapTokenRequired?: boolean }) {
   const theme = useTheme();
   const [displayName, setDisplayName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [bootstrapToken, setBootstrapToken] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const valid = email.trim().length > 3 && displayName.trim().length > 0 && password.length >= 8;
+  const submitting = useRef(false);
+  const valid = email.trim().length > 3 && displayName.trim().length > 0 && password.length >= 8 && (!bootstrapTokenRequired || Boolean(bootstrapToken.trim()));
 
   const submit = async () => {
+    if (!valid || submitting.current) return;
+    submitting.current = true;
     setLoading(true);
     setError(null);
     emitAgentEvent('register-first-admin', 'pending', 'login');
     try {
-      await cmsAuth.register({ email: email.trim(), displayName: displayName.trim(), password });
+      await cmsAuth.register({ email: email.trim(), displayName: displayName.trim(), password, ...(bootstrapToken.trim() ? { bootstrapToken: bootstrapToken.trim() } : {}) });
       emitAgentEvent('register-first-admin', 'success', 'login');
       onCreated();
     } catch (e) {
       setError(e instanceof ClientApiError ? e.message : 'Création du compte impossible.');
       emitAgentEvent('register-first-admin', 'error', 'login');
     } finally {
+      submitting.current = false;
       setLoading(false);
     }
   };
@@ -41,7 +46,8 @@ export function FirstAdminForm({ onCreated }: { onCreated: () => void }) {
       <FormField label="Nom affiché" value={displayName} onChangeText={setDisplayName} placeholder="Votre nom" />
       <FormField label="Email" value={email} onChangeText={setEmail} keyboardType="email-address" placeholder="vous@exemple.com" />
       <FormField label="Mot de passe (8 caractères min.)" value={password} onChangeText={setPassword} secureTextEntry placeholder="••••••••" onSubmitEditing={() => valid && void submit()} />
-      {error ? <ThemedText style={[styles.error, { color: theme.accent }]}>{error}</ThemedText> : null}
+      <FormField label={bootstrapTokenRequired ? 'Jeton d’amorçage' : 'Jeton d’amorçage (si requis)'} value={bootstrapToken} onChangeText={setBootstrapToken} secureTextEntry />
+      {error ? <ThemedText accessibilityRole="alert" style={[styles.error, { color: theme.danger }]}>{error}</ThemedText> : null}
       <Pressable
         accessibilityRole="button"
         disabled={loading || !valid}

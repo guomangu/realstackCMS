@@ -11,7 +11,7 @@ import { styles } from './login-styles';
 import { FormField } from './form-field';
 
 /** Connexion email/mot de passe (+ OIDC uniquement s'il est configuré côté serveur). */
-export function LoginForm({ oidcEnabled, onLoggedIn }: { oidcEnabled: boolean; onLoggedIn: () => void }) {
+export function LoginForm({ oidcEnabled, onLoggedIn, onForgotPassword }: { oidcEnabled: boolean; onLoggedIn: () => void; onForgotPassword?: () => void }) {
   const theme = useTheme();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -48,7 +48,7 @@ export function LoginForm({ oidcEnabled, onLoggedIn }: { oidcEnabled: boolean; o
     <GlassSurface>
       <FormField label="Email" value={email} onChangeText={setEmail} keyboardType="email-address" placeholder="vous@exemple.com" onSubmitEditing={() => void submit()} />
       <FormField label="Mot de passe" value={password} onChangeText={setPassword} secureTextEntry placeholder="••••••••" onSubmitEditing={() => void submit()} />
-      {error ? <ThemedText style={[styles.error, { color: theme.accent }]}>{error}</ThemedText> : null}
+      {error ? <ThemedText accessibilityRole="alert" style={[styles.error, { color: theme.danger }]}>{error}</ThemedText> : null}
       <Pressable
         accessibilityRole="button"
         disabled={loading}
@@ -57,6 +57,9 @@ export function LoginForm({ oidcEnabled, onLoggedIn }: { oidcEnabled: boolean; o
         style={[styles.button, { backgroundColor: theme.accent }, loading && styles.pressed]}>
         <ThemedText style={styles.buttonText}>{loading ? 'Connexion…' : 'Se connecter'}</ThemedText>
       </Pressable>
+      {onForgotPassword ? <Pressable accessibilityRole="link" onPress={onForgotPassword} style={styles.button}>
+        <ThemedText style={{ color: theme.accent }}>Mot de passe oublié ?</ThemedText>
+      </Pressable> : null}
       {oidcEnabled ? (
         <Pressable accessibilityRole="button" onPress={() => void oidc()} style={[styles.button, styles.oidc, { borderColor: theme.glassBorder }]}> 
           <ThemedText style={[styles.buttonText, { color: theme.text }]}>Connexion OIDC (SSO)</ThemedText>
